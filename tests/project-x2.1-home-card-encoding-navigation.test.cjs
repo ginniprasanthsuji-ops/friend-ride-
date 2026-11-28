@@ -53,3 +53,15 @@ assert.ok(locationFn.includes('Location unavailable. Please try again.'),'Unavai
 assert.ok(locationFn.includes('Location request timed out. Please try again.'),'Timeout feedback should be readable');
 assert.ok(!/(?:à°|Ã|Â|â[\\x80-\\xBF]|ï¿|\\uFFFD)/.test(locationFn),'Location function contains likely mojibake');
 console.log('Project X2.1 home location encoding/error-feedback static regression PASS (source only)');
+
+const driverApprovalStart=html.indexOf('async function loadDriverApprovals(){');
+const driverApprovalEnd=html.indexOf('async function loadPartnerApprovals(){',driverApprovalStart);
+assert.ok(driverApprovalStart>=0&&driverApprovalEnd>driverApprovalStart,'Driver approval function boundaries must exist');
+const driverApprovalCode=html.slice(driverApprovalStart,driverApprovalEnd);
+assert.ok(driverApprovalCode.includes('No driver applications found.'),'Empty driver-approval state should be readable');
+assert.ok(driverApprovalCode.includes('Could not load driver applications:'),'Driver-approval load error should be readable');
+assert.ok(driverApprovalCode.includes('Admin login required.'),'Admin guard message should be readable');
+assert.ok(driverApprovalCode.includes('Do you want to '),'Driver review confirmation should be readable');
+assert.ok(driverApprovalCode.includes('Driver status updated:'),'Review success feedback should be readable');
+assert.ok(!/(?:à°|Ã|Â|â[\\x80-\\xBF]|ï¿|\\uFFFD)/.test(driverApprovalCode),'Driver approval functions contain likely mojibake');
+console.log('Project X2.1 driver approval feedback encoding static regression PASS (source only)');
