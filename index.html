@@ -2500,7 +2500,7 @@ async function updatePartnerCataloguePrice(i){
  if(raw!==''&&(!Number.isFinite(price)||price<=0)){alert("Enter a valid selling price.");return;}
  if(offerRaw!==''&&(!Number.isFinite(offer)||offer<0||offer>price)){alert("Offer price must not be greater than the selling price.");return;}
  x.price=price;x.offer=offer;x.pricing=price==null?'request':'fixed';
- try{await frSavePartnerCatalogueRecord(x);renderCatalogue();showMessage('Partner à°§à°° Databaseà°²à± Save à°Š°¯à°¿à° °¦à°¿.','good');}
+ try{await frSavePartnerCatalogueRecord(x);renderCatalogue();showMessage('Partner price saved to the database.','good');}
  catch(e){alert('Price save failed: '+(e.message||e));}
 }
 async function togglePartnerItemAvailability(i){const x=localCatalogue[i];if(!x)return;x.available=!x.available;try{await frSavePartnerCatalogueRecord(x);renderCatalogue();}catch(e){x.available=!x.available;alert('Availability update failed: '+(e.message||e));}}
@@ -2517,7 +2517,7 @@ async function renderCustomerCatalogue(){
   const sel=$('customerCatalogueCategorySelect');if(sel){sel.innerHTML=cats.map(c=>`<option value="${safe(c)}">${c==='All'?'All Items / All products':safe(c)}</option>`).join('');if(!cats.includes(frMarketCategory))frMarketCategory='All';sel.value=frMarketCategory;}
   const items=all.filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.item_name+' '+x.category+' '+x.master_sku).toLowerCase().includes(q)));
   grid.innerHTML=items.map(x=>{
-   const price=x.offer_price_paise??x.price_paise;const priceText=price==null?'à°§à°° à°Š°¡à°נ° °¡à°¿':('₹'+frPaiseToRupees(price));
+   const price=x.offer_price_paise??x.price_paise;const priceText=price==null?'Price on Request':('₹'+frPaiseToRupees(price));
    const img=x.image_url?`<img src="${safe(x.image_url)}" alt="${safe(x.item_name)}" style="width:100%;height:145px;object-fit:cover;border-radius:14px">`:`<div class="market-product-art market-product-art-3d"><span class="product-art-object">${frProductArt({name:x.item_name,category:x.category})}</span><small>PRODUCT PHOTO NOT UPLOADED</small></div>`;
    return `<article class="market-product market-product-3d"><div class="market-product-art">${img}</div><div class="market-product-info"><b>${safe(x.item_name)}</b><small class="muted">${safe(x.category)}${x.unit?' • '+safe(x.unit):''}</small><div class="market-price">${priceText}${x.offer_price_paise!=null&&x.price_paise!=null?` <s>₹${frPaiseToRupees(x.price_paise)}</s>`:''}</div><span class="stock-mark yes">Available</span></div><button class="btn purple" onclick="frAddPartnerCatalogueItem('${x.id}')">＋ Add to Cart</button></article>`;
   }).join('')||'<div class="market-empty">Shop catalogue is unavailable. Add items and prices in the Partner Dashboard.</div>'; 
@@ -2543,7 +2543,7 @@ async function loadPartnerOrders(status='all'){
   if(!data?.length){el.innerHTML='<div class="empty-state">No orders yet.</div>';return;}
   el.innerHTML=data.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
-   const lines=items.map((i,n)=>`<div class="listrow" style="align-items:center;gap:8px"><div class="grow">${i.image_url?`<img src="${safe(i.image_url)}" style="width:48px;height:48px;object-fit:cover;border-radius:8px">`:''}<b>${safe(i.item_name)}</b><small>Qty ${safe(i.quantity)}</small>${i.customer_offer_paise!=null?`<small>Customer Counter: ₹${frPaiseToRupees(i.customer_offer_paise)}</small>`:''}</div><div><label>à°®à± à°§à°° ₹</label><input id="frQuote_${i.id}" type="number" min="0.01" step="0.01" value="${i.partner_quote_paise==null?'':frPaiseToRupees(i.partner_quote_paise)}" placeholder="Enter price" style="width:105px"></div></div>`).join('');
+   const lines=items.map((i,n)=>`<div class="listrow" style="align-items:center;gap:8px"><div class="grow">${i.image_url?`<img src="${safe(i.image_url)}" style="width:48px;height:48px;object-fit:cover;border-radius:8px">`:''}<b>${safe(i.item_name)}</b><small>Qty ${safe(i.quantity)}</small>${i.customer_offer_paise!=null?`<small>Customer Counter: ₹${frPaiseToRupees(i.customer_offer_paise)}</small>`:''}</div><div><label>Your Price ₹</label><input id="frQuote_${i.id}" type="number" min="0.01" step="0.01" value="${i.partner_quote_paise==null?'':frPaiseToRupees(i.partner_quote_paise)}" placeholder="Enter price" style="width:105px"></div></div>`).join('');
    let action='';
    if(['quote_requested','counter_offered'].includes(o.status))action=`<button class="btn purple" onclick="frPartnerSendQuote('${o.order_id}')">Accept Price Quote</button><button class="btn light" onclick="frPartnerUpdateMarketOrder('${o.order_id}','rejected')">Reject Order</button>`;
    else if(o.status==='accepted')action=`<button class="btn purple" onclick="frPartnerUpdateMarketOrder('${o.order_id}','preparing')">Start Preparing</button>`;
@@ -2569,7 +2569,7 @@ async function frLoadCustomerMarketOrders(){
  el.innerHTML='<div class="notice">Shop Orders failed to load: '+safe(e.message||e)+'</div>'; 
  try{const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
   if(!data?.length){el.innerHTML='<div class="empty-state">No Shop Orders yet.</div>'; return;}
-  el.innerHTML='<div class="row"><b>Orders</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+data.map(o=>{const items=Array.isArray(o.items)?o.items:[];const lines=items.map(i=>`<div class="listrow"><span>${safe(i.item_name)} × ${safe(i.quantity)}</span><b>${i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise)}</b>${o.status==='quoted'?`<input id="frCounter_${i.id}" type="number" min="0.01" step="0.01" placeholder="à°®à± counter price ₹" style="max-width:140px">`:''}</div>`).join('');
+  el.innerHTML='<div class="row"><b>Orders</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+data.map(o=>{const items=Array.isArray(o.items)?o.items:[];const lines=items.map(i=>`<div class="listrow"><span>${safe(i.item_name)} × ${safe(i.quantity)}</span><b>${i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise)}</b>${o.status==='quoted'?`<input id="frCounter_${i.id}" type="number" min="0.01" step="0.01" placeholder="Enter counter price ₹" style="max-width:140px">`:''}</div>`).join('');
    const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');let actions='';if(o.status==='quoted')actions=`<button class="btn purple" onclick="frCustomerAcceptQuote('${o.order_id}')">Accept Partner Quote</button><button class="btn light" onclick="frCustomerSendCounter('${o.order_id}')">Submit Counter Price</button>`;
    return `<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>${safe(o.order_number)}</b><span class="pill">${safe(({requested:"Order submitted",quote_requested:"Price requested from partner",quoted:"Partner quoted",customer_quote_accepted:"Customer accepted quote — payment pending",accepted:"Quote accepted",countered:"Counter offer sent",payment_pending:"Payment pending",partner_confirmed:"Partner confirmed payment claim (not verified)",confirmed:"Order confirmed",preparing:"Preparing order",ready:"Ready for delivery",completed:"Completed",cancelled:"Cancelled",rejected:"Rejected"})[String(o.status||"").toLowerCase()]||o.status||"Status unknown")}</span></div><p>Partner: ${safe(o.partner_name)}</p><p>Partner Phone: ${phone?`<a href="tel:${safe(phone)}">${safe(phone)} • Call</a>`:'Unavailable'}</p><p>Delivery: ${safe(o.delivery_address)}</p>${lines}<div class="row">${actions}</div></div>`;
   }).join('');
@@ -2666,7 +2666,7 @@ async function frLoadDriverActiveRide(){
     if(!currentUser||currentProfile?.role!=='driver')throw Error("Driver login required.");
     const {data,error}=await sb.from('rides').select('*').eq('driver_id',currentUser.id).in('status',['accepted','ongoing']).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(error)throw error;
-    if(!data){frActiveRideId=null;frTrackingRideData=null;frShow('driverRideStatus','Active Ride à°²à±Ǡ°¦à±.');return null;}
+    if(!data){frActiveRideId=null;frTrackingRideData=null;frShow('driverRideStatus','No active ride.');return null;}
     frActiveRideId=data.id;frTrackingRideData=data;
     frShow('driverRideStatus','Active Ride • '+data.status+' • '+data.pickup+' → '+data.drop+' • Ride ID: '+data.id);
     return data;
@@ -2679,7 +2679,7 @@ async function frStartMyRide(){
     const {error}=await sb.rpc('fr_driver_start_ride',{p_ride_id:ride.id});if(error)throw error;
     frTrackingRideData={...ride,status:'ongoing'};
     await startDriverLiveTracking(ride.id);
-    frShow('driverRideStatus','Ride à°ªà±͠°°à°¾à°°à° °­à°®à±Ƞ° °¦à°¿ ✓ • Customerà°ՠ± Notification à°ªà° °ªà°¬à°¡à°¿à° °¦à°¿.');
+    frShow('driverRideStatus','Ride started ✓ • Customer notified.');
   }catch(e){frShow('driverRideStatus','Start Ride Error: '+e.message);}
 }
 async function frCompleteMyRide(){
