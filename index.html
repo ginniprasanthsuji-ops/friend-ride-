@@ -2895,16 +2895,17 @@ function frAddPartnerCatalogueItem(index){
    const {data,error}=await sb.rpc('fr_customer_create_ride_payment',{p_ride_id:ride.id});if(error)throw error;
    const p=Array.isArray(data)?data[0]:data;if(!p)throw Error("Payment-session response is missing.");
    const amount='₹'+Number(p.amount||0).toFixed(2);
-   if(p.status==='success'){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">✓ Payment confirmed by Driver. Amount: <b>'+amount+'</b><br>Transaction ID: '+esc(p.transaction_id||'—')+'fr-ride-pay-amount">'+amount+'</div><div class="notice">Customer submitted the UPI Transaction ID to the Driver. The Driver must verify receipt in their bank/UPI account before confirming payment.<br>Transaction ID: <b>'+esc(p.transaction_id||'—')+'</b>btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh Payment Status</button>';return;}
+   if(p.status==='success'){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">✓ Payment confirmed by Driver. Amount: <b>'+amount+'</b><br>Transaction ID: '+esc(p.transaction_id||'—')+'</div>';return;}
+   if(p.status==='awaiting_driver_confirmation'){el.innerHTML='<h3>💳 Ride Payment</h3><div class="fr-ride-pay-amount">'+amount+'</div><div class="notice">You submitted the UPI Transaction ID to the Driver. The Driver must verify receipt in their bank/UPI account before confirming payment.<br>Transaction ID: <b>'+esc(p.transaction_id||'—')+'</b></div><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh Payment Status</button>';return;}
    if(!p.qr_path)throw Error("Driver UPI QR is not available. Upload your UPI QR in the Driver Profile.");
    const {data:signed,error:signError}=await sb.storage.from('provider-payment-qr').createSignedUrl(p.qr_path,300);
    if(signError||!signed?.signedUrl)throw signError||Error("Unable to open the UPI QR image.");
-   el.innerHTML='<h3>💳 Ride Completed – Pay Driver</h3><div class="fr-ride-pay-amount">'+amount+'</div><img class="fr-ride-pay-qr" src="'+esc(signed.signedUrl)+'" alt="Driver UPI payment QR"><div class="notice">1. Scan the QR using Google Pay / PhonePe / Paytm and pay.<br>2. Enter the UPI Transaction ID.<br>3. Driver verifies the bank/UPI receipt and confirms. A QR screenshot alone is not proof of payment.</div>fr-ride-pay-timer" id="frCustomerRidePayTimer">05:00</div><label class="field"><span>UPI Transaction ID</span><input id="frRidePaymentTxn" maxlength="40" minlength="8" autocomplete="off" placeholder="8–40 letters / numbers"></label><button class="btn green" type="button" onclick="frCustomerSubmitRideTransaction()">Submit Transaction ID</button><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh / New QR</button><div id="frRidePaymentStatus" class="notice" aria-live="polite"></div>';
+   el.innerHTML='<h3>💳 Ride Completed – Pay Driver</h3><div class="fr-ride-pay-amount">'+amount+'</div><img class="fr-ride-pay-qr" src="'+esc(signed.signedUrl)+'" alt="Driver UPI payment QR"><div class="notice">1. Scan the QR using Google Pay / PhonePe / Paytm and pay.<br>2. Enter the UPI Transaction ID.<br>3. The Driver verifies the bank/UPI receipt and confirms. A QR screenshot alone is not proof of payment.</div><div class="fr-ride-pay-timer" id="frCustomerRidePayTimer">05:00</div><label class="field"><span>UPI Transaction ID</span><input id="frRidePaymentTxn" maxlength="40" minlength="8" autocomplete="off" placeholder="8–40 letters / numbers"></label><button class="btn green" type="button" onclick="frCustomerSubmitRideTransaction()">Submit Transaction ID</button><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh / New QR</button><div id="frRidePaymentStatus" class="notice" aria-live="polite"></div>';
    timer(p.expires_at,document.getElementById('frCustomerRidePayTimer'));
    frCurrentRidePaymentId=ride.id;
   }catch(e){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">Payment QR failed to load: '+esc(e.message||e)+'</div><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Try Again</button>';}
  }
- window.frCustomerRidePaymentRefresh=async function(){
+window.frCustomerRidePaymentRefresh=async function(){
   const ride=frTrackingRideData;if(ride)await customerPayment(ride);
  };
  window.frCustomerSubmitRideTransaction=async function(){
@@ -2927,17 +2928,33 @@ function frAddPartnerCatalogueItem(index){
    if(error)throw error;
    const rows=[];
    for(const ride of (rides||[])){const x=await sb.rpc('fr_get_ride_payment_state',{p_ride_id:ride.id});if(x.error)throw x.error;const p=Array.isArray(x.data)?x.data[0]:x.data;if(p&&p.status!=='not_started')rows.push({ride,p});}
-   if(!rows.length){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">No ride-payment requests. They appear after a customer completes a ride.</div>';return;notice"><b>✓ Payment Confirmed</b><br>'+esc(ride.pickup||'Pickup')+' → '+esc(ride.drop||'Drop')+'<br>Amount: '+amount+'<br>Transaction ID: '+esc(p.transaction_id||'—')+'</div>';
-    if(p.status==='awaiting_driver_confirmation')return `<div class="notice"><b>⚠️ Customer submitted payment</b><br>${esc(ride.pickup||'Pickup')} → ${esc(ride.drop||'Drop')}<br>Amount: ${amount}btn green" type="button" onclick="frDriverConfirmRidePayment('${esc(ride.id)}')">Confirm Money Received</button></div>`;
-    return '<div class="notice"><b>Payment QR Session: '+esc(p.status)+'</b><br>Amount: '+amount+'<br>Customer has submitted the UPI Transaction ID.btn light" type="button" onclick="frDriverRidePaymentsRefresh()">↻ Refresh Payment Requests</button>';
-  }catch(e){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">Payment status failed to load: '+esc(e.message||e)+'</div>';notice"><b>Driver UPI Payment QR</b><p>After a ride is completed, show the customer the Driver's UPI QR so they can pay.</p><input id="frDriverRideQrFile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn purple" type="button" onclick="frDriverSaveRidePaymentQr()">Upload / Update My UPI QR</button><small>PNG / JPG / WEBP • maximum 2 MB</small></div>';frDriverRideQrFile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn purple" type="button" onclick="frDriverSaveRidePaymentQr()">Upload / Update My UPI QR</button><small>PNG / JPG / WEBP • maximum 2 MB</small></div>';Driver login required.");
+   if(!rows.length){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">No ride-payment requests. They appear after a customer completes a ride.</div>';return;}
+   el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3>'+rows.map(({ride,p})=>{
+    const amount='₹'+Number(p.amount||0).toFixed(2);
+    if(p.status==='success')return '<div class="notice"><b>✓ Payment Confirmed</b><br>'+esc(ride.pickup||'Pickup')+' → '+esc(ride.drop||'Drop')+'<br>Amount: '+amount+'<br>Transaction ID: '+esc(p.transaction_id||'—')+'</div>';
+    if(p.status==='awaiting_driver_confirmation')return `<div class="notice"><b>⚠️ Customer submitted payment</b><br>${esc(ride.pickup||'Pickup')} → ${esc(ride.drop||'Drop')}<br>Amount: ${amount}<br>Transaction ID: <b>${esc(p.transaction_id||'—')}</b><p>Verify receipt in your bank/UPI account before confirming you received the money.</p><button class="btn green" type="button" onclick="frDriverConfirmRidePayment('${esc(ride.id)}')">Confirm Money Received</button></div>`;
+    return '<div class="notice"><b>Payment QR Session: '+esc(p.status)+'</b><br>Amount: '+amount+'<br>Customer submitted the UPI Transaction ID. Awaiting verification.</div>';
+   }).join('')+'<button class="btn light" type="button" onclick="frDriverRidePaymentsRefresh()">↻ Refresh Payment Requests</button>';
+  }catch(e){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">Payment status failed to load: '+esc(e.message||e)+'</div>';}
+ }
+
+ function frDriverRideQrUploadMarkup(){return '<div class="notice"><b>Driver UPI Payment QR</b><p>After a ride is completed, show the customer the Driver’s UPI QR so they can pay.</p><input id="frDriverRideQrFile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn purple" type="button" onclick="frDriverSaveRidePaymentQr()">Upload / Update My UPI QR</button><small>PNG / JPG / WEBP • maximum 2 MB</small></div>';}
+ window.frDriverSaveRidePaymentQr=async function(){
+  let path=null;
+  try{
+   if(!currentUser||currentProfile?.role!=='driver')throw Error("Driver login required.");
    const file=document.getElementById('frDriverRideQrFile')?.files?.[0];
    if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size<=0||file.size>2*1024*1024)throw Error("UPI QR image must be PNG/JPG/WEBP and no larger than 2 MB.");
    path=await frUploadRegistrationFile('provider-payment-qr',currentUser.id,'upi_qr',file);
    const {error}=await sb.from('profiles').update({provider_qr_path:path}).eq('id',currentUser.id);
    if(error){await sb.storage.from('provider-payment-qr').remove([path]);throw error;}
    if(currentProfile)currentProfile.provider_qr_path=path;
-   alert("Your UPI QR has been saved. It will be shown to the customer for completed-ride payment."UPI QR save failed: ' + (e.message||e)Confirm that this amount was received directly in your bank or UPI account?"))return;
+   alert("Your UPI QR has been saved. It will be shown to the customer for completed-ride payment.");
+   await driverPayments();
+  }catch(e){alert('UPI QR save failed: '+(e.message||e));}
+ };
+ window.frDriverConfirmRidePayment=async function(rideId){
+  if(!confirm("Confirm that this amount was received directly in your bank or UPI account?"))return;
   try{const {data,error}=await sb.rpc('fr_driver_confirm_ride_payment',{p_ride_id:rideId});if(error)throw error;alert('Payment Confirmed: '+(data?.status||'success'));await driverPayments();}
   catch(e){alert('Payment confirmation failed: '+(e.message||e));}
  };
