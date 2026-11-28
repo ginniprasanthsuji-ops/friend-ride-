@@ -19,6 +19,7 @@ declare
  v_count int:=0;
 begin
  if v_customer is null then raise exception 'Authentication required'; end if;
+ if not exists(select 1 from public.profiles p where p.id=v_customer and lower(coalesce(p.role,''))='customer') then raise exception 'Customer role required'; end if;
  if p_delivery_address is null or length(trim(p_delivery_address))<8 then raise exception 'Valid delivery address required'; end if;
  if p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 or jsonb_array_length(p_items)>100 then raise exception 'Invalid order items'; end if;
  if not exists(select 1 from public.profiles p where p.id=p_store_id and lower(coalesce(p.role,''))='partner' and lower(coalesce(p.partner_approval_status,'pending'))='approved') then raise exception 'Approved store required'; end if;
