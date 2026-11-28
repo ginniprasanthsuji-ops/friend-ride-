@@ -1,0 +1,14 @@
+const fs=require('fs');
+const html=fs.readFileSync('index.html','utf8');
+const start=html.indexOf('async function loadDriverApprovals(){');
+const end=html.indexOf('async function reviewDriverApplication(id,decision){',start);
+if(start<0||end<=start)throw new Error('Driver approval admin UI boundaries missing');
+const ui=html.slice(start,end);
+for(const status of ['✓ APPROVED','✕ REJECTED','⏳ PENDING'])if(!ui.includes(status))throw new Error('Driver approval status label missing: '+status);
+for(const button of ['Approve / Re-approve','Reject / Re-reject'])if(!ui.includes(button))throw new Error('Always-available driver review action missing: '+button);
+if(!ui.includes('Admin can change this decision at any time.'))throw new Error('Admin re-review guidance missing');
+if(/const actions=status===['"]approved['"][\s\S]{0,300}Reject/.test(ui))throw new Error('Driver review actions must not be gated by current approval status');
+const review=html.slice(end,html.indexOf('async function loadPartnerApprovals(){',end));
+if(!review.includes("['approved','rejected'].includes(decision)"))throw new Error('Driver review RPC must accept both approve and reject decisions');
+if(!review.includes("sb.rpc('admin_review_driver'"))throw new Error('Driver status update must use admin_review_driver RPC');
+console.log('Project X2 driver approval/rejection status and anytime review UI regression PASS');
