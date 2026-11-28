@@ -5,7 +5,7 @@ assert.ok(core.includes("raise exception 'Customer role required'"),'Food/Shop c
 const catalogue=fs.readFileSync('supabase/migrations/202611270005_project_x2_food_shop_catalogue_foundation.sql','utf8');
 for(const s of ["lower(coalesce(p.role,''))='partner'","lower(coalesce(p.partner_approval_status,'pending'))='approved'","on conflict(partner_id,master_sku)","revoke all on public.fr_partner_catalogue_items from anon, authenticated"])
  assert.ok(catalogue.includes(s),'Catalogue RPC must enforce partner ownership/approval and restricted table access: '+s);
-for(const s of ["lower(coalesce(p.role,''))='partner'","lower(coalesce(p.partner_approval_status,'pending'))='approved'","c.partner_id=p_store_id","c.available=true","v_qty>0 or v_qty>10000","v_cat.price_paise is null","v_cat.prescription_required"])
+for(const s of ["lower(coalesce(p.role,''))='partner'","lower(coalesce(p.partner_approval_status,'pending'))='approved'","c.partner_id=p_store_id","c.available=true","v_qty<=0 or v_qty>10000","v_cat.price_paise is null","v_cat.prescription_required"])
  assert.ok(core.includes(s),'Order creation must enforce store/item eligibility, quantity/price, and prescription flags: '+s);
 const idempotency=fs.readFileSync('supabase/migrations/202611270012_project_x2_food_shop_idempotency_draft.sql','utf8');
 const payment=fs.readFileSync('supabase/migrations/202611270013_project_x2_food_shop_payment_claim_confirmation_draft.sql','utf8');
