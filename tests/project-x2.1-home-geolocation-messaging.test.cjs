@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync('index.html', 'utf8');
+const start = html.indexOf('function useHomeLocation(){');
+const end = html.indexOf('function frHomeSearch', start);
+assert.ok(start >= 0 && end > start, 'Home location function boundaries must exist');
+const fn = html.slice(start, end);
+assert.ok(fn.includes('Detecting your location…'), 'Location loading text must be readable');
+assert.ok(fn.includes('Location permission denied. Please allow location access.'), 'Permission denial must be readable');
+assert.ok(fn.includes('Location unavailable. Please try again.'), 'Unavailable GPS error must be handled');
+assert.ok(fn.includes('Location request timed out. Please try again.'), 'Timeout error must be handled');
+assert.ok(fn.includes('if(!r.ok)throw new Error'), 'Reverse geocoding HTTP failure must be handled');
+assert.ok(!/(?:à°|Ã|Â|â|ï¿|�)/.test(fn), 'Home location function must not contain common mojibake');
+console.log('Project X2.1 home geolocation messaging static guard PASS (source only)');
