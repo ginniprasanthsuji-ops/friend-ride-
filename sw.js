@@ -22,7 +22,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("push", (event) => {
   let data = {
     title: "FRIEND RIDE",
-    body: "మీ రైడ్‌కు సంబంధించిన కొత్త అప్‌డేట్ ఉంది.",
+    body: "There is a new update about your ride.",
     url: "./"
   };
 
