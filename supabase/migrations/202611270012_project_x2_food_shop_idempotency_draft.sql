@@ -18,15 +18,7 @@ begin
  if p_delivery_address is null or length(trim(p_delivery_address))<8 then raise exception 'Valid delivery address required'; end if;
  if p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'Invalid order items'; end if;
  v_fingerprint:=trim(p_delivery_address)||':'||p_store_id::text||':'||p_items::text;
- select o.order_id,o.order_number,o.request_payload_fingerprint into v_existing,v_no,v_existing_fingerprint
- from public.fr_market_orders o
- where o.customer_id=v_customer and o.request_key=p_request_key;
- if found then
-  if v_existing_fingerprint is distinct from v_fingerprint then raise exception 'Request key already used with a different order payload'; end if;
-  return query select v_existing,v_no; return;
- end if;
-
- -- Serialize identical customer request keys before invoking legacy validated creation.
+ -- Acquire the per-customer/request-key lock BEFORE any lookup to prevent a retry race.
  perform pg_advisory_xact_lock(hashtextextended(v_customer::text||':'||p_request_key::text,0));
  select o.order_id,o.order_number,o.request_payload_fingerprint into v_existing,v_no,v_existing_fingerprint
  from public.fr_market_orders o
