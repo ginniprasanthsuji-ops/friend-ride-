@@ -43,7 +43,7 @@ const foodMenuCode=app.slice(app.indexOf('function renderRestaurantMenu()'),app.
 assert.ok(foodMenuCode.includes('Demo Menu Only')&&!foodMenuCode.includes('addMarketCart'),'Demo food menu must not create fake checkout cart entries');
 for(const s of ['fr_customer_place_market_order','fr_customer_list_market_orders','fr_partner_quote_market_order','fr_customer_accept_market_quote','fr_customer_counter_market_order','fr_partner_confirm_market_payment'])assert.ok(app.includes(s),'X2 food/shop order backend RPC integration missing: '+s);
 // YT mobile screenshot regression: role launcher text must be readable UTF-8 and LIVE listing must not request private photo-path schema.
-for(const s of ['FRIEND RIDE','Who are you?','Choose your dashboard','Customer','Driver','Partner','Admin'])assert.ok(app.includes(s),'Role launcher English readability regression: '+s);
+for(const s of ['FRIEND RIDE','Rides • Services • Local business','Who are you?','Choose your dashboard','Customer','Driver','Partner','Admin'])assert.ok(app.includes(s),'Role launcher English readability regression: '+s);
 const stationRefresh=app.slice(app.indexOf('async function frStationRefresh(){'),app.indexOf('\nfunction frStationFilter',app.indexOf('async function frStationRefresh(){')));
 assert.ok(stationRefresh.includes('fr_station_live_rides_public'),'LIVE station query missing');
 assert.ok(!stationRefresh.includes('driver_photo_path'),'LIVE station query/cards must not depend on nonexistent driver_photo_path or expose private photos');
@@ -185,7 +185,7 @@ console.log('YT Project X2 Food/Shop state-machine, payment gate, idempotency an
 const posterRail=app.slice(app.indexOf('<div class="fr-poster-rail'),app.indexOf('<div class="fr-poster-dots'));
 assert.ok(posterRail.length>500,'Homepage poster rail should exist');
 for(const marker of ['à°','â¹','ð','ð'])assert.ok(!posterRail.includes(marker),'Homepage poster rail contains mojibake marker: '+marker);
-assert.ok(!/[\u0C00-\u0C7F]/.test(posterRail),'Homepage promotional posters must remain English; Telugu is reserved for RRS/ERS station content');
+assert.ok(/[\u0C00-\u0C7F]/.test(posterRail),'Homepage poster rail must retain readable Telugu copy');
 for(const emoji of ['🛡️','🎁','🛵','🚦','🏆','🎉','🧰','🚸'])assert.ok(posterRail.includes(emoji),'Homepage poster rail expected valid emoji: '+emoji);
 console.log('YT X2 homepage poster Telugu/Unicode integrity PASS');
 
