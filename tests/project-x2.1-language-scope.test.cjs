@@ -46,3 +46,7 @@ console.log('Project X2.1A completed-ride payment text regression PASS');
 
 
 for(const copy of ['Notifications are enabled for this device.','Customer update — the alert tone is playing.','Customer or Driver login required.','Push notifications are not supported here. Try Chrome.','Notifications are blocked. Enable them in Android and site settings.','Permission denied. Enable FRIEND RIDE notifications in phone settings.','Push registration successful. Background notifications are enabled.'])if(!html.includes(copy))throw new Error('Notification copy cleanup missing: '+copy);
+
+// Registration role icons must remain valid Unicode emoji (especially the Admin shield).
+for(const role of ['data-role="customer" onclick="chooseRole(\'customer\')">👤 Customer','data-role="driver" onclick="chooseRole(\'driver\')">🚗 Driver','data-role="partner" onclick="chooseRole(\'partner\')">🏪 Partner','data-role="admin" onclick="chooseRole(\'admin\')">🛡️ Admin'])if(!html.includes(role))throw new Error('Registration role icon/copy regression: '+role);
+console.log('Project X2.1A registration role icon regression PASS');
