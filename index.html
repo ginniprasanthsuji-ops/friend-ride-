@@ -2661,9 +2661,28 @@ function frSubmitBankEnquiry(){
 <script id="fr-phase2-lifecycle">
 async function frLoadDriverActiveRide(){
   try{
-    if(!currentUser||currentProfile?.role!=='driver')throw Error("Driver login required.">Counter price submitted</button>`;
-   return `<div class="Please accept the ride.");
-    if(ride.status==='ongoing'||ride.status==='started')throw Error("This ride will start only after the ride-start confirmation.">Shop Orders failed to load: '+safe(e.message||e)+'</div>';No active ride.");
+    if(!currentUser||currentProfile?.role!=='driver')throw Error("Driver login required.");
+    const {data,error}=await sb.from('rides').select('*').eq('driver_id',currentUser.id).in('status',['accepted','ongoing']).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if(error)throw error;
+    if(!data){frActiveRideId=null;frTrackingRideData=null;frShow('driverRideStatus','No active ride found.');return null;}
+    frActiveRideId=data.id;frTrackingRideData=data;
+    frShow('driverRideStatus','Active Ride • '+data.status+' • '+data.pickup+' → '+data.drop+' • Ride ID: '+data.id);
+    return data;
+  }catch(e){frShow('driverRideStatus','Active Ride Error: '+e.message);return null;}
+}
+async function frStartMyRide(){
+  try{
+    const ride=await frLoadDriverActiveRide();if(!ride)throw Error("Please accept the ride.");
+    if(ride.status==='ongoing'||ride.status==='started')throw Error("This ride will start only after the ride-start confirmation.");
+    const {error}=await sb.rpc('fr_driver_start_ride',{p_ride_id:ride.id});if(error)throw error;
+    frTrackingRideData={...ride,status:'ongoing'};
+    await startDriverLiveTracking(ride.id);
+    frShow('driverRideStatus','Ride à°ªà±͠°°à°¾à°°à° °­à°®à±Ƞ° °¦à°¿ ✓ • Customerà°ՠ± Notification à°ªà° °ªà°¬à°¡à°¿à° °¦à°¿.');
+  }catch(e){frShow('driverRideStatus','Start Ride Error: '+e.message);}
+}
+async function frCompleteMyRide(){
+  try{
+    const ride=await frLoadDriverActiveRide();if(!ride)throw Error("No active ride.");
     if(!['ongoing'].includes(String(ride.status).toLowerCase()))throw Error("After the ride starts, mark it complete only when the trip is finished.");
     const {error}=await sb.rpc('fr_driver_complete_ride',{p_ride_id:ride.id});if(error)throw error;
     if(frDriverTrackTimer){clearInterval(frDriverTrackTimer);frDriverTrackTimer=null;}
