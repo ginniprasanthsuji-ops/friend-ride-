@@ -22,6 +22,7 @@ assert.ok(!payment.includes("payment_status='verified'"),'Partner confirmation d
 for(const s of ['fr_market_checkout_requests','primary key(customer_id,request_key)','payload_fingerprint text not null','pg_advisory_xact_lock','jsonb_array_length(p_items)>100','Each item requires store_id and catalogue_item_id','fr_customer_place_market_order(v_store,trim(p_delivery_address),v_store_items)','insert into public.fr_market_checkout_requests','revoke all on function public.fr_customer_place_market_orders_multi_v1','grant execute on function public.fr_customer_place_market_orders_multi_v1'])
  assert.ok(multi.includes(s),'Food/Shop multi-store draft contract missing: '+s);
 assert.ok(multi.includes('for v_group in')&&multi.includes('group by (x.value->>\'store_id\')::uuid'),'Multi-store checkout must group items per store');
+assert.ok(multi.includes("v_fingerprint:=jsonb_build_object('delivery_address',trim(p_delivery_address),'items',p_items)::text;"),'Multi-store checkout fingerprint must use a canonical JSONB payload');
 
 const stateMachine=fs.readFileSync('supabase/migrations/202611270011_project_x2_food_shop_state_machine_correction_draft.sql','utf8');
 const paymentCompat=fs.readFileSync('supabase/migrations/202611270014_project_x2_food_shop_payment_confirmation_ui_compat_draft.sql','utf8');
