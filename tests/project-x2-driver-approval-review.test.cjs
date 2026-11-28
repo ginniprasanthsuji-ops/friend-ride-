@@ -6,6 +6,9 @@ if(start<0||end<=start)throw new Error('Driver approval admin UI boundaries miss
 const ui=html.slice(start,end);
 for(const status of ['✓ APPROVED','✕ REJECTED','⏳ PENDING'])if(!ui.includes(status))throw new Error('Driver approval status label missing: '+status);
 for(const button of ['Approve / Re-approve','Reject / Re-reject'])if(!ui.includes(button))throw new Error('Always-available driver review action missing: '+button);
+if(!ui.includes("reviewDriverApplication(\\'"))throw new Error('Review action onclick handlers must be wired');
+if(/<button[^>]*disabled[^>]*>[^<]*(?:Approve|Reject)/i.test(ui))throw new Error('Approve/reject buttons must remain enabled for status reversals');
+if(!ui.includes("\\'approved\\'")||!ui.includes("\\'rejected\\'"))throw new Error('Both decision callbacks must be present in the UI');
 if(!ui.includes('Admin can change this decision at any time.'))throw new Error('Admin re-review guidance missing');
 if(/const actions=status===['"]approved['"][\s\S]{0,300}Reject/.test(ui))throw new Error('Driver review actions must not be gated by current approval status');
 const review=html.slice(end,html.indexOf('async function loadPartnerApprovals(){',end));
