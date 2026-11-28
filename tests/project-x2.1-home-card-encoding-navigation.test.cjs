@@ -42,3 +42,14 @@ const homeTargets=homeHandlers.flatMap(handler=>[...handler.matchAll(/showPage\(
 assert.ok(homeTargets.length>0,'Home section should contain navigation targets');
 for(const target of homeTargets)assert.ok(pageIds.has(target),'Home navigation points to missing page: '+target);
 console.log('Project X2.1 home navigation target existence static regression PASS (source only)');
+
+const locationStart=html.indexOf('function useHomeLocation(){');
+const locationEnd=html.indexOf('\n\nfunction frHomeSearch',locationStart);
+assert.ok(locationStart>=0&&locationEnd>locationStart,'Home location function boundaries must exist');
+const locationFn=html.slice(locationStart,locationEnd);
+assert.ok(locationFn.includes('Detecting your location…'),'Location loading text should be readable');
+assert.ok(locationFn.includes('Location permission denied. Please allow location access.'),'Permission-denied feedback should be readable');
+assert.ok(locationFn.includes('Location unavailable. Please try again.'),'Unavailable-location feedback should be readable');
+assert.ok(locationFn.includes('Location request timed out. Please try again.'),'Timeout feedback should be readable');
+assert.ok(!/(?:à°|Ã|Â|â[\\x80-\\xBF]|ï¿|\\uFFFD)/.test(locationFn),'Location function contains likely mojibake');
+console.log('Project X2.1 home location encoding/error-feedback static regression PASS (source only)');
