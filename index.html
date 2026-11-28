@@ -2132,7 +2132,7 @@ async function frEnableDeviceAlerts(){
   const permission=await Notification.requestPermission();
   if(permission!=='granted'){if(out)out.textContent='Notification permission was not granted. You can enable it in phone settings.';return;}
   const registration=await navigator.serviceWorker.register('./service-worker.js');
-  if(out)out.textContent='à° à°ªà°°à°¿à°ՠ°°à° °²à± Notifications à°Š°¨à±`°®à°¤à°¿ à°ªà±͠°°à°¾à°°à° °­à°®à±Ƞ° °¦à°¿.';
+  if(out)out.textContent='Notifications are enabled for this device.';
   try{await registration.update();}catch(_e){}
  }catch(e){if(out)out.textContent='Could not enable notifications. Please try again.';}
 }
@@ -2313,7 +2313,7 @@ function frPreviewAlertTone(kind){
  const play=()=>{frPlayAlertTone(kind);frSpeakAlert(kind);};
  if(frAlertAudioCtx?.state==='suspended')frAlertAudioCtx.resume().then(play);else play();
  const out=document.getElementById('frNotifyPermissionStatus');
- if(out)out.textContent=kind==='order'?'Order arrived — the alert tone is playing.':kind==='ride'?'New ride — the alert tone is playing.':'Customer update — à°ªà± °°à±͠°¤à°¿ à°µà°¾à°¯à°¿à°¸à± à°Š°²à°°à±͠°ߠ±.';
+ if(out)out.textContent=kind==='order'?'Order arrived — the alert tone is playing.':kind==='ride'?'New ride — the alert tone is playing.':'Customer update — the alert tone is playing.';
 }
 function frSpeakAlert(kind){
  if(!('speechSynthesis' in window))return;
@@ -2394,12 +2394,12 @@ function frV8UrlBase64ToUint8Array(base64String){
 async function frEnableDeviceAlerts(){
  const out=document.getElementById('frNotifyPermissionStatus');
  frUnlockAlertAudio();
- if(!currentUser?.id){if(out)out.textContent='à°®à±`° °¦à±`°נ°¾ Customer / Driver Please log in.';return;}
- if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){if(out)out.textContent='Chrome browserà°²à± FRIEND RIDE à°¤à±Ơ°°à°¿à°ڠ°¿ à°ªà±͠°°à°¯à°¤à±͠°¨à°¿à° °ڠ° °¡à°¿.';return;}
+ if(!currentUser?.id){if(out)out.textContent='Customer or Driver login required.';return;}
+ if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){if(out)out.textContent='Push notifications are not supported here. Try Chrome.';return;}
  try{
-  if(Notification.permission==='denied'){if(out)out.textContent='Notification blocked. Android Settings → Apps → Chrome → Notifications ON à°ڠ±Ǡ°¸à°¿, site settingsà°²à± friendride.in Notifications allow à°ڠ±Ǡ°¯à° °¡à°¿.';return;}
+  if(Notification.permission==='denied'){if(out)out.textContent='Notifications are blocked. Enable them in Android and site settings.';return;}
   const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
-  if(permission!=='granted'){if(out)out.textContent='Permission denied. Phone Settingsà°²à± FRIEND RIDE/Chrome Notifications ON à°ڠ±Ǡ°¯à° °¡à°¿.';return;}
+  if(permission!=='granted'){if(out)out.textContent='Permission denied. Enable FRIEND RIDE notifications in phone settings.';return;}
   const registration=await navigator.serviceWorker.register('./service-worker.js');
   await navigator.serviceWorker.ready;
   if(!FR_VAPID_PUBLIC_KEY)throw Error('VAPID public key missing');
@@ -2410,7 +2410,7 @@ async function frEnableDeviceAlerts(){
   const row={user_id:currentUser.id,endpoint:json.endpoint,p256dh:json.keys?.p256dh,auth_key:json.keys?.auth,user_agent:navigator.userAgent,is_active:true,updated_at:new Date().toISOString()};
   const {error}=await sb.from('fr_push_subscriptions').upsert(row,{onConflict:'endpoint'});
   if(error)throw error;
-  if(out)out.textContent='VAPID Push registration successful. à° device background notifications à°ՠ±ˠ°¸à° register à°Š°¯à°¿à° °¦à°¿.';
+  if(out)out.textContent='Push registration successful. Background notifications are enabled.';
  }catch(e){if(out)out.textContent='Push setup failed: '+(e.message||e);}
 }
 
@@ -2512,38 +2512,18 @@ async function renderCustomerCatalogue(){
   const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:frActiveStore.id});if(error)throw error;
   const q=($('customerCatalogueSearch')?.value||'').toLowerCase();
   const all=data||[];const cats=['All',...new Set(all.map(x=>x.category).filter(Boolean))];
-  const sel=$('customerCatalogueCategorySelect');if(sel){sel.innerHTML=cats.map(c=>`<option value="${safe(c)}">${c==='All'?'All Items / All products':safe(c)}</option>`).join('');if(!cats.includes(frMarketCategory))frMarketCategory='All';sel.value=frMarketCategory;}
-  const items=all.filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.item_name+' '+x.category+' '+x.master_sku).toLowerCase().includes(q)));
-  grid.innerHTML=items.map(x=>{
-   const price=x.offer_price_paise??x.price_paise;const priceText=price==null?'à°§à°° à°Š°¡à°נ° °¡à°¿':('₹'+frPaiseToRupees(price));
-   const img=x.image_url?`<img src="${safe(x.image_url)}" alt="${safe(x.item_name)}" style="width:100%;height:145px;object-fit:cover;border-radius:14px">`:`<div class="market-product-art market-product-art-3d"><span class="product-art-object">${frProductArt({name:x.item_name,category:x.category})}</span><small>PRODUCT PHOTO NOT UPLOADED</small></div>`;
+  const sel=$('customerCatalogueCategorySelect');if(sel){sel.innerHTML=cats.map(c=>`<option value="${safe(c)}'Catalogue save failed: '${safe(x.image_url)}" alt="${safe(x.item_name)}" style="width:100%;height:145px;object-fit:cover;border-radius:14px">`:`<div class="market-product-art market-product-art-3d"><span class="product-art-object">${frProductArt({name:x.item_name,category:x.category})}</span><small>PRODUCT PHOTO NOT UPLOADED</small></div>`;
    return `<article class="market-product market-product-3d"><div class="market-product-art">${img}</div><div class="market-product-info"><b>${safe(x.item_name)}</b><small class="muted">${safe(x.category)}${x.unit?' • '+safe(x.unit):''}</small><div class="market-price">${priceText}${x.offer_price_paise!=null&&x.price_paise!=null?` <s>₹${frPaiseToRupees(x.price_paise)}</s>`:''}</div><span class="stock-mark yes">Available</span></div><button class="btn purple" onclick="frAddPartnerCatalogueItem('${x.id}')">＋ Add to Cart</button></article>`;
-  }).join('')||'<div class="market-empty">à° Shop à°Ǡ° °ՠ°¾ à°¤à°¨ Catalogueà°²à± Items, à°§à°°à°²à± à°ܠ±ˠ°¡à°¿à° °ڠ°²à±Ǡ°¦à±. Partnerà°¨à± à°§à°° à°Š°¡à°נ° °¡à°¿.</div>';
- }catch(e){grid.innerHTML='<div class="notice">Catalogue Load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
-}
-async function frAddPartnerCatalogueItem(id){
- const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:frActiveStore.id});if(error){alert(error.message);return;}
- const x=(data||[]).find(z=>z.id===id);if(!x)return;
- const price=x.offer_price_paise??x.price_paise;
- const found=frMarketCart.find(z=>z.catalogueItemId===id&&String(z.storeId)===String(frActiveStore.id));
- if(found)found.qty++;else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty:1,price:price==null?null:Number(price)/100,pricing:price==null?'request':'fixed',prescriptionRequired:!!x.prescription_required,catalogueItemId:x.id,imageUrl:x.image_url||''});
- renderMarketCart();frCartUpdateBadges();showMessage('Catalogue Item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿.','good');
-}
-
-// Partner live orders: show the customer phone, line-item prices, and quote/counter-quote controls.
-async function loadPartnerOrders(status='all'){
- const el=$('partnerOrderList');if(!el)return;
- if(!currentUser||currentProfile?.role!=='partner'){el.textContent='Partner login required.';return;}
- el.innerHTML='<div class="notice">Orders loading…</div>';
+  }).join('')||'<div class="market-empty'Price saved.'notice">${c==='All'?'All Items / All products':safe(c)}</option>`).join('';notice">Orders loading…</div>';
  try{
   const dbStatus=status==='new'?'quote_requested':(status==='all'?null:status);
   const {data,error}=await sb.rpc('fr_partner_list_market_orders',{p_status:dbStatus});if(error)throw error;
   if(!data?.length){el.innerHTML='<div class="empty-state">No orders yet.</div>';return;}
   el.innerHTML=data.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
-   const lines=items.map((i,n)=>`<div class="listrow" style="align-items:center;gap:8px"><div class="grow">${i.image_url?`<img src="${safe(i.image_url)}" style="width:48px;height:48px;object-fit:cover;border-radius:8px">`:''}<b>${safe(i.item_name)}</b><small>Qty ${safe(i.quantity)}</small>${i.customer_offer_paise!=null?`<small>Customer Counter: ₹${frPaiseToRupees(i.customer_offer_paise)}</small>`:''}</div><div><label>à°®à± à°§à°° ₹</label><input id="frQuote_${i.id}" type="number" min="0.01" step="0.01" value="${i.partner_quote_paise==null?'':frPaiseToRupees(i.partner_quote_paise)}" placeholder="Enter price" style="width:105px"></div></div>`).join('');
+   const lines=items.map((i,n)=>`<div class="listrow" style="align-items:center;gap:8px"><div class="grow">${i.image_url?`<img src="${safe(i.image_url)}" style="width:48px;height:48px;object-fit:cover;border-radius:8px">Shop catalogue is not loaded. Browse the Partner catalogue for items and prices.</div>'frQuote_${i.id}" type="number" min="0.01" step="0.01" value="${i.partner_quote_paise==null?'':frPaiseToRupees(i.partner_quote_paise)}" placeholder="Enter price" style="width:105px"></div></div>`).join('');
    let action='';
-   if(['quote_requested','counter_offered'].includes(o.status))action=`<button class="btn purple" onclick="frPartnerSendQuote('${o.order_id}')">à°§à°° à°ªà° °ªà° °¡à°¿ / Counter Price</button><button class="btn light" onclick="frPartnerUpdateMarketOrder('${o.order_id}','rejected')">Reject Order</button>`;
+   if(['quote_requested','counter_offered'].includes(o.status))action=`<button class="btn purple" onclick="frPartnerSendQuote('${o.order_id}')">Catalogue load failed: '+safe(e.message||e)+'</div>';btn light" onclick="frPartnerUpdateMarketOrder('${o.order_id}','rejected')">Reject Order</button>`;
    else if(o.status==='accepted')action=`<button class="btn purple" onclick="frPartnerUpdateMarketOrder('${o.order_id}','preparing')">Start Preparing</button>`;
    else if(o.status==='preparing')action=`<button class="btn purple" onclick="frPartnerUpdateMarketOrder('${o.order_id}','ready')">Mark Ready</button>`;
    else if(o.status==='ready')action=`<div class="notice">Ready for Driver Pickup. Completion is locked until verified payment + driver delivery OTP backend is connected.</div>`;
@@ -2566,14 +2546,10 @@ async function frLoadCustomerMarketOrders(){
  const el=$('frCustomerMarketOrders');if(!el||!currentUser)return;
  el.innerHTML='<div class="notice">Shop Orders loading…</div>';
  try{const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
-  if(!data?.length){el.innerHTML='<div class="empty-state">Shop Orders à°Ǡ° °ՠ°¾ à°²à±Ǡ°µà±.</div>';return;}
-  el.innerHTML='<div class="row"><b>Orders</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+data.map(o=>{const items=Array.isArray(o.items)?o.items:[];const lines=items.map(i=>`<div class="listrow"><span>${safe(i.item_name)} × ${safe(i.quantity)}</span><b>${i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise)}</b>${o.status==='quoted'?`<input id="frCounter_${i.id}" type="number" min="0.01" step="0.01" placeholder="à°®à± counter price ₹" style="max-width:140px">`:''}</div>`).join('');
-   const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');let actions='';if(o.status==='quoted')actions=`<button class="btn purple" onclick="frCustomerAcceptQuote('${o.order_id}')">à°§à°° à°Š° °נ± °ՠ°°à°¿à° °ڠ° °¡à°¿</button><button class="btn light" onclick="frCustomerSendCounter('${o.order_id}')">Counter Price à°ªà° °ªà° °¡à°¿</button>`;
-   return `<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>${safe(o.order_number)}</b><span class="pill">${safe(({requested:"Order submitted",quote_requested:"Price requested from partner",quoted:"Partner quoted",customer_quote_accepted:"Customer accepted quote — payment pending",accepted:"Quote accepted",countered:"Counter offer sent",payment_pending:"Payment pending",partner_confirmed:"Partner confirmed payment claim (not verified)",confirmed:"Order confirmed",preparing:"Preparing order",ready:"Ready for delivery",completed:"Completed",cancelled:"Cancelled",rejected:"Rejected"})[String(o.status||"").toLowerCase()]||o.status||"Status unknown")}</span></div><p>Partner: ${safe(o.partner_name)}</p><p>Partner Phone: ${phone?`<a href="tel:${safe(phone)}">${safe(phone)} • Call</a>`:'Unavailable'}</p><p>Delivery: ${safe(o.delivery_address)}</p>${lines}<div class="row">${actions}</div></div>`;
+  if(!data?.length){el.innerHTML='<div class="empty-state">Price / Counter Price</button><button class="row"><b>Orders</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+data.map(o=>{const items=Array.isArray(o.items)?o.items:[];const lines=items.map(i=>`<div class="listrow"><span>${safe(i.item_name)} × ${safe(i.quantity)}</span><b>${i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise)}</b>${o.status==='quoted'?`<input id="frCounter_${i.id}" type="number" min="0.01" step="0.01" placeholder="à°®à± counter price ₹" style="max-width:140px">`:''}</div>`).join('');
+   const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');let actions='';if(o.status==='quoted')actions=`<button class="btn purple" onclick="frCustomerAcceptQuote('${o.order_id}')'Price update failed: 'btn light" onclick="frCustomerSendCounter('${o.order_id}')">No Shop Orders yet.</div>';return;card" style="margin:10px 0;padding:14px"><div class="row"><b>${safe(o.order_number)}</b><span class="pill">${safe(({requested:"Order submitted",quote_requested:"Price requested from partner",quoted:"Partner quoted",customer_quote_accepted:"Customer accepted quote — payment pending",accepted:"Quote accepted",countered:"Counter offer sent",payment_pending:"Payment pending",partner_confirmed:"Partner confirmed payment claim (not verified)",confirmed:"Order confirmed",preparing:"Preparing order",ready:"Ready for delivery",completed:"Completed",cancelled:"Cancelled",rejected:"Rejected"})[String(o.status||"").toLowerCase()]||o.status||"Status unknown")}</span></div><p>Partner: ${safe(o.partner_name)}</p><p>Partner Phone: ${phone?`<a href="tel:${safe(phone)}">${safe(phone)} • Call</a>`:'Unavailable'}</p><p>Delivery: ${safe(o.delivery_address)}</p>${lines}<div class="row">${actions}</div></div>`;
   }).join('');
- }catch(e){el.innerHTML='<div class="notice">Shop Orders load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
-}
-async function frCustomerAcceptQuote(id){try{const {error}=await sb.rpc('fr_customer_accept_market_quote',{p_order_id:id});if(error)throw error;alert("Partner price quote submitted.");await frLoadCustomerMarketOrders();}catch(e){alert(e.message||e);}}
+ }catch(e){el.innerHTML='<div class="notice">Enter price / counter offer</button><button class="Partner price quote submitted.");await frLoadCustomerMarketOrders();}catch(e){alert(e.message||e);}}
 async function frCustomerSendCounter(id){const card=[...document.querySelectorAll('#frCustomerMarketOrders .card')].find(c=>c.innerHTML.includes(id));if(!card)return;const offers=[];for(const input of card.querySelectorAll('input[id^="frCounter_"]')){const v=Number(input.value);if(!Number.isFinite(v)||v<=0){alert("Enter your counter-offer price.");return;}offers.push({item_id:input.id.replace('frCounter_',''),price_paise:frRupeesToPaise(v)});}if(!offers.length){alert('Enter at least one counter price before submitting.');return;}try{const {error}=await sb.rpc('fr_customer_counter_market_order',{p_order_id:id,p_offers:offers});if(error)throw error;alert("Your counter-offer has been sent to the Partner.");await frLoadCustomerMarketOrders();}catch(e){alert(e.message||e);}}
 const frOriginalShowPage=showPage;
 showPage=function(id){frOriginalShowPage(id);if(id==='orders'&&currentUser?.id)setTimeout(frLoadCustomerMarketOrders,150);if(id==='catalogue'&&currentProfile?.role==='partner')setTimeout(()=>frLoadPartnerCatalogue().catch(e=>console.warn(e)),150);if(id==='partnerOrders')setTimeout(()=>loadPartnerOrders(),150);};
@@ -2661,28 +2637,9 @@ function frSubmitBankEnquiry(){
 <script id="fr-phase2-lifecycle">
 async function frLoadDriverActiveRide(){
   try{
-    if(!currentUser||currentProfile?.role!=='driver')throw Error("Driver login required.");
-    const {data,error}=await sb.from('rides').select('*').eq('driver_id',currentUser.id).in('status',['accepted','ongoing']).order('created_at',{ascending:false}).limit(1).maybeSingle();
-    if(error)throw error;
-    if(!data){frActiveRideId=null;frTrackingRideData=null;frShow('driverRideStatus','Active Ride à°²à±Ǡ°¦à±.');return null;}
-    frActiveRideId=data.id;frTrackingRideData=data;
-    frShow('driverRideStatus','Active Ride • '+data.status+' • '+data.pickup+' → '+data.drop+' • Ride ID: '+data.id);
-    return data;
-  }catch(e){frShow('driverRideStatus','Active Ride Error: '+e.message);return null;}
-}
-async function frStartMyRide(){
-  try{
-    const ride=await frLoadDriverActiveRide();if(!ride)throw Error("Please accept the ride.");
-    if(ride.status==='ongoing'||ride.status==='started')throw Error("This ride will start only after the ride-start confirmation.");
-    const {error}=await sb.rpc('fr_driver_start_ride',{p_ride_id:ride.id});if(error)throw error;
-    frTrackingRideData={...ride,status:'ongoing'};
-    await startDriverLiveTracking(ride.id);
-    frShow('driverRideStatus','Ride à°ªà±͠°°à°¾à°°à° °­à°®à±Ƞ° °¦à°¿ ✓ • Customerà°ՠ± Notification à°ªà° °ªà°¬à°¡à°¿à° °¦à°¿.');
-  }catch(e){frShow('driverRideStatus','Start Ride Error: '+e.message);}
-}
-async function frCompleteMyRide(){
-  try{
-    const ride=await frLoadDriverActiveRide();if(!ride)throw Error("No active ride.");
+    if(!currentUser||currentProfile?.role!=='driver')throw Error("Driver login required.">Counter price submitted</button>`;
+   return `<div class="Please accept the ride.");
+    if(ride.status==='ongoing'||ride.status==='started')throw Error("This ride will start only after the ride-start confirmation.">Shop Orders failed to load: '+safe(e.message||e)+'</div>';No active ride.");
     if(!['ongoing'].includes(String(ride.status).toLowerCase()))throw Error("After the ride starts, mark it complete only when the trip is finished.");
     const {error}=await sb.rpc('fr_driver_complete_ride',{p_ride_id:ride.id});if(error)throw error;
     if(frDriverTrackTimer){clearInterval(frDriverTrackTimer);frDriverTrackTimer=null;}
@@ -2848,10 +2805,10 @@ async function openFriendStore(id){
  frActiveStore=store;frMarketCategory='All';
  $('customerCatalogueTitle').textContent=store.name;
  $('customerCatalogueType').textContent=store.category;
- $('customerCatalogueSub').textContent='à° à°·à°¾à°ªà± à°ªà±͠°°à°ڠ±`°°à°¿à° °ڠ°¿à°¨ à°µà°¸à±͠°¤à±`°µà±`°²à±, à°§à°°à°²à± à°®à°°à°¿à°¯à± à°Š° °¦à±`°¬à°¾à°ߠ±';
+ $('customerCatalogueSub').textContent='Shop catalogue is not loaded. Add items and prices from the Partner Dashboard.';
  $('customerCatalogueSearch').value='';
  const grid=$('customerCatalogueGrid');
- if(grid)grid.innerHTML='<div class="market-empty">à° à°·à°¾à°ªà± Digital Catalogue à°²à±ˠ°¡à± à°Š°µà±`°¤à±ˠ° °¦à°¿…</div>';
+ if(grid)grid.innerHTML='<div class="market-empty">Digital catalogue loading…</div>';
  const panel=$('medicalPrescriptionPanel');if(panel)panel.style.display=store.type==='medical'?'block':'none';
  showPage('customerCatalogue');
  try{
@@ -2860,11 +2817,11 @@ async function openFriendStore(id){
   frCustomerCatalogueRows=(data||[]).map(x=>({...x,pricePaise:x.price_paise==null?null:Number(x.price_paise),offerPaise:x.offer_price_paise==null?null:Number(x.offer_price_paise)}));
   frMarketCategory='All';renderStoreCategories();renderCustomerCatalogue();
   $('customerCatalogueSub').textContent=frCustomerCatalogueRows.length
-   ? frCustomerCatalogueRows.length+' à°µà°¸à±͠°¤à±`°µà±`°²à± • Shop Owner à°§à°°à°²à± & availability'
-   : 'à° à°·à°¾à°ªà± à°Ǡ° °ՠ°¾ Catalogue items publish à°ڠ±Ǡ°¯à°²à±Ǡ°¦à±. Shop Owner à°¤à°¨ Catalogueà°²à± items à°ܠ±ˠ°¡à°¿à° °ڠ°¾à°²à°¿.';
+   ? frCustomerCatalogueRows.length+'Items • Shop owner prices and availability'
+   : 'Catalogue items are not published. The Shop Owner must add items first.';
  }catch(e){
   frCustomerCatalogueRows=[];
-  if(grid)grid.innerHTML='<div class="market-empty">Digital Catalogue à°²à±ˠ°¡à± à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';
+  if(grid)grid.innerHTML='<div class="market-empty">Digital catalogue failed to load: '+safe(e.message||e)+'</div>';
  }
 }
 function renderStoreCategories(){
@@ -2891,7 +2848,7 @@ function renderCustomerCatalogue(){
   const price=shown===null?'<div class="market-price">Ask Price • Shop Quotation</div>':'<div class="market-price">₹'+(shown/100).toFixed(2)+(x.offerPaise!==null&&x.offerPaise>0?' <small>Offer</small>':'')+'</div>';
   const stock=x.available?'<span class="stock-mark yes">✓ Available</span>':'<span class="stock-mark no">Out of Stock</span>';
   return '<article class="market-product market-product-3d"><div class="market-product-art-3d">'+photo+'</div><div class="market-product-info"><b>'+name+'</b><small class="muted">'+cat+(unit?' • '+unit:'')+'</small>'+price+stock+'</div><button class="btn purple" '+(!x.available?'disabled':'')+' onclick="frAddPartnerCatalogueItem('+frCustomerCatalogueRows.indexOf(x)+')">'+(hasPrice?'＋ Add to Cart':'＋ Ask Price')+'</button></article>';
- }).join('')||'<div class="market-empty">à° à°ՠ±Ǡ°ߠ°נ°¿à°°à± °²à± Shop Owner publish à°ڠ±Ǡ°¸à°¿à°¨ items à°²à±Ǡ°µà±.</div>';
+ }).join('')||'<div class="market-empty">No items have been published by the Shop Owner.</div>';
 }
 function frAddPartnerCatalogueItem(index){
  const x=frCustomerCatalogueRows[index];if(!x||!frActiveStore)return;
@@ -2903,7 +2860,7 @@ function frAddPartnerCatalogueItem(index){
  if(existing)existing.qty++;
  else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty:1,price:unitPaise===null?null:unitPaise/100,pricing:unitPaise===null?'request':'fixed',catalogueItemId:x.id,imageUrl:x.image_url||null,prescriptionRequired:rx});
  renderMarketCart();
- showMessage(unitPaise===null?'Ask Price request Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿. Shop Owner Quotation à°ªà° °ªà±`°¤à°¾à°°à±.':'Shop à°§à°°à°¤à± Item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿. Final quotation Shop à°¨à°¿à°°à±͠°§à°¾à°°à°¿à°¸à±͠°¤à±`° °¦à°¿.','good');
+ showMessage(unitPaise===null?'Ask-price request added to cart. Shop Owner will provide a quotation.':'Item added to cart at the shop price. The shop confirms the final quotation.','good');
 }
 </script>
 
@@ -2938,17 +2895,17 @@ function frAddPartnerCatalogueItem(index){
    const {data,error}=await sb.rpc('fr_customer_create_ride_payment',{p_ride_id:ride.id});if(error)throw error;
    const p=Array.isArray(data)?data[0]:data;if(!p)throw Error("Payment-session response is missing.");
    const amount='₹'+Number(p.amount||0).toFixed(2);
-   if(p.status==='success'){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">✓ Payment Driver à°¦à±͠°µà°¾à°°à°¾ Confirm à°Š°¯à°¿à° °¦à°¿. Amount: <b>'+amount+'</b><br>Transaction ID: '+esc(p.transaction_id||'—')+'</div>';return;}
-   if(p.status==='awaiting_driver_confirmation'){el.innerHTML='<h3>💳 Ride Payment</h3><div class="fr-ride-pay-amount">'+amount+'</div><div class="notice">à°®à± UPI Transaction ID Driverà°ՠ± à°ªà° °ªà°¬à°¡à°¿à° °¦à°¿. Driver à°¤à°¨ Bank/UPIà°²à± à°¡à°¬à±͠°¬à± à°µà°ڠ±͠°ڠ°¿à° °¦à°¨à°¿ à°¨à°¿à°°à±͠°§à°¾à°°à°¿à° °ڠ°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ Payment Confirm à°Š°µà±`°¤à±`° °¦à°¿.<br>Transaction ID: <b>'+esc(p.transaction_id||'—')+'</b></div><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh Payment Status</button>';return;}
+   if(p.status==='success'){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">✓ Payment confirmed by Driver. Amount: <b>'+amount+'</b><br>Transaction ID: '+esc(p.transaction_id||'—')+'</div>';return;}
+   if(p.status==='awaiting_driver_confirmation'){el.innerHTML='<h3>💳 Ride Payment</h3><div class="fr-ride-pay-amount">'+amount+'</div><div class="notice">You submitted the UPI Transaction ID to the Driver. The Driver must verify receipt in their bank/UPI account before confirming payment.<br>Transaction ID: <b>'+esc(p.transaction_id||'—')+'</b></div><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh Payment Status</button>';return;}
    if(!p.qr_path)throw Error("Driver UPI QR is not available. Upload your UPI QR in the Driver Profile.");
    const {data:signed,error:signError}=await sb.storage.from('provider-payment-qr').createSignedUrl(p.qr_path,300);
    if(signError||!signed?.signedUrl)throw signError||Error("Unable to open the UPI QR image.");
-   el.innerHTML='<h3>💳 Ride Completed – Pay Driver</h3><div class="fr-ride-pay-amount">'+amount+'</div><img class="fr-ride-pay-qr" src="'+esc(signed.signedUrl)+'" alt="Driver UPI payment QR"><div class="notice">1. à°ªà± QRà°¨à± Google Pay / PhonePe / Paytm à°¦à±͠°µà°¾à°°à°¾ Scan à°ڠ±Ǡ°¸à°¿ à°ڠ±Ơ°²à±͠°²à°¿à° °ڠ° °¡à°¿.<br>2. Payment à°ڠ±Ǡ°¸à°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ UPI Transaction ID à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.<br>3. Driver Bank/UPIà°²à± receipt verify à°ڠ±Ǡ°¸à°¿ Confirm à°ڠ±Ǡ°¸à±͠°¤à°¾à°°à±. QR screenshot à°®à°¾à°¤à±͠°°à°®à± payment proof à°ՠ°¾à°¦à±.</div><div class="fr-ride-pay-timer" id="frCustomerRidePayTimer">05:00</div><label class="field"><span>UPI Transaction ID</span><input id="frRidePaymentTxn" maxlength="40" minlength="8" autocomplete="off" placeholder="8–40 letters / numbers"></label><button class="btn green" type="button" onclick="frCustomerSubmitRideTransaction()">Submit Transaction ID</button><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh / New QR</button><div id="frRidePaymentStatus" class="notice" aria-live="polite"></div>';
+   el.innerHTML='<h3>💳 Ride Completed – Pay Driver</h3><div class="fr-ride-pay-amount">'+amount+'</div><img class="fr-ride-pay-qr" src="'+esc(signed.signedUrl)+'" alt="Driver UPI payment QR"><div class="notice">1. Scan the QR using Google Pay / PhonePe / Paytm and pay.<br>2. Enter the UPI Transaction ID.<br>3. The Driver verifies the bank/UPI receipt and confirms. A QR screenshot alone is not proof of payment.</div><div class="fr-ride-pay-timer" id="frCustomerRidePayTimer">05:00</div><label class="field"><span>UPI Transaction ID</span><input id="frRidePaymentTxn" maxlength="40" minlength="8" autocomplete="off" placeholder="8–40 letters / numbers"></label><button class="btn green" type="button" onclick="frCustomerSubmitRideTransaction()">Submit Transaction ID</button><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh / New QR</button><div id="frRidePaymentStatus" class="notice" aria-live="polite"></div>';
    timer(p.expires_at,document.getElementById('frCustomerRidePayTimer'));
    frCurrentRidePaymentId=ride.id;
-  }catch(e){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">Payment QR à°²à±ˠ°¡à± à°ՠ°¾à°²à±Ǡ°¦à±: '+esc(e.message||e)+'</div><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Try Again</button>';}
+  }catch(e){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">Payment QR failed to load: '+esc(e.message||e)+'</div><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Try Again</button>';}
  }
- window.frCustomerRidePaymentRefresh=async function(){
+window.frCustomerRidePaymentRefresh=async function(){
   const ride=frTrackingRideData;if(ride)await customerPayment(ride);
  };
  window.frCustomerSubmitRideTransaction=async function(){
@@ -2971,17 +2928,18 @@ function frAddPartnerCatalogueItem(index){
    if(error)throw error;
    const rows=[];
    for(const ride of (rides||[])){const x=await sb.rpc('fr_get_ride_payment_state',{p_ride_id:ride.id});if(x.error)throw x.error;const p=Array.isArray(x.data)?x.data[0]:x.data;if(p&&p.status!=='not_started')rows.push({ride,p});}
-   if(!rows.length){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">No ride-payment requests yet. They appear after a customer completes a ride.</div>';return;}
+   if(!rows.length){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">No ride-payment requests. They appear after a customer completes a ride.</div>';return;}
    el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3>'+rows.map(({ride,p})=>{
     const amount='₹'+Number(p.amount||0).toFixed(2);
     if(p.status==='success')return '<div class="notice"><b>✓ Payment Confirmed</b><br>'+esc(ride.pickup||'Pickup')+' → '+esc(ride.drop||'Drop')+'<br>Amount: '+amount+'<br>Transaction ID: '+esc(p.transaction_id||'—')+'</div>';
-    if(p.status==='awaiting_driver_confirmation')return `<div class="notice"><b>⚠️ Customer submitted payment</b><br>${esc(ride.pickup||'Pickup')} → ${esc(ride.drop||'Drop')}<br>Amount: ${amount}<br>Transaction ID: <b>${esc(p.transaction_id||'—')}</b><p>Verify receipt in your bank/UPI account before confirming payment.</p><button class="btn green" type="button" onclick="frDriverConfirmRidePayment('${esc(ride.id)}')">Confirm Money Received</button></div>`;
-    return '<div class="notice"><b>Payment QR Session: '+esc(p.status)+'</b><br>Amount: '+amount+'<br>Customer has submitted the UPI Transaction ID.</div>';
+    if(p.status==='awaiting_driver_confirmation')return `<div class="notice"><b>⚠️ Customer submitted payment</b><br>${esc(ride.pickup||'Pickup')} → ${esc(ride.drop||'Drop')}<br>Amount: ${amount}<br>Transaction ID: <b>${esc(p.transaction_id||'—')}</b><p>Verify receipt in your bank/UPI account before confirming you received the money.</p><button class="btn green" type="button" onclick="frDriverConfirmRidePayment('${esc(ride.id)}')">Confirm Money Received</button></div>`;
+    return '<div class="notice"><b>Payment QR Session: '+esc(p.status)+'</b><br>Amount: '+amount+'<br>Customer submitted the UPI Transaction ID. Awaiting verification.</div>';
    }).join('')+'<button class="btn light" type="button" onclick="frDriverRidePaymentsRefresh()">↻ Refresh Payment Requests</button>';
   }catch(e){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">Payment status failed to load: '+esc(e.message||e)+'</div>';}
-}
-function frDriverRideQrUploadMarkup(){return '<div class="notice"><b>Driver UPI Payment QR</b><p>After a ride is completed, show the customer the Driver\'s UPI QR so they can pay.</p><input id="frDriverRideQrFile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn purple" type="button" onclick="frDriverSaveRidePaymentQr()">Upload / Update My UPI QR</button><small>PNG / JPG / WEBP • maximum 2 MB</small></div>';}
-window.frDriverSaveRidePaymentQr=async function(){
+ }
+
+ function frDriverRideQrUploadMarkup(){return '<div class="notice"><b>Driver UPI Payment QR</b><p>After a ride is completed, show the customer the Driver’s UPI QR so they can pay.</p><input id="frDriverRideQrFile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn purple" type="button" onclick="frDriverSaveRidePaymentQr()">Upload / Update My UPI QR</button><small>PNG / JPG / WEBP • maximum 2 MB</small></div>';}
+ window.frDriverSaveRidePaymentQr=async function(){
   let path=null;
   try{
    if(!currentUser||currentProfile?.role!=='driver')throw Error("Driver login required.");
@@ -2994,14 +2952,14 @@ window.frDriverSaveRidePaymentQr=async function(){
    alert("Your UPI QR has been saved. It will be shown to the customer for completed-ride payment.");
    await driverPayments();
   }catch(e){alert('UPI QR save failed: '+(e.message||e));}
-};
-window.frDriverConfirmRidePayment=async function(rideId){
+ };
+ window.frDriverConfirmRidePayment=async function(rideId){
   if(!confirm("Confirm that this amount was received directly in your bank or UPI account?"))return;
   try{const {data,error}=await sb.rpc('fr_driver_confirm_ride_payment',{p_ride_id:rideId});if(error)throw error;alert('Payment Confirmed: '+(data?.status||'success'));await driverPayments();}
   catch(e){alert('Payment confirmation failed: '+(e.message||e));}
-};
-window.frDriverRidePaymentsRefresh=driverPayments;
-const oldLoad=window.loadMyRideTracking;
+ };
+ window.frDriverRidePaymentsRefresh=driverPayments;
+ const oldLoad=window.loadMyRideTracking;
  if(typeof oldLoad==='function')window.loadMyRideTracking=async function(){await oldLoad.apply(this,arguments);const r=frTrackingRideData;if(r&&String(r.status).toLowerCase()==='completed')await customerPayment(r);else{const el=document.getElementById('frCustomerRidePayment');if(el)el.hidden=true;}};
  const oldComplete=window.frCompleteMyRide;
  if(typeof oldComplete==='function')window.frCompleteMyRide=async function(){await oldComplete.apply(this,arguments);await driverPayments();};
