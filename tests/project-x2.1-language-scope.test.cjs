@@ -17,6 +17,9 @@ const visibleHtml=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace
 if(/à°|à±|ڠ|Ã|Â|ï¿|�/.test(visibleHtml))throw new Error('Visible HTML text/attributes contain mojibake markers');
 const textMojibake=(html.match(/à°/g)||[]).length;
 console.log('Remaining damaged Telugu/text markers (audit-only count): '+textMojibake);
+if(!html.includes('Accept Partner Quote'))throw new Error('Customer quote-acceptance button copy must be English');
+const alertCopy=[...html.matchAll(/alert\\('([^']*)'/g)].map(m=>m[1]);
+if(alertCopy.some(copy=>/à°|à±|ڠ|Ã|Â|ï¿|�/.test(copy)))throw new Error('Alert/validation copy contains mojibake');
 console.log('Project X2.1A language-scope metadata and repaired emoji checks PASS');
 
 // Push notification copy is also app UI; keep it English outside RRS/ERS posts.
