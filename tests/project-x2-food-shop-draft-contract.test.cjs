@@ -1,4 +1,7 @@
 const fs=require('node:fs');const assert=require('node:assert/strict');
+const core=fs.readFileSync('supabase/migrations/202611270007_project_x2_food_shop_core_order_rpcs_draft.sql','utf8');
+assert.ok(core.includes("lower(coalesce(p.role,''))='customer'"),'Food/Shop order RPC must enforce customer profile role');
+assert.ok(core.includes("raise exception 'Customer role required'"),'Food/Shop customer-role guard must fail closed');
 const idempotency=fs.readFileSync('supabase/migrations/202611270012_project_x2_food_shop_idempotency_draft.sql','utf8');
 const payment=fs.readFileSync('supabase/migrations/202611270013_project_x2_food_shop_payment_claim_confirmation_draft.sql','utf8');
 const multi=fs.readFileSync('supabase/migrations/202611270015_project_x2_food_shop_multistore_transaction_draft.sql','utf8');
