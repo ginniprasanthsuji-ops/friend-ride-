@@ -30,5 +30,19 @@ console.log('Project X2.1A push-notification language-scope regression PASS');
 // Notification controls and feedback are app UI; keep their default copy readable English.
 for(const copy of ['No notifications yet.','Ride update available.','Could not update notification:','Notifications are not supported in this browser.','Background alerts are not supported in this browser.','Notification permission was not granted. You can enable it in phone settings.','Could not enable notifications. Please try again.','Order arrived — the alert tone is playing.','New ride — the alert tone is playing.','Customer update — the alert tone is playing.'])if(!html.includes(copy))throw new Error('Expected English notification UI copy missing: '+copy);
 console.log('Project X2.1A notification UI English-copy regression PASS');
+const customerPaymentStart=html.indexOf('async function customerPayment(ride){');
+const customerPaymentEnd=html.indexOf('window.frCustomerRidePaymentRefresh=async function(){',customerPaymentStart);
+if(customerPaymentStart<0||customerPaymentEnd<=customerPaymentStart)throw new Error('Customer completed-ride payment UI boundaries missing');
+const customerPaymentCopy=html.slice(customerPaymentStart,customerPaymentEnd);
+for(const copy of ['Payment confirmed by Driver.','You submitted the UPI Transaction ID to the Driver.','The Driver verifies bank/UPI receipt and confirms payment.','Scan the QR using Google Pay / PhonePe / Paytm and pay.','Payment QR failed to load:'])if(!customerPaymentCopy.includes(copy))throw new Error('Customer ride payment copy missing: '+copy);
+if(/à°|à±|ڠ|Ã|Â|ï¿|�/.test(customerPaymentCopy))throw new Error('Customer ride payment copy contains mojibake');
+const driverPaymentStart=html.indexOf('async function driverPayments(){');
+const driverPaymentEnd=html.indexOf('const oldLoad=window.loadMyRideTracking;',driverPaymentStart);
+if(driverPaymentStart<0||driverPaymentEnd<=driverPaymentStart)throw new Error('Driver completed-ride payment UI boundaries missing');
+const driverPaymentCopy=html.slice(driverPaymentStart,driverPaymentEnd);
+for(const copy of ['No ride-payment requests yet.','Customer submitted payment','Verify receipt in your bank/UPI account before confirming payment.','Payment status failed to load:','After a ride is completed, show the customer the Driver'])if(!driverPaymentCopy.includes(copy))throw new Error('Driver ride payment copy missing: '+copy);
+if(/à°|à±|ڠ|Ã|Â|ï¿|�/.test(driverPaymentCopy))throw new Error('Driver ride payment copy contains mojibake');
+console.log('Project X2.1A completed-ride payment text regression PASS');
+
 
 for(const copy of ['Notifications are enabled for this device.','Customer update — the alert tone is playing.','Customer or Driver login required.','Push notifications are not supported here. Try Chrome.','Notifications are blocked. Enable them in Android and site settings.','Permission denied. Enable FRIEND RIDE notifications in phone settings.','Push registration successful. Background notifications are enabled.'])if(!html.includes(copy))throw new Error('Notification copy cleanup missing: '+copy);
