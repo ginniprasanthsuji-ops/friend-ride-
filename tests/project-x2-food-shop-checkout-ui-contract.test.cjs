@@ -11,6 +11,11 @@ assert.ok(checkout.includes("localStorage.removeItem('fr_market_checkout_request
 assert.ok(checkout.includes('if(!orderId)throw Error'),'RPC response must include a confirmed order ID before success');
 assert.ok(checkout.includes('ids.length!==1'),'UI must explicitly block multi-store checkout until supported');
 assert.ok(html.includes("customer_quote_accepted:'Quotation accepted — payment pending'"),'Customer accepted-quote status must have a clear label');
+assert.ok(html.includes('async function frCustomerClaimMarketPayment(id)'),'Customer payment-claim handler must exist');
+assert.ok(html.includes("sb.rpc('fr_customer_claim_market_payment',{p_order_id:id,p_reference:reference})"),'Customer claim must send order ID and payment reference to RPC');
+assert.ok(html.includes('Payment reference submitted. Waiting for Shop confirmation; payment is not verified.'),'Customer payment claim must not imply verification');
+assert.ok(html.includes("sb.rpc('fr_partner_confirm_market_payment',{p_order_id:orderId,p_payment_reference:null})"),'Partner confirmation must use expected RPC payload');
+assert.ok(html.includes('Payment claim confirmation recorded. This is not independent bank/UPI verification.'),'Partner confirmation UI must not falsely say payment verified');
 assert.ok(checkout.includes("catch(e){alert('Order save"),'Checkout failures must surface an error to the user');
 assert.ok(checkout.includes('finally{const btn=$('),'Checkout must always restore the submit button after success/failure');
 assert.ok(checkout.includes("localStorage.setItem('fr_market_checkout_request'"),'Request key must be persisted before the RPC call');
