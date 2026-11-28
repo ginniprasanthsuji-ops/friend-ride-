@@ -171,3 +171,12 @@
 - These CI checks are static/browser regression evidence only. No real payment, Supabase migration, authenticated Parcel/Food/Shop backend workflow, SMS/device, push or live-location verification was performed.
 - Next blockers: secure server payment verification and guest QR unlock; confirm QA database/schema target and migration dependencies before applying drafts; authenticated Parcel lifecycle/idempotency; Food/Shop order/payment runtime state; final live workflow verification.
 - Progress remains at user checkpoint 80%; do not increase until remaining runtime/backend work is verified.
+
+
+## Project X2.1A — Driver Approval Re-review Controls (2026-11-29)
+- Admin Driver Approvals UI now always shows Approve/Re-approve and Reject/Re-reject controls for each application, regardless of its current status.
+- Status presentation: Pending (⏳), Approved (✓), Rejected (✕), with status color cues.
+- UI uses the existing admin_review_driver RPC for both decisions and refreshes the list after an update.
+- Added static regression test: tests/project-x2-driver-approval-review.test.cjs; added it to the YT branch Playwright workflow.
+- **Backend compatibility remains to be verified against QA Supabase:** the admin_review_driver RPC must allow changing an existing approved/rejected status to either decision (not pending-only). Do not claim live DB verification until tested.
+- Branch only: yt-test-1-to-15. Main/production untouched.
