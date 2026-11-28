@@ -13,7 +13,7 @@ if(stationStart<0||stationEnd<0)throw new Error('RRS/ERS station scope section m
 const nonStationHtml=html.slice(0,stationStart)+html.slice(stationEnd+10);
 if([...nonStationHtml].some(ch=>ch.codePointAt(0)>=0x0c00&&ch.codePointAt(0)<=0x0c7f))throw new Error('Telugu text found outside RRS/ERS station scope');
 if(!html.includes('<span class="home-pro-art">🛠️</span><b>Appliance Repair</b>'))throw new Error('Appliance Repair icon should use a clear tool icon');
-const visibleHtml=html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,'').replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi,'');
+const visibleHtml=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'');
 if(/à°|à±|ڠ|Ã|Â|ï¿|�/.test(visibleHtml))throw new Error('Visible HTML text/attributes contain mojibake markers');
 const textMojibake=(html.match(/à°/g)||[]).length;
 console.log('Remaining damaged Telugu/text markers (audit-only count): '+textMojibake);
