@@ -9,3 +9,7 @@ const guestPost=app.match(/async function frStationPostRRS\([^]*?function fr13dC
 assert.ok(guestPost.includes('fr_station_post_rrs_guest'),'Guest RRS RPC wiring should exist');
 assert.ok(guestPost.includes('CASH ONLY'),'Current guest RRS posting must remain clearly cash-only until payment verification exists');
 console.log('Project X2.1 guest RRS payment-link vs server-verification gap static checks PASS (guard assertions only; implementation remains pending)');
+
+// Guest QR is accountless; never add Swift/account dependency or client-trusted unlock.
+assert.ok(!/swift|account required|create account/i.test(guestPost),'Guest RRS posting must remain accountless (no Swift/account dependency)');
+assert.ok(!/payment.*success|success.*payment|unlock.*qr/i.test(guestPost),'Guest QR must not unlock from client-side payment wording');
