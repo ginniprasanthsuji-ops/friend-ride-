@@ -17,6 +17,15 @@ assert.ok(!payment.includes("payment_status='verified'"),'Partner confirmation d
 for(const s of ['fr_market_checkout_requests','primary key(customer_id,request_key)','payload_fingerprint text not null','pg_advisory_xact_lock','jsonb_array_length(p_items)>100','Each item requires store_id and catalogue_item_id','fr_customer_place_market_order(v_store,trim(p_delivery_address),v_store_items)','insert into public.fr_market_checkout_requests','revoke all on function public.fr_customer_place_market_orders_multi_v1','grant execute on function public.fr_customer_place_market_orders_multi_v1'])
  assert.ok(multi.includes(s),'Food/Shop multi-store draft contract missing: '+s);
 assert.ok(multi.includes('for v_group in')&&multi.includes('group by (x.value->>\'store_id\')::uuid'),'Multi-store checkout must group items per store');
+
+const stateMachine=fs.readFileSync('supabase/migrations/202611270011_project_x2_food_shop_state_machine_correction_draft.sql','utf8');
+const paymentCompat=fs.readFileSync('supabase/migrations/202611270014_project_x2_food_shop_payment_confirmation_ui_compat_draft.sql','utf8');
+for(const s of ["p_status='preparing' and v_pay='verified'","p_status='ready' and v_pay='verified'","p_status='completed' and v_pay='verified'","Invalid order transition or payment not verified"])
+ assert.ok(stateMachine.includes(s),'Food/Shop fulfillment must remain gated on verified payment: '+s);
+assert.ok(payment.includes("update public.fr_market_orders set payment_status='partner_confirmed'"),'Partner payment acknowledgement must remain a non-verified state');
+assert.ok(!paymentCompat.includes("payment_status='verified'"),'UI compatibility wrapper must not verify payment');
+assert.ok(paymentCompat.includes('return public.fr_partner_confirm_market_payment(p_order_id)'),'UI wrapper must delegate to partner acknowledgement RPC');
+
 console.log('YT Project X2 Food/Shop draft contract safety checks PASS');
 const lockPos=idempotency.indexOf('perform pg_advisory_xact_lock');
 assert.ok(lockPos>=0,'Food/Shop idempotency lock must exist');
