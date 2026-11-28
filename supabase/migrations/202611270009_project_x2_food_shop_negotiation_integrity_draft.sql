@@ -63,7 +63,7 @@ begin
  select status,quote_round into v_status,v_round from public.fr_market_orders where order_id=p_order_id and customer_id=v_customer for update;
  if not found then raise exception 'Order not found for this customer'; end if;
  if v_status<>'quoted' then raise exception 'Order is not open for counter offer'; end if;
- if exists(select 1 from public.fr_market_orders where order_id=p_order_id and quote_expires_at is not null and quote_expires_at<now()) then raise exception 'Quote expired'; end if;
+ if exists(select 1 from public.fr_market_orders where order_id=p_order_id and quote_expires_at is not null and quote_expires_at<=now()) then raise exception 'Quote expired'; end if;
  select count(*),count(distinct value->>'item_id') into v_count,v_distinct from jsonb_array_elements(p_offers);
  select count(*) into v_items from public.fr_market_order_items where order_id=p_order_id;
  if v_count<>v_items or v_distinct<>v_count then raise exception 'Counter payload must contain exactly one offer per item'; end if;
