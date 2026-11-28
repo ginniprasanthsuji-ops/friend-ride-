@@ -2767,7 +2767,7 @@ async function frPartnerSendQuote(orderId){
 }
 async function frPartnerConfirmMarketPayment(orderId){
  if(!confirm('Customer payment à°®à± Shop bank/UPI accountà°²à± à°¨à°¿à°ܠ° °נ°¾ à°µà°ڠ±͠°ڠ°¿à° °¦à°¨à°¿ verify à°ڠ±Ǡ°¶à°¾à°°à°¾? Verify à°ڠ±Ǡ°¸à°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ à°®à°¾à°¤à±͠°°à°®à± Confirm à°ڠ±Ǡ°¯à° °¡à°¿.'))return;
- try{const {error}=await sb.rpc('fr_partner_confirm_market_payment',{p_order_id:orderId,p_payment_reference:null});if(error)throw error;alert('Payment confirmed. Order is now confirmed.');await loadPartnerOrders();}
+ try{const {error}=await sb.rpc('fr_partner_confirm_market_payment',{p_order_id:orderId,p_payment_reference:null});if(error)throw error;alert('Payment claim confirmation recorded. This is not independent bank/UPI verification.');await loadPartnerOrders();}
  catch(e){alert(e.message||e);}
 }
 async function frLoadCustomerMarketOrders(){
