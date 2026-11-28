@@ -153,6 +153,8 @@ test.describe('Project X2 Parcel entry and validation smoke', () => {
     const errors=[];
     page.on('pageerror', e=>errors.push(e.message));
     await page.goto('/');
+    const launcher=page.locator('#roleLauncher');
+    if(await launcher.isVisible())await page.locator('#roleLauncher button.fr-role-card.customer').click();
     await page.locator('.bottom button[data-page="explore"]').click();
     await expect(page.locator('#explore.page')).toHaveClass(/active/);
     await page.locator('#explore button.tile').filter({hasText:'Parcel Delivery'}).click();
