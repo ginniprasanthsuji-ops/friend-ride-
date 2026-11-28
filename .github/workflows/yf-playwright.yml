@@ -32,6 +32,8 @@ jobs:
         run: node tests/phase13d-ers-rrs-cash-static.test.cjs
       - name: Project X2 driver approval anytime review QA
         run: node tests/project-x2-driver-approval-review.test.cjs
+      - name: Project X2 Parcel V2 draft idempotency/security contract QA
+        run: node tests/project-x2-parcel-idempotency-draft.test.cjs
       - name: Project X2 Parcel V2 integration gate
         run: node tests/project-x2-parcel-v2-integration-gate.test.cjs
       - name: Run E2E and regression tests
