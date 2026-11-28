@@ -17,7 +17,11 @@ begin
  if p_request_key is null then raise exception 'Request key required'; end if;
  if p_delivery_address is null or length(trim(p_delivery_address))<8 then raise exception 'Valid delivery address required'; end if;
  if p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'Invalid order items'; end if;
- v_fingerprint:=trim(p_delivery_address)||':'||p_store_id::text||':'||p_items::text;
+ v_fingerprint:=jsonb_build_object(
+  'delivery_address',trim(p_delivery_address),
+  'store_id',p_store_id,
+  'items',p_items
+ )::text;
  -- Acquire the per-customer/request-key lock BEFORE any lookup to prevent a retry race.
  perform pg_advisory_xact_lock(hashtextextended(v_customer::text||':'||p_request_key::text,0));
  select o.order_id,o.order_number,o.request_payload_fingerprint into v_existing,v_no,v_existing_fingerprint
