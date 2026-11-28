@@ -2489,7 +2489,7 @@ async function addCatalogueItem(){
  if(pricing==='fixed'&&(price===null||!Number.isFinite(price)||price<=0)){alert("Enter a valid selling price.");return;}
  const x={sku:master?.id||('CUSTOM-'+Date.now()),name:name||master.name,cat,businessType:$('catalogueBusinessType')?.value,unit:master?.unit||'',description:$('catalogueDescription')?.value.trim()||master?.description||'',price,offer:Number($('catalogueOfferPrice')?.value||0),pricing,available:$('catalogueAvailable')?.value==='true',prescriptionCheck:!!master?.prescriptionCheck};
  try{await frSavePartnerCatalogueRecord(x,$('cataloguePhoto')?.files?.[0]||null);const ix=localCatalogue.findIndex(z=>z.sku===x.sku);if(ix>=0)localCatalogue[ix]={...localCatalogue[ix],...x};else localCatalogue.push(x);renderCatalogue();if($('cataloguePhoto'))$('cataloguePhoto').value='';alert("Save the catalogue item, price, and photo to the database.");}
- catch(e){alert('Catalogue Save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+ catch(e){alert('Catalogue save failed: '+(e.message||e));}
 }
 async function updatePartnerCataloguePrice(i){
  const x=localCatalogue[i];if(!x)return;
@@ -2501,7 +2501,7 @@ async function updatePartnerCataloguePrice(i){
  try{await frSavePartnerCatalogueRecord(x);renderCatalogue();showMessage('Partner à°§à°° Databaseà°²à± Save à°Š°¯à°¿à° °¦à°¿.','good');}
  catch(e){alert('à°§à°° Save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
 }
-async function togglePartnerItemAvailability(i){const x=localCatalogue[i];if(!x)return;x.available=!x.available;try{await frSavePartnerCatalogueRecord(x);renderCatalogue();}catch(e){x.available=!x.available;alert('Availability Save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}}
+async function togglePartnerItemAvailability(i){const x=localCatalogue[i];if(!x)return;x.available=!x.available;try{await frSavePartnerCatalogueRecord(x);renderCatalogue();}catch(e){x.available=!x.available;alert('Availability update failed: '+(e.message||e));}}
 
 // Customer sees only this approved shop's published catalogue, with actual uploaded product photos and partner prices.
 async function renderCustomerCatalogue(){
@@ -2518,8 +2518,8 @@ async function renderCustomerCatalogue(){
    const price=x.offer_price_paise??x.price_paise;const priceText=price==null?'à°§à°° à°Š°¡à°נ° °¡à°¿':('₹'+frPaiseToRupees(price));
    const img=x.image_url?`<img src="${safe(x.image_url)}" alt="${safe(x.item_name)}" style="width:100%;height:145px;object-fit:cover;border-radius:14px">`:`<div class="market-product-art market-product-art-3d"><span class="product-art-object">${frProductArt({name:x.item_name,category:x.category})}</span><small>PRODUCT PHOTO NOT UPLOADED</small></div>`;
    return `<article class="market-product market-product-3d"><div class="market-product-art">${img}</div><div class="market-product-info"><b>${safe(x.item_name)}</b><small class="muted">${safe(x.category)}${x.unit?' • '+safe(x.unit):''}</small><div class="market-price">${priceText}${x.offer_price_paise!=null&&x.price_paise!=null?` <s>₹${frPaiseToRupees(x.price_paise)}</s>`:''}</div><span class="stock-mark yes">Available</span></div><button class="btn purple" onclick="frAddPartnerCatalogueItem('${x.id}')">＋ Add to Cart</button></article>`;
-  }).join('')||'<div class="market-empty">à° Shop à°Ǡ° °ՠ°¾ à°¤à°¨ Catalogueà°²à± Items, à°§à°°à°²à± à°ܠ±ˠ°¡à°¿à° °ڠ°²à±Ǡ°¦à±. Partnerà°¨à± à°§à°° à°Š°¡à°נ° °¡à°¿.</div>';
- }catch(e){grid.innerHTML='<div class="notice">Catalogue Load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
+  }).join('')||'<div class="market-empty">Shop catalogue is unavailable. Add items and prices in the Partner Dashboard.</div>'; 
+ }catch(e){grid.innerHTML='<div class="notice">Catalogue load failed: '+safe(e.message||e)+'</div>'; }
 }
 async function frAddPartnerCatalogueItem(id){
  const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:frActiveStore.id});if(error){alert(error.message);return;}
@@ -2527,7 +2527,7 @@ async function frAddPartnerCatalogueItem(id){
  const price=x.offer_price_paise??x.price_paise;
  const found=frMarketCart.find(z=>z.catalogueItemId===id&&String(z.storeId)===String(frActiveStore.id));
  if(found)found.qty++;else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty:1,price:price==null?null:Number(price)/100,pricing:price==null?'request':'fixed',prescriptionRequired:!!x.prescription_required,catalogueItemId:x.id,imageUrl:x.image_url||''});
- renderMarketCart();frCartUpdateBadges();showMessage('Catalogue Item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿.','good');
+ renderMarketCart();frCartUpdateBadges();showMessage('Catalogue item added to cart.','good');
 }
 
 // Partner live orders: show the customer phone, line-item prices, and quote/counter-quote controls.
@@ -2564,9 +2564,9 @@ async function frPartnerSendQuote(orderId){
 // Customer order history with partner quote acceptance / counter-price actions.
 async function frLoadCustomerMarketOrders(){
  const el=$('frCustomerMarketOrders');if(!el||!currentUser)return;
- el.innerHTML='<div class="notice">Shop Orders loading…</div>';
+ el.innerHTML='<div class="notice">Shop Orders failed to load: '+safe(e.message||e)+'</div>'; 
  try{const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
-  if(!data?.length){el.innerHTML='<div class="empty-state">Shop Orders à°Ǡ° °ՠ°¾ à°²à±Ǡ°µà±.</div>';return;}
+  if(!data?.length){el.innerHTML='<div class="empty-state">No Shop Orders yet.</div>'; return;}
   el.innerHTML='<div class="row"><b>Orders</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+data.map(o=>{const items=Array.isArray(o.items)?o.items:[];const lines=items.map(i=>`<div class="listrow"><span>${safe(i.item_name)} × ${safe(i.quantity)}</span><b>${i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise)}</b>${o.status==='quoted'?`<input id="frCounter_${i.id}" type="number" min="0.01" step="0.01" placeholder="à°®à± counter price ₹" style="max-width:140px">`:''}</div>`).join('');
    const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');let actions='';if(o.status==='quoted')actions=`<button class="btn purple" onclick="frCustomerAcceptQuote('${o.order_id}')">à°§à°° à°Š° °נ± °ՠ°°à°¿à° °ڠ° °¡à°¿</button><button class="btn light" onclick="frCustomerSendCounter('${o.order_id}')">Counter Price à°ªà° °ªà° °¡à°¿</button>`;
    return `<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>${safe(o.order_number)}</b><span class="pill">${safe(({requested:"Order submitted",quote_requested:"Price requested from partner",quoted:"Partner quoted",customer_quote_accepted:"Customer accepted quote — payment pending",accepted:"Quote accepted",countered:"Counter offer sent",payment_pending:"Payment pending",partner_confirmed:"Partner confirmed payment claim (not verified)",confirmed:"Order confirmed",preparing:"Preparing order",ready:"Ready for delivery",completed:"Completed",cancelled:"Cancelled",rejected:"Rejected"})[String(o.status||"").toLowerCase()]||o.status||"Status unknown")}</span></div><p>Partner: ${safe(o.partner_name)}</p><p>Partner Phone: ${phone?`<a href="tel:${safe(phone)}">${safe(phone)} • Call</a>`:'Unavailable'}</p><p>Delivery: ${safe(o.delivery_address)}</p>${lines}<div class="row">${actions}</div></div>`;
@@ -2844,7 +2844,7 @@ let frCustomerCatalogueRows=[];
 let frCustomerCatalogueBusy=false;
 async function openFriendStore(id){
  const store=(frApprovedStores||[]).find(x=>String(x.id)===String(id));
- if(!store){showMessage('à° Approved Store à°µà°¿à°µà°°à°¾à°²à± à°¦à±ʠ°°à°ՠ°²à±Ǡ°¦à±.','bad');return;}
+ if(!store){showMessage('Approved store details not found.','bad');return;}
  frActiveStore=store;frMarketCategory='All';
  $('customerCatalogueTitle').textContent=store.name;
  $('customerCatalogueType').textContent=store.category;
