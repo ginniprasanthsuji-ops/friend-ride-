@@ -13,3 +13,10 @@ console.log('Project X2.1 guest RRS payment-link vs server-verification gap stat
 // Guest QR is accountless; never add Swift/account dependency or client-trusted unlock.
 assert.ok(!/swift|account required|create account/i.test(guestPost),'Guest RRS posting must remain accountless (no Swift/account dependency)');
 assert.ok(!/payment.*success|success.*payment|unlock.*qr/i.test(guestPost),'Guest QR must not unlock from client-side payment wording');
+
+// Keep the agreed guest QR contract documented while implementation is pending.
+const audit=fs.readFileSync('docs/project-x2.1-rrs-guest-qr-gap-audit-2026-11-28.md','utf8');
+assert.ok(audit.includes('Fixed guest QR fee is ₹25'),'Audit must preserve the fixed ₹25 fee requirement');
+assert.ok(audit.includes('verified server-side before QR unlock'),'Audit must require server-side verification before QR unlock');
+assert.ok(audit.includes('duplicate payment retries must not create duplicate unlocks'),'Audit must preserve idempotent unlock requirement');
+assert.ok(audit.includes('minimal/non-sensitive information'),'Audit must require a minimal/non-sensitive QR payload');
