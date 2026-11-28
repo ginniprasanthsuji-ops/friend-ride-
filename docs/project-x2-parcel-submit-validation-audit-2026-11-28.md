@@ -27,3 +27,13 @@ User states Project X2 was already at 80%; this continuation resumes from 80%, n
 - Parcel form has required-field validation, 10-digit normalized phone checks, customer-role gate, weight bounds, in-flight button disabling, RPC response tracking-id validation, tracking refresh, and error handling.
 - Remaining risk: no server-side request idempotency key for parcel create. A retry after ambiguous response can duplicate the request. Driver acceptance, payment, OTP and delivery/completion lifecycle remain unimplemented/unverified.
 - Food/Shop QA schema is absent from the inspected QA backend; migration drafts remain unapplied. Do not redirect app endpoint or apply migrations without confirming intended QA target and migration safety.
+
+
+## Continued review — 2026-11-28 (80% checkpoint)
+- Latest branch head: `1af026da90d5ca68b8ee47314a16a37bfa014c8f`.
+- Button/JavaScript Audit #307 and Playwright Regression & E2E #303 passed on this head. Pages deployment #678 was still in progress at this review.
+- Parcel idempotency remains unresolved: the current create RPC accepts no client request key, so client retries can create duplicate rows after an ambiguous network result. Do not patch the UI to pass a key until a matching server RPC contract/migration is reviewed and QA database target is confirmed.
+- Food/Shop draft review: request-key draft 012 adds a unique customer/request-key index and serializes same-key retries using a transaction advisory lock, then wraps the existing order RPC. Review still required for schema compatibility and canonical payload fingerprinting before apply.
+- Payment-claim draft 013 correctly distinguishes customer-claimed and partner-confirmed states and explicitly does not mark payment verified. The partner confirmation must not be treated as payment verification or unlock fulfillment. Draft 014 is a UI-signature compatibility wrapper, but it depends on draft 013 and remains unapplied.
+- No Supabase migrations applied, no production endpoint changes, and no authenticated live order/parcel workflow executed in this continuation.
+- Project X2 remains at the user-confirmed 80% checkpoint; these audit findings do not justify increasing the percentage yet.
