@@ -2543,7 +2543,7 @@ async function loadPartnerOrders(status='all'){
    const items=Array.isArray(o.items)?o.items:[];
    const lines=items.map((i,n)=>`<div class="listrow" style="align-items:center;gap:8px"><div class="grow">${i.image_url?`<img src="${safe(i.image_url)}" style="width:48px;height:48px;object-fit:cover;border-radius:8px">`:''}<b>${safe(i.item_name)}</b><small>Qty ${safe(i.quantity)}</small>${i.customer_offer_paise!=null?`<small>Customer Counter: ₹${frPaiseToRupees(i.customer_offer_paise)}</small>`:''}</div><div><label>à°®à± à°§à°° ₹</label><input id="frQuote_${i.id}" type="number" min="0.01" step="0.01" value="${i.partner_quote_paise==null?'':frPaiseToRupees(i.partner_quote_paise)}" placeholder="Enter price" style="width:105px"></div></div>`).join('');
    let action='';
-   if(['quote_requested','counter_offered'].includes(o.status))action=`<button class="btn purple" onclick="frPartnerSendQuote('${o.order_id}')">à°§à°° à°ªà° °ªà° °¡à°¿ / Counter Price</button><button class="btn light" onclick="frPartnerUpdateMarketOrder('${o.order_id}','rejected')">Reject Order</button>`;
+   if(['quote_requested','counter_offered'].includes(o.status))action=`<button class="btn purple" onclick="frPartnerSendQuote('${o.order_id}')">Accept Price Quote</button><button class="btn light" onclick="frPartnerUpdateMarketOrder('${o.order_id}','rejected')">Reject Order</button>`;
    else if(o.status==='accepted')action=`<button class="btn purple" onclick="frPartnerUpdateMarketOrder('${o.order_id}','preparing')">Start Preparing</button>`;
    else if(o.status==='preparing')action=`<button class="btn purple" onclick="frPartnerUpdateMarketOrder('${o.order_id}','ready')">Mark Ready</button>`;
    else if(o.status==='ready')action=`<div class="notice">Ready for Driver Pickup. Completion is locked until verified payment + driver delivery OTP backend is connected.</div>`;
@@ -2568,10 +2568,10 @@ async function frLoadCustomerMarketOrders(){
  try{const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
   if(!data?.length){el.innerHTML='<div class="empty-state">No Shop Orders yet.</div>'; return;}
   el.innerHTML='<div class="row"><b>Orders</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+data.map(o=>{const items=Array.isArray(o.items)?o.items:[];const lines=items.map(i=>`<div class="listrow"><span>${safe(i.item_name)} × ${safe(i.quantity)}</span><b>${i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise)}</b>${o.status==='quoted'?`<input id="frCounter_${i.id}" type="number" min="0.01" step="0.01" placeholder="à°®à± counter price ₹" style="max-width:140px">`:''}</div>`).join('');
-   const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');let actions='';if(o.status==='quoted')actions=`<button class="btn purple" onclick="frCustomerAcceptQuote('${o.order_id}')">à°§à°° à°Š° °נ± °ՠ°°à°¿à° °ڠ° °¡à°¿</button><button class="btn light" onclick="frCustomerSendCounter('${o.order_id}')">Counter Price à°ªà° °ªà° °¡à°¿</button>`;
+   const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');let actions='';if(o.status==='quoted')actions=`<button class="btn purple" onclick="frCustomerAcceptQuote('${o.order_id}')">à°§à°° à°Š° °נ± °ՠ°°à°¿à° °ڠ° °¡à°¿</button><button class="btn light" onclick="frCustomerSendCounter('${o.order_id}')">Submit Counter Price</button>`;
    return `<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>${safe(o.order_number)}</b><span class="pill">${safe(({requested:"Order submitted",quote_requested:"Price requested from partner",quoted:"Partner quoted",customer_quote_accepted:"Customer accepted quote — payment pending",accepted:"Quote accepted",countered:"Counter offer sent",payment_pending:"Payment pending",partner_confirmed:"Partner confirmed payment claim (not verified)",confirmed:"Order confirmed",preparing:"Preparing order",ready:"Ready for delivery",completed:"Completed",cancelled:"Cancelled",rejected:"Rejected"})[String(o.status||"").toLowerCase()]||o.status||"Status unknown")}</span></div><p>Partner: ${safe(o.partner_name)}</p><p>Partner Phone: ${phone?`<a href="tel:${safe(phone)}">${safe(phone)} • Call</a>`:'Unavailable'}</p><p>Delivery: ${safe(o.delivery_address)}</p>${lines}<div class="row">${actions}</div></div>`;
   }).join('');
- }catch(e){el.innerHTML='<div class="notice">Shop Orders load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
+ }catch(e){el.innerHTML='<div class="notice">Shop Orders failed to load: '+safe(e.message||e)+'</div>';;}
 }
 async function frCustomerAcceptQuote(id){try{const {error}=await sb.rpc('fr_customer_accept_market_quote',{p_order_id:id});if(error)throw error;alert("Partner price quote submitted.");await frLoadCustomerMarketOrders();}catch(e){alert(e.message||e);}}
 async function frCustomerSendCounter(id){const card=[...document.querySelectorAll('#frCustomerMarketOrders .card')].find(c=>c.innerHTML.includes(id));if(!card)return;const offers=[];for(const input of card.querySelectorAll('input[id^="frCounter_"]')){const v=Number(input.value);if(!Number.isFinite(v)||v<=0){alert("Enter your counter-offer price.");return;}offers.push({item_id:input.id.replace('frCounter_',''),price_paise:frRupeesToPaise(v)});}if(!offers.length){alert('Enter at least one counter price before submitting.');return;}try{const {error}=await sb.rpc('fr_customer_counter_market_order',{p_order_id:id,p_offers:offers});if(error)throw error;alert("Your counter-offer has been sent to the Partner.");await frLoadCustomerMarketOrders();}catch(e){alert(e.message||e);}}
@@ -2848,10 +2848,10 @@ async function openFriendStore(id){
  frActiveStore=store;frMarketCategory='All';
  $('customerCatalogueTitle').textContent=store.name;
  $('customerCatalogueType').textContent=store.category;
- $('customerCatalogueSub').textContent='à° à°·à°¾à°ªà± à°ªà±͠°°à°ڠ±`°°à°¿à° °ڠ°¿à°¨ à°µà°¸à±͠°¤à±`°µà±`°²à±, à°§à°°à°²à± à°®à°°à°¿à°¯à± à°Š° °¦à±`°¬à°¾à°ߠ±';
+ $('customerCatalogueSub').textContent='This shop offers products, prices, and delivery options. Contact the Shop Owner for details.';
  $('customerCatalogueSearch').value='';
  const grid=$('customerCatalogueGrid');
- if(grid)grid.innerHTML='<div class="market-empty">à° à°·à°¾à°ªà± Digital Catalogue à°²à±ˠ°¡à± à°Š°µà±`°¤à±ˠ° °¦à°¿…</div>';
+ if(grid)grid.innerHTML='<div class="market-empty">Digital catalogue loading…</div>';
  const panel=$('medicalPrescriptionPanel');if(panel)panel.style.display=store.type==='medical'?'block':'none';
  showPage('customerCatalogue');
  try{
@@ -2860,11 +2860,11 @@ async function openFriendStore(id){
   frCustomerCatalogueRows=(data||[]).map(x=>({...x,pricePaise:x.price_paise==null?null:Number(x.price_paise),offerPaise:x.offer_price_paise==null?null:Number(x.offer_price_paise)}));
   frMarketCategory='All';renderStoreCategories();renderCustomerCatalogue();
   $('customerCatalogueSub').textContent=frCustomerCatalogueRows.length
-   ? frCustomerCatalogueRows.length+' à°µà°¸à±͠°¤à±`°µà±`°²à± • Shop Owner à°§à°°à°²à± & availability'
-   : 'à° à°·à°¾à°ªà± à°Ǡ° °ՠ°¾ Catalogue items publish à°ڠ±Ǡ°¯à°²à±Ǡ°¦à±. Shop Owner à°¤à°¨ Catalogueà°²à± items à°ܠ±ˠ°¡à°¿à° °ڠ°¾à°²à°¿.';
+   ? frCustomerCatalogueRows.length+'Items • Shop owner prices and availability'
+   : 'Catalogue items are not published. The Shop Owner must add them to the catalogue.';
  }catch(e){
   frCustomerCatalogueRows=[];
-  if(grid)grid.innerHTML='<div class="market-empty">Digital Catalogue à°²à±ˠ°¡à± à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';
+  if(grid)grid.innerHTML='<div class="market-empty">Digital catalogue failed to load: '+safe(e.message||e)+'</div>';
  }
 }
 function renderStoreCategories(){
@@ -2891,7 +2891,7 @@ function renderCustomerCatalogue(){
   const price=shown===null?'<div class="market-price">Ask Price • Shop Quotation</div>':'<div class="market-price">₹'+(shown/100).toFixed(2)+(x.offerPaise!==null&&x.offerPaise>0?' <small>Offer</small>':'')+'</div>';
   const stock=x.available?'<span class="stock-mark yes">✓ Available</span>':'<span class="stock-mark no">Out of Stock</span>';
   return '<article class="market-product market-product-3d"><div class="market-product-art-3d">'+photo+'</div><div class="market-product-info"><b>'+name+'</b><small class="muted">'+cat+(unit?' • '+unit:'')+'</small>'+price+stock+'</div><button class="btn purple" '+(!x.available?'disabled':'')+' onclick="frAddPartnerCatalogueItem('+frCustomerCatalogueRows.indexOf(x)+')">'+(hasPrice?'＋ Add to Cart':'＋ Ask Price')+'</button></article>';
- }).join('')||'<div class="market-empty">à° à°ՠ±Ǡ°ߠ°נ°¿à°°à± °²à± Shop Owner publish à°ڠ±Ǡ°¸à°¿à°¨ items à°²à±Ǡ°µà±.</div>';
+ }).join('')||'<div class="market-empty">No items have been published by the Shop Owner.</div>';
 }
 function frAddPartnerCatalogueItem(index){
  const x=frCustomerCatalogueRows[index];if(!x||!frActiveStore)return;
@@ -2903,7 +2903,7 @@ function frAddPartnerCatalogueItem(index){
  if(existing)existing.qty++;
  else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty:1,price:unitPaise===null?null:unitPaise/100,pricing:unitPaise===null?'request':'fixed',catalogueItemId:x.id,imageUrl:x.image_url||null,prescriptionRequired:rx});
  renderMarketCart();
- showMessage(unitPaise===null?'Ask Price request Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿. Shop Owner Quotation à°ªà° °ªà±`°¤à°¾à°°à±.':'Shop à°§à°°à°¤à± Item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿. Final quotation Shop à°¨à°¿à°°à±͠°§à°¾à°°à°¿à°¸à±͠°¤à±`° °¦à°¿.','good');
+ showMessage(unitPaise===null?'Ask-price request added to cart. Shop Owner will provide a quotation.':'Item added to cart at the shop price. The shop confirms the final quotation.','good');
 }
 </script>
 
