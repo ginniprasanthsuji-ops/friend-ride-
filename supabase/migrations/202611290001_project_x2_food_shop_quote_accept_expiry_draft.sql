@@ -13,7 +13,7 @@ begin
  where order_id=p_order_id and customer_id=v_customer for update;
  if not found then raise exception 'Order not found for this customer'; end if;
  if v_status<>'quoted' or v_total is null then raise exception 'No active partner quote'; end if;
- if v_expiry is not null and v_expiry<now() then raise exception 'Quote expired'; end if;
+ if v_expiry is not null and v_expiry<=now() then raise exception 'Quote expired'; end if;
  update public.fr_market_orders set status='customer_quote_accepted',updated_at=now()
  where order_id=p_order_id and customer_id=v_customer;
  return true;
