@@ -551,7 +551,7 @@ async function frSuperServiceNotice(service){
   if(!currentUser)throw Error("Please log in.");
   const isLaundry=service==='Laundry';
   const category=(document.getElementById(isLaundry?'frLaundrySelected':'frBillSelected')?.value||'').trim();
-  if(!category)throw Error(isLaundry?'à°®à±`° °¦à±`°נ°¾ Laundry Service à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.':'à°®à±`° °¦à±`°נ°¾ Bill Category à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.');
+  if(!category)throw Error(isLaundry?'Laundry service is unavailable. Please choose a service.':'Select a bill category.');
   const reference=document.getElementById('frBillReference')?.value.trim()||null;
   const provider=document.getElementById('frBillProvider')?.value.trim()||null;
   const address=document.getElementById('frLaundryAddress')?.value.trim()||null;
@@ -570,8 +570,8 @@ async function frSuperServiceNotice(service){
   };
   const {data,error}=await sb.from('fr_customer_service_requests').insert(payload).select('request_number').single();
   if(error)throw error;
-  alert('à°®à± Request à°¨à°®à±ˠ°¦à± à°Š°¯à°¿à° °¦à°¿. Request ID: '+data.request_number+'\\nFRIEND RIDE à°ߠ± °®à± à°®à± °¤à± à°¸à° °ªà±͠°°à°¦à°¿à°¸à±͠°¤à±`° °¦à°¿. à°Ǡ°¦à°¿ à°Ǡ° °ՠ°¾ instant bill payment à°ՠ°¾à°¦à±.');
- }catch(e){alert('Request submit à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+  alert('Request submitted. Request ID: '+data.request_number+'\\nYour request is received. FRIEND RIDE will contact you. This is not an instant bill-payment service.');
+ }catch(e){alert('Request submission failed: '+(e.message||e));}
 }
 </script>
 
@@ -992,12 +992,12 @@ function openAuth(mode='login',role='customer'){selectedRole=role;document.query
 function closeAuth(){$('authModal').classList.remove('show','fr-role-locked');clearMessage();if(!currentUser){const gate=$('roleLauncher');if(gate)gate.classList.add('hide');}}
 function chooseRole(r){selectedRole=r;document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('active',b.dataset.role===r));$('addressField').classList.toggle('hide',r!=='customer');$('driverRegDocs').classList.toggle('hide',r!=='driver');$('partnerRegFields').classList.toggle('hide',r!=='partner');$('driverExtraFields').classList.toggle('hide',r!=='driver');$('partnerExtraFields').classList.toggle('hide',r!=='partner');}
 function frSetAvatarGender(gender){const g=gender==='female'?'female':'male';const el=$('regCustomerGender'),av=$('regCustomerAvatar');if(el)el.value=g;if(av)av.value=g;document.querySelectorAll('.fr-avatar-pick').forEach(b=>b.classList.toggle('active',b.dataset.gender===g));}
-function frCheckPrescriptionFile(input){const f=input?.files?.[0];const status=$('prescriptionFileStatus');if(!f){if(status)status.textContent='A prescription is required for prescription medicines in your cart.';return;}const ok=f.type==='application/pdf'||f.type.startsWith('image/');if(!ok||f.size>10*1024*1024){alert("Only JPG, PNG, or PDF files are allowed. Maximum prescription file size: 10 MB.");input.value='';if(status)status.textContent='Valid prescription file à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.';return;}if(status)status.textContent='Selected: '+f.name;}
+function frCheckPrescriptionFile(input){const f=input?.files?.[0];const status=$('prescriptionFileStatus');if(!f){if(status)status.textContent='A prescription is required for prescription medicines in your cart.';return;}const ok=f.type==='application/pdf'||f.type.startsWith('image/');if(!ok||f.size>10*1024*1024){alert("Only JPG, PNG, or PDF files are allowed. Maximum prescription file size: 10 MB.");input.value='';if(status)status.textContent='Upload a valid prescription file.';return;}if(status)status.textContent='Selected: '+f.name;}
 function frPreviewCustomerPhoto(input){const f=input?.files?.[0];if(!f)return; if(!f.type.startsWith('image/')){alert("Please choose an image file.");input.value='';return;} const reader=new FileReader();reader.onload=()=>{$('regCustomerPhotoImg').src=reader.result;$('regCustomerPhotoPreview').classList.remove('hide');};reader.readAsDataURL(f);}
 function switchAuth(mode){clearMessage();const reg=mode==='register';const roleTitle=({customer:'Customer',driver:'Driver',partner:'Partner',admin:'Admin'})[selectedRole]||'FRIEND RIDE';$('authTitle').textContent=roleTitle+(reg?' Registration':' Login');$('loginForm').classList.toggle('hide',reg);$('registerForm').classList.toggle('hide',!reg);$('addressField').classList.toggle('hide',selectedRole!=='customer');$('customerRegPhotoFields').classList.toggle('hide',selectedRole!=='customer');$('driverRegDocs').classList.toggle('hide',!reg||selectedRole!=='driver');$('partnerRegFields').classList.toggle('hide',!reg||selectedRole!=='partner');$('driverExtraFields').classList.toggle('hide',!reg||selectedRole!=='driver');$('partnerExtraFields').classList.toggle('hide',!reg||selectedRole!=='partner');}
 function dashboardFor(r){return ({customer:'customerDashboard',driver:'driverDashboard',partner:'partnerDashboard',admin:'adminDashboard'})[r]||'customerDashboard';}
 async function register(){return sendRegistrationOtp();}
-function otpBackendNotice(){showMessage('APITXT SMS-OTP integration à°ՠ±ˠ°¸à° à°®à± existing Supabase Sms-otp Edge Function request/response formatà°¨à± SQL/backend à°¦à°¶à°²à± verify à°ڠ±Ǡ°¸à°¿ connect à°ڠ±Ǡ°¸à±͠°¤à°¾à°. à°ªà±͠°°à°¸à±͠°¤à±`°¤à° OTP controls UI à°®à°¾à°¤à±͠°°à°®à±; OTP à°ªà° °ªà°¿à°¨à°ߠ±͠°ߠ± à°ڠ± °ªà°¿à° °ڠ°¦à±.','error');}
+function otpBackendNotice(){showMessage('SMS OTP integration needs backend verification and connection to the existing Supabase Sms-otp function. This is UI only; no OTP was sent.','error');}
 function sendLoginOtp(){const p=normalizePhone($('loginPhone').value);if(!p){showMessage("Enter a valid 10-digit mobile number.");return;}otpBackendNotice();}
 function verifyLoginOtp(){if(($('loginOtp').value||'').trim().length<4){showMessage("Enter the OTP.");return;}otpBackendNotice();}
 function sendRegistrationOtp(){const p=normalizePhone($('regPhone').value);if(!p){showMessage("Enter a valid 10-digit mobile number.");return;}otpBackendNotice();}
@@ -1030,7 +1030,7 @@ async function logout(){await sb.auth.signOut();currentUser=null;currentProfile=
 async function forgotPassword(){showMessage("Password login is not available in FRIEND RIDE. Use SMS OTP.");}
 // Safe address autocomplete isolated from existing ride-booking flow
 let frAddressTimers={},frAddressCache={pickup:[],drop:[]};
-function frAddressSuggest(el,kind){const q=el.value.trim(),box=$(kind+'Suggestions');if(!box)return;if(kind==='pickup')pickupCoords=null;else dropCoords=null;if(q.length<3){box.classList.remove('show');box.innerHTML='';return;}clearTimeout(frAddressTimers[kind]);frAddressTimers[kind]=setTimeout(async()=>{try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q='+encodeURIComponent(q));if(!r.ok)throw Error('Address search unavailable');const a=await r.json();frAddressCache[kind]=a;box.innerHTML=a.map((x,i)=>'<button type="button" class="fr-address-suggestion" data-i="'+i+'" onclick="frAddressSelect(\''+kind+'\',this.dataset.i)">'+safe(x.display_name)+'</button>').join('');box.classList.toggle('show',a.length>0);}catch(e){box.innerHTML='<div class="notice">Address suggestions unavailable. Address manually enter à°ڠ±Ǡ°¯à° °¡à°¿.</div>';box.classList.add('show');}},500);}
+function frAddressSuggest(el,kind){const q=el.value.trim(),box=$(kind+'Suggestions');if(!box)return;if(kind==='pickup')pickupCoords=null;else dropCoords=null;if(q.length<3){box.classList.remove('show');box.innerHTML='';return;}clearTimeout(frAddressTimers[kind]);frAddressTimers[kind]=setTimeout(async()=>{try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q='+encodeURIComponent(q));if(!r.ok)throw Error('Address search unavailable');const a=await r.json();frAddressCache[kind]=a;box.innerHTML=a.map((x,i)=>'<button type="button" class="fr-address-suggestion" data-i="'+i+'" onclick="frAddressSelect(\''+kind+'\',this.dataset.i)">'+safe(x.display_name)+'</button>').join('');box.classList.toggle('show',a.length>0);}catch(e){box.innerHTML='<div class="notice">Address suggestions unavailable. Please enter the address manually.</div>';box.classList.add('show');}},500);}
 function frAddressSelect(kind,index){const x=frAddressCache[kind]?.[Number(index)];if(!x)return;const lat=Number(x.lat),lon=Number(x.lon);$(kind).value=x.display_name;$(kind+'Suggestions').classList.remove('show');$(kind+'Suggestions').innerHTML='';if(kind==='pickup'){pickupCoords={lat,lon};setMapPoint('pickup',lat,lon,x.display_name);}else{dropCoords={lat,lon};setMapPoint('drop',lat,lon,x.display_name);}}
 function setRideType(v){rideVehicle=v;document.querySelectorAll('#ride .row button').forEach((b,i)=>b.className='btn '+(['Bike','Auto','Car'][i]===v?'purple':'light'));}
 function adjustFare(n){$('fare').value=Math.max(1,Number($('fare').value||0)+n);}
@@ -1044,7 +1044,7 @@ async function saveRideRequest(){
     if(coords){row.pickup_lat=coords[0];row.pickup_lng=coords[1];}
     if(dropCoords&&Number.isFinite(Number(dropCoords.lat))&&Number.isFinite(Number(dropCoords.lon))){row.drop_lat=Number(dropCoords.lat);row.drop_lng=Number(dropCoords.lon);}
     const {data,error}=await sb.from('rides').insert(row).select('id,status').single();if(error)throw error;
-    frActiveRideId=data.id;frShow('trackingStatus','Ride Request à°ªà° °ªà°¬à°¡à°¿à° °¦à°¿. à°¦à°נ±͠°נ°°à°²à±ˠ°¨à°¿ Drivers à°ՠ±ˠ°¸à° à°ڠ± °¸à±͠°¤à±`°¨à±͠°¨à°¾à°…');frShow('liveRideStatus','Active Ride ID: '+data.id+' • Driver response à°ՠ±ˠ°¸à° à°µà±Ǡ°ڠ°¿ à°ɠ° °¦à°¿.');
+    frActiveRideId=data.id;frShow('trackingStatus','Ride request submitted. Waiting for nearby drivers…');frShow('liveRideStatus','Active Ride ID: '+data.id+' • Driver responses will appear here.');
     showPage('tracking');frEnsureTrackingMap(coords);await refreshNearbyDrivers();
     if(frNearbyTimer)clearInterval(frNearbyTimer);
     frNearbyTimer=setInterval(()=>{if(!document.hidden&&currentUser?.id)refreshNearbyDrivers();},10000);
@@ -1059,17 +1059,17 @@ async function submitParcelRequest(){
  if(d($('parcelSenderPhone').value).length!==10||d($('parcelReceiverPhone').value).length!==10){alert("Enter valid 10-digit mobile numbers.");return;}
  if(!currentUser||currentProfile?.role!=='customer'){alert("Customer login is required to request a parcel.");return;}
  const weight=Number($('parcelWeight').value);if(!Number.isFinite(weight)||weight<=0||weight>100){alert("Parcel weight must be between 0.1 and 100 kg.");return;}
- const btn=document.querySelector('[onclick="submitParcelRequest()"]');if(btn){btn.disabled=true;btn.textContent='Parcel Save à°ڠ±Ǡ°¸à±͠°¤à±`°¨à±͠°¨à°¾à°…';}
+ const btn=document.querySelector('[onclick="submitParcelRequest()"]');if(btn){btn.disabled=true;btn.textContent='Saving parcel request…';}
  try{
   const {data,error}=await sb.rpc('fr_customer_create_parcel_request',{p_sender_name:$('parcelSender').value.trim(),p_sender_phone:d($('parcelSenderPhone').value),p_pickup_address:$('parcelPickup').value.trim(),p_receiver_name:$('parcelReceiver').value.trim(),p_receiver_phone:d($('parcelReceiverPhone').value),p_delivery_address:$('parcelDrop').value.trim(),p_description:$('parcelDescription').value.trim(),p_weight_kg:weight});
   if(error)throw error;const result=Array.isArray(data)?data[0]:data;const id=result?.parcel_id||result?.id;const tracking=result?.tracking_id;
   if(!id||!tracking)throw Error("Parcel tracking reference is not available from the backend yet.");
-  alert('Parcel request save à°Š°¯à±͠°¯à°¿à° °¦à°¿. Tracking ID: '+tracking);await frLoadTrackingParcelOrders();showPage('tracking');
- }catch(e){alert('Parcel save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+  alert('Parcel request saved. Tracking ID: '+tracking);await frLoadTrackingParcelOrders();showPage('tracking');
+ }catch(e){alert('Parcel save failed: '+(e.message||e));}
  finally{if(btn){btn.disabled=false;btn.textContent='Request Parcel Delivery';}}
 }
 function submitServiceRequest(){if(!$('homeServiceTechnician').value||!$('homeServiceAddress').value.trim()||!$('homeServiceNotes').value.trim()||!$('homeServiceDate').value||!$('homeServiceTime').value){alert("Enter technician, address, work details, date, and time.");return;}alert("₹50 minimum advance booking fields validated. Booking confirmation requires Cashfree order creation and webhook verification.");}
-function simpleRequest(label,addressId,itemsId){if(!$(addressId).value.trim()||!$(itemsId).value.trim()){alert("Enter address and item details.");return;}alert(label+' à°µà°¿à°µà°°à°¾à°²à± validate à°Š°¯à±͠°¯à°¾à°¯à°¿. Live save à°ՠ±ˠ°¸à° database mapping à°Š°µà°¸à°°à°.');}
+function simpleRequest(label,addressId,itemsId){if(!$(addressId).value.trim()||!$(itemsId).value.trim()){alert("Enter address and item details.");return;}alert(label+'Goods request details validated. Live saving requires database mapping.');}
 function validateProduct(){if(!$('productName').value.trim()||Number($('productPrice').value)<0||Number($('productStock').value)<0){alert("Enter valid product details.");return;}alert("Product details validated. Live saving requires table mapping.");}
 async function saveDriverDetails(){
  const photo=$('driverProfilePhoto')?.files?.[0];
@@ -1077,7 +1077,7 @@ async function saveDriverDetails(){
  if(!photo||!validateProfilePhotoFile('driverProfilePhoto')){alert("Passport-size profile photo required: JPG/PNG/WEBP, maximum 3 MB.");return;}
  if(!$('driverReg').value.trim()||!$('driverLicense').value.trim()){alert("Enter vehicle registration and driving licence number.");return;}
  if(!currentUser||currentProfile?.role!=='driver'){alert("Please log in with a Driver account.");return;}
- for(const [kind,id] of docs){const f=$(id)?.files?.[0];if(!f){alert(kind+' document à°¤à°ªà±͠°ªà°¨à°¿à°¸à°°à°¿à°נ°¾ upload à°ڠ±Ǡ°¯à° °¡à°¿.');return;}if(f.size>5*1024*1024||!['image/jpeg','image/png','image/webp','application/pdf'].includes(f.type)){alert("Documents must be PDF/JPG/PNG/WEBP and no larger than 5 MB.");return;}}
+ for(const [kind,id] of docs){const f=$(id)?.files?.[0];if(!f){alert(kind+'Upload the required document.');return;}if(f.size>5*1024*1024||!['image/jpeg','image/png','image/webp','application/pdf'].includes(f.type)){alert("Documents must be PDF/JPG/PNG/WEBP and no larger than 5 MB.");return;}}
  const btn=document.querySelector('[onclick="saveDriverDetails()"]');if(btn){btn.disabled=true;btn.textContent='Uploading securely…';}
  try{
   const ext=photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg';
@@ -1104,7 +1104,7 @@ async function loadDriverDocumentReviews(){
  try{
   if(!currentUser||selectedRole!=='admin')throw Error('Admin login required.');
   const {data,error}=await sb.rpc('admin_list_driver_documents');if(error)throw error;
-  if(!data?.length){box.textContent='Driver KYC documents à°²à±Ǡ°µà±.';return;}
+  if(!data?.length){box.textContent='No Driver KYC documents found.';return;}
   const cards=await Promise.all(data.map(async d=>{
    const {data:signed,error:sErr}=await sb.storage.from('driver-kyc-documents').createSignedUrl(d.storage_path,300);
    const link=!sErr&&signed?.signedUrl?'<a class="btn light" target="_blank" rel="noopener" href="'+safe(signed.signedUrl)+'">View Document</a>':'<span>Document preview unavailable</span>';
@@ -1118,21 +1118,21 @@ async function loadDriverDocumentReviews(){
 async function reviewDriverDocument(id,decision){
  if(!id||!['verified','rejected'].includes(decision))return;
  const note=prompt('Review note (optional):')||null;
- if(!confirm('à° documentà°¨à± '+decision+' à°ڠ±Ǡ°¯à°¾à°²à°¾?'))return;
+ if(!confirm('Review this document?'+decision+'Document status update failed.'))return;
  try{const {data,error}=await sb.rpc('admin_review_driver_document',{p_document_id:id,p_decision:decision,p_note:note});if(error)throw error;if(data!==true)throw Error("Document status update failed.");await loadDriverDocumentReviews();}
  catch(e){alert('KYC review failed: '+(e.message||e));}
 }
-function previewGST(){const amt=Number($('gstAmount').value),rate=Number($('gstRate').value);if(amt<=0){$('gstResult').textContent='à°¸à°°à±Ƞ°¨ invoice amount à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.';return;}const tax=amt*rate/100;$('gstResult').textContent='Taxable value: ₹'+amt.toFixed(2)+' | GST: ₹'+tax.toFixed(2)+' | Total: ₹'+(amt+tax).toFixed(2)+(rate>0?' | Intra-state à°Š°¯à°¿à°¤à± CGST/SGST split à°Š°µà°¸à°°à°.':'');}
+function previewGST(){const amt=Number($('gstAmount').value),rate=Number($('gstRate').value);if(amt<=0){$('gstResult').textContent='Enter a valid invoice amount.';return;}const tax=amt*rate/100;$('gstResult').textContent='Taxable value: ₹'+amt.toFixed(2)+' | GST: ₹'+tax.toFixed(2)+' | Total: ₹'+(amt+tax).toFixed(2)+(rate>0?'For intra-state invoices, a CGST/SGST split is required.':'');}
 function toggleOnline(){if(!currentUser||selectedRole!=='driver')return;online=!online;$('onlineBtn').textContent=online?'Go Offline':'Go Online';$('onlineBtn').className='btn '+(online?'red':'green');}
 function shareInvite(){const text='Join FRIEND RIDE – Local Ride, Delivery & Services. Customer referral reward: ₹50 after 2 completed orders. Driver referral: 1 month free subscription after 2 completed rides and approval. Partner referral: 1 month free subscription after 2 eligible completed orders and approval. Cancelled orders/rides do not count. Terms apply.';if(navigator.share)navigator.share({title:'FRIEND RIDE',text});else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('Invite text copied.'));else alert(text);}
 
-function initRideMap(){if(!window.L||!$('rideMap')||rideMap)return;rideMap=L.map('rideMap').setView([17.6868,83.2185],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'Â© OpenStreetMap'}).addTo(rideMap);setTimeout(()=>rideMap.invalidateSize(),150);}
+function initRideMap(){if(!window.L||!$('rideMap')||rideMap)return;rideMap=L.map('rideMap').setView([17.6868,83.2185],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(rideMap);setTimeout(()=>rideMap.invalidateSize(),150);}
 function setMapPoint(kind,lat,lon,label){const pt=[lat,lon];initRideMap();if(!rideMap)return;if(kind==='pickup'){pickupCoords={lat,lon};if(pickupMarker)rideMap.removeLayer(pickupMarker);pickupMarker=L.marker(pt).addTo(rideMap).bindPopup('Pickup: '+label);}else{dropCoords={lat,lon};if(dropMarker)rideMap.removeLayer(dropMarker);dropMarker=L.marker(pt).addTo(rideMap).bindPopup('Drop: '+label);}if(pickupMarker&&dropMarker)rideMap.fitBounds(L.featureGroup([pickupMarker,dropMarker]).getBounds().pad(.2));else rideMap.setView(pt,15);}
-function useMyLocation(){if(!navigator.geolocation){alert("GPS is not supported in this browser.");return;}$('pickupCoords').textContent='à°®à± location à°נ±`°°à±͠°¤à°¿à°¸à±͠°¤à±`°¨à±͠°¨à°¾à°…';navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;pickupCoords={lat,lon};$('pickup').value='Current Location ('+lat.toFixed(6)+', '+lon.toFixed(6)+')';$('pickupCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('pickup',lat,lon,'Current Location');fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon).then(r=>r.json()).then(d=>{if(d.display_name)$('pickup').value=d.display_name;}).catch(()=>{});},e=>{ $('pickupCoords').textContent='GPS error: '+e.message;alert("Allow location permission. GPS works on HTTPS.");},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});}
-async function findDropOnMap(){const q=$('drop').value.trim();if(!q){alert("Enter the drop-off address.");return;}$('dropCoords').textContent='Destination à°µà±Ơ°¤à±`°ՠ±`°¤à±`°¨à±͠°¨à°¾à°…';try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));const a=await r.json();if(!a.length)throw new Error("Location not found. Enter the full address.");const lat=Number(a[0].lat),lon=Number(a[0].lon);$('dropCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('drop',lat,lon,a[0].display_name);}catch(e){$('dropCoords').textContent=e.message;alert(e.message);}}
-function initTrackingMap(){if(!window.L||!$('trackingMap')||trackingMap)return;trackingMap=L.map('trackingMap').setView([17.6868,83.2185],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'Â© OpenStreetMap'}).addTo(trackingMap);setTimeout(()=>trackingMap.invalidateSize(),150);}
-async function frGeocodeAddress(address){const q=String(address||'').trim();if(!q)throw Error("Pickup or drop-off address was not found on the map.");const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));if(!r.ok)throw Error("Map location service is unavailable.");const a=await r.json();if(!a.length)throw Error('à° address mapà°²à± à°¦à±ʠ°°à°ՠ°²à±Ǡ°¦à±: '+q);return [Number(a[0].lat),Number(a[0].lon)];}
-async function frDrawRideRoute(){initTrackingMap();if(!trackingMap)throw Error("Map failed to load. Check your internet connection.");const ride=frTrackingRideData||{};let from=null,to=null;if(ride.pickup_lat!=null&&ride.pickup_lng!=null)from=[Number(ride.pickup_lat),Number(ride.pickup_lng)];else if(pickupCoords)from=[Number(pickupCoords.lat),Number(pickupCoords.lon)];else from=await frGeocodeAddress(ride.pickup||ride.pickup_text||$('pickup')?.value);if(ride.drop_lat!=null&&ride.drop_lng!=null)to=[Number(ride.drop_lat),Number(ride.drop_lng)];else if(dropCoords)to=[Number(dropCoords.lat),Number(dropCoords.lon)];else to=await frGeocodeAddress(ride.drop||ride.drop_text||$('drop')?.value);const url='https://router.project-osrm.org/route/v1/driving/'+from[1]+','+from[0]+';'+to[1]+','+to[0]+'?overview=full&geometries=geojson';const rr=await fetch(url);if(!rr.ok)throw Error("Route service is unavailable.");const data=await rr.json();if(data.code!=='Ok'||!data.routes?.length)throw Error("No route was found between the two locations.");const route=data.routes[0],latlngs=route.geometry.coordinates.map(p=>[p[1],p[0]]);if(frRouteLayer)trackingMap.removeLayer(frRouteLayer);frRouteLayer=L.polyline(latlngs,{color:'#e8792d',weight:6,opacity:.9}).addTo(trackingMap);if(window.frRouteMarkers)window.frRouteMarkers.forEach(m=>trackingMap.removeLayer(m));window.frRouteMarkers=[L.marker(from).addTo(trackingMap).bindPopup('Pickup'),L.marker(to).addTo(trackingMap).bindPopup('Drop')];trackingMap.fitBounds(frRouteLayer.getBounds().pad(.15));$('trackingStatus').textContent='Route à°ڠ± °ªà°¿à°¸à±͠°¤à±`°¨à±͠°¨à°¾à° • '+(route.distance/1000).toFixed(1)+' km • à°¸à±`°®à°¾à°°à± '+Math.round(route.duration/60)+' à°¨à°¿à°®à°¿à°·à°¾à°²à± (à°Š° °ڠ°¨à°¾)';}
+function useMyLocation(){if(!navigator.geolocation){alert("GPS is not supported in this browser.");return;}$('pickupCoords').textContent='Saving your location…';navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;pickupCoords={lat,lon};$('pickup').value='Current Location ('+lat.toFixed(6)+', '+lon.toFixed(6)+')';$('pickupCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('pickup',lat,lon,'Current Location');fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon).then(r=>r.json()).then(d=>{if(d.display_name)$('pickup').value=d.display_name;}).catch(()=>{});},e=>{ $('pickupCoords').textContent='GPS error: '+e.message;alert("Allow location permission. GPS works on HTTPS.");},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});}
+async function findDropOnMap(){const q=$('drop').value.trim();if(!q){alert("Enter the drop-off address.");return;}$('dropCoords').textContent='Saving destination…';try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));const a=await r.json();if(!a.length)throw new Error("Location not found. Enter the full address.");const lat=Number(a[0].lat),lon=Number(a[0].lon);$('dropCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('drop',lat,lon,a[0].display_name);}catch(e){$('dropCoords').textContent=e.message;alert(e.message);}}
+function initTrackingMap(){if(!window.L||!$('trackingMap')||trackingMap)return;trackingMap=L.map('trackingMap').setView([17.6868,83.2185],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(trackingMap);setTimeout(()=>trackingMap.invalidateSize(),150);}
+async function frGeocodeAddress(address){const q=String(address||'').trim();if(!q)throw Error("Pickup or drop-off address was not found on the map.");const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));if(!r.ok)throw Error("Map location service is unavailable.");const a=await r.json();if(!a.length)throw Error('Address not found on the map: '+q);return [Number(a[0].lat),Number(a[0].lon)];}
+async function frDrawRideRoute(){initTrackingMap();if(!trackingMap)throw Error("Map failed to load. Check your internet connection.");const ride=frTrackingRideData||{};let from=null,to=null;if(ride.pickup_lat!=null&&ride.pickup_lng!=null)from=[Number(ride.pickup_lat),Number(ride.pickup_lng)];else if(pickupCoords)from=[Number(pickupCoords.lat),Number(pickupCoords.lon)];else from=await frGeocodeAddress(ride.pickup||ride.pickup_text||$('pickup')?.value);if(ride.drop_lat!=null&&ride.drop_lng!=null)to=[Number(ride.drop_lat),Number(ride.drop_lng)];else if(dropCoords)to=[Number(dropCoords.lat),Number(dropCoords.lon)];else to=await frGeocodeAddress(ride.drop||ride.drop_text||$('drop')?.value);const url='https://router.project-osrm.org/route/v1/driving/'+from[1]+','+from[0]+';'+to[1]+','+to[0]+'?overview=full&geometries=geojson';const rr=await fetch(url);if(!rr.ok)throw Error("Route service is unavailable.");const data=await rr.json();if(data.code!=='Ok'||!data.routes?.length)throw Error("No route was found between the two locations.");const route=data.routes[0],latlngs=route.geometry.coordinates.map(p=>[p[1],p[0]]);if(frRouteLayer)trackingMap.removeLayer(frRouteLayer);frRouteLayer=L.polyline(latlngs,{color:'#e8792d',weight:6,opacity:.9}).addTo(trackingMap);if(window.frRouteMarkers)window.frRouteMarkers.forEach(m=>trackingMap.removeLayer(m));window.frRouteMarkers=[L.marker(from).addTo(trackingMap).bindPopup('Pickup'),L.marker(to).addTo(trackingMap).bindPopup('Drop')];trackingMap.fitBounds(frRouteLayer.getBounds().pad(.15));$('trackingStatus').textContent='Calculating route… • '+(route.distance/1000).toFixed(1)+' km • Approx. '+Math.round(route.duration/60)+' minutes (estimated)';}
 let frTrackingCategory='ride';
 function selectTrackingCategory(category){
  frTrackingCategory=category;
@@ -1141,31 +1141,31 @@ function selectTrackingCategory(category){
  const result=$('trackingCategoryResults');
  if(category==='ride'){
   $('trackingTitle').textContent='Live Driver Tracking';
-  $('trackingStatus').textContent='Confirmed ride booking à°ɠ°¨à±͠°¨à°ªà±͠°ªà±`°¡à± driver GPS / route options à°ɠ°ªà°¯à±ˠ°נ°¿à° °ڠ° °¡à°¿.';
-  if(result)result.innerHTML='Ride tracking selected. à°®à± active rideà°¨à± refresh à°ڠ±Ǡ°¸à°¿ à°ڠ± °¡à° °¡à°¿.';
+  $('trackingStatus').textContent='Confirmed ride booking. View driver GPS and route options.';
+  if(result)result.innerHTML='Ride tracking selected. Refresh your active ride to continue.';
   loadMyRideTracking();
   return;
  }
  if(category==='parcel'){
   $('trackingTitle').textContent='Parcel Tracking';
-  $('trackingStatus').textContent='à°®à± Parcel tracking status backend à°¨à±`° °ڠ°¿ load à°Š°µà±`°¤à±ˠ° °¦à°¿.';
+  $('trackingStatus').textContent='Parcel tracking status will load from the backend.';
   if(result)result.innerHTML='<div class="notice">Parcel orders loading…</div>';
   frLoadTrackingParcelOrders();
   return;
  }
  $('trackingTitle').textContent='Food / Shop Order Tracking';
- $('trackingStatus').textContent='à°®à± Food / Shop orders à°¯à±ʠ°ՠ±͠° backend status à°Ǡ°ՠ±͠°ՠ°¡ à°ڠ± °ªà°¬à°¡à±`°¤à±`° °¦à°¿.';
+ $('trackingStatus').textContent='Food / Shop order status will be shown here from the backend.';
  if(result)result.innerHTML='<div class="notice">Food / Shop orders loading…</div>';
  frLoadTrackingMarketOrders();
 }
 async function frLoadTrackingParcelOrders(){
  const box=$('trackingCategoryResults');if(!box)return;
- if(!currentUser||currentProfile?.role!=='customer'){box.innerHTML='<div class="notice">Parcel tracking à°ڠ± °¡à°ߠ°¾à°¨à°¿à°ՠ°¿ Customer login à°ڠ±Ǡ°¯à° °¡à°¿.</div>';return;}
- box.innerHTML='<div class="notice">Parcel requests refresh à°Š°µà±`°¤à±`°¨à±͠°¨à°¾à°¯à°¿…</div>';
+ if(!currentUser||currentProfile?.role!=='customer'){box.innerHTML='<div class="notice">Please log in to track your parcel.</div>';return;}
+ box.innerHTML='<div class="notice">Refreshing parcel requests…</div>';
  try{
   const {data,error}=await sb.rpc('fr_customer_list_parcel_requests');if(error)throw error;
-  if(!data?.length){box.innerHTML='<div class="empty-state">Parcel requests à°Ǡ° °ՠ°¾ à°²à±Ǡ°µà±. Parcel Delivery pageà°²à± request à°ڠ±Ǡ°¯à° °¡à°¿.</div>';return;}
-  const labels={requested:'Driver à°ՠ±ˠ°¸à° à°µà±Ǡ°ڠ°¿ à°ɠ° °¦à°¿',accepted:'Driver accepted',payment_collected:'Payment collected',otp_issued:'Delivery OTP issued',delivered:'Delivered',completed:'Completed',cancelled:'Cancelled',rejected:'Rejected'};
+  if(!data?.length){box.innerHTML='<div class="empty-state">No parcel requests yet. Create a request on the Parcel Delivery page.</div>';return;}
+  const labels={requested:'Driver assigned. View details.',accepted:'Driver accepted',payment_collected:'Payment collected',otp_issued:'Delivery OTP issued',delivered:'Delivered',completed:'Completed',cancelled:'Cancelled',rejected:'Rejected'};
   const active=['requested','accepted','payment_collected','otp_issued'];
   box.innerHTML='<div class="row"><b>My Parcel Orders</b><button class="btn light" onclick="frLoadTrackingParcelOrders()">↻ Refresh</button></div>'+data.map(o=>{
    const status=String(o.status||'unknown').toLowerCase();
@@ -1174,20 +1174,20 @@ async function frLoadTrackingParcelOrders(){
    const steps=['requested','accepted','payment_collected','otp_issued','delivered','completed'];const stepLabels=['Requested','Driver accepted','Payment collected','Delivery OTP issued','Delivered','Completed'];const current=steps.indexOf(status);const timeline=steps.map((s,idx)=>'<span class="pill" style="margin:2px;'+(idx<=current?'background:#16a34a;color:#fff;':'')+'">'+(idx<=current?'✓ ':'')+stepLabels[idx]+'</span>').join('');
    return '<div class="card" style="margin:9px 0;padding:12px"><div class="row"><b>'+tracking+'</b><span class="pill">'+stage+'</span></div><p>Pickup: '+safe(o.pickup_address||o.pickup||'Not available')+'</p><p>Delivery: '+safe(o.delivery_address||o.drop||'Not available')+'</p><p>Parcel: '+safe(o.description||o.parcel_description||'Details unavailable')+'</p><div aria-label="Parcel progress" style="display:flex;flex-wrap:wrap;gap:3px;margin:8px 0">'+timeline+'</div><small>'+(active.includes(status)?'Current status from backend: '+stage:'Latest backend parcel status.')+'</small>'+(status==='requested'?'<button class="btn light" onclick="frCancelParcelRequest(this.dataset.parcel)" data-parcel="'+safe(o.parcel_id||o.id||'')+'">Cancel Request</button>':'')+'</div>';
   }).join('');
- }catch(e){box.innerHTML='<div class="notice">Parcel tracking load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
+ }catch(e){box.innerHTML='<div class="notice">Parcel tracking failed to load: '+safe(e.message||e)+'</div>';}
 }
 async function frCancelParcelRequest(parcelId){
  if(!parcelId||!confirm("Cancel this parcel request?"))return;
  try{const {error}=await sb.rpc('fr_customer_cancel_parcel_request',{p_parcel_id:parcelId});if(error)throw error;alert("Parcel request cancelled.");await frLoadTrackingParcelOrders();}
- catch(e){alert('Cancel à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+ catch(e){alert('Cancel failed: '+(e.message||e));}
 }
 async function frLoadTrackingMarketOrders(){
  const box=$('trackingCategoryResults');if(!box)return;
- if(!currentUser){box.innerHTML='<div class="notice">Food / Shop tracking à°ڠ± °¡à°ߠ°¾à°¨à°¿à°ՠ°¿ Customer login à°ڠ±Ǡ°¯à° °¡à°¿.</div>';return;}
- box.innerHTML='<div class="notice">à°®à± orders refresh à°Š°µà±`°¤à±`°¨à±͠°¨à°¾à°¯à°¿…</div>';
+ if(!currentUser){box.innerHTML='<div class="notice">Please log in to track Food / Shop orders.</div>';return;}
+ box.innerHTML='<div class="notice">Refreshing your orders…</div>';
  try{
   const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
-  if(!data?.length){box.innerHTML='<div class="empty-state">Food / Shop orders à°Ǡ° °ՠ°¾ à°²à±Ǡ°µà±.</div>';return;}
+  if(!data?.length){box.innerHTML='<div class="empty-state">No Food / Shop orders yet.</div>';return;}
   const labels={quote_requested:'Partner quote requested',quoted:'Price received — awaiting customer approval',customer_quote_accepted:'Quotation accepted — payment pending',payment_pending:'Payment pending',accepted:'Partner confirmed',preparing:'Preparing',ready:'Ready for delivery',completed:'Delivered / Completed',rejected:'Order rejected',cancelled:'Cancelled'};
   const activeStatuses=['quote_requested','quoted','customer_quote_accepted','payment_pending','accepted','preparing','ready'];
   box.innerHTML='<div class="row"><b>Food / Shop Orders</b><button class="btn light" onclick="frLoadTrackingMarketOrders()">↻ Refresh Orders</button></div>'+data.map(o=>{
@@ -1198,7 +1198,7 @@ async function frLoadTrackingMarketOrders(){
    const isActive=activeStatuses.includes(status);
    return '<div class="card" style="margin:9px 0;padding:12px"><div class="row"><b>'+safe(o.order_number||o.order_id||'Order')+'</b><span class="pill">'+stage+'</span></div><p>'+itemText+'</p><p>Delivery: '+safe(o.delivery_address||'Address unavailable')+'</p><small>'+ (isActive?'Order status is read from FRIEND RIDE backend when refreshed.':'Latest backend order status.')+'</small></div>';
   }).join('');
- }catch(e){box.innerHTML='<div class="notice">Food / Shop tracking load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
+ }catch(e){box.innerHTML='<div class="notice">Food / Shop tracking failed to load: '+safe(e.message||e)+'</div>';}
 }
 async function showTrackingMode(mode){initTrackingMap();if(!trackingMap){$('trackingStatus').textContent='Map load à°ՠ°¾à°²à±Ǡ°¦à±. Internet connection à°ڠ±Ơ°ՠ± à°ڠ±Ǡ°¯à° °¡à°¿.';return;}const t={driver:['Live Driver Tracking','Booking confirm à°Š°¯à°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ driver GPS à°ՠ°¨à°¿à°ªà°¿à°¸à±͠°¤à±`° °¦à°¿.'],route:['Route View','Pickup à°¨à±`° °ڠ°¿ destination route.'],pickup:['Pickup Location','à°®à± pickup coordinates à°Ơ°§à°¾à°°à° °נ°¾ map.'],support:['SOS / Help','à°Š°¤à±͠°¯à°µà°¸à°° à°ªà°°à°¿à°¸à±͠°¥à°¿à°¤à°¿à°²à± à°¸à±͠°¥à°¾à°¨à°¿à° emergency servicesà°¨à± à°¸à° °ªà±͠°°à°¦à°¿à° °ڠ° °¡à°¿.']};$('trackingTitle').textContent=t[mode]?.[0]||'Live Tracking';$('trackingStatus').textContent=t[mode]?.[1]||'';if(mode==='route'){try{await frDrawRideRoute();}catch(e){$('trackingStatus').textContent='Route à°ڠ± °ªà°¿à° °ڠ°²à±Ǡ°ՠ°ªà±ˠ°¯à°¾à°: '+e.message;}return;}if(frRouteLayer){trackingMap.removeLayer(frRouteLayer);frRouteLayer=null;}if(mode==='pickup'){const pt=pickupCoords?[pickupCoords.lat,pickupCoords.lon]:(frTrackingRideData?.pickup_lat!=null?[Number(frTrackingRideData.pickup_lat),Number(frTrackingRideData.pickup_lng)]:null);if(pt)trackingMap.setView(pt,16);}else if(mode==='driver'&&driverMarker)trackingMap.setView(driverMarker.getLatLng(),16);}
 function refreshTracking(){initTrackingMap();if(!navigator.geolocation){alert("GPS is not available on the map.");return;}$('trackingStatus').textContent='Device location refresh à°Š°µà±`°¤à±ˠ° °¦à°¿…';navigator.geolocation.getCurrentPosition(pos=>{const pt=[pos.coords.latitude,pos.coords.longitude];if(driverMarker)driverMarker.setLatLng(pt);else driverMarker=L.marker(pt).addTo(trackingMap).bindPopup('Current device location');trackingMap.setView(pt,15);$('trackingStatus').textContent='Device GPS: '+pt[0].toFixed(5)+', '+pt[1].toFixed(5);},e=>{$('trackingStatus').textContent='Location error: '+e.message;},{enableHighAccuracy:true,timeout:12000});}
@@ -1507,7 +1507,7 @@ async function frSavePartnerDashboardLocation(){
 function frCaptureCustomerMarketLocation(){
  const status=$('friendMartLocationStatus');
  if(!navigator.geolocation){if(status)status.textContent='à° browserà°²à± GPS support à°²à±Ǡ°¦à±.';return;}
- if(status)status.textContent='à°®à± location à°נ±`°°à±͠°¤à°¿à°¸à±͠°¤à±`°¨à±͠°¨à°¾à°…';
+ if(status)status.textContent='Saving your location…';
  navigator.geolocation.getCurrentPosition(pos=>{
   frCustomerMarketCoords={lat:Number(pos.coords.latitude),lon:Number(pos.coords.longitude)};
   if(status)status.textContent='Your location captured ✓ Nearby approved stores are sorted by straight-line distance.';
@@ -1518,7 +1518,7 @@ function frInitMarketMap(){
  if(!window.L||!$('friendMartMap'))return null;
  if(!frMarketMap){
   frMarketMap=L.map('friendMartMap').setView([20.5937,78.9629],5);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'Â© OpenStreetMap'}).addTo(frMarketMap);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(frMarketMap);
  }
  setTimeout(()=>frMarketMap.invalidateSize(),120);return frMarketMap;
 }
@@ -1989,7 +1989,7 @@ async function saveRideRequest(){
     const row={customer_id:currentUser.id,vehicle_type:rideVehicle,pickup,drop,fare_offer:fare,notes:$('rideNotes')?.value.trim()||'',status:'requested'};
     if(coords){row.pickup_lat=coords[0];row.pickup_lng=coords[1];}if(dropCoords&&Number.isFinite(Number(dropCoords.lat))&&Number.isFinite(Number(dropCoords.lon))){row.drop_lat=Number(dropCoords.lat);row.drop_lng=Number(dropCoords.lon);}
     const {data,error}=await sb.from('rides').insert(row).select('id,status').single();if(error)throw error;
-    frActiveRideId=data.id;frShow('trackingStatus','Ride Request à°ªà° °ªà°¬à°¡à°¿à° °¦à°¿. à°¦à°נ±͠°נ°°à°²à±ˠ°¨à°¿ Drivers à°ՠ±ˠ°¸à° à°ڠ± °¸à±͠°¤à±`°¨à±͠°¨à°¾à°…');frShow('liveRideStatus','Active Ride ID: '+data.id+' • Driver response à°ՠ±ˠ°¸à° à°µà±Ǡ°ڠ°¿ à°ɠ° °¦à°¿.');
+    frActiveRideId=data.id;frShow('trackingStatus','Ride request submitted. Waiting for nearby drivers…');frShow('liveRideStatus','Active Ride ID: '+data.id+' • Driver responses will appear here.');
     showPage('tracking');frEnsureTrackingMap(coords);await refreshNearbyDrivers();if(frNearbyTimer)clearInterval(frNearbyTimer);frNearbyTimer=setInterval(()=>{if(!document.hidden&&currentUser?.id)refreshNearbyDrivers();},10000);
   }catch(e){alert('Ride Booking Error: '+e.message);}
 }
@@ -2026,7 +2026,7 @@ async function startDriverLiveTracking(rideId){
   await send();frDriverTrackTimer=setInterval(()=>{if(!document.hidden&&currentUser?.id&&currentProfile?.role==='driver')send();},10000);
 }
 async function refreshDriverCustomerLocation(rideId){
-  try{const {data,error}=await sb.from('ride_live_locations').select('user_id,latitude,longitude,updated_at').eq('ride_id',rideId).neq('user_id',currentUser.id).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(error)throw error;if(!data)return;const pt=[Number(data.latitude),Number(data.longitude)];if(window.L&&$('driverLiveMap')){if(!frDriverLiveMap){frDriverLiveMap=L.map('driverLiveMap').setView(pt,15);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'Â© OpenStreetMap'}).addTo(frDriverLiveMap);}frDriverLiveMap.setView(pt,15);if(frCustomerMapMarker)frDriverLiveMap.removeLayer(frCustomerMapMarker);frCustomerMapMarker=L.marker(pt).addTo(frDriverLiveMap).bindPopup('Customer Live Location').openPopup();setTimeout(()=>frDriverLiveMap.invalidateSize(),150);}frShow('driverRideStatus','Customer Live Location updated • '+new Date(data.updated_at).toLocaleTimeString());}catch(e){frShow('driverRideStatus','Customer Location à°Ǡ° °ՠ°¾ à°Š° °¦à±`°¬à°¾à°ߠ±`°²à± à°²à±Ǡ°¦à±: '+e.message);}
+  try{const {data,error}=await sb.from('ride_live_locations').select('user_id,latitude,longitude,updated_at').eq('ride_id',rideId).neq('user_id',currentUser.id).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(error)throw error;if(!data)return;const pt=[Number(data.latitude),Number(data.longitude)];if(window.L&&$('driverLiveMap')){if(!frDriverLiveMap){frDriverLiveMap=L.map('driverLiveMap').setView(pt,15);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(frDriverLiveMap);}frDriverLiveMap.setView(pt,15);if(frCustomerMapMarker)frDriverLiveMap.removeLayer(frCustomerMapMarker);frCustomerMapMarker=L.marker(pt).addTo(frDriverLiveMap).bindPopup('Customer Live Location').openPopup();setTimeout(()=>frDriverLiveMap.invalidateSize(),150);}frShow('driverRideStatus','Customer Live Location updated • '+new Date(data.updated_at).toLocaleTimeString());}catch(e){frShow('driverRideStatus','Customer Location à°Ǡ° °ՠ°¾ à°Š° °¦à±`°¬à°¾à°ߠ±`°²à± à°²à±Ǡ°¦à±: '+e.message);}
 }
 async function startCustomerLiveTracking(rideId){
   try{
