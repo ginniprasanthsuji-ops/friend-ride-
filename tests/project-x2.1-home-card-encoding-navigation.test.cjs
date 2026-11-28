@@ -65,3 +65,11 @@ assert.ok(driverApprovalCode.includes('Do you want to '),'Driver review confirma
 assert.ok(driverApprovalCode.includes('Driver status updated:'),'Review success feedback should be readable');
 assert.ok(!/(?:à°|Ã|Â|â[\\x80-\\xBF]|ï¿|\\uFFFD)/.test(driverApprovalCode),'Driver approval functions contain likely mojibake');
 console.log('Project X2.1 driver approval feedback encoding static regression PASS (source only)');
+
+const partnerApprovalStart=html.indexOf('async function loadPartnerApprovals(){');
+const partnerApprovalEnd=html.indexOf('async function loadPartnerPaymentSettings(){',partnerApprovalStart);
+assert.ok(partnerApprovalStart>=0&&partnerApprovalEnd>partnerApprovalStart,'Partner approval function boundaries must exist');
+const partnerApprovalCode=html.slice(partnerApprovalStart,partnerApprovalEnd);
+for(const message of ['No partner applications found.','Admin login required.','Could not load partner applications:','Approve this partner?','Reject this partner application?','Partner status updated:'])assert.ok(partnerApprovalCode.includes(message),'Partner approval feedback missing: '+message);
+assert.ok(!/(?:à°|Ã|Â|â[\\x80-\\xBF]|ï¿|\\uFFFD)/.test(partnerApprovalCode),'Partner approval functions contain likely mojibake');
+console.log('Project X2.1 partner approval feedback encoding static regression PASS (source only)');
