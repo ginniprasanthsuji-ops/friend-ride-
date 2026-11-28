@@ -37,3 +37,10 @@ User states Project X2 was already at 80%; this continuation resumes from 80%, n
 - Payment-claim draft 013 correctly distinguishes customer-claimed and partner-confirmed states and explicitly does not mark payment verified. The partner confirmation must not be treated as payment verification or unlock fulfillment. Draft 014 is a UI-signature compatibility wrapper, but it depends on draft 013 and remains unapplied.
 - No Supabase migrations applied, no production endpoint changes, and no authenticated live order/parcel workflow executed in this continuation.
 - Project X2 remains at the user-confirmed 80% checkpoint; these audit findings do not justify increasing the percentage yet.
+
+
+## CI evidence after Parcel idempotency draft contract was integrated
+- Playwright Regression & E2E #307 on commit `25e2201c`: all main test steps completed successfully, including Project X2 transfer static QA, ERS/RRS UI static QA, Phase 13D cash-only static QA, and Playwright E2E/regression. Workflow cleanup was still running when inspected.
+- Button/JavaScript Audit #311 on `25e2201c`: passed.
+- Pages deployment #682: waiting at inspection time; not yet reported as successful.
+- Parcel idempotency SQL remains draft-only. The UI still calls the existing RPC; no Supabase changes or runtime workflow tests have been performed.
