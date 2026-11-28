@@ -2,6 +2,9 @@ const fs=require('node:fs');const assert=require('node:assert/strict');
 const idempotency=fs.readFileSync('supabase/migrations/202611270012_project_x2_food_shop_idempotency_draft.sql','utf8');
 const payment=fs.readFileSync('supabase/migrations/202611270013_project_x2_food_shop_payment_claim_confirmation_draft.sql','utf8');
 const multi=fs.readFileSync('supabase/migrations/202611270015_project_x2_food_shop_multistore_transaction_draft.sql','utf8');
+assert.ok(idempotency.includes("v_fingerprint:=jsonb_build_object("),'Food/Shop request fingerprint must use a canonical JSONB object');
+for(const s of ["'delivery_address',trim(p_delivery_address)","'store_id',p_store_id","'items',p_items"," )::text;"])
+ assert.ok(idempotency.includes(s),'Canonical Food/Shop fingerprint field missing: '+s);
 for(const s of ['request_key uuid','request_payload_fingerprint text','customer_id,request_key','pg_advisory_xact_lock','Request key already used with a different order payload','fr_customer_place_market_order(p_store_id,p_delivery_address,p_items)','revoke all on function public.fr_customer_place_market_order_v2','grant execute on function public.fr_customer_place_market_order_v2'])
  assert.ok(idempotency.includes(s),'Food/Shop idempotency draft contract missing: '+s);
 assert.ok(idempotency.includes('where o.customer_id=v_customer'),'Food/Shop retry lookup must be customer-scoped');
