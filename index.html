@@ -2126,15 +2126,15 @@ window.addEventListener('DOMContentLoaded',frRenderSuperHub);
 <script id="fr-device-notifications">
 async function frEnableDeviceAlerts(){
  const out=document.getElementById('frNotifyPermissionStatus');
- if(!('Notification' in window)){if(out)out.textContent='à° Browserà°²à± Notifications à°Š° °¦à±`°¬à°¾à°ߠ±`°²à± à°²à±Ǡ°µà±.';return;}
- if(!('serviceWorker' in navigator)){if(out)out.textContent='à° Browserà°²à± background alerts à°¸à°ªà±ˠ°°à±͠°ߠ± à°²à±Ǡ°¦à±.';return;}
+ if(!('Notification' in window)){if(out)out.textContent='Notifications are not supported in this browser.';return;}
+ if(!('serviceWorker' in navigator)){if(out)out.textContent='Background alerts are not supported in this browser.';return;}
  try{
   const permission=await Notification.requestPermission();
-  if(permission!=='granted'){if(out)out.textContent='Notifications à°Š°¨à±`°®à°¤à°¿ à°Ǡ°µà±͠°µà°²à±Ǡ°¦à±. à°«à±ˠ°¨à± Settingsà°²à± à°Š°¨à±`°®à°¤à°¿à° °ڠ° °¡à°¿.';return;}
+  if(permission!=='granted'){if(out)out.textContent='Notification permission was not granted. You can enable it in phone settings.';return;}
   const registration=await navigator.serviceWorker.register('./service-worker.js');
   if(out)out.textContent='à° à°ªà°°à°¿à°ՠ°°à° °²à± Notifications à°Š°¨à±`°®à°¤à°¿ à°ªà±͠°°à°¾à°°à° °­à°®à±Ƞ° °¦à°¿.';
   try{await registration.update();}catch(_e){}
- }catch(e){if(out)out.textContent='Notifications à°ªà±͠°°à°¾à°°à° °­à°¿à° °ڠ°²à±Ǡ°ՠ°ªà±ˠ°¯à°¾à°. à°®à°³à±͠°²à± à°ªà±͠°°à°¯à°¤à±͠°¨à°¿à° °ڠ° °¡à°¿.';}
+ }catch(e){if(out)out.textContent='Could not enable notifications. Please try again.';}
 }
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
 </script>
@@ -2198,7 +2198,7 @@ function frRideRenderNotifications(){
   frRideSetUnread(unread);
   if(!frRideNotifRows.length){
     feed.className='empty-state';
-    feed.textContent='à°ªà±͠°°à°¸à±͠°¤à±`°¤à° à°ՠ±ʠ°¤à±͠°¤ à°¨à±ˠ°ߠ°¿à°«à°¿à°ՠ±Ǡ°·à°¨à±͠°²à± à°²à±Ǡ°µà±.';
+    feed.textContent='No notifications yet.';
     return;
   }
   feed.className='';
@@ -2218,7 +2218,7 @@ function frRideShowToast(n, browserAlert=false){
   const box=document.getElementById('frRideLiveToast');
   if(box){
     document.getElementById('frRideLiveToastTitle').textContent=n.title||'FRIEND RIDE';
-    document.getElementById('frRideLiveToastMessage').textContent=n.message||'à°®à± Ride update à°µà°ڠ±͠°ڠ°¿à° °¦à°¿.';
+    document.getElementById('frRideLiveToastMessage').textContent=n.message||'Ride update available.';
     box.classList.add('show');
     clearTimeout(frRideToastTimer);
     frRideToastTimer=setTimeout(()=>box.classList.remove('show'),9000);
@@ -2227,7 +2227,7 @@ function frRideShowToast(n, browserAlert=false){
   if(browserAlert && 'Notification' in window && Notification.permission==='granted' && document.hidden){
     try{
       const notice=new Notification(n.title||'FRIEND RIDE', {
-        body:n.message||'à°®à± Ride update à°µà°ڠ±͠°ڠ°¿à° °¦à°¿.',
+        body:n.message||'Ride update available.',
         icon:'./icons/icon-192.png',
         tag:'fr-ride-'+(n.ride_id||n.id),
         data:{url:'./'}
@@ -2251,7 +2251,7 @@ async function frRideMarkNotificationRead(id,rideId){
     const row=frRideNotifRows.find(x=>String(x.id)===String(id));
     if(row){row.is_read=true;row.read_at=new Date().toISOString();}
     frRideRenderNotifications();
-  }catch(e){frRideNotifStatus('Notification update à°ՠ°¾à°²à±Ǡ°¦à±: '+e.message,true);}
+  }catch(e){frRideNotifStatus('Could not update notification: '+e.message,true);}
 }
 async function frRideLoadNotifications(silent=false){
   if(!currentUser?.id)return;
@@ -2313,7 +2313,7 @@ function frPreviewAlertTone(kind){
  const play=()=>{frPlayAlertTone(kind);frSpeakAlert(kind);};
  if(frAlertAudioCtx?.state==='suspended')frAlertAudioCtx.resume().then(play);else play();
  const out=document.getElementById('frNotifyPermissionStatus');
- if(out)out.textContent=kind==='order'?'“Order arrived” — à°®à± °¡à± à°¸à°¾à°°à±͠°²à± à°µà°¿à°¨à°¿à°ªà°¿à°¸à±͠°¤à±`° °¦à°¿.':kind==='ride'?'“New ride” — à°®à± °¡à± à°¸à°¾à°°à±͠°²à± à°µà°¿à°¨à°¿à°ªà°¿à°¸à±͠°¤à±`° °¦à°¿.':'Customer update — à°ªà± °°à±͠°¤à°¿ à°µà°¾à°¯à°¿à°¸à± à°Š°²à°°à±͠°ߠ±.';
+ if(out)out.textContent=kind==='order'?'Order arrived — the alert tone is playing.':kind==='ride'?'New ride — the alert tone is playing.':'Customer update — à°ªà± °°à±͠°¤à°¿ à°µà°¾à°¯à°¿à°¸à± à°Š°²à°°à±͠°ߠ±.';
 }
 function frSpeakAlert(kind){
  if(!('speechSynthesis' in window))return;
