@@ -2689,7 +2689,7 @@ async function frCompleteMyRide(){
     const {error}=await sb.rpc('fr_driver_complete_ride',{p_ride_id:ride.id});if(error)throw error;
     if(frDriverTrackTimer){clearInterval(frDriverTrackTimer);frDriverTrackTimer=null;}
     frActiveRideId=null;frTrackingRideData=null;
-    frShow('driverRideStatus','Ride Completed ✓ • Customerà°ՠ± Notification à°ªà° °ªà°¬à°¡à°¿à° °¦à°¿.');
+    frShow('driverRideStatus','Ride Completed ✓ • Customer notification sent.');
     await loadDriverRideRequests();
   }catch(e){frShow('driverRideStatus','Complete Ride Error: '+e.message);}
 }
@@ -2717,7 +2717,7 @@ async function sendRideSOS(){
     const rideId=frActiveRideId||null;
     const {data,error}=await sb.rpc('fr_send_ride_sos',{p_ride_id:rideId,p_latitude:p.coords.latitude,p_longitude:p.coords.longitude,p_message:'FRIEND RIDE Emergency SOS'});
     if(error)throw error;
-    frShow(statusId,'SOS Location à°¨à°®à±ˠ°¦à± à°Š°¯à°¿à° °¦à°¿ ✓ • SOS ID: '+data+' • '+p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5)+'. à°µà±Ơ° °ߠ°¨à± 112à°ՠ± à°ՠ°¾à°²à± à°ڠ±Ǡ°¯à° °¡à°¿.');
+    frShow(statusId,'SOS location recorded ✓ • SOS ID: '+data+' • '+p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5)+'. Call 112 if emergency assistance is needed.');
     if(confirm("SOS saved. Call emergency number 112 now?"))location.href='tel:112';
   }catch(e){frShow(statusId,'SOS Error: '+e.message);}
 }
@@ -2743,7 +2743,7 @@ async function loadPartnerOrders(status='all'){
  try{
   const dbStatus=status==='new'?'quote_requested':(status==='all'?null:status);
   const {data,error}=await sb.rpc('fr_partner_list_market_orders',{p_status:dbStatus});if(error)throw error;
-  if(!data?.length){el.innerHTML='<div class="empty-state">à°Ǡ° °ՠ°¾ Orders à°²à±Ǡ°µà±.</div>';return;}
+  if(!data?.length){el.innerHTML='<div class="empty-state">No orders available.</div>';return;}
   el.innerHTML=data.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
    const lines=items.map(i=>'<div class="listrow" style="align-items:center;gap:8px"><div class="grow">'+(i.image_url?'<img src="'+frMarketEsc(i.image_url)+'" style="width:48px;height:48px;object-fit:cover;border-radius:8px">':'')+'<b>'+frMarketEsc(i.item_name)+'</b><small>Qty '+frMarketEsc(i.quantity)+'</small></div><div><label>Unit Price ₹</label><input id="frQuote_'+i.id+'" type="number" min="0.01" step="0.01" value="'+(i.partner_quote_paise!=null?frPaiseToRupees(i.partner_quote_paise):(i.unit_price_paise!=null?frPaiseToRupees(i.unit_price_paise):''))+'" placeholder="Price" style="width:105px"></div></div>').join('');
@@ -2777,7 +2777,7 @@ async function frLoadCustomerMarketOrders(){
  el.innerHTML='<div class="notice">Shop Orders loading…</div>';
  try{
   const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
-  if(!data?.length){el.innerHTML='<div class="empty-state">Shop Orders à°Ǡ° °ՠ°¾ à°²à±Ǡ°µà±.</div>';return;}
+  if(!data?.length){el.innerHTML='<div class="empty-state">No shop orders available.</div>';return;}
   el.innerHTML=data.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
    const lines=items.map(i=>'<div class="listrow"><span>'+frMarketEsc(i.item_name)+' × '+frMarketEsc(i.quantity)+'</span><b>'+(i.partner_quote_paise==null?'Price pending':frMarketMoney(Number(i.partner_quote_paise)*Number(i.quantity)))+'</b></div>').join('');
@@ -2789,7 +2789,7 @@ async function frLoadCustomerMarketOrders(){
    const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');
    return '<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>'+frMarketEsc(o.order_number)+'</b><span class="pill">'+frMarketEsc(o.status)+'</span></div><p>Shop: '+frMarketEsc(o.partner_name)+'</p><p>Shop Phone: '+(phone?'<a href="tel:'+frMarketEsc(phone)+'">'+frMarketEsc(phone)+'</a>':'Unavailable')+'</p><p>Delivery: '+frMarketEsc(o.delivery_address)+'</p>'+lines+actions+'</div>';
   }).join('');
- }catch(e){el.innerHTML='<div class="notice">Shop Orders load à°ՠ°¾à°²à±Ǡ°¦à±: '+frMarketEsc(e.message||e)+'</div>';}
+ }catch(e){el.innerHTML='<div class="notice">Could not load shop orders: '+frMarketEsc(e.message||e)+'</div>';}
 }
 async function frCustomerAcceptQuote(id){
  try{const {error}=await sb.rpc('fr_customer_accept_market_quote',{p_order_id:id});if(error)throw error;await frLoadCustomerMarketOrders();frCustomerOpenMarketPayment(id);}
@@ -2805,7 +2805,7 @@ async function frCustomerOpenMarketPayment(id){
   if(d.qr_path){const signed=await sb.storage.from('provider-payment-qr').createSignedUrl(d.qr_path,600);if(!signed.error&&signed.data?.signedUrl)qr='<img class="fr-pay-qr" src="'+frMarketEsc(signed.data.signedUrl)+'" alt="Shop UPI QR Code">';}
   const upi=d.upi_id||'';
   const payUri=upi?'upi://pay?pa='+encodeURIComponent(upi)+'&pn='+encodeURIComponent('FRIEND RIDE Shop')+'&am='+(Number(d.total_amount_paise)/100).toFixed(2)+'&cu=INR&tn='+encodeURIComponent('FRIEND RIDE '+d.order_number):'';
-  panel.innerHTML='<div class="fr-pay-box"><h3>Pay to Shop / UPI QR</h3><div class="fr-pay-total" style="text-align:center">'+frMarketMoney(d.total_amount_paise)+'</div>'+qr+(upi?'<p style="text-align:center"><b>UPI ID:</b> '+frMarketEsc(upi)+'</p>':'')+(payUri?'<a class="fr-pay-link" href="'+frMarketEsc(payUri)+'">Open UPI App & Pay</a>':'')+'<div class="fr-pay-timer" id="frPayTimer_'+id+'">05:00</div><p class="tiny muted" style="text-align:center">First 5 minutes + automatic 3-minute extension. Same Shop QR remains active.</p><div class="notice">Payment à°ڠ±Ǡ°¸à°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ Shop Owner à°¤à°¨ bank/UPI accountà°²à± receipt verify à°ڠ±Ǡ°¸à°¿ Confirm à°ڠ±Ǡ°¸à±͠°¤à°¾à°°à±. QR scan à°²à±Ǡ°¦à°¾ screenshot à°®à°¾à°¤à±͠°°à°®à± payment success à°ՠ°¾à°¦à±.</div><div class="field"><label>Payment Reference / UPI Transaction ID</label><input id="frMarketPaymentReference_'+id+'" placeholder="Enter UPI transaction reference (min 4 chars)"></div><button class="btn purple" onclick="frCustomerClaimMarketPayment(\''+id+'\')">Submit Payment Reference to Shop</button><p class="tiny muted">Submitting a reference is only a payment claim. Shop must independently check its bank/UPI receipt. This does not mark payment verified.</p><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh Payment Status</button></div>';
+  panel.innerHTML='<div class="fr-pay-box"><h3>Pay to Shop / UPI QR</h3><div class="fr-pay-total" style="text-align:center">'+frMarketMoney(d.total_amount_paise)+'</div>'+qr+(upi?'<p style="text-align:center"><b>UPI ID:</b> '+frMarketEsc(upi)+'</p>':'')+(payUri?'<a class="fr-pay-link" href="'+frMarketEsc(payUri)+'">Open UPI App & Pay</a>':'')+'<div class="fr-pay-timer" id="frPayTimer_'+id+'">05:00</div><p class="tiny muted" style="text-align:center">First 5 minutes + automatic 3-minute extension. Same Shop QR remains active.</p><div class="notice">After payment, the Shop Owner must verify the receipt in their bank/UPI account and confirm it. Scanning the QR or sending a screenshot alone does not confirm payment.</div><div class="field"><label>Payment Reference / UPI Transaction ID</label><input id="frMarketPaymentReference_'+id+'" placeholder="Enter UPI transaction reference (min 4 chars)"></div><button class="btn purple" onclick="frCustomerClaimMarketPayment(\''+id+'\')">Submit Payment Reference to Shop</button><p class="tiny muted">Submitting a reference is only a payment claim. Shop must independently check its bank/UPI receipt. This does not mark payment verified.</p><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh Payment Status</button></div>';
   frStartMarketPayCountdown(id,d.expires_at,d.extension_used);
  }catch(e){panel.innerHTML='<div class="notice">'+frMarketEsc(e.message||e)+'</div>';await frLoadCustomerMarketOrders();}
 }
