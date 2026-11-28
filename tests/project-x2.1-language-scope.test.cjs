@@ -21,10 +21,9 @@ if(!html.includes('Accept Partner Quote'))throw new Error('Customer quote-accept
 const alertCopy=[...html.matchAll(/alert\('([^']*)'/g)].map(m=>m[1]);
 if(alertCopy.some(copy=>/à°|à±|ڠ|Ã|Â|ï¿|�/.test(copy)))throw new Error('Alert/validation copy contains mojibake');
 
-const classifierStart=html.indexOf('const isOrder=/order|store order|market order|');
-const classifierRideStart=html.indexOf('const isRide=/ride|booking|trip|',classifierStart);
-const classifierEnd=classifierRideStart>=0?html.indexOf(';',classifierRideStart):-1;
-if(classifierStart<0||classifierRideStart<0||classifierEnd<0)throw new Error('Legacy notification classifier boundaries missing');
+const classifierStart=html.indexOf('function frClassifyAlert(row){');
+const classifierEnd=html.indexOf('function frPreviewAlertTone(kind)',classifierStart);
+if(classifierStart<0||classifierEnd<=classifierStart)throw new Error('Legacy notification classifier boundaries missing');
 const legacyMarkers=[...html.matchAll(/à°|à±|ڠ|Ã|Â|ï¿|�/g)];
 if(legacyMarkers.some(m=>m.index<classifierStart||m.index>classifierEnd))throw new Error('Mojibake markers remain outside legacy notification classifier');
 console.log('Legacy notification-classifier markers are intentionally retained for compatibility only');
