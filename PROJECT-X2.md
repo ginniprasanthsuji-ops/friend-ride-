@@ -149,3 +149,13 @@
 - CI/deployment success is not evidence of authenticated live backend workflows, real SMS, push notifications, live location, or payment verification.
 - Food/Shop backend schema/order migrations remain unapplied in QA. Safe next work: reconcile migration dependencies/signatures and payment/state contract before applying anything; then authenticated QA workflow tests. Parcel authenticated lifecycle persistence also requires QA verification.
 - Progress estimate: 63% (branch/CI regression and deployment verification advanced; remaining backend integration and live QA blockers are substantial).
+
+
+## User-confirmed continuation progress — 2026-11-28
+- User confirms Project X2 was already at **80%**; continue from that checkpoint (do not reset progress to 63%).
+- Current branch head inspected: `2c8825f723bd9da5a453b666ba4bba109037203f` on `yt-test-1-to-15`.
+- Latest code commit checks: Button & JavaScript Audit #305 PASS; Playwright Regression & E2E #301 PASS; Pages build/deploy #676 PASS.
+- Latest source review: Parcel create/list/cancel persistence contract is present, ownership/RLS and cancellation state guards are statically checked. Submission validation and response checks are present.
+- Remaining Parcel blocker: RPC create has no request idempotency key; ambiguous network retry can create duplicate requests. Driver acceptance, OTP, payment, delivery/completion lifecycle are not implemented/verified.
+- Food/Shop still requires QA backend schema/migration and authenticated workflow verification; payment claim/partner confirmation trust contract remains a blocker. No migration applied and current app endpoint differs from the intended QA project; do not change endpoint without approval.
+- Continue at 80% user checkpoint. This is the user's reported project progress; CI/source evidence does not imply all runtime backend flows are verified.
