@@ -2489,7 +2489,7 @@ async function addCatalogueItem(){
  if(pricing==='fixed'&&(price===null||!Number.isFinite(price)||price<=0)){alert("Enter a valid selling price.");return;}
  const x={sku:master?.id||('CUSTOM-'+Date.now()),name:name||master.name,cat,businessType:$('catalogueBusinessType')?.value,unit:master?.unit||'',description:$('catalogueDescription')?.value.trim()||master?.description||'',price,offer:Number($('catalogueOfferPrice')?.value||0),pricing,available:$('catalogueAvailable')?.value==='true',prescriptionCheck:!!master?.prescriptionCheck};
  try{await frSavePartnerCatalogueRecord(x,$('cataloguePhoto')?.files?.[0]||null);const ix=localCatalogue.findIndex(z=>z.sku===x.sku);if(ix>=0)localCatalogue[ix]={...localCatalogue[ix],...x};else localCatalogue.push(x);renderCatalogue();if($('cataloguePhoto'))$('cataloguePhoto').value='';alert("Save the catalogue item, price, and photo to the database.");}
- catch(e){alert('Catalogue Save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+ catch(e){alert('Catalogue save failed: '+(e.message||e));}
 }
 async function updatePartnerCataloguePrice(i){
  const x=localCatalogue[i];if(!x)return;
@@ -2498,7 +2498,7 @@ async function updatePartnerCataloguePrice(i){
  if(raw!==''&&(!Number.isFinite(price)||price<=0)){alert("Enter a valid selling price.");return;}
  if(offerRaw!==''&&(!Number.isFinite(offer)||offer<0||offer>price)){alert("Offer price must not be greater than the selling price.");return;}
  x.price=price;x.offer=offer;x.pricing=price==null?'request':'fixed';
- try{await frSavePartnerCatalogueRecord(x);renderCatalogue();showMessage('Partner à°§à°° Databaseà°²à± Save à°Š°¯à°¿à° °¦à°¿.','good');}
+ try{await frSavePartnerCatalogueRecord(x);renderCatalogue();showMessage('Partner price saved.','good');}
  catch(e){alert('à°§à°° Save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
 }
 async function togglePartnerItemAvailability(i){const x=localCatalogue[i];if(!x)return;x.available=!x.available;try{await frSavePartnerCatalogueRecord(x);renderCatalogue();}catch(e){x.available=!x.available;alert('Availability Save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}}
@@ -2512,18 +2512,38 @@ async function renderCustomerCatalogue(){
   const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:frActiveStore.id});if(error)throw error;
   const q=($('customerCatalogueSearch')?.value||'').toLowerCase();
   const all=data||[];const cats=['All',...new Set(all.map(x=>x.category).filter(Boolean))];
-  const sel=$('customerCatalogueCategorySelect');if(sel){sel.innerHTML=cats.map(c=>`<option value="${safe(c)}'Catalogue save failed: '${safe(x.image_url)}" alt="${safe(x.item_name)}" style="width:100%;height:145px;object-fit:cover;border-radius:14px">`:`<div class="market-product-art market-product-art-3d"><span class="product-art-object">${frProductArt({name:x.item_name,category:x.category})}</span><small>PRODUCT PHOTO NOT UPLOADED</small></div>`;
+  const sel=$('customerCatalogueCategorySelect');if(sel){sel.innerHTML=cats.map(c=>`<option value="${safe(c)}">${c==='All'?'All Items / All products':safe(c)}</option>`).join('');if(!cats.includes(frMarketCategory))frMarketCategory='All';sel.value=frMarketCategory;}
+  const items=all.filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.item_name+' '+x.category+' '+x.master_sku).toLowerCase().includes(q)));
+  grid.innerHTML=items.map(x=>{
+   const price=x.offer_price_paise??x.price_paise;const priceText=price==null?'à°§à°° à°Š°¡à°נ° °¡à°¿':('₹'+frPaiseToRupees(price));
+   const img=x.image_url?`<img src="${safe(x.image_url)}" alt="${safe(x.item_name)}" style="width:100%;height:145px;object-fit:cover;border-radius:14px">`:`<div class="market-product-art market-product-art-3d"><span class="product-art-object">${frProductArt({name:x.item_name,category:x.category})}</span><small>PRODUCT PHOTO NOT UPLOADED</small></div>`;
    return `<article class="market-product market-product-3d"><div class="market-product-art">${img}</div><div class="market-product-info"><b>${safe(x.item_name)}</b><small class="muted">${safe(x.category)}${x.unit?' • '+safe(x.unit):''}</small><div class="market-price">${priceText}${x.offer_price_paise!=null&&x.price_paise!=null?` <s>₹${frPaiseToRupees(x.price_paise)}</s>`:''}</div><span class="stock-mark yes">Available</span></div><button class="btn purple" onclick="frAddPartnerCatalogueItem('${x.id}')">＋ Add to Cart</button></article>`;
-  }).join('')||'<div class="market-empty'Price saved.'notice">${c==='All'?'All Items / All products':safe(c)}</option>`).join('';notice">Orders loading…</div>';
+  }).join('')||'<div class="market-empty">à° Shop à°Ǡ° °ՠ°¾ à°¤à°¨ Catalogueà°²à± Items, à°§à°°à°²à± à°ܠ±ˠ°¡à°¿à° °ڠ°²à±Ǡ°¦à±. Partnerà°¨à± à°§à°° à°Š°¡à°נ° °¡à°¿.</div>';
+ }catch(e){grid.innerHTML='<div class="notice">Catalogue Load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
+}
+async function frAddPartnerCatalogueItem(id){
+ const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:frActiveStore.id});if(error){alert(error.message);return;}
+ const x=(data||[]).find(z=>z.id===id);if(!x)return;
+ const price=x.offer_price_paise??x.price_paise;
+ const found=frMarketCart.find(z=>z.catalogueItemId===id&&String(z.storeId)===String(frActiveStore.id));
+ if(found)found.qty++;else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty:1,price:price==null?null:Number(price)/100,pricing:price==null?'request':'fixed',prescriptionRequired:!!x.prescription_required,catalogueItemId:x.id,imageUrl:x.image_url||''});
+ renderMarketCart();frCartUpdateBadges();showMessage('Catalogue Item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿.','good');
+}
+
+// Partner live orders: show the customer phone, line-item prices, and quote/counter-quote controls.
+async function loadPartnerOrders(status='all'){
+ const el=$('partnerOrderList');if(!el)return;
+ if(!currentUser||currentProfile?.role!=='partner'){el.textContent='Partner login required.';return;}
+ el.innerHTML='<div class="notice">Orders loading…</div>';
  try{
   const dbStatus=status==='new'?'quote_requested':(status==='all'?null:status);
   const {data,error}=await sb.rpc('fr_partner_list_market_orders',{p_status:dbStatus});if(error)throw error;
   if(!data?.length){el.innerHTML='<div class="empty-state">No orders yet.</div>';return;}
   el.innerHTML=data.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
-   const lines=items.map((i,n)=>`<div class="listrow" style="align-items:center;gap:8px"><div class="grow">${i.image_url?`<img src="${safe(i.image_url)}" style="width:48px;height:48px;object-fit:cover;border-radius:8px">Shop catalogue is not loaded. Browse the Partner catalogue for items and prices.</div>'frQuote_${i.id}" type="number" min="0.01" step="0.01" value="${i.partner_quote_paise==null?'':frPaiseToRupees(i.partner_quote_paise)}" placeholder="Enter price" style="width:105px"></div></div>`).join('');
+   const lines=items.map((i,n)=>`<div class="listrow" style="align-items:center;gap:8px"><div class="grow">${i.image_url?`<img src="${safe(i.image_url)}" style="width:48px;height:48px;object-fit:cover;border-radius:8px">`:''}<b>${safe(i.item_name)}</b><small>Qty ${safe(i.quantity)}</small>${i.customer_offer_paise!=null?`<small>Customer Counter: ₹${frPaiseToRupees(i.customer_offer_paise)}</small>`:''}</div><div><label>Your price ₹</label><input id="frQuote_${i.id}" type="number" min="0.01" step="0.01" value="${i.partner_quote_paise==null?'':frPaiseToRupees(i.partner_quote_paise)}" placeholder="Enter price" style="width:105px"></div></div>`).join('');
    let action='';
-   if(['quote_requested','counter_offered'].includes(o.status))action=`<button class="btn purple" onclick="frPartnerSendQuote('${o.order_id}')">Catalogue load failed: '+safe(e.message||e)+'</div>';btn light" onclick="frPartnerUpdateMarketOrder('${o.order_id}','rejected')">Reject Order</button>`;
+   if(['quote_requested','counter_offered'].includes(o.status))action=`<button class="btn purple" onclick="frPartnerSendQuote('${o.order_id}')">Quote / Counter Price</button><button class="btn light" onclick="frPartnerUpdateMarketOrder('${o.order_id}','rejected')">Reject Order</button>`;
    else if(o.status==='accepted')action=`<button class="btn purple" onclick="frPartnerUpdateMarketOrder('${o.order_id}','preparing')">Start Preparing</button>`;
    else if(o.status==='preparing')action=`<button class="btn purple" onclick="frPartnerUpdateMarketOrder('${o.order_id}','ready')">Mark Ready</button>`;
    else if(o.status==='ready')action=`<div class="notice">Ready for Driver Pickup. Completion is locked until verified payment + driver delivery OTP backend is connected.</div>`;
@@ -2546,10 +2566,14 @@ async function frLoadCustomerMarketOrders(){
  const el=$('frCustomerMarketOrders');if(!el||!currentUser)return;
  el.innerHTML='<div class="notice">Shop Orders loading…</div>';
  try{const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
-  if(!data?.length){el.innerHTML='<div class="empty-state">Price / Counter Price</button><button class="row"><b>Orders</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+data.map(o=>{const items=Array.isArray(o.items)?o.items:[];const lines=items.map(i=>`<div class="listrow"><span>${safe(i.item_name)} × ${safe(i.quantity)}</span><b>${i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise)}</b>${o.status==='quoted'?`<input id="frCounter_${i.id}" type="number" min="0.01" step="0.01" placeholder="à°®à± counter price ₹" style="max-width:140px">`:''}</div>`).join('');
-   const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');let actions='';if(o.status==='quoted')actions=`<button class="btn purple" onclick="frCustomerAcceptQuote('${o.order_id}')'Price update failed: 'btn light" onclick="frCustomerSendCounter('${o.order_id}')">No Shop Orders yet.</div>';return;card" style="margin:10px 0;padding:14px"><div class="row"><b>${safe(o.order_number)}</b><span class="pill">${safe(({requested:"Order submitted",quote_requested:"Price requested from partner",quoted:"Partner quoted",customer_quote_accepted:"Customer accepted quote — payment pending",accepted:"Quote accepted",countered:"Counter offer sent",payment_pending:"Payment pending",partner_confirmed:"Partner confirmed payment claim (not verified)",confirmed:"Order confirmed",preparing:"Preparing order",ready:"Ready for delivery",completed:"Completed",cancelled:"Cancelled",rejected:"Rejected"})[String(o.status||"").toLowerCase()]||o.status||"Status unknown")}</span></div><p>Partner: ${safe(o.partner_name)}</p><p>Partner Phone: ${phone?`<a href="tel:${safe(phone)}">${safe(phone)} • Call</a>`:'Unavailable'}</p><p>Delivery: ${safe(o.delivery_address)}</p>${lines}<div class="row">${actions}</div></div>`;
+  if(!data?.length){el.innerHTML='<div class="empty-state">Shop Orders à°Ǡ° °ՠ°¾ à°²à±Ǡ°µà±.</div>';return;}
+  el.innerHTML='<div class="row"><b>Orders</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+data.map(o=>{const items=Array.isArray(o.items)?o.items:[];const lines=items.map(i=>`<div class="listrow"><span>${safe(i.item_name)} × ${safe(i.quantity)}</span><b>${i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise)}</b>${o.status==='quoted'?`<input id="frCounter_${i.id}" type="number" min="0.01" step="0.01" placeholder="Your counter price ₹" style="max-width:140px">`:''}</div>`).join('');
+   const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');let actions='';if(o.status==='quoted')actions=`<button class="btn purple" onclick="frCustomerAcceptQuote('${o.order_id}')">Submit Quote</button><button class="btn light" onclick="frCustomerSendCounter('${o.order_id}')">Send Counter Price</button>`;
+   return `<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>${safe(o.order_number)}</b><span class="pill">${safe(({requested:"Order submitted",quote_requested:"Price requested from partner",quoted:"Partner quoted",customer_quote_accepted:"Customer accepted quote — payment pending",accepted:"Quote accepted",countered:"Counter offer sent",payment_pending:"Payment pending",partner_confirmed:"Partner confirmed payment claim (not verified)",confirmed:"Order confirmed",preparing:"Preparing order",ready:"Ready for delivery",completed:"Completed",cancelled:"Cancelled",rejected:"Rejected"})[String(o.status||"").toLowerCase()]||o.status||"Status unknown")}</span></div><p>Partner: ${safe(o.partner_name)}</p><p>Partner Phone: ${phone?`<a href="tel:${safe(phone)}">${safe(phone)} • Call</a>`:'Unavailable'}</p><p>Delivery: ${safe(o.delivery_address)}</p>${lines}<div class="row">${actions}</div></div>`;
   }).join('');
- }catch(e){el.innerHTML='<div class="notice">Enter price / counter offer</button><button class="Partner price quote submitted.");await frLoadCustomerMarketOrders();}catch(e){alert(e.message||e);}}
+ }catch(e){el.innerHTML='<div class="notice">Shop Orders load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
+}
+async function frCustomerAcceptQuote(id){try{const {error}=await sb.rpc('fr_customer_accept_market_quote',{p_order_id:id});if(error)throw error;alert("Partner price quote submitted.");await frLoadCustomerMarketOrders();}catch(e){alert(e.message||e);}}
 async function frCustomerSendCounter(id){const card=[...document.querySelectorAll('#frCustomerMarketOrders .card')].find(c=>c.innerHTML.includes(id));if(!card)return;const offers=[];for(const input of card.querySelectorAll('input[id^="frCounter_"]')){const v=Number(input.value);if(!Number.isFinite(v)||v<=0){alert("Enter your counter-offer price.");return;}offers.push({item_id:input.id.replace('frCounter_',''),price_paise:frRupeesToPaise(v)});}if(!offers.length){alert('Enter at least one counter price before submitting.');return;}try{const {error}=await sb.rpc('fr_customer_counter_market_order',{p_order_id:id,p_offers:offers});if(error)throw error;alert("Your counter-offer has been sent to the Partner.");await frLoadCustomerMarketOrders();}catch(e){alert(e.message||e);}}
 const frOriginalShowPage=showPage;
 showPage=function(id){frOriginalShowPage(id);if(id==='orders'&&currentUser?.id)setTimeout(frLoadCustomerMarketOrders,150);if(id==='catalogue'&&currentProfile?.role==='partner')setTimeout(()=>frLoadPartnerCatalogue().catch(e=>console.warn(e)),150);if(id==='partnerOrders')setTimeout(()=>loadPartnerOrders(),150);};
