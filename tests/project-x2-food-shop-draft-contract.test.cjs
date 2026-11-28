@@ -13,6 +13,9 @@ for(const s of ['fr_market_checkout_requests','primary key(customer_id,request_k
 assert.ok(multi.includes('for v_group in')&&multi.includes('group by (x.value->>\'store_id\')::uuid'),'Multi-store checkout must group items per store');
 console.log('YT Project X2 Food/Shop draft contract safety checks PASS');
 const lockPos=idempotency.indexOf('perform pg_advisory_xact_lock');
-const firstLookupPos=idempotency.indexOf('from public.fr_market_orders o',lockPos);
-assert.ok(lockPos>=0&&firstLookupPos>lockPos,'Food/Shop request-key lock must precede first retry lookup to prevent concurrent duplicate-order race');
+assert.ok(lockPos>=0,'Food/Shop idempotency lock must exist');
+const preLock=idempotency.slice(0,lockPos);
+const postLock=idempotency.slice(lockPos);
+assert.ok(!preLock.includes('from public.fr_market_orders o'),'No retry lookup may occur before request-key lock');
+assert.ok(postLock.includes('from public.fr_market_orders o'),'Retry lookup must follow the request-key lock');
 assert.ok((idempotency.match(/pg_advisory_xact_lock/g)||[]).length===1,'Food/Shop idempotency draft must use a single lock before lookup');
