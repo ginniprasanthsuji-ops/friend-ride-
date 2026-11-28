@@ -34,12 +34,12 @@ assert.ok(paymentCompat.includes('return public.fr_partner_confirm_market_paymen
 
 
 const negotiation=fs.readFileSync('supabase/migrations/202611270009_project_x2_food_shop_negotiation_integrity_draft.sql','utf8');
-for(const s of ['where order_id=p_order_id and partner_id=v_partner for update','where order_id=p_order_id and customer_id=v_customer for update','v_status not in (\'quote_requested\',\'accepted\')','v_status<>\'quoted\'','quote_expires_at<now()','count(distinct value->>\'item_id\')','Quote payload must contain exactly one quote per order item','Counter payload must contain exactly one offer per item','v_price is null or v_price<=0','quote_expires_at=now()+interval \'24 hours\''])
+for(const s of ['where order_id=p_order_id and partner_id=v_partner for update','where order_id=p_order_id and customer_id=v_customer for update','v_status not in (\'quote_requested\',\'accepted\')','v_status<>\'quoted\'','quote_expires_at<=now()','count(distinct value->>\'item_id\')','Quote payload must contain exactly one quote per order item','Counter payload must contain exactly one offer per item','v_price is null or v_price<=0','quote_expires_at=now()+interval \'24 hours\''])
  assert.ok(negotiation.includes(s),'Food/Shop negotiation integrity contract missing: '+s);
 
 
 const quoteExpiry=fs.readFileSync('supabase/migrations/202611290001_project_x2_food_shop_quote_accept_expiry_draft.sql','utf8');
-for(const s of ['quote_expires_at','v_expiry<now()','Quote expired','where order_id=p_order_id and customer_id=v_customer for update','revoke all on function public.fr_customer_accept_market_quote','grant execute on function public.fr_customer_accept_market_quote'])
+for(const s of ['quote_expires_at','v_expiry<=now()','Quote expired','where order_id=p_order_id and customer_id=v_customer for update','revoke all on function public.fr_customer_accept_market_quote','grant execute on function public.fr_customer_accept_market_quote'])
  assert.ok(quoteExpiry.includes(s),'Food/Shop quote acceptance expiry guard missing: '+s);
 
 console.log('YT Project X2 Food/Shop draft contract safety checks PASS');
