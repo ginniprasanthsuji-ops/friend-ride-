@@ -7,6 +7,12 @@ for(const oldCopy of ['à°®à± à°ªà± °°à±͠°¤à°¿ à°ªà±�
 const brokenEmoji=/ð[\u0080-\u00bf]{3}|â[\u0080-\u00bf]{2}|ï[\u0080-\u00bf]{2}/g;
 const emojiMatches=[...html.matchAll(brokenEmoji)];
 if(emojiMatches.length)throw new Error('Corrupted emoji/symbol sequences remain: '+emojiMatches.length+' occurrences');
+const stationStart=html.indexOf('<section id="rideStation"');
+const stationEnd=stationStart>=0?html.indexOf('</section>',stationStart):-1;
+if(stationStart<0||stationEnd<0)throw new Error('RRS/ERS station scope section must exist');
+const nonStationHtml=html.slice(0,stationStart)+html.slice(stationEnd+10);
+if(/[\\u0c00-\\u0c7f]/.test(nonStationHtml))throw new Error('Telugu text found outside RRS/ERS station scope');
+if(!html.includes('<span class="home-pro-art">🛠️</span><b>Appliance Repair</b>'))throw new Error('Appliance Repair icon should use a clear tool icon');
 const textMojibake=(html.match(/à°/g)||[]).length;
 console.log('Remaining damaged Telugu/text markers (audit-only count): '+textMojibake);
 console.log('Project X2.1A language-scope metadata and repaired emoji checks PASS');
