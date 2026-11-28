@@ -697,6 +697,7 @@ async function frSuperServiceNotice(service){
   <div class="notice" id="frCartQuoteNotice">Partner à°§à°° à°¨à°¿à°°à±͠°§à°¾à°°à°¿à° °ڠ°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ à°®à°¾à°¤à±͠°°à°®à± Final Total à°ڠ± °ªà°¿à°¸à±͠°¤à°¾à°.</div>
   <div id="marketCartItems"></div>
   <div class="listrow"><b>Estimated Total</b><strong id="marketCartTotal">Price pending</strong></div>
+  <div id="frPlatformFeeEstimate" class="notice" aria-live="polite">Platform charge estimate (2.5%) will appear when item prices are confirmed.</div>
   <div class="field"><label>Delivery Address</label><textarea id="marketCartAddress" placeholder="Enter / confirm delivery address"></textarea></div>
   <div class="notice">Price on Request items are sent to the selected partner for a quote. Payment can be initiated only after partner price confirmation and secure payment integration.</div>
   <button class="btn purple" id="frContinuePaymentBtn" onclick="marketCheckout()">Continue to Payment</button>
@@ -1655,13 +1656,15 @@ function addMarketCart(name,partner,pricing,catalogueItemId,price,imageUrl,presc
  if(found)found.qty++;else frMarketCart.push({name,partner:storeName,storeId,qty:1,price:unitPrice,pricing:pricing==='fixed'?'fixed':'request',catalogueItemId:catalogueItemId||null,imageUrl:imageUrl||null,prescriptionRequired:isPrescription});
  renderMarketCart();showMessage(pricing==='fixed'?'à°§à°°à°¤à± à°ɠ°¨à±͠°¨ item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿.':'Ask Price item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿; Shop quotation à°ªà° °ªà±`°¤à±`° °¦à°¿.','good');
 }
+function frCalcPlatformCharge(base){const n=Math.max(0,Number(base)||0);return Math.round(n*0.025*100)/100;}
+function frUpdatePlatformFeeEstimate(){const el=$('frPlatformFeeEstimate');if(!el)return;const hasAsk=frMarketCart.some(x=>x.price==null);if(!frMarketCart.length||hasAsk){el.textContent='Platform charge (2.5%): estimate will be shown after all item prices/quotes are confirmed.';return;}const subtotal=frMarketCart.reduce((n,x)=>n+(Number(x.price)||0)*x.qty,0);const fee=frCalcPlatformCharge(subtotal);el.textContent='Items: ₹'+subtotal.toFixed(2)+' • Platform charge (2.5%): ₹'+fee.toFixed(2)+' • Estimated total: ₹'+(subtotal+fee).toFixed(2)+' (delivery charge, if any, added separately)';}
 function frChangeCartQty(i,delta){if(!frMarketCart[i])return;frMarketCart[i].qty+=delta;if(frMarketCart[i].qty<=0)frMarketCart.splice(i,1);renderMarketCart();}
 function renderMarketCart(){
  const el=$('marketCartItems');if(!el)return;
  if(!frMarketCart.length){el.innerHTML='<div class="market-empty">à°®à± Cart à°֠°¾à°³à± °נ°¾ à°ɠ° °¦à°¿. Store Catalogue à°¨à±`° °ڠ°¿ à°µà°¸à±͠°¤à±`°µà±`°²à± à°ܠ±ˠ°¡à°¿à° °ڠ° °¡à°¿.</div>';$('marketCartTotal').textContent='₹0.00';const p=$('frPaymentOptions');if(p)p.style.display='none';frCartUpdateBadges();return;}
  el.innerHTML=frMarketCart.map((x,i)=>`<div class="fr-cart-line"><div><b>${safe(x.name)}</b><small>${safe(x.partner)} â¢ ${x.pricing==='fixed'?'Shop listed price':'Ask Price â¢ Quotation pending'}</small><div class="fr-qty-control"><button onclick="frChangeCartQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="frChangeCartQty(${i},1)">ï¼</button></div></div><div style="text-align:right"><b>${x.price==null?'Ask Store':'â¹'+(Number(x.price)*x.qty).toFixed(2)}</b><button class="btn light" style="width:auto;padding:5px 9px;margin-top:8px" onclick="frChangeCartQty(${i},-${x.qty})">Remove</button></div></div>`).join('');
  $('marketCartTotal').textContent=frMarketCart.some(x=>x.price==null)?'Quotation pending for Ask Price items':'â¹'+frMarketCart.reduce((n,x)=>n+(x.price||0)*x.qty,0).toFixed(2);
- const p=$('frPaymentOptions');if(p)p.style.display='none';frCartUpdateBadges();
+ const p=$('frPaymentOptions');if(p)p.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();
 }
 async function frLoadStorePaymentOptions(storeId){
  const panel=$('frPaymentOptions'),methods=$('frPaymentMethods');if(!panel||!methods)return;
