@@ -147,3 +147,24 @@ test.describe('Project X2 Food/Shop and tracking UI regression', () => {
     expect(errors, 'uncaught runtime errors in X2 UI controls').toEqual([]);
   });
 });
+
+test.describe('Project X2 Parcel entry and validation smoke', () => {
+  test('Explore Parcel tile opens parcel form and submit enforces login', async ({ page }) => {
+    const errors=[];
+    page.on('pageerror', e=>errors.push(e.message));
+    await page.goto('/');
+    await page.locator('.bottom button[data-page="explore"]').click();
+    await expect(page.locator('#explore.page')).toHaveClass(/active/);
+    await page.locator('#explore button.tile').filter({hasText:'Parcel Delivery'}).click();
+    await expect(page.locator('#parcel.page')).toHaveClass(/active/);
+    for (const id of ['parcelSender','parcelSenderPhone','parcelPickup','parcelReceiver','parcelReceiverPhone','parcelDrop','parcelDescription','parcelWeight']) {
+      await expect(page.locator('#'+id)).toBeVisible();
+    }
+    await expect(page.locator('#parcel button').filter({hasText:'Request Parcel Delivery'})).toBeVisible();
+    const dialogs=[];
+    page.on('dialog', async dialog=>{dialogs.push(dialog.message());await dialog.accept();});
+    await page.locator('#parcel button').filter({hasText:'Request Parcel Delivery'}).click();
+    await expect.poll(()=>dialogs.length).toBeGreaterThan(0);
+    expect(errors,'runtime errors during parcel entry smoke').toEqual([]);
+  });
+});
