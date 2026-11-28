@@ -6,6 +6,7 @@ for(const [base,expected] of [[100,2.5],[200,5],[500,12.5],[800,20],[1000,25],[2
 if(!html.includes('frPlatformFeeEstimate'))throw new Error('Missing cart fee breakdown UI');
 if(!html.includes('frUpdatePlatformFeeEstimate()'))throw new Error('Cart render does not refresh fee estimate');
 if(!html.includes('Platform charge (2.5%)'))throw new Error('Fee estimate label missing');
+if(!html.includes('Platform Charge: 2.5% (maximum ₹25 per transaction)'))throw new Error('Service charges notice must show the ₹25 per-transaction cap');
 console.log('Project X2 platform fee calculator/UI contract PASS');
 const rideEstimate=html.match(/function frUpdateRidePlatformEstimate\(\)\{([\s\S]*?)\}function frUpdatePlatformFeeEstimate/);
 if(!rideEstimate)throw new Error('Missing ride fee estimate updater');
