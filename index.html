@@ -518,9 +518,9 @@ main{max-width:920px;padding:10px 16px 22px}.home-banner-wrap{margin:5px 0 17px}
 <script id="fr-official-bill-redirect">
 function frOpenOfficialBillPayment(){
  const category=document.getElementById('frBillSelected')?.value||'';
- if(!category){alert('à°®à±`° °¦à±`°נ°¾ Bill Category à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.');return;}
+ if(!category){alert("Select a bill category.");return;}
  const url='https://www.bharat-connect.com/customers/?page-section-id=howToPay';
- const ok=confirm('à°®à± °°à± FRIEND RIDE à°¨à±`° °ڠ°¿ à°Š°§à°¿à°ՠ°¾à°°à°¿à° Bharat Connect websiteà°ՠ± à°µà±Ơ°³à±͠°¤à±`°¨à±͠°¨à°¾à°°à±. à°Š°ՠ±͠°ՠ°¡ authorised payment channel à°Π° °ڠ±`°ՠ±`°¨à°¿ à°ڠ±Ơ°²à±͠°²à°¿à° °ڠ°¾à°²à°¿. Continue?');
+ const ok=confirm("FRIEND RIDE will open the official Bharat Connect customer website. Complete bill payment only through your bank or an authorized payment channel. Continue?");
  if(ok)window.open(url,'_blank','noopener,noreferrer');
 }
 </script>
@@ -531,7 +531,7 @@ async function frAdminLoadServiceRequests(){
  try{
   if(!currentUser)throw Error('Admin login required.');
   const {data:admin,error:adminErr}=await sb.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();
-  if(adminErr)throw adminErr;if(!admin)throw Error('Admin access à°®à°¾à°¤à±͠°°à°®à±.');
+  if(adminErr)throw adminErr;if(!admin)throw Error("Admin access only.");
   const {data,error}=await sb.from('fr_customer_service_requests').select('id,request_number,customer_id,service_kind,service_category,reference_value,provider_name,preferred_date,preferred_time,service_address,notes,status,created_at').order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
   if(!data?.length){box.textContent='à°Ǡ° °ՠ°¾ Laundry / Bill requests à°²à±Ǡ°µà±.';return;}
@@ -548,15 +548,15 @@ function frLaundrySelect(name){const el=document.getElementById('frLaundrySelect
 function frBillSelect(name){const el=document.getElementById('frBillSelected');if(el)el.value=name;}
 async function frSuperServiceNotice(service){
  try{
-  if(!currentUser)throw Error('à°®à±`° °¦à±`°נ°¾ Please log in.');
+  if(!currentUser)throw Error("Please log in.");
   const isLaundry=service==='Laundry';
   const category=(document.getElementById(isLaundry?'frLaundrySelected':'frBillSelected')?.value||'').trim();
   if(!category)throw Error(isLaundry?'à°®à±`° °¦à±`°נ°¾ Laundry Service à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.':'à°®à±`° °¦à±`°נ°¾ Bill Category à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.');
   const reference=document.getElementById('frBillReference')?.value.trim()||null;
   const provider=document.getElementById('frBillProvider')?.value.trim()||null;
   const address=document.getElementById('frLaundryAddress')?.value.trim()||null;
-  if(isLaundry&&!address)throw Error('Pickup Address à°Ǡ°µà±͠°µà° °¡à°¿.');
-  if(!isLaundry&&!reference)throw Error('Mobile Number / Consumer ID / Card Reference à°Ǡ°µà±͠°µà° °¡à°¿.');
+  if(isLaundry&&!address)throw Error("Enter the pickup address.");
+  if(!isLaundry&&!reference)throw Error("Enter your mobile number, Consumer ID, or card reference.");
   const payload={
    customer_id:currentUser.id,
    service_kind:isLaundry?'laundry':'bill_payment',
@@ -650,7 +650,7 @@ async function frSuperServiceNotice(service){
   <button class="btn purple" onclick="showPage('marketCart')">🛒 View Cart & Checkout</button>
  </div>
 </section>
-<section id="shops" class="page"><div class="card"><h2>Local Stores</h2><div class="field"><label>Store Category</label><select id="shopCategory" onchange="loadApprovedStores()"><option value="all">All Approved Stores</option><option value="local_store">Grocery & Kirana</option><option value="medical">Medical</option><option value="vegetables">Vegetables & Fruits</option><option value="bakery">Bakery & Sweets</option><option value="stationery">Stationery</option><option value="other">Other</option><option value="chicken_shop">Chicken Shop</option><option value="electrical_store">Electrical Store</option><option value="hardware_store">Hardware Shop</option><option value="home_appliances">Home Appliances</option></select></div><div class="field"><label>Delivery Address</label><textarea id="shopAddress" placeholder="Enter delivery address"></textarea></div><div class="field"><label>Select Store</label><select id="shopSelectedStore" onchange="if(this.value)openFriendStore(this.value)"><option value="">Loading approved stores…</option></select><small id="approvedStoreStatus" class="muted">Approved stores are loading from FRIEND RIDE.</small></div><div class="notice">No manual item-price entry is needed for catalogue items. Select a store and add products to your cart.</div><button class="btn purple" type="button" onclick="if(document.getElementById('shopSelectedStore').value)openFriendStore(document.getElementById('shopSelectedStore').value);else alert('à°®à±`° °¦à±`°נ°¾ Approved Store à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.')">🛍️ Open Digital Catalogue</button><button class="btn light" type="button" onclick="showPage('storeBrowse')">Browse Stores & GPS</button></div></section>
+<section id="shops" class="page"><div class="card"><h2>Local Stores</h2><div class="field"><label>Store Category</label><select id="shopCategory" onchange="loadApprovedStores()"><option value="all">All Approved Stores</option><option value="local_store">Grocery & Kirana</option><option value="medical">Medical</option><option value="vegetables">Vegetables & Fruits</option><option value="bakery">Bakery & Sweets</option><option value="stationery">Stationery</option><option value="other">Other</option><option value="chicken_shop">Chicken Shop</option><option value="electrical_store">Electrical Store</option><option value="hardware_store">Hardware Shop</option><option value="home_appliances">Home Appliances</option></select></div><div class="field"><label>Delivery Address</label><textarea id="shopAddress" placeholder="Enter delivery address"></textarea></div><div class="field"><label>Select Store</label><select id="shopSelectedStore" onchange="if(this.value)openFriendStore(this.value)"><option value="">Loading approved stores…</option></select><small id="approvedStoreStatus" class="muted">Approved stores are loading from FRIEND RIDE.</small></div><div class="notice">No manual item-price entry is needed for catalogue items. Select a store and add products to your cart.</div><button class="btn purple" type="button" onclick="if(document.getElementById('shopSelectedStore').value)openFriendStore(document.getElementById('shopSelectedStore').value);else alert("Select an approved store.")">🛍️ Open Digital Catalogue</button><button class="btn light" type="button" onclick="showPage('storeBrowse')">Browse Stores & GPS</button></div></section>
 
 <section id="shopping" class="page"><div class="card"><h2>Shopping</h2><div class="field"><label>What do you need?</label><textarea id="shoppingItems" placeholder="List your items"></textarea></div><div class="field"><label>Delivery Address</label><textarea id="shoppingAddress"></textarea></div><button class="btn purple" onclick="simpleRequest('Shopping request','shoppingAddress','shoppingItems')">Submit Shopping Request</button></div></section>
 
@@ -920,7 +920,7 @@ async function reviewPartner(id,decision){
  catch(e){alert('Approval Error: '+e.message);}
 }
 async function loadPartnerPaymentSettings(){
- try{if(!currentUser||currentProfile?.role!=='partner')throw Error('Partner login à°Š°µà°¸à°°à°.');
+ try{if(!currentUser||currentProfile?.role!=='partner')throw Error("Partner login required.");
  const {data,error}=await sb.from('profiles').select('upi_id,phonepe_number,partner_qr_path,partner_approval_status').eq('id',currentUser.id).single();if(error)throw error;
  $('partnerPayUpi').value=data.upi_id||'';$('partnerPayPhone').value=data.phonepe_number||'';
  if(data.partner_qr_path){const {data:u}=sb.storage.from('partner-qr').getPublicUrl(data.partner_qr_path);$('partnerQrPreview').innerHTML=`<img src="${safe(u.publicUrl)}" alt="Shop QR" style="max-width:220px;width:100%;height:auto">`;}
@@ -928,12 +928,12 @@ async function loadPartnerPaymentSettings(){
  }catch(e){if($('partnerPayStatus'))$('partnerPayStatus').textContent=e.message;}
 }
 async function savePartnerPaymentSettings(){
- try{if(!currentUser||currentProfile?.role!=='partner')throw Error('Partner login à°Š°µà°¸à°°à°.');
- const upi=$('partnerPayUpi').value.trim(),phone=$('partnerPayPhone').value.replace(/\D/g,'');if(!upi||!/^\d{10}$/.test(phone))throw Error('Valid UPI ID à°®à°°à°¿à°¯à± 10 digit PhonePe number à°Ǡ°µà±͠°µà° °¡à°¿.');
+ try{if(!currentUser||currentProfile?.role!=='partner')throw Error("Partner login required.");
+ const upi=$('partnerPayUpi').value.trim(),phone=$('partnerPayPhone').value.replace(/\D/g,'');if(!upi||!/^\d{10}$/.test(phone))throw Error("Enter a valid UPI ID and 10-digit PhonePe number.");
  let qrPath=null;const f=$('partnerPayQrFile').files?.[0];
- if(f){if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>2*1024*1024)throw Error('PNG/JPG/WEBP QR image 2 MB à°²à±ˠ°ªà± à°ɠ° °¡à°¾à°²à°¿.');qrPath=currentUser.id+'/shop-qr.'+(f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg');const {error:upErr}=await sb.storage.from('partner-qr').upload(qrPath,f,{upsert:true,contentType:f.type});if(upErr)throw upErr;}
+ if(f){if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>2*1024*1024)throw Error("QR image must be PNG/JPG/WEBP and no larger than 2 MB.");qrPath=currentUser.id+'/shop-qr.'+(f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg');const {error:upErr}=await sb.storage.from('partner-qr').upload(qrPath,f,{upsert:true,contentType:f.type});if(upErr)throw upErr;}
  const {error}=await sb.rpc('fr_partner_save_payment_details',{p_upi_id:upi,p_phonepe_number:phone,p_qr_path:qrPath});if(error)throw error;
- $('partnerPayStatus').textContent='Shop payment details saved.';await loadPartnerPaymentSettings();alert('Shop UPI / QR details saved. Payment success à°®à°¾à°¤à±͠°°à° server-side provider verification à°¤à°°à±͠°µà°¾à°¤à± confirm à°ڠ±Ǡ°¯à°¾à°²à°¿.');
+ $('partnerPayStatus').textContent='Shop payment details saved.';await loadPartnerPaymentSettings();alert("Shop UPI/QR details saved. Payment is not confirmed until server-side provider verification is complete.");
  }catch(e){$('partnerPayStatus').textContent='Save failed: '+e.message;}
 }
 let frStationMode='ers';
@@ -979,7 +979,7 @@ async function fr13dCancel(id){if(!confirm('Cancel this pending, unassigned cash
 
 async function frRrsCreateRide(){if(!currentUser){alert('Login required');return;}const f=document.getElementById('frRrsFrom').value.trim(),t=document.getElementById('frRrsTo').value.trim(),fare=Number(document.getElementById('frRrsFare').value),d=document.getElementById('frRrsDepart').value;const out=document.getElementById('frRrsPostStatus');if(!f||!t||!fare||!d){out.textContent='Fill all fields';return;}try{const q=await sb.rpc('fr_road_ride_create',{p_from_label:f,p_to_label:t,p_fare:fare,p_departure_at:new Date(d).toISOString(),p_booking_cutoff_at:null,p_route_note:'ERS/RRS Station • Cash only',p_from_lat:null,p_from_lng:null,p_to_lat:null,p_to_lng:null,p_pickup_radius_km:3});if(q.error)throw q.error;out.textContent='Ride posted.';frStationRefresh();}catch(e){out.textContent='Post failed: '+(e.message||e);}}
 async function frRrsBook(id){if(!currentUser){alert('Login required');return;}const p=prompt('Pickup point along route'),d=prompt('Drop point along route');if(!p||!d)return;try{const q=await sb.rpc('fr_road_ride_book',{p_ride_id:id,p_pickup_label:p,p_drop_label:d});if(q.error)throw q.error;alert('Booking request submitted. Payment CASH ONLY.');frStationRefresh();}catch(e){alert('Booking failed: '+(e.message||e));}}
-function menuGo(id){closeDrawer();if(['customerDashboard','driverDashboard','partnerDashboard','adminDashboard','wallet','orders','tracking','profile','notifications','gst','products','inventory','partnerOrders','users','paymentApprovals','platformBusinessSettings','partnerPaymentSettings','driverApprovals','driverDocumentReviews','partnerApprovals','adminOrders','reports','settings','paymentApprovals','referralApprovals','cashRewardApprovals','crmDashboard'].includes(id)&&!currentUser){afterLoginAction=()=>showPage(id);openAuth('login');return;}if(id==='adminDashboard'||['users','paymentApprovals','platformBusinessSettings','partnerPaymentSettings','driverApprovals','partnerApprovals','adminOrders','reports','settings','paymentApprovals','referralApprovals','cashRewardApprovals','crmDashboard'].includes(id)){if(selectedRole!=='admin'){alert('Admin account required to access this section.');return;}}if(id==='customerDashboard'&&selectedRole!=='customer'){alert('Customer account required to access this section.');return;}if(id==='driverDashboard'&&selectedRole!=='driver'){alert('Driver login à°Š°µà°¸à°°à°.');return;}if((id==='partnerDashboard'||['partnerOrders','partnerPaymentSettings','catalogue','subscription','referrals','partnerReports','products','inventory'].includes(id))&&selectedRole!=='partner'&&selectedRole!=='admin'){alert('Partner login à°Š°µà°¸à°°à°.');return;}showPage(id);}
+function menuGo(id){closeDrawer();if(['customerDashboard','driverDashboard','partnerDashboard','adminDashboard','wallet','orders','tracking','profile','notifications','gst','products','inventory','partnerOrders','users','paymentApprovals','platformBusinessSettings','partnerPaymentSettings','driverApprovals','driverDocumentReviews','partnerApprovals','adminOrders','reports','settings','paymentApprovals','referralApprovals','cashRewardApprovals','crmDashboard'].includes(id)&&!currentUser){afterLoginAction=()=>showPage(id);openAuth('login');return;}if(id==='adminDashboard'||['users','paymentApprovals','platformBusinessSettings','partnerPaymentSettings','driverApprovals','partnerApprovals','adminOrders','reports','settings','paymentApprovals','referralApprovals','cashRewardApprovals','crmDashboard'].includes(id)){if(selectedRole!=='admin'){alert('Admin account required to access this section.');return;}}if(id==='customerDashboard'&&selectedRole!=='customer'){alert('Customer account required to access this section.');return;}if(id==='driverDashboard'&&selectedRole!=='driver'){alert("Driver login required.");return;}if((id==='partnerDashboard'||['partnerOrders','partnerPaymentSettings','catalogue','subscription','referrals','partnerReports','products','inventory'].includes(id))&&selectedRole!=='partner'&&selectedRole!=='admin'){alert("Partner login required.");return;}showPage(id);}
 function useHomeLocation(){const el=document.getElementById('homeLocationText');if(!navigator.geolocation){el.textContent='GPS not supported';return;}el.textContent='Detecting your location…';navigator.geolocation.getCurrentPosition(async pos=>{const {latitude:lat,longitude:lon}=pos.coords;el.textContent=lat.toFixed(4)+', '+lon.toFixed(4);try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon);if(!r.ok)throw new Error('Reverse geocoding unavailable');const d=await r.json();if(d.display_name)el.textContent=d.display_name;}catch(e){/* Keep coordinates as a usable fallback. */}},e=>{const message=e.code===1?'Location permission denied. Please allow location access.':e.code===2?'Location unavailable. Please try again.':'Location request timed out. Please try again.';el.textContent=message;alert(message);},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});}
 
 function frHomeSearch(q){const box=$('frHomeSearchResults');if(!box)return;const items=[['Ride Booking','ride','🚕'],['Food Delivery','food','🍛'],['Friend Mart / Local Stores','shops','🛒'],['Parcel Delivery','parcel','📦'],['Goods Delivery','goods','🚚'],['Home Services','homeServices','🧰'],['Scheduled Booking','scheduled','🗓️'],['Banking & Financial Services','bankingServices','🏦'],['My Orders','orders','🧾'],['Live Tracking','tracking','📍'],['Offers & Rewards','offers','🎁'],['Help & Support','support','💬']];const term=String(q||'').trim().toLowerCase();if(!term){box.hidden=true;box.innerHTML='';return;}const hits=items.filter(x=>(x[0]+' '+x[2]).toLowerCase().includes(term));box.innerHTML=hits.length?hits.map(x=>'<button type="button" onclick="frHomeSearchOpen(\''+x[1]+'\')">'+x[2]+' &nbsp; '+x[0]+'</button>').join(''):'<button type="button" disabled>No matching service found</button>';box.hidden=false;}
@@ -992,19 +992,19 @@ function openAuth(mode='login',role='customer'){selectedRole=role;document.query
 function closeAuth(){$('authModal').classList.remove('show','fr-role-locked');clearMessage();if(!currentUser){const gate=$('roleLauncher');if(gate)gate.classList.add('hide');}}
 function chooseRole(r){selectedRole=r;document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('active',b.dataset.role===r));$('addressField').classList.toggle('hide',r!=='customer');$('driverRegDocs').classList.toggle('hide',r!=='driver');$('partnerRegFields').classList.toggle('hide',r!=='partner');$('driverExtraFields').classList.toggle('hide',r!=='driver');$('partnerExtraFields').classList.toggle('hide',r!=='partner');}
 function frSetAvatarGender(gender){const g=gender==='female'?'female':'male';const el=$('regCustomerGender'),av=$('regCustomerAvatar');if(el)el.value=g;if(av)av.value=g;document.querySelectorAll('.fr-avatar-pick').forEach(b=>b.classList.toggle('active',b.dataset.gender===g));}
-function frCheckPrescriptionFile(input){const f=input?.files?.[0];const status=$('prescriptionFileStatus');if(!f){if(status)status.textContent='A prescription is required for prescription medicines in your cart.';return;}const ok=f.type==='application/pdf'||f.type.startsWith('image/');if(!ok||f.size>10*1024*1024){alert('JPG, PNG à°²à±Ǡ°¦à°¾ PDF à°®à°¾à°¤à±͠°°à°®à±. à°נ°°à°¿à°·à±͠°  à°«à±Ƞ°²à± à°ªà°°à°¿à°®à°¾à°£à° 10 MB.');input.value='';if(status)status.textContent='Valid prescription file à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.';return;}if(status)status.textContent='Selected: '+f.name;}
-function frPreviewCustomerPhoto(input){const f=input?.files?.[0];if(!f)return; if(!f.type.startsWith('image/')){alert('Image file à°®à°¾à°¤à±͠°°à°®à± à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.');input.value='';return;} const reader=new FileReader();reader.onload=()=>{$('regCustomerPhotoImg').src=reader.result;$('regCustomerPhotoPreview').classList.remove('hide');};reader.readAsDataURL(f);}
+function frCheckPrescriptionFile(input){const f=input?.files?.[0];const status=$('prescriptionFileStatus');if(!f){if(status)status.textContent='A prescription is required for prescription medicines in your cart.';return;}const ok=f.type==='application/pdf'||f.type.startsWith('image/');if(!ok||f.size>10*1024*1024){alert("Only JPG, PNG, or PDF files are allowed. Maximum prescription file size: 10 MB.");input.value='';if(status)status.textContent='Valid prescription file à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.';return;}if(status)status.textContent='Selected: '+f.name;}
+function frPreviewCustomerPhoto(input){const f=input?.files?.[0];if(!f)return; if(!f.type.startsWith('image/')){alert("Please choose an image file.");input.value='';return;} const reader=new FileReader();reader.onload=()=>{$('regCustomerPhotoImg').src=reader.result;$('regCustomerPhotoPreview').classList.remove('hide');};reader.readAsDataURL(f);}
 function switchAuth(mode){clearMessage();const reg=mode==='register';const roleTitle=({customer:'Customer',driver:'Driver',partner:'Partner',admin:'Admin'})[selectedRole]||'FRIEND RIDE';$('authTitle').textContent=roleTitle+(reg?' Registration':' Login');$('loginForm').classList.toggle('hide',reg);$('registerForm').classList.toggle('hide',!reg);$('addressField').classList.toggle('hide',selectedRole!=='customer');$('customerRegPhotoFields').classList.toggle('hide',selectedRole!=='customer');$('driverRegDocs').classList.toggle('hide',!reg||selectedRole!=='driver');$('partnerRegFields').classList.toggle('hide',!reg||selectedRole!=='partner');$('driverExtraFields').classList.toggle('hide',!reg||selectedRole!=='driver');$('partnerExtraFields').classList.toggle('hide',!reg||selectedRole!=='partner');}
 function dashboardFor(r){return ({customer:'customerDashboard',driver:'driverDashboard',partner:'partnerDashboard',admin:'adminDashboard'})[r]||'customerDashboard';}
 async function register(){return sendRegistrationOtp();}
 function otpBackendNotice(){showMessage('APITXT SMS-OTP integration à°ՠ±ˠ°¸à° à°®à± existing Supabase Sms-otp Edge Function request/response formatà°¨à± SQL/backend à°¦à°¶à°²à± verify à°ڠ±Ǡ°¸à°¿ connect à°ڠ±Ǡ°¸à±͠°¤à°¾à°. à°ªà±͠°°à°¸à±͠°¤à±`°¤à° OTP controls UI à°®à°¾à°¤à±͠°°à°®à±; OTP à°ªà° °ªà°¿à°¨à°ߠ±͠°ߠ± à°ڠ± °ªà°¿à° °ڠ°¦à±.','error');}
-function sendLoginOtp(){const p=normalizePhone($('loginPhone').value);if(!p){showMessage('à°¸à°°à±Ƞ°¨ 10 digit mobile number à°Ǡ°µà±͠°µà° °¡à°¿.');return;}otpBackendNotice();}
-function verifyLoginOtp(){if(($('loginOtp').value||'').trim().length<4){showMessage('OTP à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');return;}otpBackendNotice();}
-function sendRegistrationOtp(){const p=normalizePhone($('regPhone').value);if(!p){showMessage('à°¸à°°à±Ƞ°¨ 10 digit mobile number à°Ǡ°µà±͠°µà° °¡à°¿.');return;}otpBackendNotice();}
-function verifyRegistrationOtpAndRegister(){if(($('regOtp').value||'').trim().length<4){showMessage('Registration OTP à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');return;}otpBackendNotice();}
+function sendLoginOtp(){const p=normalizePhone($('loginPhone').value);if(!p){showMessage("Enter a valid 10-digit mobile number.");return;}otpBackendNotice();}
+function verifyLoginOtp(){if(($('loginOtp').value||'').trim().length<4){showMessage("Enter the OTP.");return;}otpBackendNotice();}
+function sendRegistrationOtp(){const p=normalizePhone($('regPhone').value);if(!p){showMessage("Enter a valid 10-digit mobile number.");return;}otpBackendNotice();}
+function verifyRegistrationOtpAndRegister(){if(($('regOtp').value||'').trim().length<4){showMessage("Enter the registration OTP.");return;}otpBackendNotice();}
 function validateProfilePhotoFile(inputId){const el=$(inputId),f=el&&el.files&&el.files[0];if(!f)return false;return ['image/jpeg','image/png','image/webp'].includes(f.type)&&f.size<=3*1024*1024;}
-function previewDriverProfilePhoto(input){const f=input?.files?.[0];if(!f)return;if(!validateProfilePhotoFile('driverProfilePhoto')){alert('JPG/PNG/WEBP photo 3 MB à°²à±ˠ°ªà± à°®à°¾à°¤à±͠°°à°®à±.');input.value='';$('driverProfilePhotoPreview').classList.add('hide');return;}const reader=new FileReader();reader.onload=()=>{$('driverProfilePhotoImg').src=reader.result;$('driverProfilePhotoPreview').classList.remove('hide');};reader.readAsDataURL(f);}
-function validateTechnicianRegistration(){const ids=['techName','techPhone','techExperience','techAddress','techAadhaar','techPhonePe'];if(!validateProfilePhotoFile('techProfilePhoto')){alert('Passport-size photo JPG/PNG/WEBP 3 MB à°²à±ˠ°ªà± à°¤à°ªà±͠°ªà°¨à°¿à°¸à°°à°¿.');return;}if(ids.some(id=>!$(id).value.trim())||!$('techAadhaarFile').files.length){alert('Technician à°µà°¿à°µà°°à°¾à°²à±, Aadhaar file à°®à°°à°¿à°¯à± PhonePe number à°¤à°ªà±͠°ªà°¨à°¿à°¸à°°à°¿.');return;}if($('techAadhaarFile').files[0].size>2*1024*1024){alert('Aadhaar file 2 MB à°²à±ˠ°ªà± à°ɠ° °¡à°¾à°²à°¿.');return;}alert('Technician application fields validate à°Š°¯à±͠°¯à°¾à°¯à°¿. Private file storage à°®à°°à°¿à°¯à± Admin approval backend SQL à°¦à°¶à°²à± connect à°ڠ±Ǡ°¯à°¾à°²à°¿.');}
+function previewDriverProfilePhoto(input){const f=input?.files?.[0];if(!f)return;if(!validateProfilePhotoFile('driverProfilePhoto')){alert("Photo must be JPG/PNG/WEBP and no larger than 3 MB.");input.value='';$('driverProfilePhotoPreview').classList.add('hide');return;}const reader=new FileReader();reader.onload=()=>{$('driverProfilePhotoImg').src=reader.result;$('driverProfilePhotoPreview').classList.remove('hide');};reader.readAsDataURL(f);}
+function validateTechnicianRegistration(){const ids=['techName','techPhone','techExperience','techAddress','techAadhaar','techPhonePe'];if(!validateProfilePhotoFile('techProfilePhoto')){alert("A passport-size photo is required (JPG/PNG/WEBP, maximum 3 MB).");return;}if(ids.some(id=>!$(id).value.trim())||!$('techAadhaarFile').files.length){alert("Technician details, Aadhaar file, and PhonePe number are required.");return;}if($('techAadhaarFile').files[0].size>2*1024*1024){alert("Aadhaar file must be no larger than 2 MB.");return;}alert("Technician fields validated. Private storage and Admin approval need backend SQL integration.");}
 function confirmParcelRelease(){if(!$('parcelTrackingId').value.trim()||$('parcelDeliveryOtp').value.trim().length<4){alert('Tracking ID and recipient OTP are required.');return;}if($('parcelReleaseStatus'))$('parcelReleaseStatus').textContent='Demo UI validation only. No parcel release was executed. Server-side verified payment and OTP validation are not implemented.';alert('Demo UI validation only — no parcel release was executed. Server-side verified payment and OTP validation must be implemented before release.');}
 async function login(){return verifyLoginOtp();}
 async function acceptSession(user){
@@ -1017,9 +1017,9 @@ async function acceptSession(user){
  let dbRole=profile?.role||user.user_metadata?.role||'customer';
  const adminCheck=await sb.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
  if(adminCheck.error)throw adminCheck.error;
- if(adminCheck.data){dbRole='admin';}else if(dbRole==='admin'){throw new Error('à° à°֠°¾à°¤à°¾à°ՠ± Admin permission à°²à±Ǡ°¦à±.');}
+ if(adminCheck.data){dbRole='admin';}else if(dbRole==='admin'){throw new Error("Admin permission is required for this account.");}
  if(!['customer','driver','partner','admin'].includes(dbRole))dbRole='customer';
- if(selectedRole!==dbRole)throw new Error('à°®à± °°à± à°Π° °ڠ±`°ՠ±`°¨à±͠°¨ account type à° à°֠°¾à°¤à°¾à°¤à± à°¸à°°à°¿à°ªà±ˠ°²à°¡à° à°²à±Ǡ°¦à±.');
+ if(selectedRole!==dbRole)throw new Error("The selected account type does not match this account. Please choose the correct role.");
  if(dbRole==='driver'){const approval=String(profile?.driver_approval_status||user.user_metadata?.driver_approval_status||'pending').toLowerCase();const isApproved=['approved','verified','active'].includes(approval);$('driverApproval').textContent=isApproved?'Approved':'Approval Pending';$('driverApproval').className='status '+(isApproved?'ok':'');$('onlineBtn').disabled=!isApproved;const photoPath=profile?.driver_profile_photo_path;if(photoPath){const {data:signed}=await sb.storage.from('driver-profile-photos').createSignedUrl(photoPath,3600);if(signed?.signedUrl&&$('driverProfilePhotoImg')){$('driverProfilePhotoImg').src=signed.signedUrl;$('driverProfilePhotoPreview').classList.remove('hide');}}}
  selectedRole=dbRole;$('profileInfo').innerHTML='<b>'+safe(profile?.full_name||profile?.name||user.user_metadata?.full_name||'User')+'</b><p>Mobile: '+safe(user.phone||'')+'</p><p>Account: '+safe(dbRole.toUpperCase())+'</p><p>'+safe(profile?.address||user.user_metadata?.address||'')+'</p>';
  $('customerWelcome').textContent='Welcome, '+(profile?.full_name||user.user_metadata?.full_name||'Customer');$('driverWelcome').textContent='Welcome, '+(profile?.full_name||user.user_metadata?.full_name||'Driver');
@@ -1027,7 +1027,7 @@ async function acceptSession(user){
  closeAuth();showPage(dashboardFor(dbRole));if(afterLoginAction){const fn=afterLoginAction;afterLoginAction=null;fn();}
 }
 async function logout(){await sb.auth.signOut();currentUser=null;currentProfile=null;selectedRole='customer';online=false;if($('headerAuth'))$('headerAuth').textContent='Login';$('drawerUser').textContent='One app. Every local need.';closeDrawer();showPage('home');const gate=$('roleLauncher');if(gate)gate.classList.add('hide');}
-async function forgotPassword(){showMessage('FRIEND RIDEà°²à± Password Login à°²à±Ǡ°¦à±. Mobile SMS OTP à°ɠ°ªà°¯à±ˠ°נ°¿à° °ڠ° °¡à°¿.');}
+async function forgotPassword(){showMessage("Password login is not available in FRIEND RIDE. Use SMS OTP.");}
 // Safe address autocomplete isolated from existing ride-booking flow
 let frAddressTimers={},frAddressCache={pickup:[],drop:[]};
 function frAddressSuggest(el,kind){const q=el.value.trim(),box=$(kind+'Suggestions');if(!box)return;if(kind==='pickup')pickupCoords=null;else dropCoords=null;if(q.length<3){box.classList.remove('show');box.innerHTML='';return;}clearTimeout(frAddressTimers[kind]);frAddressTimers[kind]=setTimeout(async()=>{try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q='+encodeURIComponent(q));if(!r.ok)throw Error('Address search unavailable');const a=await r.json();frAddressCache[kind]=a;box.innerHTML=a.map((x,i)=>'<button type="button" class="fr-address-suggestion" data-i="'+i+'" onclick="frAddressSelect(\''+kind+'\',this.dataset.i)">'+safe(x.display_name)+'</button>').join('');box.classList.toggle('show',a.length>0);}catch(e){box.innerHTML='<div class="notice">Address suggestions unavailable. Address manually enter à°ڠ±Ǡ°¯à° °¡à°¿.</div>';box.classList.add('show');}},500);}
@@ -1036,9 +1036,9 @@ function setRideType(v){rideVehicle=v;document.querySelectorAll('#ride .row butt
 function adjustFare(n){$('fare').value=Math.max(1,Number($('fare').value||0)+n);}
 async function saveRideRequest(){
   try{
-    if(!currentUser||currentProfile?.role!=='customer')throw Error('Customer OTP Login à°Š°µà°¸à°°à°.');
+    if(!currentUser||currentProfile?.role!=='customer')throw Error("Customer OTP login is required.");
     const pickup=$('pickup').value.trim(),drop=$('drop').value.trim(),fare=Number($('fare').value);
-    if(!pickup||!drop||!Number.isFinite(fare)||fare<=0)throw Error('Pickup, Drop, à°¸à°°à±Ƞ°¨ Fare à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');
+    if(!pickup||!drop||!Number.isFinite(fare)||fare<=0)throw Error("Enter pickup, drop-off, and a valid fare.");
     const coords=frParsePickupCoords();
     const row={customer_id:currentUser.id,vehicle_type:rideVehicle,pickup,drop,fare_offer:fare,notes:$('rideNotes')?.value.trim()||'',status:'requested'};
     if(coords){row.pickup_lat=coords[0];row.pickup_lng=coords[1];}
@@ -1050,34 +1050,34 @@ async function saveRideRequest(){
     frNearbyTimer=setInterval(()=>{if(!document.hidden&&currentUser?.id)refreshNearbyDrivers();},10000);
   }catch(e){alert('Ride Booking Error: '+e.message);}
 }
-function validateSchedule(){if(!$('scheduleDate').value||!$('scheduleTime').value||!$('scheduleAddress').value.trim()){alert('Date, Time à°®à°°à°¿à°¯à± Address à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');return;}alert('Schedule à°µà°¿à°µà°°à°¾à°²à± validate à°Š°¯à±͠°¯à°¾à°¯à°¿. Database mapping à°¤à°°à±͠°µà°¾à°¤ booking save à°Š°µà±`°¤à±`° °¦à°¿.');}
-function validateGoods(){if(!$('goodsPickup').value.trim()||!$('goodsDrop').value.trim()||!$('goodsDescription').value.trim()){alert('Pickup, Drop à°®à°°à°¿à°¯à± Goods à°µà°¿à°µà°°à°¾à°²à± à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');return;}alert('Goods request à°µà°¿à°µà°°à°¾à°²à± validate à°Š°¯à±͠°¯à°¾à°¯à°¿. Live save à°ՠ±ˠ°¸à° database mapping à°Š°µà°¸à°°à°.');}
+function validateSchedule(){if(!$('scheduleDate').value||!$('scheduleTime').value||!$('scheduleAddress').value.trim()){alert("Enter date, time, and address.");return;}alert("Schedule details validated. Booking will be saved after database mapping is completed.");}
+function validateGoods(){if(!$('goodsPickup').value.trim()||!$('goodsDrop').value.trim()||!$('goodsDescription').value.trim()){alert("Enter pickup, drop-off, and goods details.");return;}alert("Goods request details validated. Live saving requires database mapping.");}
 async function submitParcelRequest(){
  const ids=['parcelSender','parcelSenderPhone','parcelPickup','parcelReceiver','parcelReceiverPhone','parcelDrop','parcelDescription'];
- if(ids.some(id=>!$(id).value.trim())||Number($('parcelWeight').value)<=0){alert('à°ªà°¾à°°à±͠°¸à±Ơ°²à± à°µà°¿à°µà°°à°¾à°²à°¨à±͠°¨à± à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');return;}
+ if(ids.some(id=>!$(id).value.trim())||Number($('parcelWeight').value)<=0){alert("Enter parcel details.");return;}
  const d=v=>v.replace(/\\D/g,'');
- if(d($('parcelSenderPhone').value).length!==10||d($('parcelReceiverPhone').value).length!==10){alert('à°¸à°°à±Ƞ°¨ 10 digit mobile numbers à°Ǡ°µà±͠°µà° °¡à°¿.');return;}
- if(!currentUser||currentProfile?.role!=='customer'){alert('Parcel request à°ՠ±ˠ°¸à° Customer login à°ڠ±Ǡ°¯à° °¡à°¿.');return;}
- const weight=Number($('parcelWeight').value);if(!Number.isFinite(weight)||weight<=0||weight>100){alert('Parcel weight 0.1–100 kg à°®à°§à±͠°¯ à°ɠ° °¡à°¾à°²à°¿.');return;}
+ if(d($('parcelSenderPhone').value).length!==10||d($('parcelReceiverPhone').value).length!==10){alert("Enter valid 10-digit mobile numbers.");return;}
+ if(!currentUser||currentProfile?.role!=='customer'){alert("Customer login is required to request a parcel.");return;}
+ const weight=Number($('parcelWeight').value);if(!Number.isFinite(weight)||weight<=0||weight>100){alert("Parcel weight must be between 0.1 and 100 kg.");return;}
  const btn=document.querySelector('[onclick="submitParcelRequest()"]');if(btn){btn.disabled=true;btn.textContent='Parcel Save à°ڠ±Ǡ°¸à±͠°¤à±`°¨à±͠°¨à°¾à°…';}
  try{
   const {data,error}=await sb.rpc('fr_customer_create_parcel_request',{p_sender_name:$('parcelSender').value.trim(),p_sender_phone:d($('parcelSenderPhone').value),p_pickup_address:$('parcelPickup').value.trim(),p_receiver_name:$('parcelReceiver').value.trim(),p_receiver_phone:d($('parcelReceiverPhone').value),p_delivery_address:$('parcelDrop').value.trim(),p_description:$('parcelDescription').value.trim(),p_weight_kg:weight});
   if(error)throw error;const result=Array.isArray(data)?data[0]:data;const id=result?.parcel_id||result?.id;const tracking=result?.tracking_id;
-  if(!id||!tracking)throw Error('Parcel tracking reference backend à°¨à±`° °ڠ°¿ à°°à°¾à°²à±Ǡ°¦à±.');
+  if(!id||!tracking)throw Error("Parcel tracking reference is not available from the backend yet.");
   alert('Parcel request save à°Š°¯à±͠°¯à°¿à° °¦à°¿. Tracking ID: '+tracking);await frLoadTrackingParcelOrders();showPage('tracking');
  }catch(e){alert('Parcel save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
  finally{if(btn){btn.disabled=false;btn.textContent='Request Parcel Delivery';}}
 }
-function submitServiceRequest(){if(!$('homeServiceTechnician').value||!$('homeServiceAddress').value.trim()||!$('homeServiceNotes').value.trim()||!$('homeServiceDate').value||!$('homeServiceTime').value){alert('Technician, Address, Work Details, Date à°®à°°à°¿à°¯à± Time à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.');return;}alert('₹50 minimum advance booking fields validate à°Š°¯à±͠°¯à°¾à°¯à°¿. Secure Cashfree order + webhook verification connect à°Š°¯à°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ à°®à°¾à°¤à±͠°°à°®à± booking confirm à°Š°µà±`°¤à±`° °¦à°¿.');}
-function simpleRequest(label,addressId,itemsId){if(!$(addressId).value.trim()||!$(itemsId).value.trim()){alert('Address à°®à°°à°¿à°¯à± items à°µà°¿à°µà°°à°¾à°²à± à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');return;}alert(label+' à°µà°¿à°µà°°à°¾à°²à± validate à°Š°¯à±͠°¯à°¾à°¯à°¿. Live save à°ՠ±ˠ°¸à° database mapping à°Š°µà°¸à°°à°.');}
-function validateProduct(){if(!$('productName').value.trim()||Number($('productPrice').value)<0||Number($('productStock').value)<0){alert('Product à°µà°¿à°µà°°à°¾à°²à± à°¸à°°à°¿à°נ°¾ à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');return;}alert('Product details validate à°Š°¯à±͠°¯à°¾à°¯à°¿. Live product save à°ՠ±ˠ°¸à° table mapping à°Š°µà°¸à°°à°.');}
+function submitServiceRequest(){if(!$('homeServiceTechnician').value||!$('homeServiceAddress').value.trim()||!$('homeServiceNotes').value.trim()||!$('homeServiceDate').value||!$('homeServiceTime').value){alert("Enter technician, address, work details, date, and time.");return;}alert("₹50 minimum advance booking fields validated. Booking confirmation requires Cashfree order creation and webhook verification.");}
+function simpleRequest(label,addressId,itemsId){if(!$(addressId).value.trim()||!$(itemsId).value.trim()){alert("Enter address and item details.");return;}alert(label+' à°µà°¿à°µà°°à°¾à°²à± validate à°Š°¯à±͠°¯à°¾à°¯à°¿. Live save à°ՠ±ˠ°¸à° database mapping à°Š°µà°¸à°°à°.');}
+function validateProduct(){if(!$('productName').value.trim()||Number($('productPrice').value)<0||Number($('productStock').value)<0){alert("Enter valid product details.");return;}alert("Product details validated. Live saving requires table mapping.");}
 async function saveDriverDetails(){
  const photo=$('driverProfilePhoto')?.files?.[0];
  const docs=[['aadhaar','aadhaarFile'],['driving_license','licenseFile'],['vehicle_rc','rcFile']];
- if(!photo||!validateProfilePhotoFile('driverProfilePhoto')){alert('Passport-size profile photo JPG/PNG/WEBP 3 MB à°²à±ˠ°ªà± à°¤à°ªà±͠°ªà°¨à°¿à°¸à°°à°¿.');return;}
- if(!$('driverReg').value.trim()||!$('driverLicense').value.trim()){alert('Vehicle registration à°®à°°à°¿à°¯à± Driving Licence number à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');return;}
- if(!currentUser||currentProfile?.role!=='driver'){alert('à°®à±`° °¦à±`°נ°¾ Driver accountà°¤à± login à°ڠ±Ǡ°¯à° °¡à°¿.');return;}
- for(const [kind,id] of docs){const f=$(id)?.files?.[0];if(!f){alert(kind+' document à°¤à°ªà±͠°ªà°¨à°¿à°¸à°°à°¿à°נ°¾ upload à°ڠ±Ǡ°¯à° °¡à°¿.');return;}if(f.size>5*1024*1024||!['image/jpeg','image/png','image/webp','application/pdf'].includes(f.type)){alert('Documents PDF/JPG/PNG/WEBP formatà°²à± 5 MB à°²à±ˠ°ªà± à°ɠ° °¡à°¾à°²à°¿.');return;}}
+ if(!photo||!validateProfilePhotoFile('driverProfilePhoto')){alert("Passport-size profile photo required: JPG/PNG/WEBP, maximum 3 MB.");return;}
+ if(!$('driverReg').value.trim()||!$('driverLicense').value.trim()){alert("Enter vehicle registration and driving licence number.");return;}
+ if(!currentUser||currentProfile?.role!=='driver'){alert("Please log in with a Driver account.");return;}
+ for(const [kind,id] of docs){const f=$(id)?.files?.[0];if(!f){alert(kind+' document à°¤à°ªà±͠°ªà°¨à°¿à°¸à°°à°¿à°נ°¾ upload à°ڠ±Ǡ°¯à° °¡à°¿.');return;}if(f.size>5*1024*1024||!['image/jpeg','image/png','image/webp','application/pdf'].includes(f.type)){alert("Documents must be PDF/JPG/PNG/WEBP and no larger than 5 MB.");return;}}
  const btn=document.querySelector('[onclick="saveDriverDetails()"]');if(btn){btn.disabled=true;btn.textContent='Uploading securely…';}
  try{
   const ext=photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg';
@@ -1095,7 +1095,7 @@ async function saveDriverDetails(){
   currentProfile={...currentProfile,...payload};
   const {data:signed}=await sb.storage.from('driver-profile-photos').createSignedUrl(photoPath,3600);
   if(signed?.signedUrl){$('driverProfilePhotoImg').src=signed.signedUrl;$('driverProfilePhotoPreview').classList.remove('hide');}
-  alert('Driver profile à°®à°°à°¿à°¯à± 3 KYC documents secureà°נ°¾ upload à°Š°¯à±͠°¯à°¾à°¯à°¿. Admin verification pendingà°²à± à°ɠ°¨à±͠°¨à°¾à°¯à°¿.');
+  alert("Driver profile and 3 KYC documents uploaded securely. Admin verification is pending.");
  }catch(e){alert('Upload/Save failed: '+(e.message||e));}
  finally{if(btn){btn.disabled=false;btn.textContent='Save Driver Details';}}
 }
@@ -1119,7 +1119,7 @@ async function reviewDriverDocument(id,decision){
  if(!id||!['verified','rejected'].includes(decision))return;
  const note=prompt('Review note (optional):')||null;
  if(!confirm('à° documentà°¨à± '+decision+' à°ڠ±Ǡ°¯à°¾à°²à°¾?'))return;
- try{const {data,error}=await sb.rpc('admin_review_driver_document',{p_document_id:id,p_decision:decision,p_note:note});if(error)throw error;if(data!==true)throw Error('Document status update à°ՠ°¾à°²à±Ǡ°¦à±.');await loadDriverDocumentReviews();}
+ try{const {data,error}=await sb.rpc('admin_review_driver_document',{p_document_id:id,p_decision:decision,p_note:note});if(error)throw error;if(data!==true)throw Error("Document status update failed.");await loadDriverDocumentReviews();}
  catch(e){alert('KYC review failed: '+(e.message||e));}
 }
 function previewGST(){const amt=Number($('gstAmount').value),rate=Number($('gstRate').value);if(amt<=0){$('gstResult').textContent='à°¸à°°à±Ƞ°¨ invoice amount à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.';return;}const tax=amt*rate/100;$('gstResult').textContent='Taxable value: ₹'+amt.toFixed(2)+' | GST: ₹'+tax.toFixed(2)+' | Total: ₹'+(amt+tax).toFixed(2)+(rate>0?' | Intra-state à°Š°¯à°¿à°¤à± CGST/SGST split à°Š°µà°¸à°°à°.':'');}
@@ -1128,8 +1128,8 @@ function shareInvite(){const text='Join FRIEND RIDE – Local Ride, Delivery & S
 
 function initRideMap(){if(!window.L||!$('rideMap')||rideMap)return;rideMap=L.map('rideMap').setView([17.6868,83.2185],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'Â© OpenStreetMap'}).addTo(rideMap);setTimeout(()=>rideMap.invalidateSize(),150);}
 function setMapPoint(kind,lat,lon,label){const pt=[lat,lon];initRideMap();if(!rideMap)return;if(kind==='pickup'){pickupCoords={lat,lon};if(pickupMarker)rideMap.removeLayer(pickupMarker);pickupMarker=L.marker(pt).addTo(rideMap).bindPopup('Pickup: '+label);}else{dropCoords={lat,lon};if(dropMarker)rideMap.removeLayer(dropMarker);dropMarker=L.marker(pt).addTo(rideMap).bindPopup('Drop: '+label);}if(pickupMarker&&dropMarker)rideMap.fitBounds(L.featureGroup([pickupMarker,dropMarker]).getBounds().pad(.2));else rideMap.setView(pt,15);}
-function useMyLocation(){if(!navigator.geolocation){alert('à° browserà°²à± GPS support à°²à±Ǡ°¦à±.');return;}$('pickupCoords').textContent='à°®à± location à°נ±`°°à±͠°¤à°¿à°¸à±͠°¤à±`°¨à±͠°¨à°¾à°…';navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;pickupCoords={lat,lon};$('pickup').value='Current Location ('+lat.toFixed(6)+', '+lon.toFixed(6)+')';$('pickupCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('pickup',lat,lon,'Current Location');fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon).then(r=>r.json()).then(d=>{if(d.display_name)$('pickup').value=d.display_name;}).catch(()=>{});},e=>{ $('pickupCoords').textContent='GPS error: '+e.message;alert('Location permission à°Ǡ°µà±͠°µà° °¡à°¿. HTTPSà°²à± GPS à°ªà°¨à°¿à°ڠ±Ǡ°¸à±͠°¤à±`° °¦à°¿.');},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});}
-async function findDropOnMap(){const q=$('drop').value.trim();if(!q){alert('à°®à±`° °¦à±`°נ°¾ Drop Address à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');return;}$('dropCoords').textContent='Destination à°µà±Ơ°¤à±`°ՠ±`°¤à±`°¨à±͠°¨à°¾à°…';try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));const a=await r.json();if(!a.length)throw new Error('Location à°¦à±ʠ°°à°ՠ°²à±Ǡ°¦à±. à°ªà± °°à±͠°¤à°¿ address à°Ǡ°µà±͠°µà° °¡à°¿.');const lat=Number(a[0].lat),lon=Number(a[0].lon);$('dropCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('drop',lat,lon,a[0].display_name);}catch(e){$('dropCoords').textContent=e.message;alert(e.message);}}
+function useMyLocation(){if(!navigator.geolocation){alert("GPS is not supported in this browser.");return;}$('pickupCoords').textContent='à°®à± location à°נ±`°°à±͠°¤à°¿à°¸à±͠°¤à±`°¨à±͠°¨à°¾à°…';navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;pickupCoords={lat,lon};$('pickup').value='Current Location ('+lat.toFixed(6)+', '+lon.toFixed(6)+')';$('pickupCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('pickup',lat,lon,'Current Location');fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon).then(r=>r.json()).then(d=>{if(d.display_name)$('pickup').value=d.display_name;}).catch(()=>{});},e=>{ $('pickupCoords').textContent='GPS error: '+e.message;alert("Allow location permission. GPS works on HTTPS.");},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});}
+async function findDropOnMap(){const q=$('drop').value.trim();if(!q){alert("Enter the drop-off address.");return;}$('dropCoords').textContent='Destination à°µà±Ơ°¤à±`°ՠ±`°¤à±`°¨à±͠°¨à°¾à°…';try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));const a=await r.json();if(!a.length)throw new Error('Location à°¦à±ʠ°°à°ՠ°²à±Ǡ°¦à±. à°ªà± °°à±͠°¤à°¿ address à°Ǡ°µà±͠°µà° °¡à°¿.');const lat=Number(a[0].lat),lon=Number(a[0].lon);$('dropCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('drop',lat,lon,a[0].display_name);}catch(e){$('dropCoords').textContent=e.message;alert(e.message);}}
 function initTrackingMap(){if(!window.L||!$('trackingMap')||trackingMap)return;trackingMap=L.map('trackingMap').setView([17.6868,83.2185],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'Â© OpenStreetMap'}).addTo(trackingMap);setTimeout(()=>trackingMap.invalidateSize(),150);}
 async function frGeocodeAddress(address){const q=String(address||'').trim();if(!q)throw Error('Pickup/Drop address à°Š° °¦à±`°¬à°¾à°ߠ±`°²à± à°²à±Ǡ°¦à±.');const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));if(!r.ok)throw Error('Map location service à°¸à±͠°ªà° °¦à°¿à° °ڠ°²à±Ǡ°¦à±.');const a=await r.json();if(!a.length)throw Error('à° address mapà°²à± à°¦à±ʠ°°à°ՠ°²à±Ǡ°¦à±: '+q);return [Number(a[0].lat),Number(a[0].lon)];}
 async function frDrawRideRoute(){initTrackingMap();if(!trackingMap)throw Error('Map load à°ՠ°¾à°²à±Ǡ°¦à±. Internet connection à°ڠ±Ơ°ՠ± à°ڠ±Ǡ°¯à° °¡à°¿.');const ride=frTrackingRideData||{};let from=null,to=null;if(ride.pickup_lat!=null&&ride.pickup_lng!=null)from=[Number(ride.pickup_lat),Number(ride.pickup_lng)];else if(pickupCoords)from=[Number(pickupCoords.lat),Number(pickupCoords.lon)];else from=await frGeocodeAddress(ride.pickup||ride.pickup_text||$('pickup')?.value);if(ride.drop_lat!=null&&ride.drop_lng!=null)to=[Number(ride.drop_lat),Number(ride.drop_lng)];else if(dropCoords)to=[Number(dropCoords.lat),Number(dropCoords.lon)];else to=await frGeocodeAddress(ride.drop||ride.drop_text||$('drop')?.value);const url='https://router.project-osrm.org/route/v1/driving/'+from[1]+','+from[0]+';'+to[1]+','+to[0]+'?overview=full&geometries=geojson';const rr=await fetch(url);if(!rr.ok)throw Error('Route service à°Š° °¦à±`°¬à°¾à°ߠ±`°²à± à°²à±Ǡ°¦à±.');const data=await rr.json();if(data.code!=='Ok'||!data.routes?.length)throw Error('à° à°°à±Ơ° °¡à± locations à°®à°§à±͠°¯ route à°¦à±ʠ°°à°ՠ°²à±Ǡ°¦à±.');const route=data.routes[0],latlngs=route.geometry.coordinates.map(p=>[p[1],p[0]]);if(frRouteLayer)trackingMap.removeLayer(frRouteLayer);frRouteLayer=L.polyline(latlngs,{color:'#e8792d',weight:6,opacity:.9}).addTo(trackingMap);if(window.frRouteMarkers)window.frRouteMarkers.forEach(m=>trackingMap.removeLayer(m));window.frRouteMarkers=[L.marker(from).addTo(trackingMap).bindPopup('Pickup'),L.marker(to).addTo(trackingMap).bindPopup('Drop')];trackingMap.fitBounds(frRouteLayer.getBounds().pad(.15));$('trackingStatus').textContent='Route à°ڠ± °ªà°¿à°¸à±͠°¤à±`°¨à±͠°¨à°¾à° • '+(route.distance/1000).toFixed(1)+' km • à°¸à±`°®à°¾à°°à± '+Math.round(route.duration/60)+' à°¨à°¿à°®à°¿à°·à°¾à°²à± (à°Š° °ڠ°¨à°¾)';}
@@ -1924,7 +1924,7 @@ async function verifyRegistrationOtpAndRegister(){
 // No password login or password registration is used by this build.
 async function login(){return verifyLoginOtp();}
 async function register(){return sendRegistrationOtp();}
-async function forgotPassword(){showMessage('FRIEND RIDEà°²à± Password Login à°²à±Ǡ°¦à±. Mobile SMS OTP à°ɠ°ªà°¯à±ˠ°נ°¿à° °ڠ° °¡à°¿.');}
+async function forgotPassword(){showMessage("Password login is not available in FRIEND RIDE. Use SMS OTP.");}
 
 // Role-aware session routing. Pending drivers/partners can enter their dashboard but remain restricted.
 async function acceptSession(authUser){
@@ -1982,9 +1982,9 @@ function frParsePickupCoords(){if(pickupCoords?.lat!=null&&pickupCoords?.lon!=nu
 function frEnsureTrackingMap(center){initTrackingMap();if(trackingMap&&center)trackingMap.setView(center,14);return trackingMap;}
 async function saveRideRequest(){
   try{
-    if(!currentUser||currentProfile?.role!=='customer')throw Error('Customer OTP Login à°Š°µà°¸à°°à°.');
+    if(!currentUser||currentProfile?.role!=='customer')throw Error("Customer OTP login is required.");
     const pickup=$('pickup').value.trim(),drop=$('drop').value.trim(),fare=Number($('fare').value);
-    if(!pickup||!drop||!Number.isFinite(fare)||fare<=0)throw Error('Pickup, Drop, à°¸à°°à±Ƞ°¨ Fare à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');
+    if(!pickup||!drop||!Number.isFinite(fare)||fare<=0)throw Error("Enter pickup, drop-off, and a valid fare.");
     const coords=frParsePickupCoords();
     const row={customer_id:currentUser.id,vehicle_type:rideVehicle,pickup,drop,fare_offer:fare,notes:$('rideNotes')?.value.trim()||'',status:'requested'};
     if(coords){row.pickup_lat=coords[0];row.pickup_lng=coords[1];}if(dropCoords&&Number.isFinite(Number(dropCoords.lat))&&Number.isFinite(Number(dropCoords.lon))){row.drop_lat=Number(dropCoords.lat);row.drop_lng=Number(dropCoords.lon);}
@@ -2467,7 +2467,7 @@ async function frUploadCataloguePhoto(file,sku){
  return data.publicUrl;
 }
 async function frSavePartnerCatalogueRecord(x,photoFile=null){
- if(!currentUser||currentProfile?.role!=='partner')throw Error('Partner login à°Š°µà°¸à°°à°.');
+ if(!currentUser||currentProfile?.role!=='partner')throw Error("Partner login required.");
  let imageUrl=x.image_url||'';
  if(photoFile)imageUrl=await frUploadCataloguePhoto(photoFile,x.sku);
  const {data,error}=await sb.rpc('fr_partner_save_catalogue_item',{p_master_sku:String(x.sku),p_item_name:String(x.name),p_category:String(x.cat),p_unit:x.unit||'',p_description:x.description||'',p_price_paise:x.price==null?null:frRupeesToPaise(x.price),p_offer_price_paise:x.offer?frRupeesToPaise(x.offer):null,p_image_url:imageUrl||null,p_available:!!x.available,p_prescription_required:!!x.prescriptionCheck});
@@ -2632,7 +2632,7 @@ function validateServiceProviderRegistration(){
   alert('à°ªà±Ǡ°°à±, à°®à±ʠ°¬à±Ƞ°²à± à°¨à° °¬à°°à± à°®à°°à°¿à°¯à± à°ªà± °°à±͠°¤à°¿ à°ڠ°¿à°°à±`°¨à°¾à°®à°¾ à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.');return;
  }
  const phone=document.getElementById('spPhone').value.replace(/\D/g,'');
- if(phone.length!==10){alert('à°¸à°°à±Ƞ°¨ 10 digit mobile number à°Ǡ°µà±͠°µà° °¡à°¿.');return;}
+ if(phone.length!==10){alert("Enter a valid 10-digit mobile number.");return;}
  const photo=document.getElementById('spPhoto').files[0];
  const aadhaar=document.getElementById('spAadhaarFile').files[0];
  if(!photo || !['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size>3*1024*1024){
@@ -2661,7 +2661,7 @@ function frSubmitBankEnquiry(){
 <script id="fr-phase2-lifecycle">
 async function frLoadDriverActiveRide(){
   try{
-    if(!currentUser||currentProfile?.role!=='driver')throw Error('Driver login à°Š°µà°¸à°°à°.');
+    if(!currentUser||currentProfile?.role!=='driver')throw Error("Driver login required.");
     const {data,error}=await sb.from('rides').select('*').eq('driver_id',currentUser.id).in('status',['accepted','ongoing']).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(error)throw error;
     if(!data){frActiveRideId=null;frTrackingRideData=null;frShow('driverRideStatus','Active Ride à°²à±Ǡ°¦à±.');return null;}
@@ -2985,7 +2985,7 @@ function frAddPartnerCatalogueItem(index){
  window.frDriverSaveRidePaymentQr=async function(){
   let path=null;
   try{
-   if(!currentUser||currentProfile?.role!=='driver')throw Error('Driver login à°Š°µà°¸à°°à°.');
+   if(!currentUser||currentProfile?.role!=='driver')throw Error("Driver login required.");
    const file=document.getElementById('frDriverRideQrFile')?.files?.[0];
    if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size<=0||file.size>2*1024*1024)throw Error('2 MB à°²à±ˠ°ªà± PNG / JPG / WEBP UPI QR image à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.');
    path=await frUploadRegistrationFile('provider-payment-qr',currentUser.id,'upi_qr',file);
