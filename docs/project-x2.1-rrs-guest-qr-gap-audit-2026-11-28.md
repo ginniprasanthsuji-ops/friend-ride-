@@ -15,6 +15,12 @@ Scope: QA branch `yt-test-1-to-15` only. No Main/Production changes.
 - No Swift account flow found in the current HTML; do not add a Swift dependency.
 - No live payment, booking, ride, or Supabase migration was run.
 
+## User-confirmed business rule (continuation)
+- Guest flow remains accountless: no Swift/account integration.
+- Fixed guest QR fee is ₹25; payment must be verified server-side before QR unlock.
+- QR should contain minimal/non-sensitive information and be bound to the guest/ride context; duplicate payment retries must not create duplicate unlocks.
+- The current general platform fee launcher is not the guest ₹25 QR-payment implementation.
+
 ## Next implementation prerequisites
 1. Define a server-trusted ₹25 payment confirmation contract (payment amount, payment id, order id, guest/session binding, duplicate/idempotency handling).
 2. Add QR generation only after server-verified payment status; QR payload should be minimal and non-sensitive, with expiry/rotation or revocation strategy.
