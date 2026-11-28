@@ -19,4 +19,4 @@ const audit=fs.readFileSync('docs/project-x2.1-rrs-guest-qr-gap-audit-2026-11-28
 assert.ok(audit.includes('Fixed guest QR fee is ₹25'),'Audit must preserve the fixed ₹25 fee requirement');
 assert.ok(audit.includes('verified server-side before QR unlock'),'Audit must require server-side verification before QR unlock');
 assert.ok(audit.includes('duplicate payment retries must not create duplicate unlocks'),'Audit must preserve idempotent unlock requirement');
-assert.ok(audit.includes('minimal/non-sensitive information'),'Audit must require a minimal/non-sensitive QR payload');
+assert.ok(audit.includes('minimal/non-sensitive payload'),'Audit must require a minimal/non-sensitive QR payload');
