@@ -161,10 +161,21 @@ test.describe('Project X2 Parcel entry and validation smoke', () => {
       await expect(page.locator('#'+id)).toBeVisible();
     }
     await expect(page.locator('#parcel button').filter({hasText:'Request Parcel Delivery'})).toBeVisible();
+    // Fill valid form data so the submit path reaches the customer-login guard,
+    // rather than stopping at required-field validation.
+    await page.locator('#parcelSender').fill('QA Sender');
+    await page.locator('#parcelSenderPhone').fill('9876543210');
+    await page.locator('#parcelPickup').fill('QA Pickup Address');
+    await page.locator('#parcelReceiver').fill('QA Receiver');
+    await page.locator('#parcelReceiverPhone').fill('9876543211');
+    await page.locator('#parcelDrop').fill('QA Delivery Address');
+    await page.locator('#parcelDescription').fill('QA test parcel');
+    await page.locator('#parcelWeight').fill('1');
     const dialogs=[];
     page.on('dialog', async dialog=>{dialogs.push(dialog.message());await dialog.accept();});
     await page.locator('#parcel button').filter({hasText:'Request Parcel Delivery'}).click();
     await expect.poll(()=>dialogs.length).toBeGreaterThan(0);
+    expect(dialogs[0]).toContain('Customer login is required');
     expect(errors,'runtime errors during parcel entry smoke').toEqual([]);
   });
 });
