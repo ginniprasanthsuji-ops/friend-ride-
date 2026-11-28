@@ -539,7 +539,7 @@ async function frAdminLoadServiceRequests(){
  }catch(e){box.textContent='Error: '+(e.message||e);}
 }
 async function frAdminUpdateServiceRequest(id,status){
- try{const {error}=await sb.from('fr_customer_service_requests').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;await frAdminLoadServiceRequests();}catch(e){alert('Status update à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+ try{const {error}=await sb.from('fr_customer_service_requests').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;await frAdminLoadServiceRequests();}catch(e){alert('Status update failed: '+(e.message||e));}
 }
 function frEscapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script>
@@ -2094,7 +2094,7 @@ function frCategoryInfo(i){const c=frSuperCategories[i];alert(c[1]+'\n'+c[2]+'\n
 function frAddCartItem(shop,name,price){const p=Number(price);if(!shop||!name||!Number.isFinite(p)||p<0)return;frMultiCart.push({shop,name,price:p});frRenderMultiCart();}
 function frRenderMultiCart(){const el=document.getElementById('frMultiCartList');if(!el)return;if(!frMultiCart.length){el.textContent='Your cart is empty.';}else{const groups={};frMultiCart.forEach(x=>(groups[x.shop]??=[]).push(x));el.innerHTML=Object.entries(groups).map(([shop,items])=>`<div style="padding:10px 0;border-bottom:1px solid #eee"><b>${frEsc(shop)}</b>${items.map(x=>`<div>${frEsc(x.name)} — ₹${x.price.toFixed(2)}</div>`).join('')}</div>`).join('');}const total=frMultiCart.reduce((a,x)=>a+x.price,0);const t=document.getElementById('frCartTotal');if(t)t.textContent='Total: ₹'+total.toFixed(2);}
 function frEsc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function frMultiCheckout(){if(!frMultiCart.length){alert("Add products to your cart.");return;}const groups={};frMultiCart.forEach(x=>(groups[x.shop]??=[]).push(x));const summary=Object.entries(groups).map(([s,a])=>s+': '+a.length+' item(s)').join('\n');document.getElementById('frCartNotice').textContent='à°®à± à°·à°¾à°ªà±`°² à°Π° °ªà°¿à°ՠ°²à± Checkout à°ՠ±ˠ°¸à° à°¸à°¿à°¦à±͠°§à° °נ°¾ à°ɠ°¨à±͠°¨à°¾à°¯à°¿.\n'+summary;alert('à°®à± Cart à°µà°¿à°µà°°à°¾à°²à±\n'+summary+'\n\nà°Ơ°°à±͠°¡à°°à± à°¨à°¿à°°à±͠°§à°¾à°°à°£à°ՠ± à°ՠ±ʠ°¨à°¸à°¾à°נ° °¡à°¿.');}
+function frMultiCheckout(){if(!frMultiCart.length){alert("Add products to your cart.");return;}const groups={};frMultiCart.forEach(x=>(groups[x.shop]??=[]).push(x));const summary=Object.entries(groups).map(([s,a])=>s+': '+a.length+' item(s)').join('\n');document.getElementById('frCartNotice').textContent='à°®à± à°·à°¾à°ªà±`°² à°Π° °ªà°¿à°ՠ°²à± Checkout à°ՠ±ˠ°¸à° à°¸à°¿à°¦à±͠°§à° °נ°¾ à°ɠ°¨à±͠°¨à°¾à°¯à°¿.\n'+summary;alert('Cart details\n'+summary+'\nOrder confirmation is pending.')}
 window.addEventListener('DOMContentLoaded',frRenderSuperHub);
 
 </script>
@@ -2499,7 +2499,7 @@ async function updatePartnerCataloguePrice(i){
  if(offerRaw!==''&&(!Number.isFinite(offer)||offer<0||offer>price)){alert("Offer price must not be greater than the selling price.");return;}
  x.price=price;x.offer=offer;x.pricing=price==null?'request':'fixed';
  try{await frSavePartnerCatalogueRecord(x);renderCatalogue();showMessage('Partner à°§à°° Databaseà°²à± Save à°Š°¯à°¿à° °¦à°¿.','good');}
- catch(e){alert('à°§à°° Save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+ catch(e){alert('Price save failed: '+(e.message||e));}
 }
 async function togglePartnerItemAvailability(i){const x=localCatalogue[i];if(!x)return;x.available=!x.available;try{await frSavePartnerCatalogueRecord(x);renderCatalogue();}catch(e){x.available=!x.available;alert('Availability update failed: '+(e.message||e));}}
 
@@ -2558,7 +2558,7 @@ async function frPartnerSendQuote(orderId){
  const inputs=[...card.querySelectorAll('input[id^="frQuote_"]')];const quotes=[];
  for(const input of inputs){const v=Number(input.value);if(!Number.isFinite(v)||v<=0){alert("Enter a valid price for each item.");return;}quotes.push({item_id:input.id.replace('frQuote_',''),price_paise:frRupeesToPaise(v)});}
  try{const {error}=await sb.rpc('fr_partner_quote_market_order',{p_order_id:orderId,p_quotes:quotes});if(error)throw error;alert("The customer accepted your price. Confirm the booking or enter a counter-offer.");await loadPartnerOrders();}
- catch(e){alert('à°§à°° à°ªà° °ªà°¬à°¡à°²à±Ǡ°¦à±: '+(e.message||e));}
+ catch(e){alert('Counter-price submission failed: '+(e.message||e));}
 }
 
 // Customer order history with partner quote acceptance / counter-price actions.
@@ -2763,7 +2763,7 @@ async function frPartnerSendQuote(orderId){
  const delivery=Number(card.querySelector('#frDelivery_'+orderId)?.value||0);
  if(!Number.isFinite(delivery)||delivery<0){alert("Enter the correct delivery charge.");return;}
  try{const {error}=await sb.rpc('fr_partner_quote_market_order',{p_order_id:orderId,p_quotes:quotes,p_delivery_fee_paise:frRupeesToPaise(delivery)});if(error)throw error;alert("Quotation sent to the customer.");await loadPartnerOrders();}
- catch(e){alert('Quotation à°ªà° °ªà°¬à°¡à°²à±Ǡ°¦à±: '+(e.message||e));}
+ catch(e){alert('Quotation submission failed: '+(e.message||e));}
 }
 async function frPartnerConfirmMarketPayment(orderId){
  if(!confirm("Verify that the customer payment was received directly in your Shop bank/UPI account."))return;
