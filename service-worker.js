@@ -1,4 +1,4 @@
-/* FRIEND RIDE PWA Service Worker — Telugu role-aware push alerts */
+/* FRIEND RIDE PWA Service Worker — English role-aware push alerts */
 self.addEventListener('install', (event) => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
@@ -21,7 +21,7 @@ self.addEventListener('push', (event) => {
 
   if (role === 'partner' && isOrder) {
     title = 'New order received';
-    body = 'మీ షాప్‌కు New order received. వెంటనే యాప్ తెరిచి చూడండి. ' + body;
+    body = 'Your shop received a new order. Open the app to review it. ' + body;
     vibration = [250, 120, 250, 120, 450];
     requireInteraction = true;
   } else if (role === 'driver' && isRide) {
