@@ -26,3 +26,11 @@ Read-only Supabase inspection of FRIEND RIDE QA project `pqsangtvietawkfgpgfu`; 
 - Playwright E2E: success
 - Deploy check was still in progress when this audit was recorded.
 
+
+
+## Recheck continuation (28 Nov 2026)
+- Read-only QA schema recheck confirms `fr_parcel_requests` is present, while the Food/Shop order, order-item, catalogue, and multi-store checkout-request tables are still absent.
+- Read-only routine lookup returned no Food/Shop market-order RPCs in the QA backend.
+- No migration or data write was applied.
+- CI on commit `f2f97e65`: Button/JavaScript Audit passed and Pages deployment passed, but Playwright run #310 failed at the newly added Food/Shop draft-contract test due to an assertion wording mismatch (test expected `Payment claim required first`; SQL draft uses `Customer payment claim required first`). The assertion was corrected on YT branch in commit `a59af875`; rerun verification is pending.
+- The QA project remains distinct from the app's configured backend. Do not redirect or migrate either backend without explicit target confirmation.
