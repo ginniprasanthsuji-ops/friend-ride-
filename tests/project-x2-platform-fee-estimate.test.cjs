@@ -10,7 +10,17 @@ if(!html.includes('Platform Charge: 2.5% (maximum ₹25 per transaction)'))throw
 console.log('Project X2 platform fee calculator/UI contract PASS');
 const rideEstimate=html.match(/function frUpdateRidePlatformEstimate\(\)\{([\s\S]*?)\}\s*(?:function|const|let|\/\/)/);
 if(!rideEstimate)throw new Error('Missing ride fee estimate updater');
-const rideFn=new Function('$',rideEstimate[1]);
+const rideFn=new Function('
+for(const [base,fee,total] of [[100,2.5,102.5],[500,12.5,512.5],[1000,25,1025],[2500,25,2525]]){
+ const input={value:String(base)},output={textContent:''},button={disabled:false};
+ rideFn(id=>id==='frRideFeeBase'?input:id==='frRideFeeResult'?output:id==='frRideFeePayBtn'?button:null,fn);
+ if(!output.textContent.includes('platform fee (2.5%, max ₹25): ₹'+fee.toFixed(2)))throw new Error('Ride fee label/value mismatch for '+base);
+ if(!output.textContent.includes('Customer total: ₹'+total.toFixed(2)))throw new Error('Ride total mismatch for '+base);
+ if(!output.textContent.includes('Partner/driver receives full base: ₹'+base.toFixed(2)))throw new Error('Partner/driver base amount mismatch for '+base);
+ if(button.disabled)throw new Error('Positive ride base should enable platform fee action');
+}
+console.log('Project X2 ride fee estimate contract PASS');
+,'frCalcPlatformCharge',rideEstimate[1]);
 for(const [base,fee,total] of [[100,2.5,102.5],[500,12.5,512.5],[1000,25,1025],[2500,25,2525]]){
  const input={value:String(base)},output={textContent:''},button={disabled:false};
  rideFn(id=>id==='frRideFeeBase'?input:id==='frRideFeeResult'?output:id==='frRideFeePayBtn'?button:null);
