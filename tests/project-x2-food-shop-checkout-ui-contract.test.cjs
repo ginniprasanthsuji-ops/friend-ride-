@@ -16,7 +16,7 @@ assert.ok(html.includes("sb.rpc('fr_customer_claim_market_payment',{p_order_id:i
 assert.ok(html.includes('Payment reference submitted. Waiting for Shop confirmation; payment is not verified.'),'Customer payment claim must not imply verification');
 assert.ok(html.includes("sb.rpc('fr_partner_confirm_market_payment',{p_order_id:orderId,p_payment_reference:null})"),'Partner confirmation must use expected RPC payload');
 assert.ok(html.includes('Payment claim confirmation recorded. This is not independent bank/UPI verification.'),'Partner confirmation UI must not falsely say payment verified');
-const partnerConfirm=html.match(/async function frPartnerConfirmMarketPayment\\(orderId\\)[\\s\\S]{0,900}/)?.[0]||'';
+const partnerConfirm=html.match(/async function frPartnerConfirmMarketPayment\\(orderId\\)\\{[\\s\\S]*?\\n\\}/)?.[0]||'';
 assert.ok(partnerConfirm.includes('Verify that the customer payment was received directly in your Shop bank/UPI account.'),'Partner confirmation must require an explicit receipt confirmation prompt');
 assert.ok(partnerConfirm.includes('This is not independent bank/UPI verification.'),'Partner confirmation success must clearly disclaim independent payment verification');
 assert.ok(!/Payment verified|Verified payment|payment_status.{0,20}verified/i.test(partnerConfirm),'Partner confirmation UI must not claim trusted payment verification');
