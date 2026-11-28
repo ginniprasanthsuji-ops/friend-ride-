@@ -2410,10 +2410,9 @@ async function frEnableDeviceAlerts(){
   const row={user_id:currentUser.id,endpoint:json.endpoint,p256dh:json.keys?.p256dh,auth_key:json.keys?.auth,user_agent:navigator.userAgent,is_active:true,updated_at:new Date().toISOString()};
   const {error}=await sb.from('fr_push_subscriptions').upsert(row,{onConflict:'endpoint'});
   if(error)throw error;
-  if(out)out.textContent='Push registration successful. Background notifications are enabled.';
+  if(out)out.textContent='Push registration successful. Background notifications are enabled. Notifications are enabled for this device.';
  }catch(e){if(out)out.textContent='Push setup failed: '+(e.message||e);}
 }
-
 (function frRideInstallHooks(){
   if(typeof acceptSession==='function'){
     const originalAcceptSession=acceptSession;
