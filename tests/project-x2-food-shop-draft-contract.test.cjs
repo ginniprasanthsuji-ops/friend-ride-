@@ -1,0 +1,14 @@
+const fs=require('node:fs');const assert=require('node:assert/strict');
+const idempotency=fs.readFileSync('supabase/migrations/202611270012_project_x2_food_shop_idempotency_draft.sql','utf8');
+const payment=fs.readFileSync('supabase/migrations/202611270013_project_x2_food_shop_payment_claim_confirmation_draft.sql','utf8');
+const multi=fs.readFileSync('supabase/migrations/202611270015_project_x2_food_shop_multistore_transaction_draft.sql','utf8');
+for(const s of ['request_key uuid','request_payload_fingerprint text','customer_id,request_key','pg_advisory_xact_lock','Request key already used with a different order payload','fr_customer_place_market_order(p_store_id,p_delivery_address,p_items)','revoke all on function public.fr_customer_place_market_order_v2','grant execute on function public.fr_customer_place_market_order_v2'])
+ assert.ok(idempotency.includes(s),'Food/Shop idempotency draft contract missing: '+s);
+assert.ok(idempotency.includes('where o.customer_id=v_customer'),'Food/Shop retry lookup must be customer-scoped');
+for(const s of ['customer_payment_claimed_at','partner_payment_confirmed_at','customer_claimed','partner_confirmed','for update','where order_id=p_order_id and customer_id=v_customer','where order_id=p_order_id and partner_id=v_partner','Payment claim required first','revoke all on function public.fr_customer_claim_market_payment','revoke all on function public.fr_partner_confirm_market_payment','grant execute on function public.fr_customer_claim_market_payment','grant execute on function public.fr_partner_confirm_market_payment'])
+ assert.ok(payment.includes(s),'Food/Shop payment claim draft contract missing: '+s);
+assert.ok(!payment.includes("payment_status='verified'"),'Partner confirmation draft must not set verified payment status');
+for(const s of ['fr_market_checkout_requests','primary key(customer_id,request_key)','payload_fingerprint text not null','pg_advisory_xact_lock','jsonb_array_length(p_items)>100','Each item requires store_id and catalogue_item_id','fr_customer_place_market_order(v_store,trim(p_delivery_address),v_store_items)','insert into public.fr_market_checkout_requests','revoke all on function public.fr_customer_place_market_orders_multi_v1','grant execute on function public.fr_customer_place_market_orders_multi_v1'])
+ assert.ok(multi.includes(s),'Food/Shop multi-store draft contract missing: '+s);
+assert.ok(multi.includes('for v_group in')&&multi.includes('group by (x.value->>\'store_id\')::uuid'),'Multi-store checkout must group items per store');
+console.log('YT Project X2 Food/Shop draft contract safety checks PASS');
