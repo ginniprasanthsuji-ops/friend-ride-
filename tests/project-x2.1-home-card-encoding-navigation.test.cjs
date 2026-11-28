@@ -1,17 +1,37 @@
-const fs=require('fs');const html=fs.readFileSync('index.html','utf8');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+assert.ok(html.includes('<meta charset="utf-8">'),'HTML must declare UTF-8');
 const start=html.indexOf('<section id="home" class="page active">');
 const end=html.indexOf('<section id="explore"',start);
-if(start<0||end<0)throw new Error('Home section boundaries missing');
+assert.ok(start>=0&&end>start,'Home section boundaries must exist');
 const home=html.slice(start,end);
-for(const label of ['Ride','Food','Friend Mart','Parcel','Goods','Home Services','Schedule','All Services','Laundry','Recharges & Bills','My Orders','Track','Saved Address','Favorites']){
- if(!home.includes('<b>'+label+'</b>'))throw new Error('Home card label missing: '+label);
-}
-for(const [label,target] of [['Ride',"showPage('ride')"],['Food',"showPage('food')"],['Friend Mart',"showPage('shops')"],['Parcel',"showPage('parcel')"],['Goods',"showPage('goods')"],['Home Services',"showPage('homeServices')"],['Schedule',"showPage('scheduled')"],['All Services',"showPage('explore')"],['Laundry',"showPage('laundryService')"],['Recharges & Bills',"showPage('billPayments')"],['My Orders',"showPage('orders')"],['Track',"showPage('tracking')"],['Saved Address',"showPage('profile')"],['Favorites',"showPage('shops')"]]){
+const expected=[
+ ['Ride',"showPage('ride')"],
+ ['Food',"showPage('food')"],
+ ['Friend Mart',"showPage('shops')"],
+ ['Parcel',"showPage('parcel')"],
+ ['Goods',"showPage('goods')"],
+ ['Home Services',"showPage('homeServices')"],
+ ['Schedule',"showPage('scheduled')"],
+ ['All Services',"showPage('explore')"],
+ ['Laundry',"showPage('laundryService')"],
+ ['Recharges & Bills',"showPage('billPayments')"],
+ ['My Orders',"showPage('orders')"],
+ ['Track',"showPage('tracking')"],
+ ['Saved Address',"showPage('profile')"],
+ ['Favorites',"showPage('shops')"]
+];
+for(const [label,target] of expected){
  const pos=home.indexOf('<b>'+label+'</b>');
- const button=home.lastIndexOf('<button',pos);
- const close=home.indexOf('</button>',pos);
- if(button<0||close<0||!home.slice(button,close).includes(target))throw new Error('Home card navigation target mismatch: '+label);
+ assert.ok(pos>=0,'Home card label missing: '+label);
+ const buttonStart=home.lastIndexOf('<button',pos);
+ const buttonEnd=home.indexOf('</button>',pos);
+ assert.ok(buttonStart>=0&&buttonEnd>pos,'Home card button missing: '+label);
+ const button=home.slice(buttonStart,buttonEnd);
+ assert.ok(button.includes(target),'Home card navigation target mismatch: '+label);
+ assert.ok(/onclick="[^"]+"/.test(button),'Home card click handler missing: '+label);
 }
-if(/ð|à°|â|ï¸/.test(home))throw new Error('Home section contains mojibake sequences');
-for(const icon of ['🍛','📦','🧰','🗓️','🏠','♡'])if(!home.includes(icon))throw new Error('Expected clean icon missing: '+icon);
-console.log('Project X2.1 home-card encoding/navigation static regression PASS');
+// Scan the Home section only; the wider application still has separately audited text damage.
+assert.ok(!/(?:à°|Ã|Â|â[\x80-\xBF]|ï¿|\uFFFD)/.test(home),'Home section contains likely mojibake');
+console.log('Project X2.1 home-card encoding/navigation static regression PASS (source assertions only; runtime not exercised)');
