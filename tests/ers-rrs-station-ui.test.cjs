@@ -47,3 +47,13 @@ assert.ok(x2GuestRrsMigration.includes('v_photo_bytes>1048576'),'Guest RRS RPC m
 assert.ok(x2GuestRrsMigration.includes('p_departure_at<=now()'),'Guest RRS RPC must reject past departure times');
 assert.ok(x2GuestRrsMigration.includes('to anon,authenticated'),'Guest RRS posting RPC must be callable without account');
 console.log('Project X2.1 guest RRS photo/departure 9-argument UI↔RPC contract regression checks PASS');
+
+// Project X2.1 guest QR/payment safety: until server-side verification is wired,
+// the accountless RRS flow must not claim a QR unlock or verified payment.
+const guestRrsSafety=guestRrsUi;
+assert.ok(guestRrsSafety.includes('CASH ONLY'),'Guest RRS posting must clearly remain cash-only until verified QR payment is implemented');
+assert.ok(!guestRrsSafety.includes('QR unlocked')&&!guestRrsSafety.includes('Payment verified'),'Guest RRS post handler must not claim payment verification or QR unlock');
+assert.ok(!guestRrsSafety.includes('swift')&&!app.toLowerCase().includes('swift account'),'X2.1 guest RRS flow must not introduce Swift/account dependency');
+const guestPaymentUi=app.slice(app.indexOf('frPlatformPaymentLinkOpen'),app.indexOf('function frUpdateRidePlatformEstimate'));
+assert.ok(guestPaymentUi.includes('server-verified fee confirmation')||app.includes('server-verified fee confirmation'),'Platform payment UI must disclose that server verification is still pending');
+console.log('Project X2.1 guest RRS payment/QR unlock safety and no-Swift contract checks PASS');
