@@ -35,3 +35,10 @@ for(const [label,target] of expected){
 // Scan the Home section only; the wider application still has separately audited text damage.
 assert.ok(!/(?:à°|Ã|Â|â[\x80-\xBF]|ï¿|\uFFFD)/.test(home),'Home section contains likely mojibake');
 console.log('Project X2.1 home-card encoding/navigation static regression PASS (source assertions only; runtime not exercised)');
+
+const pageIds=new Set([...html.matchAll(/<section id="([^"]+)" class="page/g)].map(m=>m[1]));
+const homeHandlers=[...home.matchAll(/onclick="([^"]+)"/g)].map(m=>m[1]);
+const homeTargets=homeHandlers.flatMap(handler=>[...handler.matchAll(/showPage\(['"]([^'"]+)['"]\)/g)].map(m=>m[1]));
+assert.ok(homeTargets.length>0,'Home section should contain navigation targets');
+for(const target of homeTargets)assert.ok(pageIds.has(target),'Home navigation points to missing page: '+target);
+console.log('Project X2.1 home navigation target existence static regression PASS (source only)');
