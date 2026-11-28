@@ -7,7 +7,7 @@ if(!html.includes('frPlatformFeeEstimate'))throw new Error('Missing cart fee bre
 if(!html.includes('frUpdatePlatformFeeEstimate()'))throw new Error('Cart render does not refresh fee estimate');
 if(!html.includes('Platform charge (2.5%)'))throw new Error('Fee estimate label missing');
 console.log('Project X2 platform fee calculator/UI contract PASS');
-const rideEstimate=html.match(/function frUpdateRidePlatformEstimate\\(\\)\\{([^]*?)\\}function frUpdatePlatformFeeEstimate/);
+const rideEstimate=html.match(/function frUpdateRidePlatformEstimate\(\)\{([\s\S]*?)\}function frUpdatePlatformFeeEstimate/);
 if(!rideEstimate)throw new Error('Missing ride fee estimate updater');
 const rideFn=new Function('$',rideEstimate[1]);
 for(const [base,fee,total] of [[100,2.5,102.5],[500,12.5,512.5],[1000,25,1025],[2500,25,2525]]){
