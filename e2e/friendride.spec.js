@@ -155,6 +155,8 @@ test.describe('Project X2 Parcel entry and validation smoke', () => {
     await page.goto('/');
     const launcher=page.locator('#roleLauncher');
     if(await launcher.isVisible())await page.locator('#roleLauncher button.fr-role-card.customer').click();
+    // Dismiss the role-lock modal so it cannot intercept the Explore click.
+    if(await page.locator('#authModal').isVisible()) await page.locator('#authModal button.close').click();
     await page.locator('.bottom button[data-page="explore"]').click();
     await expect(page.locator('#explore.page')).toHaveClass(/active/);
     await page.locator('#explore button.tile').filter({hasText:'Parcel Delivery'}).click();
