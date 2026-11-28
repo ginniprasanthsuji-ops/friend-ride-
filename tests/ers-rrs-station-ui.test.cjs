@@ -33,3 +33,17 @@ for(const x of ['driver_photo_data text','p_photo_data text','p_photo_data !~ \'
 assert.ok(app.includes('frRrsDepartAt'),'RRS departure UI field missing');
 assert.ok(app.includes('async function frStationPostRRS()'),'RRS post handler async');
 console.log('Project X2 RRS photo upload, <=1 MB compression, photo payload and future departure static checks PASS');
+
+
+// Project X2.1: current guest RRS contract (photo + future departure) must stay aligned.
+const x2GuestRrsMigration=fs.readFileSync('supabase/migrations/202611270002_project_x2_ers_rrs_departure_photo.sql','utf8');
+const guestRrsUi=app.slice(app.indexOf('async function frStationPostRRS(){'),app.indexOf('function fr13dCard',app.indexOf('async function frStationPostRRS(){')));
+assert.ok(guestRrsUi.includes("frRrsGuestSb.rpc('fr_station_post_rrs_guest'"),'Guest RRS UI must call guest RPC');
+for(const x of ['p_name:name','p_phone:phone','p_vehicle:vehicle','p_from:f','p_to:t','p_fare:fare','p_passengers:passengers','p_departure_at:new Date(depart).toISOString()','p_photo_data:frRRSCompressedPhotoData'])
+ assert.ok(guestRrsUi.includes(x),'Guest RRS payload contract missing: '+x);
+assert.ok(x2GuestRrsMigration.includes('p_departure_at timestamptz,p_photo_data text'),'Guest RRS migration must include departure and photo arguments');
+assert.ok(x2GuestRrsMigration.includes("p_photo_data !~ '^data:image/jpeg;base64,'"),'Guest RRS RPC must require JPEG data URI');
+assert.ok(x2GuestRrsMigration.includes('v_photo_bytes>1048576'),'Guest RRS RPC must enforce <=1 MB compressed photo');
+assert.ok(x2GuestRrsMigration.includes('p_departure_at<=now()'),'Guest RRS RPC must reject past departure times');
+assert.ok(x2GuestRrsMigration.includes('to anon,authenticated'),'Guest RRS posting RPC must be callable without account');
+console.log('Project X2.1 guest RRS photo/departure 9-argument UI↔RPC contract regression checks PASS');
