@@ -1,15 +1,23 @@
-const fs=require('fs');
-const html=fs.readFileSync('index.html','utf8');
-const sections=[...html.matchAll(/<section\\b[^>]*id=["']([^"']+)["'][^>]*>/g)].map(m=>m[1]);
-if(!sections.length)throw new Error('No app sections found');
-// Detect common UTF-8/emoji mojibake across the complete source, not just Home.
-const patterns=[/à°[\\s\\S]{0,5}/g,/ð[\\s\\S]{0,4}/g,/â[\\s\\S]{0,4}/g,/ï¸[\\s\\S]{0,3}/g,/�/g];
-const hits=[];
-for(const [name,re] of patterns.entries()){
- const matches=[...html.matchAll(re)];
- if(matches.length)hits.push({pattern:name,count:matches.length,samples:matches.slice(0,5).map(m=>m[0])});
+const fs = require('fs');
+const html = fs.readFileSync('index.html', 'utf8');
+
+const sections = [...html.matchAll(/<section\\b[^>]*\\bid=["']([^"']+)["'][^>]*>/g)].map(m => m[1]);
+if (!sections.length) throw new Error('No app sections found');
+
+// Detect common mojibake sequences and Unicode replacement characters.
+const mojibake = /à°|ð[\\u0080-\\u00bf]|â[\\u0080-\\u00bf]|Ã[\\u0080-\\u00bf]|Â[\\u0080-\\u00bf]|ï¸|�/g;
+const matches = [...html.matchAll(mojibake)];
+const samples = matches.slice(0, 10).map(m => ({
+  index: m.index,
+  sample: html.slice(Math.max(0, m.index - 30), Math.min(html.length, m.index + 90))
+}));
+
+console.log('App sections audited: ' + sections.length);
+console.log('Section IDs: ' + sections.join(', '));
+console.log('Encoding/mojibake markers: ' + matches.length);
+if (matches.length) {
+  console.error(JSON.stringify(samples, null, 2));
+  process.exitCode = 1;
+} else {
+  console.log('Full-app UTF-8 encoding audit PASS');
 }
-console.log('App sections audited: '+sections.length+' ('+sections.join(', ')+')');
-console.log('Encoding issues detected: '+hits.reduce((n,h)=>n+h.count,0));
-if(hits.length){console.error(JSON.stringify(hits,null,2));process.exitCode=1;}
-else console.log('Full-app UTF-8 encoding audit PASS');
