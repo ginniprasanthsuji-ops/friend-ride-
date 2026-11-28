@@ -18,3 +18,11 @@ if(/à°|à±|ڠ|Ã|Â|ï¿|�/.test(visibleHtml))throw new Error('Visible HTML
 const textMojibake=(html.match(/à°/g)||[]).length;
 console.log('Remaining damaged Telugu/text markers (audit-only count): '+textMojibake);
 console.log('Project X2.1A language-scope metadata and repaired emoji checks PASS');
+
+// Push notification copy is also app UI; keep it English outside RRS/ERS posts.
+const sw=fs.readFileSync('service-worker.js','utf8');
+const fallbackSw=fs.readFileSync('sw.js','utf8');
+for(const copy of ['You have a new update.','There is new information in FRIEND RIDE.','New order received','Your shop received a new order. Open the app to review it.','New ride request','You received a new ride request. Open the app to review it.','Your order update','Your ride update'])if(!sw.includes(copy))throw new Error('English push notification copy missing: '+copy);
+if(!fallbackSw.includes('There is a new update about your ride.'))throw new Error('Fallback service-worker notification copy must be English');
+if(/title = ['"](?:కొత్త|మీ)|body = ['"](?:మీ షాప్|మీకు కొత్త)/.test(sw))throw new Error('Push notification hard-coded titles or bodies must remain English');
+console.log('Project X2.1A push-notification language-scope regression PASS');
