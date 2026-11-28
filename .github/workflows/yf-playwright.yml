@@ -1,9 +1,9 @@
-name: YF Playwright Regression and E2E
+name: YT Playwright Regression and E2E
 on:
   push:
     branches: [yf-test-1-to-15, yt-test-1-to-15]
   pull_request:
-    branches: [yf-test-1-to-15]
+    branches: [yf-test-1-to-15, yt-test-1-to-15]
 jobs:
   playwright:
     runs-on: ubuntu-latest
