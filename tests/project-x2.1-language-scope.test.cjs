@@ -26,3 +26,7 @@ for(const copy of ['You have a new update.','There is new information in FRIEND 
 if(!fallbackSw.includes('There is a new update about your ride.'))throw new Error('Fallback service-worker notification copy must be English');
 if(/title = ['"](?:కొత్త|మీ)|body = ['"](?:మీ షాప్|మీకు కొత్త)/.test(sw))throw new Error('Push notification hard-coded titles or bodies must remain English');
 console.log('Project X2.1A push-notification language-scope regression PASS');
+
+// Notification controls and feedback are app UI; keep their default copy readable English.
+for(const copy of ['No notifications yet.','Ride update available.','Could not update notification:','Notifications are not supported in this browser.','Background alerts are not supported in this browser.','Notification permission was not granted. You can enable it in phone settings.','Notifications are enabled for this device.','Could not enable notifications. Please try again.','Order arrived — the alert tone is playing.','New ride — the alert tone is playing.','Customer update — the alert tone is playing.'])if(!html.includes(copy))throw new Error('Expected English notification UI copy missing: '+copy);
+console.log('Project X2.1A notification UI English-copy regression PASS');
