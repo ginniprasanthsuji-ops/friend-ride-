@@ -159,3 +159,15 @@
 - Remaining Parcel blocker: RPC create has no request idempotency key; ambiguous network retry can create duplicate requests. Driver acceptance, OTP, payment, delivery/completion lifecycle are not implemented/verified.
 - Food/Shop still requires QA backend schema/migration and authenticated workflow verification; payment claim/partner confirmation trust contract remains a blocker. No migration applied and current app endpoint differs from the intended QA project; do not change endpoint without approval.
 - Continue at 80% user checkpoint. This is the user's reported project progress; CI/source evidence does not imply all runtime backend flows are verified.
+
+
+## Continuation checkpoint — 2026-11-28 (Project X2.1 guest QR guard + CI verified)
+- Branch: `yt-test-1-to-15` only. Main/Production untouched.
+- Verified head before this checkpoint: `996b99006cee047eaf9fa34f9b6474db6eaa7314`.
+- Added guest RRS QR contract regression guards: fixed ₹25 fee, server-side verification before unlock, idempotent duplicate payment retry, minimal/non-sensitive QR payload; accountless/no Swift remains enforced. These are guards/documentation only; guest QR/payment implementation is still absent.
+- Button & JavaScript Audit #359: PASS.
+- Playwright Regression & E2E #355: PASS; X2 transfer, Food/Shop draft + checkout UI contract, platform-fee estimate, ERS/RRS station regression, Phase 13D cash-only checks and full E2E completed successfully.
+- Pages build/deployment #730: PASS.
+- These CI checks are static/browser regression evidence only. No real payment, Supabase migration, authenticated Parcel/Food/Shop backend workflow, SMS/device, push or live-location verification was performed.
+- Next blockers: secure server payment verification and guest QR unlock; confirm QA database/schema target and migration dependencies before applying drafts; authenticated Parcel lifecycle/idempotency; Food/Shop order/payment runtime state; final live workflow verification.
+- Progress remains at user checkpoint 80%; do not increase until remaining runtime/backend work is verified.
