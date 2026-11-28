@@ -19,3 +19,9 @@ assert.ok(parcelIdempotencyDraft.includes('return query select v_existing,v_trac
 assert.ok(parcelIdempotencyDraft.includes('where id=v_existing and customer_id=v_customer'),'Idempotency metadata update must remain owner-scoped');
 assert.ok(parcelIdempotencyDraft.includes('where request_key is not null'),'Unique request-key index must exclude legacy null keys');
 console.log('YT Project X2.1 Parcel idempotency field coverage, locking, and replay-return checks PASS');
+
+// X2.1A security boundary: the RPC must fail closed for anonymous callers, derive owner from auth.uid(), and use a fixed empty search_path.
+for(const securityMarker of ["language plpgsql security definer set search_path='' as $$","v_customer uuid:=auth.uid()","if v_customer is null then raise exception 'Authentication required'; end if;","if p_request_key is null then raise exception 'Request key required'; end if;","revoke all on function public.fr_customer_create_parcel_request_v2(text,text,text,text,text,text,text,numeric,uuid) from public,anon;","grant execute on function public.fr_customer_create_parcel_request_v2(text,text,text,text,text,text,text,numeric,uuid) to authenticated;"])
+ assert.ok(parcelIdempotencyDraft.includes(securityMarker),'Parcel V2 security boundary missing: '+securityMarker);
+assert.ok(!parcelIdempotencyDraft.includes('grant execute on function public.fr_customer_create_parcel_request_v2')||parcelIdempotencyDraft.includes('to authenticated'),'Parcel V2 execute permission must be authenticated-only');
+console.log('YT Project X2.1A Parcel V2 authentication/privilege/search_path static security checks PASS');
