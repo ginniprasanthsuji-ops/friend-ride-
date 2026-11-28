@@ -2313,7 +2313,7 @@ function frPreviewAlertTone(kind){
  const play=()=>{frPlayAlertTone(kind);frSpeakAlert(kind);};
  if(frAlertAudioCtx?.state==='suspended')frAlertAudioCtx.resume().then(play);else play();
  const out=document.getElementById('frNotifyPermissionStatus');
- if(out)out.textContent=kind==='order'?'Order arrived — the alert tone is playing.':kind==='ride'?'New ride — the alert tone is playing.':'Customer update — à°ªà± °°à±͠°¤à°¿ à°µà°¾à°¯à°¿à°¸à± à°Š°²à°°à±͠°ߠ±.';
+ if(out)out.textContent=kind==='order'?'Order arrived — the alert tone is playing.':kind==='ride'?'New ride — the alert tone is playing.':'Customer update — the alert tone is playing.';
 }
 function frSpeakAlert(kind){
  if(!('speechSynthesis' in window))return;
@@ -2394,12 +2394,12 @@ function frV8UrlBase64ToUint8Array(base64String){
 async function frEnableDeviceAlerts(){
  const out=document.getElementById('frNotifyPermissionStatus');
  frUnlockAlertAudio();
- if(!currentUser?.id){if(out)out.textContent='à°®à±`° °¦à±`°נ°¾ Customer / Driver Please log in.';return;}
- if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){if(out)out.textContent='Chrome browserà°²à± FRIEND RIDE à°¤à±Ơ°°à°¿à°ڠ°¿ à°ªà±͠°°à°¯à°¤à±͠°¨à°¿à° °ڠ° °¡à°¿.';return;}
+ if(!currentUser?.id){if(out)out.textContent='Customer or Driver login required.';return;}
+ if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){if(out)out.textContent='Push notifications are not supported here. Try Chrome.';return;}
  try{
-  if(Notification.permission==='denied'){if(out)out.textContent='Notification blocked. Android Settings → Apps → Chrome → Notifications ON à°ڠ±Ǡ°¸à°¿, site settingsà°²à± friendride.in Notifications allow à°ڠ±Ǡ°¯à° °¡à°¿.';return;}
+  if(Notification.permission==='denied'){if(out)out.textContent='Notifications are blocked. Enable them in Android and site settings.';return;}
   const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
-  if(permission!=='granted'){if(out)out.textContent='Permission denied. Phone Settingsà°²à± FRIEND RIDE/Chrome Notifications ON à°ڠ±Ǡ°¯à° °¡à°¿.';return;}
+  if(permission!=='granted'){if(out)out.textContent='Permission denied. Enable FRIEND RIDE notifications in phone settings.';return;}
   const registration=await navigator.serviceWorker.register('./service-worker.js');
   await navigator.serviceWorker.ready;
   if(!FR_VAPID_PUBLIC_KEY)throw Error('VAPID public key missing');
@@ -2410,7 +2410,7 @@ async function frEnableDeviceAlerts(){
   const row={user_id:currentUser.id,endpoint:json.endpoint,p256dh:json.keys?.p256dh,auth_key:json.keys?.auth,user_agent:navigator.userAgent,is_active:true,updated_at:new Date().toISOString()};
   const {error}=await sb.from('fr_push_subscriptions').upsert(row,{onConflict:'endpoint'});
   if(error)throw error;
-  if(out)out.textContent='VAPID Push registration successful. à° device background notifications à°ՠ±ˠ°¸à° register à°Š°¯à°¿à° °¦à°¿.';
+  if(out)out.textContent='Push registration successful. Background notifications are enabled.';
  }catch(e){if(out)out.textContent='Push setup failed: '+(e.message||e);}
 }
 
