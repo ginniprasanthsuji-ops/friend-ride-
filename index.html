@@ -1200,10 +1200,10 @@ async function frLoadTrackingMarketOrders(){
   }).join('');
  }catch(e){box.innerHTML='<div class="notice">Food / Shop tracking failed to load: '+safe(e.message||e)+'</div>';}
 }
-async function showTrackingMode(mode){initTrackingMap();if(!trackingMap){$('trackingStatus').textContent='Map load à°ՠ°¾à°²à±Ǡ°¦à±. Internet connection à°ڠ±Ơ°ՠ± à°ڠ±Ǡ°¯à° °¡à°¿.';return;}const t={driver:['Live Driver Tracking','Booking confirm à°Š°¯à°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ driver GPS à°ՠ°¨à°¿à°ªà°¿à°¸à±͠°¤à±`° °¦à°¿.'],route:['Route View','Pickup à°¨à±`° °ڠ°¿ destination route.'],pickup:['Pickup Location','à°®à± pickup coordinates à°Ơ°§à°¾à°°à° °נ°¾ map.'],support:['SOS / Help','à°Š°¤à±͠°¯à°µà°¸à°° à°ªà°°à°¿à°¸à±͠°¥à°¿à°¤à°¿à°²à± à°¸à±͠°¥à°¾à°¨à°¿à° emergency servicesà°¨à± à°¸à° °ªà±͠°°à°¦à°¿à° °ڠ° °¡à°¿.']};$('trackingTitle').textContent=t[mode]?.[0]||'Live Tracking';$('trackingStatus').textContent=t[mode]?.[1]||'';if(mode==='route'){try{await frDrawRideRoute();}catch(e){$('trackingStatus').textContent='Route à°ڠ± °ªà°¿à° °ڠ°²à±Ǡ°ՠ°ªà±ˠ°¯à°¾à°: '+e.message;}return;}if(frRouteLayer){trackingMap.removeLayer(frRouteLayer);frRouteLayer=null;}if(mode==='pickup'){const pt=pickupCoords?[pickupCoords.lat,pickupCoords.lon]:(frTrackingRideData?.pickup_lat!=null?[Number(frTrackingRideData.pickup_lat),Number(frTrackingRideData.pickup_lng)]:null);if(pt)trackingMap.setView(pt,16);}else if(mode==='driver'&&driverMarker)trackingMap.setView(driverMarker.getLatLng(),16);}
-function refreshTracking(){initTrackingMap();if(!navigator.geolocation){alert("GPS is not available on the map.");return;}$('trackingStatus').textContent='Device location refresh à°Š°µà±`°¤à±ˠ° °¦à°¿…';navigator.geolocation.getCurrentPosition(pos=>{const pt=[pos.coords.latitude,pos.coords.longitude];if(driverMarker)driverMarker.setLatLng(pt);else driverMarker=L.marker(pt).addTo(trackingMap).bindPopup('Current device location');trackingMap.setView(pt,15);$('trackingStatus').textContent='Device GPS: '+pt[0].toFixed(5)+', '+pt[1].toFixed(5);},e=>{$('trackingStatus').textContent='Location error: '+e.message;},{enableHighAccuracy:true,timeout:12000});}
+async function showTrackingMode(mode){initTrackingMap();if(!trackingMap){$('trackingStatus').textContent='Map failed to load. Check your internet connection.';return;}const t={driver:['Live Driver Tracking','Driver GPS will be shown after booking confirmation.'],route:['Route View','Pickup to destination route.'],pickup:['Pickup Location','Use the pickup coordinates on the map.'],support:['SOS / Help','In an emergency, contact local emergency services immediately.']};$('trackingTitle').textContent=t[mode]?.[0]||'Live Tracking';$('trackingStatus').textContent=t[mode]?.[1]||'';if(mode==='route'){try{await frDrawRideRoute();}catch(e){$('trackingStatus').textContent='Route display failed: '+e.message;}return;}if(frRouteLayer){trackingMap.removeLayer(frRouteLayer);frRouteLayer=null;}if(mode==='pickup'){const pt=pickupCoords?[pickupCoords.lat,pickupCoords.lon]:(frTrackingRideData?.pickup_lat!=null?[Number(frTrackingRideData.pickup_lat),Number(frTrackingRideData.pickup_lng)]:null);if(pt)trackingMap.setView(pt,16);}else if(mode==='driver'&&driverMarker)trackingMap.setView(driverMarker.getLatLng(),16);}
+function refreshTracking(){initTrackingMap();if(!navigator.geolocation){alert("GPS is not available on the map.");return;}$('trackingStatus').textContent='Refreshing device location…';navigator.geolocation.getCurrentPosition(pos=>{const pt=[pos.coords.latitude,pos.coords.longitude];if(driverMarker)driverMarker.setLatLng(pt);else driverMarker=L.marker(pt).addTo(trackingMap).bindPopup('Current device location');trackingMap.setView(pt,15);$('trackingStatus').textContent='Device GPS: '+pt[0].toFixed(5)+', '+pt[1].toFixed(5);},e=>{$('trackingStatus').textContent='Location error: '+e.message;},{enableHighAccuracy:true,timeout:12000});}
 function callDriver(){alert("Call the driver after their phone number is available in the booking record.");}
-function toggleDriverGps(){if(!navigator.geolocation){alert("GPS tracking is not supported.");return;}if(driverWatchId!==null){navigator.geolocation.clearWatch(driverWatchId);driverWatchId=null;$('driverGpsBtn').textContent='📍 Start Location Sharing';$('driverGpsStatus').textContent='GPS sharing stopped';return;}if(!online){alert("Admin approval is required before going online.");return;}$('driverGpsStatus').textContent='GPS permission à°ՠ±ˠ°¸à° à°µà±Ǡ°ڠ°¿ à°ɠ° °¦à°¿…';driverWatchId=navigator.geolocation.watchPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;$('driverGpsStatus').textContent='GPS: '+lat.toFixed(6)+', '+lon.toFixed(6)+' | Accuracy '+Math.round(pos.coords.accuracy)+'m';$('driverGpsBtn').textContent='⏹ Stop Location Sharing';},e=>{$('driverGpsStatus').textContent='GPS error: '+e.message;},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});}
+function toggleDriverGps(){if(!navigator.geolocation){alert("GPS tracking is not supported.");return;}if(driverWatchId!==null){navigator.geolocation.clearWatch(driverWatchId);driverWatchId=null;$('driverGpsBtn').textContent='📍 Start Location Sharing';$('driverGpsStatus').textContent='GPS sharing stopped';return;}if(!online){alert("Admin approval is required before going online.");return;}$('driverGpsStatus').textContent='GPS permission is required. Allow access and try again…';driverWatchId=navigator.geolocation.watchPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;$('driverGpsStatus').textContent='GPS: '+lat.toFixed(6)+', '+lon.toFixed(6)+' | Accuracy '+Math.round(pos.coords.accuracy)+'m';$('driverGpsBtn').textContent='⏹ Stop Location Sharing';},e=>{$('driverGpsStatus').textContent='GPS error: '+e.message;},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});}
 
 
 let localCatalogue=[];
@@ -1234,7 +1234,7 @@ function syncPartnerCatalogue(type){
  const search=$('masterCatalogueSearch');if(search)search.value='';
  const details=$('masterCatalogueDetails');if(details)details.textContent='Select an item to view SKU, unit and detailed description.';
  const count=$('masterCatalogueCount');if(count)count.textContent=Object.values(data).reduce((n,a)=>n+a.length,0)+' entries in this partner category';
- const preview=$('partnerCatalogList');if(preview){localCatalogue=[];preview.textContent='à°®à± business categoryà°²à±ˠ°¨à°¿ à°ªà± °°à±͠°¤à°¿ Master Catalogue à°ڠ± °¡à°ߠ°¾à°¨à°¿à°ՠ°¿ Master Catalogue Category à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.';}
+ const preview=$('partnerCatalogList');if(preview){localCatalogue=[];preview.textContent='Choose your business category and catalogue category.';}
 }
 function loadMasterItems(){
  const selectedType=$('catalogueBusinessType')?.value,cat=$('catalogueCategorySelect')?.value;
@@ -1287,11 +1287,11 @@ async function addCatalogueItem(){
   partnerCatalogueLoadedFor=null;await loadPartnerCatalogue(true);
   $('catalogueItemName').value='';$('catalogueDescription').value='';$('cataloguePrice').value='';$('catalogueOfferPrice').value='';if($('cataloguePhoto'))$('cataloguePhoto').value='';
   alert("Product saved to your Partner Catalogue.");
- }catch(e){alert('Product save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+ }catch(e){alert('Product save failed: '+(e.message||e));}
 }
 function renderCatalogue(){
  const el=$('partnerCatalogList');if(!el)return;
- if(!localCatalogue.length){el.className='empty-state';el.textContent='Business Category à°®à°°à°¿à°¯à± Master Catalogue Category à°Π° °ڠ±`°ՠ±ˠ° °¡à°¿.';return;}
+ if(!localCatalogue.length){el.className='empty-state';el.textContent='Select a business category and Master Catalogue category.';return;}
  el.className='';
  el.innerHTML=localCatalogue.map((x,i)=>`<div class="partner-catalog-row ${x.available?'':'unavailable'}">
   <div class="row" style="justify-content:space-between;align-items:flex-start">
@@ -1323,7 +1323,7 @@ async function saveCatalogueRecord(item){
 }
 async function loadPartnerCatalogue(force=false){
  const el=$('partnerCatalogList');
- if(!currentUser||selectedRole!=='partner'){if(el)el.textContent='Partner login à°Š°µà°¸à°°à°.';return;}
+ if(!currentUser||selectedRole!=='partner'){if(el)el.textContent='Partner login required.';return;}
  if(!force&&partnerCatalogueLoadedFor===currentUser.id){renderCatalogue();return;}
  if(partnerCatalogueLoadPromise){await partnerCatalogueLoadPromise;return;}
  if(el)el.textContent='Loading saved products…';
@@ -1342,18 +1342,18 @@ async function updatePartnerCataloguePrice(i){
  if(raw!==''&&(!Number.isFinite(price)||price<=0)){alert("Enter a valid price.");return;}
  if(offerRaw!==''&&(!Number.isFinite(offer)||offer<0||price===null||offer>price)){alert("Offer price must not exceed the regular price.");return;}
  try{item.price=price;item.offer=offer||0;item.pricing=price===null?'request':'fixed';await saveCatalogueRecord(item);partnerCatalogueLoadedFor=null;await loadPartnerCatalogue(true);alert("Product price saved.");}
- catch(e){alert('Price save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+ catch(e){alert('Price save failed: '+(e.message||e));}
 }
 async function togglePartnerItemAvailability(i){
  const item=localCatalogue[i];if(!item)return;
  try{item.available=!item.available;await saveCatalogueRecord(item);partnerCatalogueLoadedFor=null;await loadPartnerCatalogue(true);}
- catch(e){alert('Availability update à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+ catch(e){alert('Availability update failed: '+(e.message||e));}
 }
 async function removeCatalogueItem(i){
  const item=localCatalogue[i];if(!item)return;
  if(!confirm("Mark this product as unavailable?"))return;
  try{item.available=false;await saveCatalogueRecord(item);partnerCatalogueLoadedFor=null;await loadPartnerCatalogue(true);}
- catch(e){alert('Product update à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+ catch(e){alert('Product update failed: '+(e.message||e));}
 }
 function submitPartnerPriceRequest(label,addressId,itemsId,partnerId,askId){
  const address=$(addressId)?.value.trim()||'';
@@ -1376,11 +1376,11 @@ function submitPartnerPriceRequest(label,addressId,itemsId,partnerId,askId){
   if($('marketCartAddress'))$('marketCartAddress').value=address;
   renderMarketCart();
   showPage('marketCart');
-  showMessage($(askId)?.checked?'à°®à± Store price request Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿. Partner à°§à°° à°¨à°¿à°°à±͠°§à°¾à°°à°¿à° °ڠ°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ Checkout à°ڠ±Ǡ°¯à°µà°ڠ±͠°ڠ±.':'à°®à± Store items Cartà°²à± à°ڠ±Ǡ°°à°¾à°¯à°¿. Partner à°§à°° à°¨à°¿à°°à±͠°§à°¾à°°à°¿à° °ڠ°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ Checkout à°ڠ±Ǡ°¯à°µà°ڠ±͠°ڠ±.','good');
+  showMessage($(askId)?.checked?'Store price request added to cart. Checkout continues after the Partner confirms the price.':'Store items added to cart. Checkout continues after the Partner confirms prices.','good');
   return;
  }
- if($(askId)?.checked){alert(label+' – Price on Requestà°נ°¾ à°µà°¿à°µà°°à°¾à°²à± à°¸à°¿à°¦à±͠°§à° °נ°¾ à°ɠ°¨à±͠°¨à°¾à°¯à°¿. Restaurant quote à°®à°°à°¿à°¯à± order creation backend à°Ǡ° °ՠ°¾ connect à°ڠ±Ǡ°¯à°¾à°²à°¿.');}
- else{alert(label+' à°µà°¿à°µà°°à°¾à°²à± validate à°Š°¯à±͠°¯à°¾à°¯à°¿. Restaurant Cart/Order backend à°Ǡ° °ՠ°¾ connect à°ڠ±Ǡ°¯à°¾à°²à°¿.');}
+ if($(askId)?.checked){alert(label+'Price on Request items are available for details. Restaurant quote and order creation backend is not connected yet.');}
+ else{alert(label+'Details validated. Restaurant cart/order backend needs to be connected.');}
 }
 let frSelectedSubscriptionRole=null,frSelectedSubscriptionPlan=null;
 function frSelectSubscriptionRole(role,plan,btn){frSelectedSubscriptionRole=role;frSelectedSubscriptionPlan=plan;document.querySelectorAll('.fr-sub-role .fr-sub-select').forEach(b=>{b.setAttribute('aria-pressed','false');b.classList.remove('purple');b.classList.add('light');});if(btn){btn.setAttribute('aria-pressed','true');btn.classList.remove('light');btn.classList.add('purple');}const pay=$('frUnifiedSubscriptionPay');if(pay)pay.disabled=false;const status=$('subscriptionStatus');if(status)status.textContent=role+' selected. All categories use the same FRIEND RIDE subscription link; activation after verification.';}
@@ -1391,28 +1391,28 @@ async function frOpenSubscriptionPayment(role,plan){if(!currentUser){requireLogi
 function frSubEsc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 async function frAdminLoadSubscriptionRequests(){const el=$('frAdminSubscriptionQueue');if(!el)return;if(!currentUser){el.textContent='Admin login required.';return;}el.innerHTML='<div class="notice">Loading subscription requests…</div>';try{const {data,error}=await sb.from('fr_subscription_payment_requests').select('id,user_id,role,plan_name,payment_reference,status,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;const pending=(data||[]).filter(x=>x.status==='reference_submitted');if(!pending.length){el.innerHTML='<div class="empty-state">No subscription references awaiting review.</div>';return;}el.innerHTML=pending.map(x=>'<div class="card" style="margin:10px 0"><b>'+frSubEsc(x.role)+' • '+frSubEsc(x.plan_name)+'</b><p>Request: '+frSubEsc(x.id)+'</p><p>User: '+frSubEsc(x.user_id)+'</p><p><b>Payment Reference:</b> '+frSubEsc(x.payment_reference)+'</p><p>Status: Pending Admin Verification</p><button class="btn purple" onclick="frAdminReviewSubscription(\''+frSubEsc(x.id)+'\',\'approve\')">Verify Payment & Activate</button> <button class="btn light" onclick="frAdminReviewSubscription(\''+frSubEsc(x.id)+'\',\'reject\')">Reject</button></div>').join('');}catch(e){el.innerHTML='<div class="notice">Load failed: '+frSubEsc(e.message)+'</div>';}}
 async function frAdminReviewSubscription(id,action){if(!confirm(action==='approve'?'Razorpay payment independently verified? Confirm activation.':'Reject this subscription payment request?'))return;const note=action==='approve'?'Razorpay payment manually checked by Admin':'Admin rejected after review';try{const {error}=await sb.rpc('fr_admin_subscription_review',{p_request_id:id,p_action:action,p_note:note});if(error)throw error;alert(action==='approve'?'Payment marked verified and subscription request activated.':'Request rejected.');frAdminLoadSubscriptionRequests();}catch(e){alert('Review action failed: '+e.message);}}
-async function frSubmitSubscriptionPaymentReference(){if(!currentUser){alert('Login required');return;}const ref=$('frSubscriptionPaymentReference')?.value.trim();if(!frActiveSubscriptionRequestId||!ref){alert("Select a subscription plan and enter the payment reference.");return;}try{const {data,error}=await sb.rpc('fr_subscription_submit_payment_reference',{p_request_id:frActiveSubscriptionRequestId,p_reference:ref});if(error)throw error;if($('frSubscriptionRequestStatus'))$('frSubscriptionRequestStatus').textContent='Payment reference submitted. Status: Pending Admin Verification. Subscription à°Ǡ° °ՠ°¾ Active à°ՠ°¾à°¦à±.';if($('subscriptionStatus'))$('subscriptionStatus').textContent='Payment reference submitted for Admin verification.';alert('Payment reference submitted. Admin verification pending.');}catch(e){alert('Reference submit à°ՠ°¾à°²à±Ǡ°¦à±: '+e.message);}}
+async function frSubmitSubscriptionPaymentReference(){if(!currentUser){alert('Login required');return;}const ref=$('frSubscriptionPaymentReference')?.value.trim();if(!frActiveSubscriptionRequestId||!ref){alert("Select a subscription plan and enter the payment reference.");return;}try{const {data,error}=await sb.rpc('fr_subscription_submit_payment_reference',{p_request_id:frActiveSubscriptionRequestId,p_reference:ref});if(error)throw error;if($('frSubscriptionRequestStatus'))$('frSubscriptionRequestStatus').textContent='Payment reference submitted. Status: Pending Admin Verification. Subscription is not active.';if($('subscriptionStatus'))$('subscriptionStatus').textContent='Payment reference submitted for Admin verification.';alert('Payment reference submitted. Admin verification pending.');}catch(e){alert('Reference submission failed: '+e.message);}}
 function choosePlan(name,price){frOpenSubscriptionPayment('Partner',name+' plan ₹'+price+'/month');}
 function sharePartnerReferral(){const t='Join FRIEND RIDE as a local business partner. Referral offer: 1 month free subscription after approval and 2 eligible completed orders. Cancelled orders do not count. Terms apply. Code: '+$('referralCode').textContent;if(navigator.share)navigator.share({title:'FRIEND RIDE Partner',text:t});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('Referral copied.'));else alert(t);}
 async function loadPartnerOrders(status='all'){
  const el=$('partnerOrderList');if(!el)return;
- if(!currentUser||currentProfile?.role!=='partner'){el.textContent='Partner Login à°Š°µà°¸à°°à°.';return;}
+ if(!currentUser||currentProfile?.role!=='partner'){el.textContent='Partner login required.';return;}
  el.innerHTML='<div class="notice">Orders loading…</div>';
  try{
   const dbStatus=status==='new'?'quote_requested':(status==='all'?null:status);
   const {data,error}=await sb.rpc('fr_partner_list_market_orders',{p_status:dbStatus});if(error)throw error;
-  if(!data||!data.length){el.innerHTML='<div class="empty-state">à°Ǡ° °ՠ°¾ Orders à°°à°¾à°²à±Ǡ°¦à±.</div>';return;}
+  if(!data||!data.length){el.innerHTML='<div class="empty-state">No orders yet.</div>';return;}
   el.innerHTML=data.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
    const lines=items.map(i=>'<div class="listrow"><span>'+safe(i.item_name)+' × '+safe(i.quantity)+'</span><b>'+(i.unit_price_paise==null?'Price pending':'₹'+(Number(i.unit_price_paise)*Number(i.quantity)/100).toFixed(2))+'</b></div>').join('');
    const actions=o.status==='quote_requested'?'<div class="row"><button class="btn purple" onclick="frPartnerUpdateMarketOrder(\''+o.order_id+'\',\'accepted\')">Accept Order</button><button class="btn light" onclick="frPartnerUpdateMarketOrder(\''+o.order_id+'\',\'rejected\')">Reject</button></div>':(o.status==='accepted'?'<button class="btn purple" onclick="frPartnerUpdateMarketOrder(\''+o.order_id+'\',\'preparing\')">Start Preparing</button>':(o.status==='preparing'?'<button class="btn purple" onclick="frPartnerUpdateMarketOrder(\''+o.order_id+'\',\'ready\')">Mark Ready</button>':(o.status==='ready'?'<button class="btn purple" onclick="frPartnerUpdateMarketOrder(\''+o.order_id+'\',\'completed\')">Complete Order</button>':'')));
    return '<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>'+safe(o.order_number)+'</b><span class="pill">'+safe(o.status)+'</span></div><p>Customer: '+safe(o.customer_name||'Customer')+'</p><p>Address: '+safe(o.delivery_address)+'</p>'+lines+'<p><small>'+safe(o.created_at)+'</small></p>'+actions+'</div>';
   }).join('');
- }catch(e){el.innerHTML='<div class="notice">Orders load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
+ }catch(e){el.innerHTML='<div class="notice">Orders failed to load: '+safe(e.message||e)+'</div>';}
 }
 async function frPartnerUpdateMarketOrder(orderId,nextStatus){
- try{const {data,error}=await sb.rpc('fr_partner_update_market_order',{p_order_id:orderId,p_status:nextStatus});if(error)throw error;showMessage('Order status update à°Š°¯à°¿à° °¦à°¿.','good');await loadPartnerOrders();}
- catch(e){alert('Order update à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+ try{const {data,error}=await sb.rpc('fr_partner_update_market_order',{p_order_id:orderId,p_status:nextStatus});if(error)throw error;showMessage('Order status updated.','good');await loadPartnerOrders();}
+ catch(e){alert('Order update failed: '+(e.message||e));}
 }
 function filterPartnerOrders(s){loadPartnerOrders(s);}
 
@@ -1422,7 +1422,7 @@ sb.auth.getSession().then(async({data,error})=>{
  if(error){console.warn('FRIEND RIDE session restore delayed:',error.message);return;}
  if(data?.session?.user){
   try{await acceptSession(data.session.user);}
-  catch(e){console.error('FRIEND RIDE session restore error:',e);showMessage('Login Session à°ՠ±ʠ°¨à°¸à°¾à°נ±`°¤à±ˠ° °¦à°¿. Profile load à°¸à°®à°¸à±͠°¯: '+(e.message||e)+' — Logout à°ڠ±Ǡ°¯à°ՠ±`° °¡à°¾ à°®à°³à±͠°²à± à°ªà±͠°°à°¯à°¤à±͠°¨à°¿à° °ڠ° °¡à°¿.','error');}
+  catch(e){console.error('FRIEND RIDE session restore error:',e);showMessage('Login session expired. Profile load error: '+(e.message||e)+' — Log out and try again.','error');}
  }
 }).catch(e=>console.warn('FRIEND RIDE session restore retry on next load:',e))
 .finally(()=>{window.frRestoringSession=false;});
@@ -1441,12 +1441,12 @@ async function loadApprovedStores(){
   if(error)throw error;
   frApprovedStores=(data||[]).map(p=>({id:p.id,name:p.business_name||'Partner Store',type:p.partner_category||'other',category:({local_store:'Grocery & Kirana',medical:'Medical Store',vegetables:'Vegetables & Fruits',bakery:'Bakery & Sweets',stationery:'Stationery',chicken_shop:'Chicken Shop',electrical_store:'Electrical Store',hardware_store:'Hardware Shop',home_appliances:'Home Appliances'}[p.partner_category]||'Other Store'),area:p.address||'',latitude:p.latitude==null?null:Number(p.latitude),longitude:p.longitude==null?null:Number(p.longitude),distance:null,art:({medical:'💊',vegetables:'🥬',bakery:'🥐',stationery:'📚',chicken_shop:'🍗',electrical_store:'💡',hardware_store:'🛠️',home_appliances:'🧊'}[p.partner_category]||'🏪'),a:'#e6e8ff',b:'#aab5ff'}));
   if(select){const visibleStores=frApprovedStores.filter(x=>category==='all'||x.type===category);select.innerHTML='<option value="">Choose approved store</option>'+visibleStores.map(x=>`<option value="${safe(x.id)}">${safe(x.name)} — ${safe(x.category)}</option>`).join('');}
-  if(status){const n=frApprovedStores.filter(x=>category==='all'||x.type===category).length;status.textContent=n?`${n} approved store(s) available.`:'à° categoryà°²à± Approved Stores à°²à±Ǡ°µà±.';}
+  if(status){const n=frApprovedStores.filter(x=>category==='all'||x.type===category).length;status.textContent=n?`${n} approved store(s) available.`:'No approved stores in this category.';}
   renderFriendStores();
  }catch(e){
-  if(select)select.innerHTML='<option value="">Approved stores load à°ՠ°¾à°²à±Ǡ°¦à±</option>';
-  if(status)status.textContent='Store list error: '+e.message+' (SQL migration à°Š°µà°¸à°°à° à°ՠ°¾à°µà°ڠ±͠°ڠ±)';
-  const grid=$('friendMartStoreGrid');if(grid)grid.innerHTML='<div class="market-empty">Approved stores load à°ՠ°¾à°²à±Ǡ°¦à±. Supabase SQL migration à°Š°®à°²à± à°ڠ±Ǡ°¸à°¿ à°®à°³à±͠°²à± à°ªà±͠°°à°¯à°¤à±͠°¨à°¿à° °ڠ° °¡à°¿.</div>';
+  if(select)select.innerHTML='<option value="">Loading approved stores…</option>';
+  if(status)status.textContent='Store list error: '+e.message+' (SQL migration required before store listing)';
+  const grid=$('friendMartStoreGrid');if(grid)grid.innerHTML='<div class="market-empty">Approved stores could not be loaded. Apply the Supabase SQL migration and try again.</div>';
  }
 }
 const FR_DEMO_STORES=[
@@ -1481,8 +1481,8 @@ const FR_STORE_MENU={
 let frCustomerMarketCoords=null,frMarketMap=null,frMarketMapMarkers=[];
 function frCapturePartnerLocation(){
  const status=$('regBusinessLocationStatus');
- if(!navigator.geolocation){if(status)status.textContent='à° browserà°²à± GPS support à°²à±Ǡ°¦à±.';return;}
- if(status)status.textContent='Store GPS location à°נ±`°°à±͠°¤à°¿à°¸à±͠°¤à±`°¨à±͠°¨à°¾à°…';
+ if(!navigator.geolocation){if(status)status.textContent='GPS is not supported in this browser.';return;}
+ if(status)status.textContent='Saving store GPS location…';
  navigator.geolocation.getCurrentPosition(pos=>{
   const lat=Number(pos.coords.latitude),lon=Number(pos.coords.longitude);
   $('regBusinessLatitude').value=lat.toFixed(7);$('regBusinessLongitude').value=lon.toFixed(7);
@@ -1492,8 +1492,8 @@ function frCapturePartnerLocation(){
 async function frSavePartnerDashboardLocation(){
  const status=$('partnerGpsSaveStatus');
  if(!currentUser||selectedRole!=='partner'){if(status)status.textContent='Partner login required.';return;}
- if(!navigator.geolocation){if(status)status.textContent='à° browserà°²à± GPS support à°²à±Ǡ°¦à±.';return;}
- if(status)status.textContent='Store GPS à°נ±`°°à±͠°¤à°¿à° °ڠ°¿ save à°ڠ±Ǡ°¸à±͠°¤à±`°¨à±͠°¨à°¾à°…';
+ if(!navigator.geolocation){if(status)status.textContent='GPS is not supported in this browser.';return;}
+ if(status)status.textContent='Store GPS location saved…';
  navigator.geolocation.getCurrentPosition(async pos=>{
   try{
    const lat=Number(pos.coords.latitude),lon=Number(pos.coords.longitude);
@@ -1506,7 +1506,7 @@ async function frSavePartnerDashboardLocation(){
 }
 function frCaptureCustomerMarketLocation(){
  const status=$('friendMartLocationStatus');
- if(!navigator.geolocation){if(status)status.textContent='à° browserà°²à± GPS support à°²à±Ǡ°¦à±.';return;}
+ if(!navigator.geolocation){if(status)status.textContent='GPS is not supported in this browser.';return;}
  if(status)status.textContent='Saving your location…';
  navigator.geolocation.getCurrentPosition(pos=>{
   frCustomerMarketCoords={lat:Number(pos.coords.latitude),lon:Number(pos.coords.longitude)};
@@ -1544,7 +1544,7 @@ function renderFriendStores(){
  const el=$('friendMartStoreGrid');if(!el)return;
  const items=frApprovedStores.filter(x=>(cat==='all'||x.type===cat)&&(!q||(x.name+' '+x.area+' '+x.category).toLowerCase().includes(q)));
  const sorted=items.map(x=>({...x,distance:frCustomerMarketCoords&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)?frDistanceKm([frCustomerMarketCoords.lat,frCustomerMarketCoords.lon],[x.latitude,x.longitude]):null})).sort((a,b)=>a.distance==null?1:b.distance==null?-1:a.distance-b.distance);
- el.innerHTML=sorted.map(x=>`<button class="market-store" onclick="openFriendStore('${x.id}')"><div class="market-store-art" style="--a:${x.a};--b:${x.b}">${x.art}</div><div class="market-store-info"><b>${safe(x.name)}</b><small>${safe(x.category)} • ${safe(x.area)}</small>${x.distance==null?'<small>GPS location not available</small>':`<small class="market-store-distance">${x.distance.toFixed(1)} km away (straight-line)</small>`}<small>View store & visual catalogue →</small></div></button>`).join('')||'<div class="market-empty">à° à°ՠ±Ǡ°ߠ°נ°¿à°°à± °²à± à°·à°¾à°ªà±`°²à± à°²à±Ǡ°µà±.</div>';
+ el.innerHTML=sorted.map(x=>`<button class="market-store" onclick="openFriendStore('${x.id}')"><div class="market-store-art" style="--a:${x.a};--b:${x.b}">${x.art}</div><div class="market-store-info"><b>${safe(x.name)}</b><small>${safe(x.category)} • ${safe(x.area)}</small>${x.distance==null?'<small>GPS location not available</small>':`<small class="market-store-distance">${x.distance.toFixed(1)} km away (straight-line)</small>`}<small>View store & visual catalogue →</small></div></button>`).join('')||'<div class="market-empty">No shops are available in this category.</div>';
  frRenderStoreMap(sorted);
 }
 async function openFriendStore(id){
@@ -1552,12 +1552,12 @@ async function openFriendStore(id){
  frMarketCategory='All';frCustomerStoreCatalogue=[];$('customerCatalogueTitle').textContent=frActiveStore.name;$('customerCatalogueType').textContent=frActiveStore.category;
  $('customerCatalogueSub').textContent='Shop-specific digital catalogue • Live partner prices';$('customerCatalogueSearch').value='';
  showPage('customerCatalogue');renderStoreCategories();
- const grid=$('customerCatalogueGrid');if(grid)grid.innerHTML='<div class="notice">à° à°·à°¾à°ªà± à°¯à±ʠ°ՠ±͠° à°Š°¸à°²à± Catalogue à°®à°°à°¿à°¯à± à°§à°°à°²à± loading…</div>';
+ const grid=$('customerCatalogueGrid');if(grid)grid.innerHTML='<div class="notice">Shop catalogue and prices are loading…</div>';
  try{const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:frActiveStore.id});if(error)throw error;
   frCustomerStoreCatalogue=(data||[]).map(x=>({id:x.id,sku:x.master_sku,name:x.item_name,category:x.category,unit:x.unit||'',description:x.description||'',price:x.price_paise==null?null:Number(x.price_paise)/100,offer:x.offer_price_paise==null?null:Number(x.offer_price_paise)/100,imageUrl:x.image_url||'',available:!!x.available,prescriptionCheck:!!x.prescription_required}));
   renderStoreCategories();renderCustomerCatalogue();
-  if(!frCustomerStoreCatalogue.length&&grid)grid.innerHTML='<div class="market-empty">à° à°·à°¾à°ªà± à°Ǡ° °ՠ°¾ à°¤à°¨ Catalogueà°²à± products publish à°ڠ±Ǡ°¯à°²à±Ǡ°¦à±. Shop Owner products à°ܠ±ˠ°¡à°¿à° °ڠ°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ à°Ǡ°ՠ±͠°ՠ°¡ à°ՠ°¨à°¿à°ªà°¿à°¸à±͠°¤à°¾à°¯à°¿.</div>';
- }catch(e){if(grid)grid.innerHTML='<div class="notice">Shop Catalogue load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
+  if(!frCustomerStoreCatalogue.length&&grid)grid.innerHTML='<div class="market-empty">Shop items are not published in the catalogue yet. The shop owner must publish products.</div>';
+ }catch(e){if(grid)grid.innerHTML='<div class="notice">Shop catalogue failed to load: '+safe(e.message||e)+'</div>';}
 }
 function frStoreMasterType(type){
  const map={local_store:'local_store',medical:'medical',vegetables:'vegetables',bakery:'bakery',stationery:'local_store',restaurant:'restaurant',chicken_shop:'local_store',electrical_store:'local_store',hardware_store:'local_store',home_appliances:'local_store'};
@@ -1587,7 +1587,7 @@ function renderStoreCategories(){
  let cats=['All',...new Set(rows.map(x=>x.category).filter(Boolean))];
  if(!rows.length){const fallback=FR_STORE_MENU[frActiveStore?.type]||[];cats=['All',...new Set(fallback.map(x=>x[0]))];}
  const sel=$('customerCatalogueCategorySelect');
- if(sel){sel.innerHTML=cats.map(c=>`<option value="${safe(c)}">${c==='All'?'All Items / à°Š°¨à±͠°¨à°¿ à°µà°¸à±͠°¤à±`°µà±`°²à±':safe(c)}</option>`).join('');sel.value=cats.includes(frMarketCategory)?frMarketCategory:'All';}
+ if(sel){sel.innerHTML=cats.map(c=>`<option value="${safe(c)}">${c==='All'?'All Items / All products':safe(c)}</option>`).join('');sel.value=cats.includes(frMarketCategory)?frMarketCategory:'All';}
  renderFrCatalogueVisuals(cats);
 }
 
@@ -1607,7 +1607,7 @@ function renderCustomerCatalogue(){
   const price=x.price===null?'<div class="market-price">Ask Price • Shop quotation needed</div>':'<div class="market-price">'+(x.offer!==null&&x.offer<x.price?'Offer ₹'+x.offer.toFixed(2)+' • MRP ₹'+x.price.toFixed(2):'₹'+x.price.toFixed(2))+' / '+safe(x.unit||'item')+'</div>';
   const action=x.price===null?'request':'fixed',shownPrice=x.price===null?'':String(x.offer!==null&&x.offer<x.price?x.offer:x.price);
   return `<article class="market-product market-product-3d">${visual}<div class="market-product-info"><b>${name}</b><small class="muted">${cat}${unit?' • '+unit:''}</small>${price}<span class="stock-mark yes">✓ Available</span></div><button class="btn purple" onclick="addMarketCart('${safe(x.name).replace(/'/g,"&#39;")}','${safe(frActiveStore.name).replace(/'/g,"&#39;")}','${action}','${x.id}','${shownPrice}','${safe(x.imageUrl||'').replace(/'/g,"&#39;")}','${x.prescriptionCheck?'true':'false'}')">${x.price===null?'＋ Ask Price':'＋ Add to Cart'}</button></article>`;
- }).join('')||'<div class="market-empty">à° à°·à°¾à°ªà± à° à°ՠ±Ǡ°ߠ°נ°¿à°°à± °²à± products publish à°ڠ±Ǡ°¯à°²à±Ǡ°¦à±.</div>';
+ }).join('')||'<div class="market-empty">No products are published in this catalogue yet.</div>';
 }
 async function frLoadApprovedFoodStores(){
  const el=$('restaurantVisualList'),status=$('frFoodStoreStatus');if(!el)return;
@@ -1616,14 +1616,14 @@ async function frLoadApprovedFoodStores(){
   const {data,error}=await sb.rpc('fr_customer_list_approved_stores_geo',{p_category:'restaurant'});if(error)throw error;
   frApprovedFoodStores=(data||[]).filter(x=>(x.partner_category||'').toLowerCase()==='restaurant').map(x=>({id:x.id,name:x.business_name||'Restaurant',type:'restaurant',category:'Restaurant',area:x.address||'',art:'🍽️',a:'#fff0d7',b:'#ffc57b'}));
   frRenderApprovedFoodStores();
-  if(status)status.textContent=frApprovedFoodStores.length?frApprovedFoodStores.length+' approved restaurant(s).':'Approved Restaurants à°Ǡ° °ՠ°¾ à°²à±Ǡ°µà±. Partner approval/catalogue publish à°¤à°°à±͠°µà°¾à°¤ à°ՠ°¨à°¿à°ªà°¿à°¸à±͠°¤à°¾à°¯à°¿.';
- }catch(e){el.innerHTML='<div class="notice">Approved Restaurants load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';if(status)status.textContent='Restaurant backend error.';}
+  if(status)status.textContent=frApprovedFoodStores.length?frApprovedFoodStores.length+' approved restaurant(s).':'No approved restaurants yet. They appear after Partner approval and catalogue publishing.';
+ }catch(e){el.innerHTML='<div class="notice">Approved restaurants failed to load: '+safe(e.message||e)+'</div>';if(status)status.textContent='Restaurant backend error.';}
 }
 function frRenderApprovedFoodStores(){
  const el=$('restaurantVisualList');if(!el)return;
  const q=($('restaurantSearch')?.value||'').toLowerCase();
  const rows=(frApprovedFoodStores||[]).filter(x=>(x.name+' '+x.area).toLowerCase().includes(q));
- el.innerHTML=rows.map(x=>'<button class="market-store" onclick="frOpenApprovedFoodStore(\''+safe(x.id)+'\')"><div class="market-store-art" style="--a:'+x.a+';--b:'+x.b+'">'+x.art+'</div><div class="market-store-info"><b>'+safe(x.name)+'</b><small>Approved Restaurant</small><small>'+safe(x.area)+' • Open Menu →</small></div></button>').join('')||'<div class="market-empty">Approved Restaurant à°¦à±ʠ°°à°ՠ°²à±Ǡ°¦à±.</div>';
+ el.innerHTML=rows.map(x=>'<button class="market-store" onclick="frOpenApprovedFoodStore(\''+safe(x.id)+'\')"><div class="market-store-art" style="--a:'+x.a+';--b:'+x.b+'">'+x.art+'</div><div class="market-store-info"><b>'+safe(x.name)+'</b><small>Approved Restaurant</small><small>'+safe(x.area)+' • Open Menu →</small></div></button>').join('')||'<div class="market-empty">No nearby restaurants found.</div>';
 }
 function frOpenApprovedFoodStore(id){const x=(frApprovedFoodStores||[]).find(v=>String(v.id)===String(id));if(x){frApprovedStores=frApprovedFoodStores;openFriendStore(x.id);}}
 function renderRestaurantList(){
@@ -1658,7 +1658,7 @@ function addMarketCart(name,partner,pricing,catalogueItemId,price,imageUrl,presc
  const storeId=frActiveStore?.id||null,storeName=frActiveStore?.name||partner,unitPrice=price===''?null:Number(price);
  const found=frMarketCart.find(x=>x.catalogueItemId===catalogueItemId&&x.storeId===storeId);
  if(found)found.qty++;else frMarketCart.push({name,partner:storeName,storeId,qty:1,price:unitPrice,pricing:pricing==='fixed'?'fixed':'request',catalogueItemId:catalogueItemId||null,imageUrl:imageUrl||null,prescriptionRequired:isPrescription});
- renderMarketCart();showMessage(pricing==='fixed'?'à°§à°°à°¤à± à°ɠ°¨à±͠°¨ item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿.':'Ask Price item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿; Shop quotation à°ªà° °ªà±`°¤à±`° °¦à°¿.','good');
+ renderMarketCart();showMessage(pricing==='fixed'?'Item added to cart at the listed price.':'Ask Price item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿; Shop quotation à°ªà° °ªà±`°¤à±`° °¦à°¿.','good');
 }
 const FR_PLATFORM_PAYMENT_LINK='https://rzp.io/rzp/VDAnsnXS';
 function frCalcPlatformCharge(base){const n=Math.max(0,Number(base)||0);return Math.round(Math.min(25,n*0.025)*100)/100;}
@@ -2512,7 +2512,7 @@ async function renderCustomerCatalogue(){
   const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:frActiveStore.id});if(error)throw error;
   const q=($('customerCatalogueSearch')?.value||'').toLowerCase();
   const all=data||[];const cats=['All',...new Set(all.map(x=>x.category).filter(Boolean))];
-  const sel=$('customerCatalogueCategorySelect');if(sel){sel.innerHTML=cats.map(c=>`<option value="${safe(c)}">${c==='All'?'All Items / à°Š°¨à±͠°¨à°¿ à°µà°¸à±͠°¤à±`°µà±`°²à±':safe(c)}</option>`).join('');if(!cats.includes(frMarketCategory))frMarketCategory='All';sel.value=frMarketCategory;}
+  const sel=$('customerCatalogueCategorySelect');if(sel){sel.innerHTML=cats.map(c=>`<option value="${safe(c)}">${c==='All'?'All Items / All products':safe(c)}</option>`).join('');if(!cats.includes(frMarketCategory))frMarketCategory='All';sel.value=frMarketCategory;}
   const items=all.filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.item_name+' '+x.category+' '+x.master_sku).toLowerCase().includes(q)));
   grid.innerHTML=items.map(x=>{
    const price=x.offer_price_paise??x.price_paise;const priceText=price==null?'à°§à°° à°Š°¡à°נ° °¡à°¿':('₹'+frPaiseToRupees(price));
@@ -2533,12 +2533,12 @@ async function frAddPartnerCatalogueItem(id){
 // Partner live orders: show the customer phone, line-item prices, and quote/counter-quote controls.
 async function loadPartnerOrders(status='all'){
  const el=$('partnerOrderList');if(!el)return;
- if(!currentUser||currentProfile?.role!=='partner'){el.textContent='Partner Login à°Š°µà°¸à°°à°.';return;}
+ if(!currentUser||currentProfile?.role!=='partner'){el.textContent='Partner login required.';return;}
  el.innerHTML='<div class="notice">Orders loading…</div>';
  try{
   const dbStatus=status==='new'?'quote_requested':(status==='all'?null:status);
   const {data,error}=await sb.rpc('fr_partner_list_market_orders',{p_status:dbStatus});if(error)throw error;
-  if(!data?.length){el.innerHTML='<div class="empty-state">à°Ǡ° °ՠ°¾ Orders à°°à°¾à°²à±Ǡ°¦à±.</div>';return;}
+  if(!data?.length){el.innerHTML='<div class="empty-state">No orders yet.</div>';return;}
   el.innerHTML=data.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
    const lines=items.map((i,n)=>`<div class="listrow" style="align-items:center;gap:8px"><div class="grow">${i.image_url?`<img src="${safe(i.image_url)}" style="width:48px;height:48px;object-fit:cover;border-radius:8px">`:''}<b>${safe(i.item_name)}</b><small>Qty ${safe(i.quantity)}</small>${i.customer_offer_paise!=null?`<small>Customer Counter: ₹${frPaiseToRupees(i.customer_offer_paise)}</small>`:''}</div><div><label>à°®à± à°§à°° ₹</label><input id="frQuote_${i.id}" type="number" min="0.01" step="0.01" value="${i.partner_quote_paise==null?'':frPaiseToRupees(i.partner_quote_paise)}" placeholder="Enter price" style="width:105px"></div></div>`).join('');
@@ -2550,7 +2550,7 @@ async function loadPartnerOrders(status='all'){
    const phone=(o.customer_phone||'').replace(/[^0-9+]/g,'');
    return `<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>${safe(o.order_number)}</b><span class="pill">${safe(({requested:'Order submitted',quote_requested:'Price requested from partner',quoted:'Partner quoted',customer_quote_accepted:'Customer accepted quote',accepted:'Quote accepted',countered:'Counter offer sent',partner_confirmed:'Partner confirmed payment claim (not verified)',confirmed:'Order confirmed',preparing:'Preparing order',ready:'Ready for delivery',completed:'Completed',cancelled:'Cancelled',rejected:'Rejected'})[String(o.status||'').toLowerCase()]||o.status||'Status unknown')}</span></div><p><b>Customer:</b> ${safe(o.customer_name||'Customer')}</p><p><b>Mobile:</b> ${phone?`<a href="tel:${safe(phone)}">${safe(phone)} • Call</a> <a href="https://wa.me/${safe(phone.replace(/^\+/,'').replace(/^0/,''))}" target="_blank" rel="noopener">WhatsApp</a>`:'Number unavailable'}</p><p><b>Delivery Address:</b> ${safe(o.delivery_address)}</p>${lines}<small>${safe(o.created_at)}</small><div class="row">${action}</div></div>`;
   }).join('');
- }catch(e){el.innerHTML='<div class="notice">Orders load à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';}
+ }catch(e){el.innerHTML='<div class="notice">Orders failed to load: '+safe(e.message||e)+'</div>';}
 }
 async function frPartnerSendQuote(orderId){
  const card=[...document.querySelectorAll('#partnerOrderList .card')].find(c=>c.innerHTML.includes(orderId));
@@ -2736,7 +2736,7 @@ function frMarketMoney(paise){return '₹'+(Number(paise||0)/100).toFixed(2);}
 function frMarketEsc(v){return typeof safe==='function'?safe(v):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadPartnerOrders(status='all'){
  const el=$('partnerOrderList');if(!el)return;
- if(!currentUser||currentProfile?.role!=='partner'){el.textContent='Partner Login à°Š°µà°¸à°°à°.';return;}
+ if(!currentUser||currentProfile?.role!=='partner'){el.textContent='Partner login required.';return;}
  el.innerHTML='<div class="notice">Orders loading…</div>';
  try{
   const dbStatus=status==='new'?'quote_requested':(status==='all'?null:status);
@@ -2754,7 +2754,7 @@ async function loadPartnerOrders(status='all'){
    const phone=(o.customer_phone||'').replace(/[^0-9+]/g,'');
    return '<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>'+frMarketEsc(o.order_number)+'</b><span class="pill">'+frMarketEsc(o.status)+'</span></div><p><b>Customer:</b> '+frMarketEsc(o.customer_name||'Customer')+'</p><p><b>Mobile:</b> '+(phone?'<a href="tel:'+frMarketEsc(phone)+'">'+frMarketEsc(phone)+'</a>':'Unavailable')+'</p><p><b>Delivery:</b> '+frMarketEsc(o.delivery_address)+'</p>'+lines+action+'</div>';
   }).join('');
- }catch(e){el.innerHTML='<div class="notice">Orders load à°ՠ°¾à°²à±Ǡ°¦à±: '+frMarketEsc(e.message||e)+'</div>';}
+ }catch(e){el.innerHTML='<div class="notice">Orders failed to load: '+frMarketEsc(e.message||e)+'</div>';}
 }
 async function frPartnerSendQuote(orderId){
  const card=[...document.querySelectorAll('#partnerOrderList .card')].find(c=>c.innerHTML.includes(orderId));if(!card)return;
@@ -2871,7 +2871,7 @@ function renderStoreCategories(){
  const rows=frCustomerCatalogueRows||[];
  const cats=['All',...new Set(rows.map(x=>x.category).filter(Boolean))];
  const sel=$('customerCatalogueCategorySelect');
- if(sel){sel.innerHTML=cats.map(c=>'<option value="'+safe(c)+'">'+(c==='All'?'All Items / à°Š°¨à±͠°¨à°¿ à°µà°¸à±͠°¤à±`°µà±`°²à±':safe(c))+'</option>').join('');sel.value=cats.includes(frMarketCategory)?frMarketCategory:'All';}
+ if(sel){sel.innerHTML=cats.map(c=>'<option value="'+safe(c)+'">'+(c==='All'?'All Items / All products':safe(c))+'</option>').join('');sel.value=cats.includes(frMarketCategory)?frMarketCategory:'All';}
  const tiles=$('frCatalogueCategoryTiles');
  if(tiles)tiles.innerHTML=cats.filter(c=>c!=='All').map((c,i)=>'<button class="fr-catalogue-category-tile" data-category="'+safe(c)+'" onclick="frSelectCatalogueCategory(this.dataset.category)"><span class="market-product-art">'+(i%2?'🛍️':'📦')+'</span><b>'+safe(c)+'</b></button>').join('');
  const head=$('frCatalogueVisualHead');
