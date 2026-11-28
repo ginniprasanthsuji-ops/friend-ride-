@@ -529,7 +529,7 @@ async function frAdminLoadServiceRequests(){
  const box=document.getElementById('frAdminServiceRequestsList');if(!box)return;
  box.textContent='Loading...';
  try{
-  if(!currentUser)throw Error('Admin login à°Š°µà°¸à°°à°.');
+  if(!currentUser)throw Error('Admin login required.');
   const {data:admin,error:adminErr}=await sb.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();
   if(adminErr)throw adminErr;if(!admin)throw Error('Admin access à°®à°¾à°¤à±͠°°à°®à±.');
   const {data,error}=await sb.from('fr_customer_service_requests').select('id,request_number,customer_id,service_kind,service_category,reference_value,provider_name,preferred_date,preferred_time,service_address,notes,status,created_at').order('created_at',{ascending:false}).limit(100);
@@ -876,11 +876,11 @@ function normalizePhone(v){let p=String(v||'').replace(/\D/g,'');if(p.length===1
 function openDrawer(){$('drawerBackdrop').classList.add('show');}
 function closeDrawer(){$('drawerBackdrop').classList.remove('show');}
 async function loadDriverApprovals(){
- const box=$('driverApprovalList');if(!box)return;box.textContent='Loadingâ¦';
+ const box=$('driverApprovalList');if(!box)return;box.textContent='Loading…';
  try{
-  if(!currentUser||selectedRole!=='admin')throw Error('Admin login à°Š°µà°¸à°°à°.');
+  if(!currentUser||selectedRole!=='admin')throw Error('Admin login required.');
   const {data,error}=await sb.rpc('admin_list_driver_applications');if(error)throw error;
-  if(!Array.isArray(data)||!data.length){box.textContent='Driver applications à°²à±Ǡ°µà±.';return;}
+  if(!Array.isArray(data)||!data.length){box.textContent='No driver applications found.';return;}
   box.innerHTML=data.map(d=>{
    const id=d.id;
    const status=String(d.driver_approval_status||'pending').toLowerCase();
@@ -888,22 +888,22 @@ async function loadDriverApprovals(){
    const licence=d.driving_license_document_path?'<br><b>Licence Document:</b> '+safe(d.driving_license_document_path):'';
    return '<div class="card" style="margin:10px 0"><p><b>Name:</b> '+safe(d.full_name||'—')+'<br><b>Phone:</b> '+safe(d.phone||'—')+'<br><b>Vehicle:</b> '+safe([d.vehicle_type,d.vehicle_company,d.vehicle_model,d.vehicle_registration].filter(Boolean).join(' '))+'<br><b>Licence:</b> '+safe(d.driving_license_number||'—')+licence+'<br><b>Status:</b> '+safe(status)+'</p>'+actions+'</div>';
   }).join('');
- }catch(e){box.textContent='Driver applications load à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e);}
+ }catch(e){box.textContent='Could not load driver applications: '+(e.message||e);}
 }
 async function reviewDriverApplication(id,decision){
  if(!id||!['approved','rejected'].includes(decision))return;
  const label=decision==='approved'?'Approve':'Reject';
- if(!confirm('à° Driver applicationà°¨à± '+label+' à°ڠ±Ǡ°¯à°¾à°²à°¾?'))return;
+ if(!confirm('Do you want to '+label.toLowerCase()+' this driver application?'))return;
  try{
-  if(!currentUser||selectedRole!=='admin')throw Error('Admin login à°Š°µà°¸à°°à°.');
+  if(!currentUser||selectedRole!=='admin')throw Error('Admin login required.');
   const {data,error}=await sb.rpc('admin_review_driver',{p_driver_id:id,p_decision:decision});if(error)throw error;
-  if(data!==true)throw Error('Driver status update à°ՠ°¾à°²à±Ǡ°¦à±. Admin permission / driver ID à°ªà°°à°¿à°¶à± °²à°¿à° °ڠ° °¡à°¿.');
-  alert('Driver status '+decision+'à°נ°¾ update à°Š°¯à°¿à° °¦à°¿.');await loadDriverApprovals();
+  if(data!==true)throw Error('Driver status update failed. Check admin permission and driver ID.');
+  alert('Driver status updated: '+decision+'.');await loadDriverApprovals();
  }catch(e){alert('Driver Review Error: '+(e.message||e));}
 }
 async function loadPartnerApprovals(){
- const box=$('partnerApprovalList'); if(!box)return; box.textContent='Loadingâ¦';
- try{if(!currentUser||selectedRole!=='admin')throw Error('Admin login à°Š°µà°¸à°°à°.');
+ const box=$('partnerApprovalList'); if(!box)return; box.textContent='Loading…';
+ try{if(!currentUser||selectedRole!=='admin')throw Error('Admin login required.');
  const {data,error}=await sb.rpc('fr_admin_list_partner_applications'); if(error)throw error;
  if(!data?.length){box.textContent='Partner applications à°²à±Ǡ°µà±.';return;}
  box.innerHTML=data.map(p=>{
@@ -1100,9 +1100,9 @@ async function saveDriverDetails(){
  finally{if(btn){btn.disabled=false;btn.textContent='Save Driver Details';}}
 }
 async function loadDriverDocumentReviews(){
- const box=$('driverDocumentReviewList');if(!box)return;box.textContent='Loadingâ¦';
+ const box=$('driverDocumentReviewList');if(!box)return;box.textContent='Loading…';
  try{
-  if(!currentUser||selectedRole!=='admin')throw Error('Admin login à°Š°µà°¸à°°à°.');
+  if(!currentUser||selectedRole!=='admin')throw Error('Admin login required.');
   const {data,error}=await sb.rpc('admin_list_driver_documents');if(error)throw error;
   if(!data?.length){box.textContent='Driver KYC documents à°²à±Ǡ°µà±.';return;}
   const cards=await Promise.all(data.map(async d=>{
