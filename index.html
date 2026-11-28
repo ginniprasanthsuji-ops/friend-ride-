@@ -2848,10 +2848,10 @@ async function openFriendStore(id){
  frActiveStore=store;frMarketCategory='All';
  $('customerCatalogueTitle').textContent=store.name;
  $('customerCatalogueType').textContent=store.category;
- $('customerCatalogueSub').textContent='à° à°·à°¾à°ªà± à°ªà±͠°°à°ڠ±`°°à°¿à° °ڠ°¿à°¨ à°µà°¸à±͠°¤à±`°µà±`°²à±, à°§à°°à°²à± à°®à°°à°¿à°¯à± à°Š° °¦à±`°¬à°¾à°ߠ±';
+ $('customerCatalogueSub').textContent='Shop catalogue is not loaded. Add items and prices from the Partner Dashboard.';
  $('customerCatalogueSearch').value='';
  const grid=$('customerCatalogueGrid');
- if(grid)grid.innerHTML='<div class="market-empty">à° à°·à°¾à°ªà± Digital Catalogue à°²à±ˠ°¡à± à°Š°µà±`°¤à±ˠ° °¦à°¿…</div>';
+ if(grid)grid.innerHTML='<div class="market-empty">Digital catalogue loading…</div>';
  const panel=$('medicalPrescriptionPanel');if(panel)panel.style.display=store.type==='medical'?'block':'none';
  showPage('customerCatalogue');
  try{
@@ -2860,11 +2860,11 @@ async function openFriendStore(id){
   frCustomerCatalogueRows=(data||[]).map(x=>({...x,pricePaise:x.price_paise==null?null:Number(x.price_paise),offerPaise:x.offer_price_paise==null?null:Number(x.offer_price_paise)}));
   frMarketCategory='All';renderStoreCategories();renderCustomerCatalogue();
   $('customerCatalogueSub').textContent=frCustomerCatalogueRows.length
-   ? frCustomerCatalogueRows.length+' à°µà°¸à±͠°¤à±`°µà±`°²à± • Shop Owner à°§à°°à°²à± & availability'
-   : 'à° à°·à°¾à°ªà± à°Ǡ° °ՠ°¾ Catalogue items publish à°ڠ±Ǡ°¯à°²à±Ǡ°¦à±. Shop Owner à°¤à°¨ Catalogueà°²à± items à°ܠ±ˠ°¡à°¿à° °ڠ°¾à°²à°¿.';
+   ? frCustomerCatalogueRows.length+'Items • Shop owner prices and availability'
+   : 'Catalogue items are not published. The Shop Owner must add items first.';
  }catch(e){
   frCustomerCatalogueRows=[];
-  if(grid)grid.innerHTML='<div class="market-empty">Digital Catalogue à°²à±ˠ°¡à± à°ՠ°¾à°²à±Ǡ°¦à±: '+safe(e.message||e)+'</div>';
+  if(grid)grid.innerHTML='<div class="market-empty">Digital catalogue failed to load: '+safe(e.message||e)+'</div>';
  }
 }
 function renderStoreCategories(){
@@ -2891,7 +2891,7 @@ function renderCustomerCatalogue(){
   const price=shown===null?'<div class="market-price">Ask Price • Shop Quotation</div>':'<div class="market-price">₹'+(shown/100).toFixed(2)+(x.offerPaise!==null&&x.offerPaise>0?' <small>Offer</small>':'')+'</div>';
   const stock=x.available?'<span class="stock-mark yes">✓ Available</span>':'<span class="stock-mark no">Out of Stock</span>';
   return '<article class="market-product market-product-3d"><div class="market-product-art-3d">'+photo+'</div><div class="market-product-info"><b>'+name+'</b><small class="muted">'+cat+(unit?' • '+unit:'')+'</small>'+price+stock+'</div><button class="btn purple" '+(!x.available?'disabled':'')+' onclick="frAddPartnerCatalogueItem('+frCustomerCatalogueRows.indexOf(x)+')">'+(hasPrice?'＋ Add to Cart':'＋ Ask Price')+'</button></article>';
- }).join('')||'<div class="market-empty">à° à°ՠ±Ǡ°ߠ°נ°¿à°°à± °²à± Shop Owner publish à°ڠ±Ǡ°¸à°¿à°¨ items à°²à±Ǡ°µà±.</div>';
+ }).join('')||'<div class="market-empty">No items have been published by the Shop Owner.</div>';
 }
 function frAddPartnerCatalogueItem(index){
  const x=frCustomerCatalogueRows[index];if(!x||!frActiveStore)return;
@@ -2903,7 +2903,7 @@ function frAddPartnerCatalogueItem(index){
  if(existing)existing.qty++;
  else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty:1,price:unitPaise===null?null:unitPaise/100,pricing:unitPaise===null?'request':'fixed',catalogueItemId:x.id,imageUrl:x.image_url||null,prescriptionRequired:rx});
  renderMarketCart();
- showMessage(unitPaise===null?'Ask Price request Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿. Shop Owner Quotation à°ªà° °ªà±`°¤à°¾à°°à±.':'Shop à°§à°°à°¤à± Item Cartà°²à± à°ڠ±Ǡ°°à°¿à° °¦à°¿. Final quotation Shop à°¨à°¿à°°à±͠°§à°¾à°°à°¿à°¸à±͠°¤à±`° °¦à°¿.','good');
+ showMessage(unitPaise===null?'Ask-price request added to cart. Shop Owner will provide a quotation.':'Item added to cart at the shop price. The shop confirms the final quotation.','good');
 }
 </script>
 
@@ -2938,15 +2938,14 @@ function frAddPartnerCatalogueItem(index){
    const {data,error}=await sb.rpc('fr_customer_create_ride_payment',{p_ride_id:ride.id});if(error)throw error;
    const p=Array.isArray(data)?data[0]:data;if(!p)throw Error("Payment-session response is missing.");
    const amount='₹'+Number(p.amount||0).toFixed(2);
-   if(p.status==='success'){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">✓ Payment Driver à°¦à±͠°µà°¾à°°à°¾ Confirm à°Š°¯à°¿à° °¦à°¿. Amount: <b>'+amount+'</b><br>Transaction ID: '+esc(p.transaction_id||'—')+'</div>';return;}
-   if(p.status==='awaiting_driver_confirmation'){el.innerHTML='<h3>💳 Ride Payment</h3><div class="fr-ride-pay-amount">'+amount+'</div><div class="notice">à°®à± UPI Transaction ID Driverà°ՠ± à°ªà° °ªà°¬à°¡à°¿à° °¦à°¿. Driver à°¤à°¨ Bank/UPIà°²à± à°¡à°¬à±͠°¬à± à°µà°ڠ±͠°ڠ°¿à° °¦à°¨à°¿ à°¨à°¿à°°à±͠°§à°¾à°°à°¿à° °ڠ°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ Payment Confirm à°Š°µà±`°¤à±`° °¦à°¿.<br>Transaction ID: <b>'+esc(p.transaction_id||'—')+'</b></div><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh Payment Status</button>';return;}
+   if(p.status==='success'){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">✓ Payment confirmed by Driver. Amount: <b>'+amount+'</b><br>Transaction ID: '+esc(p.transaction_id||'—')+'fr-ride-pay-amount">'+amount+'</div><div class="notice">Customer submitted the UPI Transaction ID to the Driver. The Driver must verify receipt in their bank/UPI account before confirming payment.<br>Transaction ID: <b>'+esc(p.transaction_id||'—')+'</b>btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh Payment Status</button>';return;}
    if(!p.qr_path)throw Error("Driver UPI QR is not available. Upload your UPI QR in the Driver Profile.");
    const {data:signed,error:signError}=await sb.storage.from('provider-payment-qr').createSignedUrl(p.qr_path,300);
    if(signError||!signed?.signedUrl)throw signError||Error("Unable to open the UPI QR image.");
-   el.innerHTML='<h3>💳 Ride Completed – Pay Driver</h3><div class="fr-ride-pay-amount">'+amount+'</div><img class="fr-ride-pay-qr" src="'+esc(signed.signedUrl)+'" alt="Driver UPI payment QR"><div class="notice">1. à°ªà± QRà°¨à± Google Pay / PhonePe / Paytm à°¦à±͠°µà°¾à°°à°¾ Scan à°ڠ±Ǡ°¸à°¿ à°ڠ±Ơ°²à±͠°²à°¿à° °ڠ° °¡à°¿.<br>2. Payment à°ڠ±Ǡ°¸à°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ UPI Transaction ID à°¨à°®à±ˠ°¦à± à°ڠ±Ǡ°¯à° °¡à°¿.<br>3. Driver Bank/UPIà°²à± receipt verify à°ڠ±Ǡ°¸à°¿ Confirm à°ڠ±Ǡ°¸à±͠°¤à°¾à°°à±. QR screenshot à°®à°¾à°¤à±͠°°à°®à± payment proof à°ՠ°¾à°¦à±.</div><div class="fr-ride-pay-timer" id="frCustomerRidePayTimer">05:00</div><label class="field"><span>UPI Transaction ID</span><input id="frRidePaymentTxn" maxlength="40" minlength="8" autocomplete="off" placeholder="8–40 letters / numbers"></label><button class="btn green" type="button" onclick="frCustomerSubmitRideTransaction()">Submit Transaction ID</button><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh / New QR</button><div id="frRidePaymentStatus" class="notice" aria-live="polite"></div>';
+   el.innerHTML='<h3>💳 Ride Completed – Pay Driver</h3><div class="fr-ride-pay-amount">'+amount+'</div><img class="fr-ride-pay-qr" src="'+esc(signed.signedUrl)+'" alt="Driver UPI payment QR"><div class="notice">1. Scan the QR using Google Pay / PhonePe / Paytm and pay.<br>2. Enter the UPI Transaction ID.<br>3. Driver verifies the bank/UPI receipt and confirms. A QR screenshot alone is not proof of payment.</div>fr-ride-pay-timer" id="frCustomerRidePayTimer">05:00</div><label class="field"><span>UPI Transaction ID</span><input id="frRidePaymentTxn" maxlength="40" minlength="8" autocomplete="off" placeholder="8–40 letters / numbers"></label><button class="btn green" type="button" onclick="frCustomerSubmitRideTransaction()">Submit Transaction ID</button><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Refresh / New QR</button><div id="frRidePaymentStatus" class="notice" aria-live="polite"></div>';
    timer(p.expires_at,document.getElementById('frCustomerRidePayTimer'));
    frCurrentRidePaymentId=ride.id;
-  }catch(e){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">Payment QR à°²à±ˠ°¡à± à°ՠ°¾à°²à±Ǡ°¦à±: '+esc(e.message||e)+'</div><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Try Again</button>';}
+  }catch(e){el.innerHTML='<h3>💳 Ride Payment</h3><div class="notice">Payment QR failed to load: '+esc(e.message||e)+'</div><button class="btn light" type="button" onclick="frCustomerRidePaymentRefresh()">Try Again</button>';}
  }
  window.frCustomerRidePaymentRefresh=async function(){
   const ride=frTrackingRideData;if(ride)await customerPayment(ride);
@@ -2971,35 +2970,19 @@ function frAddPartnerCatalogueItem(index){
    if(error)throw error;
    const rows=[];
    for(const ride of (rides||[])){const x=await sb.rpc('fr_get_ride_payment_state',{p_ride_id:ride.id});if(x.error)throw x.error;const p=Array.isArray(x.data)?x.data[0]:x.data;if(p&&p.status!=='not_started')rows.push({ride,p});}
-   if(!rows.length){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">à°Ǡ° °ՠ°¾ Ride Payment requests à°²à±Ǡ°µà±. Customer Ride Complete à°Š°¯à°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ à°Ǡ°ՠ±͠°ՠ°¡ à°ՠ°¨à°¿à°ªà°¿à°¸à±͠°¤à°¾à°¯à°¿.</div>';return;}
-   el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3>'+rows.map(({ride,p})=>{
-    const amount='₹'+Number(p.amount||0).toFixed(2);
-    if(p.status==='success')return '<div class="notice"><b>✓ Payment Confirmed</b><br>'+esc(ride.pickup||'Pickup')+' → '+esc(ride.drop||'Drop')+'<br>Amount: '+amount+'<br>Transaction ID: '+esc(p.transaction_id||'—')+'</div>';
-    if(p.status==='awaiting_driver_confirmation')return `<div class="notice"><b>⚠️ Customer submitted payment</b><br>${esc(ride.pickup||'Pickup')} → ${esc(ride.drop||'Drop')}<br>Amount: ${amount}<br>Transaction ID: <b>${esc(p.transaction_id||'—')}</b><p>à°®à± Bank / UPI accountà°²à± à°¡à°¬à±͠°¬à± à°ܠ°® à°Š°¯à°¿à° °¦à°¨à°¿ à°¸à±͠°µà°¯à° °נ°¾ verify à°ڠ±Ǡ°¸à°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ à°®à°¾à°¤à±͠°°à°®à± Confirm à°¨à±ʠ°ՠ±͠°ՠ° °¡à°¿.</p><button class="btn green" type="button" onclick="frDriverConfirmRidePayment('${esc(ride.id)}')">Confirm Money Received</button></div>`;
-    return '<div class="notice"><b>Payment QR Session: '+esc(p.status)+'</b><br>Amount: '+amount+'<br>Customer à°Ǡ° °ՠ°¾ Transaction ID submit à°ڠ±Ǡ°¯à°²à±Ǡ°¦à±.</div>';
-   }).join('')+'<button class="btn light" type="button" onclick="frDriverRidePaymentsRefresh()">↻ Refresh Payment Requests</button>';
-  }catch(e){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">Payment status load à°ՠ°¾à°²à±Ǡ°¦à±: '+esc(e.message||e)+'</div>';}
- }
-
- function frDriverRideQrUploadMarkup(){return '<div class="notice"><b>Driver UPI Payment QR</b><p>Ride à°ªà± °°à±͠°¤à°¯à°¿à°¨ à°¤à°°à±͠°µà°¾à°¤ Customerà°ՠ± Payment QR à°ڠ± °ªà°¿à° °ڠ°¡à°¾à°¨à°¿à°ՠ°¿ à°®à± à°Š°¸à°²à± UPI QR à°¤à°ªà±͠°ªà°¨à°¿à°¸à°°à°¿.</p><input id="frDriverRideQrFile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn purple" type="button" onclick="frDriverSaveRidePaymentQr()">Upload / Update My UPI QR</button><small>PNG / JPG / WEBP • à°נ°°à°¿à°·à±͠° à° 2 MB</small></div>';}
- window.frDriverSaveRidePaymentQr=async function(){
-  let path=null;
-  try{
-   if(!currentUser||currentProfile?.role!=='driver')throw Error("Driver login required.");
+   if(!rows.length){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">No ride-payment requests. They appear after a customer completes a ride.</div>';return;notice"><b>✓ Payment Confirmed</b><br>'+esc(ride.pickup||'Pickup')+' → '+esc(ride.drop||'Drop')+'<br>Amount: '+amount+'<br>Transaction ID: '+esc(p.transaction_id||'—')+'</div>';
+    if(p.status==='awaiting_driver_confirmation')return `<div class="notice"><b>⚠️ Customer submitted payment</b><br>${esc(ride.pickup||'Pickup')} → ${esc(ride.drop||'Drop')}<br>Amount: ${amount}btn green" type="button" onclick="frDriverConfirmRidePayment('${esc(ride.id)}')">Confirm Money Received</button></div>`;
+    return '<div class="notice"><b>Payment QR Session: '+esc(p.status)+'</b><br>Amount: '+amount+'<br>Customer has submitted the UPI Transaction ID.btn light" type="button" onclick="frDriverRidePaymentsRefresh()">↻ Refresh Payment Requests</button>';
+  }catch(e){el.innerHTML=frDriverRideQrUploadMarkup()+'<h3>💳 Completed Ride Payments</h3><div class="notice">Payment status failed to load: '+esc(e.message||e)+'</div>';notice"><b>Driver UPI Payment QR</b><p>After a ride is completed, show the customer the Driver's UPI QR so they can pay.</p><input id="frDriverRideQrFile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn purple" type="button" onclick="frDriverSaveRidePaymentQr()">Upload / Update My UPI QR</button><small>PNG / JPG / WEBP • maximum 2 MB</small></div>';frDriverRideQrFile" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn purple" type="button" onclick="frDriverSaveRidePaymentQr()">Upload / Update My UPI QR</button><small>PNG / JPG / WEBP • maximum 2 MB</small></div>';Driver login required.");
    const file=document.getElementById('frDriverRideQrFile')?.files?.[0];
    if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size<=0||file.size>2*1024*1024)throw Error("UPI QR image must be PNG/JPG/WEBP and no larger than 2 MB.");
    path=await frUploadRegistrationFile('provider-payment-qr',currentUser.id,'upi_qr',file);
    const {error}=await sb.from('profiles').update({provider_qr_path:path}).eq('id',currentUser.id);
    if(error){await sb.storage.from('provider-payment-qr').remove([path]);throw error;}
    if(currentProfile)currentProfile.provider_qr_path=path;
-   alert("Your UPI QR has been saved. It will be shown to the customer for completed-ride payment.");
-   await driverPayments();
-  }catch(e){alert('UPI QR Save à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
- };
- window.frDriverConfirmRidePayment=async function(rideId){
-  if(!confirm("Confirm that this amount was received directly in your bank or UPI account?"))return;
+   alert("Your UPI QR has been saved. It will be shown to the customer for completed-ride payment."UPI QR save failed: ' + (e.message||e)Confirm that this amount was received directly in your bank or UPI account?"))return;
   try{const {data,error}=await sb.rpc('fr_driver_confirm_ride_payment',{p_ride_id:rideId});if(error)throw error;alert('Payment Confirmed: '+(data?.status||'success'));await driverPayments();}
-  catch(e){alert('Payment confirm à°ՠ°¾à°²à±Ǡ°¦à±: '+(e.message||e));}
+  catch(e){alert('Payment confirmation failed: '+(e.message||e));}
  };
  window.frDriverRidePaymentsRefresh=driverPayments;
  const oldLoad=window.loadMyRideTracking;
