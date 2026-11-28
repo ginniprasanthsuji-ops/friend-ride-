@@ -22,6 +22,8 @@ jobs:
         run: node tests/project-x2-food-shop-draft-contract.test.cjs
       - name: Project X2 Food/Shop checkout UI contract QA
         run: node tests/project-x2-food-shop-checkout-ui-contract.test.cjs
+      - name: Project X2.1A language scope QA
+        run: node tests/project-x2.1-language-scope.test.cjs
       - name: Project X2 2.5% platform fee estimate QA
         run: node tests/project-x2-platform-fee-estimate.test.cjs
       - name: ERS/RRS station UI regression static QA
