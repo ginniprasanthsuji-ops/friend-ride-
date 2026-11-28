@@ -7,7 +7,7 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch (_) {
-    data = { title: 'FRIEND RIDE', body: event.data ? event.data.text() : 'మీకు కొత్త సమాచారం వచ్చింది.' };
+    data = { title: 'FRIEND RIDE', body: event.data ? event.data.text() : 'You have a new update.' };
   }
 
   const role = String(data.role || '').toLowerCase();
@@ -15,22 +15,22 @@ self.addEventListener('push', (event) => {
   const isOrder = /order|store order|market order|ఆర్డర్|షాప్/.test(raw);
   const isRide = /ride|booking|trip|రైడ్|బుకింగ్/.test(raw);
   let title = data.title || 'FRIEND RIDE';
-  let body = data.body || data.message || 'మీ FRIEND RIDE లో కొత్త సమాచారం ఉంది.';
+  let body = data.body || data.message || 'There is new information in FRIEND RIDE.';
   let vibration = [120, 70, 120];
   let requireInteraction = false;
 
   if (role === 'partner' && isOrder) {
-    title = 'కొత్త ఆర్డర్ వచ్చింది';
-    body = 'మీ షాప్‌కు కొత్త ఆర్డర్ వచ్చింది. వెంటనే యాప్ తెరిచి చూడండి. ' + body;
+    title = 'New order received';
+    body = 'మీ షాప్‌కు New order received. వెంటనే యాప్ తెరిచి చూడండి. ' + body;
     vibration = [250, 120, 250, 120, 450];
     requireInteraction = true;
   } else if (role === 'driver' && isRide) {
-    title = 'కొత్త రైడ్ వచ్చింది';
-    body = 'మీకు కొత్త రైడ్ రిక్వెస్ట్ వచ్చింది. వెంటనే యాప్ తెరిచి చూడండి. ' + body;
+    title = 'New ride request';
+    body = 'You received a new ride request. Open the app to review it. ' + body;
     vibration = [180, 100, 180, 100, 380];
     requireInteraction = true;
   } else if (role === 'customer' && (isOrder || isRide)) {
-    title = isOrder ? 'మీ ఆర్డర్ అప్‌డేట్' : 'మీ రైడ్ అప్‌డేట్';
+    title = isOrder ? 'Your order update' : 'Your ride update';
     vibration = [100, 60, 100];
   }
 
