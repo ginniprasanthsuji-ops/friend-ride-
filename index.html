@@ -1112,7 +1112,7 @@ async function loadDriverDocumentReviews(){
    const link=!sErr&&signed?.signedUrl?'<a class="btn light" target="_blank" rel="noopener" href="'+safe(signed.signedUrl)+'">View Document</a>':'<span>Document preview unavailable</span>';
    const status=String(d.verification_status||'pending');
    const validId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(d.id||''));
-   const actions=status==='pending'&&validId?'<div class="row"><button class="btn green" onclick="reviewDriverDocument(\\''+d.id+'\\',\\'verified\\')">Verify</button><button class="btn red" onclick="reviewDriverDocument(\\''+d.id+'\\',\\'rejected\\')">Reject</button></div>':status==='pending'?'<span>Invalid document ID — actions disabled</span>':'<b>'+safe(status.toUpperCase())+'</b>';
+   const actions=status==='pending'&&validId?'<div class="row"><button class="btn green" onclick="reviewDriverDocument(\''+d.id+'\',\'verified\')">Verify</button><button class="btn red" onclick="reviewDriverDocument(\''+d.id+'\',\'rejected\')">Reject</button></div>':status==='pending'?'<span>Invalid document ID — actions disabled</span>':'<b>'+safe(status.toUpperCase())+'</b>';
    return '<div class="card" style="margin:10px 0"><b>'+safe(d.full_name||'Driver')+'</b><p>'+safe(d.phone||'')+' · '+safe(d.document_type)+' · '+safe(status)+'</p>'+link+actions+'</div>';
   }));
   box.innerHTML=cards.join('');
