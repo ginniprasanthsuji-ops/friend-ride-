@@ -35,3 +35,6 @@ The current QA function body:
 
 ## Status
 Contract is **verified against current QA DB**, not yet end-to-end runtime-tested. Do not treat this as a completed workflow test or increase project completion percentage based on this inspection alone.
+
+## Rollback-only synthetic RPC test
+A synthetic valid RPC call was executed against the QA database inside an explicit transaction and rolled back. The function returned a UUID, demonstrating that the valid request passed the function's validation and insert path. A follow-up read-only query confirmed the synthetic UUID had **0 rows remaining**. No test ride was left behind. This is not a frontend/browser end-to-end test and does not validate storage upload, UI display, or deployment.
