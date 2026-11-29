@@ -36,13 +36,15 @@ jobs:
         run: node tests/project-x2-parcel-idempotency-draft.test.cjs
       - name: Project X2 Parcel V2 integration gate
         run: node tests/project-x2-parcel-v2-integration-gate.test.cjs
+      - name: Project X2 Parcel V2 frontend activation safety gate
+        run: node tests/project-x2-parcel-v2-frontend-integration-gate.test.cjs
       - name: Run E2E and regression tests
         run: npx playwright test
       - name: Upload Playwright report and test artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: yf-playwright-results
+          name: yf-test-1-to-15-results
           path: |
             test-results/
             playwright-report/
