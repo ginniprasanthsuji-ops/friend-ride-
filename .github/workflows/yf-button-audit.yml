@@ -34,6 +34,11 @@ jobs:
           const missing = targets.filter(n=>!app.includes('function '+n+'(')&&!app.includes('window.'+n+'=')&&!app.includes('window.'+n+' =')&&!app.includes('const '+n+'=')&&!app.includes('const '+n+' =')&&!app.includes('let '+n+'=')&&!app.includes('let '+n+' =')&&!app.includes('var '+n+'=')&&!app.includes('var '+n+' ='));
           console.log('Buttons with inline handlers: '+handlers.length+'; unique handler targets: '+targets.length+'; missing: '+missing.length);
           if(missing.length){console.error(missing.join(', '));process.exitCode=1;}
+          const buttonTags = [...app.matchAll(/<button\\b[^>]*>/gi)].map(m => m[0]);
+          const buttonsWithoutAction = buttonTags.filter(tag => !/\\bonclick\\s*=|\\bdata-action\\s*=/.test(tag));
+          const activeButtonsWithoutAction = buttonsWithoutAction.filter(tag => !/\\bdisabled\\b/.test(tag));
+          console.log('App buttons: '+buttonTags.length+'; without inline/data action: '+buttonsWithoutAction.length+'; active without action: '+activeButtonsWithoutAction.length);
+          if(activeButtonsWithoutAction.length){console.error(activeButtonsWithoutAction.join('\\n'));process.exitCode=1;}
           NODE
       - name: Run Project X2.1A static contract tests
         run: |
