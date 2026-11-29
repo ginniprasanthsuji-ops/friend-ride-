@@ -1,6 +1,7 @@
 const fs=require('node:fs');const assert=require('node:assert/strict');
 const sql=fs.readFileSync('supabase/migrations/202611290001_project_x2_food_shop_quote_accept_expiry_draft.sql','utf8');
 const negotiation=fs.readFileSync('supabase/migrations/202611270009_project_x2_food_shop_negotiation_integrity_draft.sql','utf8');
+const historySql=fs.readFileSync('supabase/migrations/202611270010_project_x2_food_shop_delivery_fee_quote_history_draft.sql','utf8');
 const html=fs.readFileSync('index.html','utf8');
 const rpc=sql.slice(sql.indexOf('create or replace function public.fr_customer_accept_market_quote'),sql.indexOf('revoke all on function'));
 for(const marker of ['auth.uid()','customer_id=v_customer for update','v_status<>\'quoted\'','v_expiry is null then raise exception \'Quote expiry missing\'','v_expiry<=now()','Quote expired','status=\'customer_quote_accepted\'','return true'])
@@ -15,4 +16,9 @@ assert.ok(counter.includes("quote_expires_at is null) then raise exception 'Quot
 assert.ok(counter.includes("quote_expires_at<=now()) then raise exception 'Quote expired'"),'Counter-offer must reject expired quotes');
 assert.ok(negotiation.includes("quote_expires_at=now()+interval '24 hours'"),'Partner quote creation must set a 24-hour expiry');
 assert.ok(counter.includes('quote_expires_at=null'),'Counter offer must clear old expiry so the next quote gets a fresh expiry');
-console.log('Project X2.1A Food/Shop quote expiry + counter-offer expiry static contract PASS (draft not applied)');
+const historyRpc=historySql.slice(historySql.indexOf('create or replace function public.fr_customer_list_market_quote_history'),historySql.indexOf('revoke all on function public.fr_customer_accept_market_quote'));
+for(const marker of ['where h.order_id=p_order_id','o.customer_id=auth.uid() or o.partner_id=auth.uid()','h.submitted_role','h.quote_type','h.amount_paise','h.round_no']) assert.ok(historyRpc.includes(marker),'Quote-history privacy/field contract missing: '+marker);
+assert.ok(historySql.includes('revoke all on function public.fr_customer_list_market_quote_history(uuid) from public,anon'),'Quote history must revoke public/anon execute');
+assert.ok(historySql.includes('grant execute on function public.fr_customer_list_market_quote_history(uuid) to authenticated'),'Quote history must grant only authenticated');
+assert.ok(negotiation.includes('revoke all on public.fr_market_quote_history from anon,authenticated'),'Quote-history table direct access must be revoked');
+console.log('Project X2.1A Food/Shop quote expiry, counter-offer expiry, and quote-history access static contract PASS (draft not applied)');
