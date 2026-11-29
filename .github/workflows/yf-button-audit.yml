@@ -35,3 +35,19 @@ jobs:
           console.log('Buttons with inline handlers: '+handlers.length+'; unique handler targets: '+targets.length+'; missing: '+missing.length);
           if(missing.length){console.error(missing.join(', '));process.exitCode=1;}
           NODE
+      - name: Check driver approval RPC draft security contract
+        run: |
+          node <<'NODE'
+          const fs=require('fs');
+          const sql=fs.readFileSync('supabase/migrations/202611290002_project_x2_driver_approval_review_rpc_draft.sql','utf8');
+          const checks=[
+            ['admin authentication',/auth\.uid\(\) is null or not exists\(select 1 from public\.admin_users/.test(sql)],
+            ['null decision rejected',/p_decision is null or p_decision not in \('approved','rejected'\)/.test(sql)],
+            ['driver ID required',/p_driver_id is null/.test(sql)],
+            ['driver-only update',/where id=p_driver_id and role='driver'/.test(sql)],
+            ['PUBLIC/anon revoked',/revoke all on function public\.admin_review_driver\(uuid,text\) from public,anon/i.test(sql)],
+            ['authenticated execute grant',/grant execute on function public\.admin_review_driver\(uuid,text\) to authenticated/i.test(sql)]
+          ];
+          for(const [name,ok] of checks)console.log((ok?'PASS ':'FAIL ')+name);
+          if(checks.some(x=>!x[1]))process.exit(1);
+          NODE
