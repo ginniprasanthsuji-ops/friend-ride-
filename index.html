@@ -1063,7 +1063,7 @@ async function submitParcelRequest(){
  const d=v=>v.replace(/\\D/g,'');
  if(d($('parcelSenderPhone').value).length!==10||d($('parcelReceiverPhone').value).length!==10){alert("Enter valid 10-digit mobile numbers.");return;}
  if(!currentUser||currentProfile?.role!=='customer'){alert("Customer login is required to request a parcel.");return;}
- const weight=Number($('parcelWeight').value);if(!Number.isFinite(weight)||weight<=0||weight>100){alert("Parcel weight must be between 0.1 and 100 kg.");return;}
+ const weight=Number($('parcelWeight').value);if(!Number.isFinite(weight)||weight<0.1||weight>100){alert("Parcel weight must be between 0.1 and 100 kg.");return;}
  const btn=document.querySelector('[onclick="submitParcelRequest()"]');if(btn){btn.disabled=true;btn.textContent='Saving parcel request…';}
  try{
   const {data,error}=await sb.rpc('fr_customer_create_parcel_request',{p_sender_name:$('parcelSender').value.trim(),p_sender_phone:d($('parcelSenderPhone').value),p_pickup_address:$('parcelPickup').value.trim(),p_receiver_name:$('parcelReceiver').value.trim(),p_receiver_phone:d($('parcelReceiverPhone').value),p_delivery_address:$('parcelDrop').value.trim(),p_description:$('parcelDescription').value.trim(),p_weight_kg:weight});
