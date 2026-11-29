@@ -27,3 +27,13 @@ Inspected branch head: `24cd065efd0b14e055037f6a71f78141aef1a933` — “X2.1 cl
 6. Run exact-head CI and authenticated QA E2E after code changes; real SMS, push, GPS and payment require separate evidence.
 
 No Supabase migration was applied, no live order/payment created, and Main/Production were not modified in this checkpoint.
+
+
+## Continuation recheck — 2026-11-29
+
+- Branch re-confirmed: `yt-test-1-to-15`; reviewed HEAD: `54b2eefa443c968a8f8fa18b7d175825bed845a0`.
+- Re-read the X2.1 source checkpoint and guest RRS QR gap audit, plus the static guard test `tests/project-x2.1-guest-rrs-payment-gap.test.cjs`.
+- Guest RRS QR remains correctly fail-closed: accountless guest posting is preserved, current RRS posting remains cash-only, and QR unlock/payment success assertions are absent until a server-trusted verification contract exists.
+- Static test is a guard/contract test, not evidence that tests ran in this environment. No test execution, Supabase introspection, migration, payment, or runtime workflow is claimed.
+- Safe next gate: QA-only schema/function read-only introspection to establish exact payment provider/webhook verification and guest binding contract. Then draft (not apply) migration + tests.
+- Main/Production remain untouched.
