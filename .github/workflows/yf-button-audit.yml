@@ -53,9 +53,9 @@ jobs:
             } else {
               console.log('PASS '+file+' trigger scoped to yt-test-1-to-15');
             }
-            const triggerLines=text.split(/\\r?\\n/).filter(line=>/branches:/.test(line));
-            if (triggerLines.some(line=>line.includes('yf-test-1-to-15'))) {
-              console.error('FAIL '+file+' has an YF branch trigger');
+            const triggerLines=text.split(/\\r?\\n/).filter(line=>/^\\s*branches:/.test(line));
+            if (triggerLines.length!==2 || triggerLines.some(line=>line.trim()!==expected)) {
+              console.error('FAIL '+file+' push/PR triggers are not both restricted to YT QA');
               process.exitCode=1;
             }
           }
