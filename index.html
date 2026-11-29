@@ -919,7 +919,7 @@ async function loadPartnerApprovals(){
  }catch(e){box.textContent='Could not load partner applications: '+e.message;}
 }
 async function reviewPartner(id,decision){
- if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id||''))||!['approved','rejected'].includes(decision))return;
+ if(!currentUser||selectedRole!=='admin'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id||''))||!['approved','rejected'].includes(decision))return;
  if(!confirm(decision==='approved'?'Approve this partner?':'Reject this partner application?'))return;
  try{const {error}=await sb.rpc('fr_admin_review_partner',{p_partner_id:id,p_decision:decision});if(error)throw error;alert('Partner status updated: '+decision);await loadPartnerApprovals();}
  catch(e){alert('Approval Error: '+e.message);}
@@ -1122,7 +1122,7 @@ async function loadDriverDocumentReviews(){
  }catch(e){box.textContent='KYC load error: '+(e.message||e);}
 }
 async function reviewDriverDocument(id,decision){
- if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id||''))||!['verified','rejected'].includes(decision))return;
+ if(!currentUser||selectedRole!=='admin'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id||''))||!['verified','rejected'].includes(decision))return;
  const note=prompt('Review note (optional):')||null;
  if(!confirm('Confirm document review: '+decision.toUpperCase()+' this driver KYC document?'))return;
  try{const {data,error}=await sb.rpc('admin_review_driver_document',{p_document_id:id,p_decision:decision,p_note:note});if(error)throw error;if(data!==true)throw Error("Document status update failed.");await loadDriverDocumentReviews();}
