@@ -75,3 +75,9 @@ assert.ok(stationCancelMigration.includes('passengers_booked-v_booking.passenger
 assert.ok(stationCancelMigration.includes("status='cancelled'"), 'Cancellation must mark booking cancelled');
 assert.ok(stationCancelMigration.includes('grant execute on function public.fr_station_cancel_booking(uuid) to authenticated'), 'Cancellation RPC must be authenticated-only');
 console.log('Project X2.1-A multi-passenger cancellation seat restoration QA PASS');
+const stationRuntimeSql=fs.readFileSync('qa/sql/project_x2.1a_station_booking_runtime_checks.sql','utf8');
+assert.ok(stationRuntimeSql.includes('over-capacity booking allowed'), 'Runtime SQL must check over-capacity rejection');
+assert.ok(stationRuntimeSql.includes('duplicate passenger booking allowed'), 'Runtime SQL must check duplicate rejection');
+assert.ok(stationRuntimeSql.includes('driver self-booking allowed'), 'Runtime SQL must check self-booking rejection');
+assert.ok(stationRuntimeSql.includes('full ride reopening'), 'Runtime SQL must check reopening after cancellation');
+console.log('Project X2.1-A reproducible rollback runtime-check SQL coverage PASS');
