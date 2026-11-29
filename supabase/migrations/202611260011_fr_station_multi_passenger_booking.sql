@@ -2,6 +2,8 @@
 begin;
 -- Remove the legacy reversed-argument overload to avoid PostgREST signature confusion.
 drop function if exists public.fr_station_book_ride(integer,uuid);
+-- Remove the legacy reversed-argument overload to avoid PostgREST signature confusion.
+drop function if exists public.fr_station_book_ride(integer,uuid);
 alter table public.fr_station_ride_bookings add column if not exists passenger_count integer not null default 1 check(passenger_count between 1 and 10);
 create or replace function public.fr_station_book_ride(p_ride_id uuid,p_passengers integer default 1)
 returns uuid language plpgsql security definer set search_path=public,auth
