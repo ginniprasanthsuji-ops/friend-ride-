@@ -81,3 +81,8 @@ assert.ok(stationRuntimeSql.includes('duplicate passenger booking allowed'), 'Ru
 assert.ok(stationRuntimeSql.includes('driver self-booking allowed'), 'Runtime SQL must check self-booking rejection');
 assert.ok(stationRuntimeSql.includes('full ride reopening'), 'Runtime SQL must check reopening after cancellation');
 console.log('Project X2.1-A reproducible rollback runtime-check SQL coverage PASS');
+const stationBookingUi=app.slice(app.indexOf('async function frStationBook(id){'),app.indexOf('async function frStationCancelBooking',app.indexOf('async function frStationBook(id){')));
+assert.ok(stationBookingUi.includes("seats===1"), 'Legacy RPC fallback must be restricted to single-seat booking');
+assert.ok(stationBookingUi.includes("seats>1"), 'Legacy RPC mismatch must clearly reject multi-seat booking');
+assert.ok(stationBookingUi.includes("sb.rpc('fr_station_book_ride',{p_ride_id:id})"), 'Compatibility fallback must use legacy one-argument RPC payload');
+console.log('Project X2.1-A legacy RPC single-seat compatibility safety PASS');
