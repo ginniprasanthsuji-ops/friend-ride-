@@ -11,7 +11,7 @@ begin
   raise exception 'Admin access required';
  end if;
  if p_driver_id is null then raise exception 'Driver ID required'; end if;
- if p_decision not in ('approved','rejected') then raise exception 'Invalid decision'; end if;
+ if p_decision is null or p_decision not in ('approved','rejected') then raise exception 'Invalid decision'; end if;
  update public.profiles
  set driver_approval_status=p_decision
  where id=p_driver_id and role='driver'
