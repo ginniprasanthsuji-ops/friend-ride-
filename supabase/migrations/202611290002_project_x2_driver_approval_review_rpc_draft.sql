@@ -3,7 +3,7 @@
 begin;
 create or replace function public.admin_review_driver(p_driver_id uuid,p_decision text)
 returns boolean
-language plpgsql security definer set search_path=public
+language plpgsql security definer set search_path=''
 as $$
 declare v_updated uuid;
 begin
