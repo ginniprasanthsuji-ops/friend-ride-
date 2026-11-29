@@ -1703,7 +1703,7 @@ async function marketCheckout(){
   if(!addr)throw Error("Enter the delivery address.");
   const ids=[...new Set(frMarketCart.map(x=>x.storeId).filter(Boolean))];
   if(ids.length!==1)throw Error("Choose a store with items before checkout.");
-  const items=frMarketCart.map(x=>({name:String(x.name||'').trim(),quantity:Math.max(1,Math.min(99,Number(x.qty)||1)),prescription_required:!!x.prescriptionRequired,catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
+  if(frMarketCart.some(x=>!Number.isInteger(Number(x.qty))||Number(x.qty)<1||Number(x.qty)>99))throw Error("Each cart item quantity must be between 1 and 99.");\n  if(frMarketCart.some(x=>x.price!=null&&(!Number.isFinite(Number(x.price))||Number(x.price)<0)))throw Error("Cart contains an invalid item price. Remove the item and try again.");\n  const items=frMarketCart.map(x=>({name:String(x.name||'').trim(),quantity:Number(x.qty),prescription_required:!!x.prescriptionRequired,catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
   if(items.some(x=>!x.name))throw Error("Cart item details are unavailable.");
   const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=true;btn.textContent='Submitting order…';}
   const requestSignature=JSON.stringify({store:ids[0],address:addr,items});
