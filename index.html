@@ -910,14 +910,16 @@ async function loadPartnerApprovals(){
  const {data,error}=await sb.rpc('fr_admin_list_partner_applications'); if(error)throw error;
  if(!data?.length){box.textContent='No partner applications found.';return;}
  box.innerHTML=data.map(p=>{
+  const validId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(p.id||''));
   const status=String(p.partner_approval_status||'pending').toLowerCase();
   const statusLabel=status==='approved'?'APPROVED':status==='rejected'?'REJECTED':'PENDING';
-  const actions=status==='pending'?`<div class="row"><button class="btn purple" onclick="reviewPartner('${safe(p.id)}','approved')">Approve</button><button class="btn red" onclick="reviewPartner('${safe(p.id)}','rejected')">Reject</button></div>`:`<p><b>${statusLabel}</b></p>`;
+  const actions=status==='pending'&&validId?`<div class="row"><button class="btn purple" onclick="reviewPartner('${p.id}','approved')">Approve</button><button class="btn red" onclick="reviewPartner('${p.id}','rejected')">Reject</button></div>`:status==='pending'?'<span>Invalid partner ID — actions disabled</span>':`<p><b>${statusLabel}</b></p>`;
   return `<div class="card" style="margin:12px 0"><h3>${safe(p.business_name||'Business name unavailable')}</h3><p><b>Owner:</b> ${safe(p.full_name)}<br><b>Phone:</b> ${safe(p.phone)}<br><b>Category:</b> ${safe(p.partner_category)}<br><b>Address:</b> ${safe(p.address)}<br><b>Status:</b> ${safe(statusLabel)}</p>${actions}</div>`;
  }).join('');
  }catch(e){box.textContent='Could not load partner applications: '+e.message;}
 }
 async function reviewPartner(id,decision){
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id||''))||!['approved','rejected'].includes(decision))return;
  if(!confirm(decision==='approved'?'Approve this partner?':'Reject this partner application?'))return;
  try{const {error}=await sb.rpc('fr_admin_review_partner',{p_partner_id:id,p_decision:decision});if(error)throw error;alert('Partner status updated: '+decision);await loadPartnerApprovals();}
  catch(e){alert('Approval Error: '+e.message);}
