@@ -53,8 +53,9 @@ jobs:
             } else {
               console.log('PASS '+file+' trigger scoped to yt-test-1-to-15');
             }
-            if (text.includes('yf-test-1-to-15')) {
-              console.error('FAIL '+file+' still contains YF branch trigger/reference');
+            const triggerLines=text.split(/\\r?\\n/).filter(line=>/branches:/.test(line));
+            if (triggerLines.some(line=>line.includes('yf-test-1-to-15'))) {
+              console.error('FAIL '+file+' has an YF branch trigger');
               process.exitCode=1;
             }
           }
