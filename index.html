@@ -1111,14 +1111,15 @@ async function loadDriverDocumentReviews(){
    const {data:signed,error:sErr}=await sb.storage.from('driver-kyc-documents').createSignedUrl(d.storage_path,300);
    const link=!sErr&&signed?.signedUrl?'<a class="btn light" target="_blank" rel="noopener" href="'+safe(signed.signedUrl)+'">View Document</a>':'<span>Document preview unavailable</span>';
    const status=String(d.verification_status||'pending');
-   const actions=status==='pending'?'<div class="row"><button class="btn green" onclick="reviewDriverDocument(\''+safe(d.id)+'\',\'verified\')">Verify</button><button class="btn red" onclick="reviewDriverDocument(\''+safe(d.id)+'\',\'rejected\')">Reject</button></div>':'<b>'+safe(status.toUpperCase())+'</b>';
+   const validId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(d.id||''));
+   const actions=status==='pending'&&validId?'<div class="row"><button class="btn green" onclick="reviewDriverDocument(\\''+d.id+'\\',\\'verified\\')">Verify</button><button class="btn red" onclick="reviewDriverDocument(\\''+d.id+'\\',\\'rejected\\')">Reject</button></div>':status==='pending'?'<span>Invalid document ID — actions disabled</span>':'<b>'+safe(status.toUpperCase())+'</b>';
    return '<div class="card" style="margin:10px 0"><b>'+safe(d.full_name||'Driver')+'</b><p>'+safe(d.phone||'')+' · '+safe(d.document_type)+' · '+safe(status)+'</p>'+link+actions+'</div>';
   }));
   box.innerHTML=cards.join('');
  }catch(e){box.textContent='KYC load error: '+(e.message||e);}
 }
 async function reviewDriverDocument(id,decision){
- if(!id||!['verified','rejected'].includes(decision))return;
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id||''))||!['verified','rejected'].includes(decision))return;
  const note=prompt('Review note (optional):')||null;
  if(!confirm('Confirm document review: '+decision.toUpperCase()+' this driver KYC document?'))return;
  try{const {data,error}=await sb.rpc('admin_review_driver_document',{p_document_id:id,p_decision:decision,p_note:note});if(error)throw error;if(data!==true)throw Error("Document status update failed.");await loadDriverDocumentReviews();}
