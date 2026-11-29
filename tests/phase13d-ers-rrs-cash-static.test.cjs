@@ -12,7 +12,15 @@ assert.equal(sql.split('$$;').length-1,7,"All seven RPC bodies must close");
 assert.ok(sql.includes("fr_phase13d_cancel_ers_rrs_booking(p_booking_id uuid)\nreturns void language plpgsql")&&sql.includes("end $$;"),"Cancellation RPC must use correct dollar quoting");
 assert.ok(sql.includes("status='pending' and driver_id is null")&&sql.includes("customer_id=auth.uid() or public.is_friend_ride_admin()"),"Cancellation is limited to customer/admin and pending unassigned bookings");
 assert.ok(sql.includes("fr_phase13d_get_my_ers_rrs_bookings()")&&sql.includes("notify pgrst, 'reload schema';"),"No-argument bookings RPC must be created and PostgREST schema cache reloaded");
-console.log("Phase 13D ERS/RRS cash-only static checks PASS");
+// QA page environment safety: connection is pinned to the dedicated QA project and requires explicit confirmation.
+assert.ok(html.includes("const FR_PHASE13D_QA_PROJECT_REF='pqsangtvietawkfgpgfu'"),"QA page must pin the expected QA project ref");
+assert.ok(html.includes("parsed.protocol!=='https:'"),"QA connection must require HTTPS");
+assert.ok(html.includes("parsed.hostname!==FR_PHASE13D_QA_PROJECT_REF+'.supabase.co'"),"QA connection must block other Supabase hosts");
+assert.ok(html.includes("parsed.pathname!=='/'||parsed.search||parsed.hash||parsed.username||parsed.password"),"QA URL must reject path/query/hash/userinfo");
+assert.ok(html.includes("confirm('Confirm QA environment only"),"QA RPC page must require explicit environment confirmation");
+assert.ok(html.includes("sb=null;msg('QA connection cancelled.'"),"Cancelled QA connection must not leave a Supabase client active");
+assert.ok(html.includes("sb=null;msg(e.message)"),"Rejected connection must clear the Supabase client");
+console.log("Phase 13D QA project allowlist, HTTPS, URL-shape and confirmation guard static checks PASS");
 // RPC/server error text must never be inserted as HTML.
 assert.ok(html.includes("e.textContent=t"),"RPC status/error message uses textContent");
 assert.ok(html.includes("document.getElementById('mine').textContent=e.message"),"Customer booking errors use textContent");
