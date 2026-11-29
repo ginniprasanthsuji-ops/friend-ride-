@@ -26,4 +26,7 @@ assert.ok(checkout.includes('finally{const btn=$('),'Checkout must always restor
 assert.ok(checkout.includes("localStorage.setItem('fr_market_checkout_request'"),'Request key must be persisted before the RPC call');
 assert.ok(checkout.indexOf("localStorage.setItem('fr_market_checkout_request'")<checkout.indexOf("sb.rpc('fr_customer_place_market_order_v2"),'Request key must be stored before sending the request');
 assert.ok(checkout.indexOf("localStorage.removeItem('fr_market_checkout_request')")>checkout.indexOf('if(!orderId)throw Error'),'Key removal must happen only after response validation');
+assert.ok(html.includes('Quotation accepted. Payment is pending; do not proceed until payment is independently verified.'),'Quote acceptance UI must clearly show payment-pending state');
+assert.ok(html.includes('partner_confirmed:"Partner confirmed payment claim (not verified)"'),'Order status UI must not present partner payment acknowledgement as verified');
+
 console.log('YT Project X2 Food/Shop checkout UI idempotency/status contract PASS');
