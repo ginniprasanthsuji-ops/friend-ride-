@@ -7,4 +7,16 @@ for(const x of ['admin_review_driver(p_driver_id uuid,p_decision text)','returns
 for(const x of ['sb.rpc(\'admin_review_driver\',{p_driver_id:id,p_decision:decision})','data!==true','selectedRole!==\'admin\''])
  assert.ok(ui.includes(x),'Driver-review UI/RPC contract missing: '+x);
 assert.ok(!migration.includes('to anon'),'Driver-review RPC must never grant anon execute');
-console.log('Project X2.1A driver approval/rejection RPC draft static security and UI contract PASS (migration not applied)');
+
+// Hardened edge-case/security assertions for this draft RPC.
+for(const x of [
+ 'language plpgsql security definer set search_path=\'\'',
+ 'if p_driver_id is null then raise exception \'Driver ID required\'; end if;',
+ 'if p_decision is null or p_decision not in (\'approved\',\'rejected\') then raise exception \'Invalid decision\'; end if;',
+ 'returning id into v_updated;',
+ 'if v_updated is null then raise exception \'Driver application not found\'; end if;',
+ 'return true;'
+]) assert.ok(migration.includes(x),'Driver-review edge-case guard missing: '+x);
+assert.ok(!/grant\s+execute\s+on\s+function\s+public\.admin_review_driver\([^)]*\)\s+to\s+anon/i.test(migration),'Driver-review RPC must not grant anon execute');
+
+console.log('Project X2.1A driver approval/rejection RPC draft static security and edge-case contract PASS (migration not applied)');
