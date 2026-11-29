@@ -15,7 +15,7 @@ begin
  select status,payment_status into v_status,v_pay from public.fr_market_orders
  where order_id=p_order_id and customer_id=v_customer for update;
  if not found then raise exception 'Order not found for this customer'; end if;
- if v_status not in ('customer_quote_accepted','accepted','quoted') then raise exception 'Payment claim not allowed for current order state'; end if;
+ if v_status<>'customer_quote_accepted' then raise exception 'Payment claim requires customer-accepted quote'; end if;
  if v_pay in ('verified','refunded','failed') then raise exception 'Payment state cannot be claimed'; end if;
  update public.fr_market_orders set payment_status='customer_claimed',payment_reference=trim(p_reference),
  customer_payment_claimed_at=now(),partner_payment_confirmed_at=null,updated_at=now()
