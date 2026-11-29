@@ -70,3 +70,8 @@ console.log('Project X2.1-A station booking frontend payload ↔ QA RPC signatur
 assert.ok(app.includes("Please complete/fix: "), 'Guest RRS post validation must list exactly which fields need correction');
 assert.ok(app.includes("missing.push('future departure time')"), 'Guest RRS validation must reject invalid/non-future departure and identify it');
 console.log('Project X2.1 RRS exact missing-field and future-time validation checks PASS');
+const stationCancelMigration=fs.readFileSync('supabase/migrations/202611290014_fr_station_cancel_restore_multi_seats.sql','utf8');
+assert.ok(stationCancelMigration.includes('passengers_booked-v_booking.passenger_count'), 'Cancellation must restore all seats from a multi-passenger booking');
+assert.ok(stationCancelMigration.includes("status='cancelled'"), 'Cancellation must mark booking cancelled');
+assert.ok(stationCancelMigration.includes('grant execute on function public.fr_station_cancel_booking(uuid) to authenticated'), 'Cancellation RPC must be authenticated-only');
+console.log('Project X2.1-A multi-passenger cancellation seat restoration QA PASS');
