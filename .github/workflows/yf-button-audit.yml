@@ -46,7 +46,7 @@ jobs:
             ['driver ID required',/p_driver_id is null/.test(sql)],
             ['driver-only update',/where id=p_driver_id and role='driver'/.test(sql)],
             ['PUBLIC/anon revoked',/revoke all on function public\.admin_review_driver\(uuid,text\) from public,anon/i.test(sql)],
-            ['authenticated execute grant',/grant execute on function public\.admin_review_driver\(uuid,text\) to authenticated/i.test(sql)]
+            ['authenticated execute grant',/grant execute on function public\.admin_review_driver\(uuid,text\) to authenticated/i.test(sql)],\n            ['empty search path for SECURITY DEFINER',/language plpgsql security definer set search_path=''/i.test(sql)]
           ];
           for(const [name,ok] of checks)console.log((ok?'PASS ':'FAIL ')+name);
           if(checks.some(x=>!x[1]))process.exit(1);
