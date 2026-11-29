@@ -44,6 +44,8 @@ jobs:
         run: node tests/project-x2.1a-rrs-photo-privacy-contract.test.cjs
       - name: Project X2.1A driver review RPC draft contract QA
         run: node tests/project-x2.1a-driver-review-rpc-draft.test.cjs
+      - name: Project X2.1A Food/Shop quote expiry contract QA
+        run: node tests/project-x2.1a-food-shop-quote-expiry-contract.test.cjs
       - name: Run E2E and regression tests
         run: npx playwright test
       - name: Upload Playwright report and test artifacts
