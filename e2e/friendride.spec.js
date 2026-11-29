@@ -26,7 +26,7 @@ test.describe('FRIEND RIDE launcher smoke / regression', () => {
 
   test('QA page loads and test cards/status controls render', async ({ page }) => {
     await page.goto('/test.html');
-    await expect(page.getByRole('heading', {name:/YF Test 1 to 15/i})).toBeVisible();
+    await expect(page.getByRole('heading', {name:/YT Test 1 to 15/i})).toBeVisible();
     await expect(page.locator('#run')).toBeVisible();
     await expect(page.locator('#phases .test')).toHaveCount(29);
   });
