@@ -1,5 +1,14 @@
 # Project X2.1A Parcel V2 QA execution runbook
 
+## Execution status update (2026-11-29)
+
+- Static contract and security checks: **PASS** on the Y Tango CI run at commit `1eafb3d`.
+- Parcel V2 draft migration: **NOT APPLIED** (review-only; approval gate remains).
+- Runtime matrix P2V2-01 through P2V2-12: **NOT RUN** because the dedicated QA project and explicit migration approval are not confirmed in this work session.
+- Frontend: remains on legacy parcel-create RPC; no activation change made.
+- Main/Production: untouched.
+
+
 Target branch: `yt-test-1-to-15` (Y Tango)
 Scope: QA environment only. This document does not authorize migration application, production access, or frontend activation.
 
