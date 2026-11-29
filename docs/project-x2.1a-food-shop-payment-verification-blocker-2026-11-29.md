@@ -20,3 +20,18 @@ The reviewed draft RPCs do not contain a trusted bank/UPI/payment gateway verifi
 6. Keep fulfillment locked unless the trusted verifier has marked payment verified.
 
 No payment provider chosen or activated by this review. No migrations applied. Main/Production untouched.
+
+
+## X2.1A final runtime release gate (2026-11-29)
+
+- [x] Static payment-state contract tests pass in YT CI.
+- [x] Food/Shop checkout UI regression passes in Playwright.
+- [x] CI confirms no payment claim/partner acknowledgement can substitute for trusted `verified` status.
+- [ ] QA backend catalogue/order/payment schema and RPCs are present and reviewed.
+- [ ] Approved QA-only migration run with rollback plan; Main/Production excluded.
+- [ ] Trusted provider webhook/callback verification implemented and signature/amount/order/merchant checks pass.
+- [ ] Runtime negative tests pass: forged/invalid signature, wrong amount, wrong order, duplicate callback, stale callback, unauthorized access.
+- [ ] Runtime positive test proves verified payment unlocks only the matching order and only once.
+- [ ] Refund/reconciliation and failure-state behavior verified.
+
+**Release decision:** keep Food/Shop paid fulfillment blocked until every unchecked runtime item passes in the isolated QA environment. CI success is not payment-provider or backend-runtime verification.
