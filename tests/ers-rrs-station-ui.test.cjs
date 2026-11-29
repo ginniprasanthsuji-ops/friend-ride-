@@ -67,6 +67,6 @@ const stationMultiMigration=fs.readFileSync('supabase/migrations/202611260011_fr
 assert.ok(stationMultiMigration.includes('fr_station_book_ride(p_ride_id uuid,p_passengers integer default 1)'), 'QA multi-passenger migration must expose the matching UUID+integer signature');
 assert.ok(stationMultiMigration.includes('grant execute on function public.fr_station_book_ride(uuid,integer) to authenticated'),'Station multi-seat booking RPC must be authenticated-only');
 console.log('Project X2.1-A station booking frontend payload ↔ QA RPC signature and auth contract PASS');
-assert.ok(app.includes("Please complete/fix: "+"), 'Guest RRS post validation must list exactly which fields need correction');
+assert.ok(app.includes("Please complete/fix: "), 'Guest RRS post validation must list exactly which fields need correction');
 assert.ok(app.includes("missing.push('future departure time')"), 'Guest RRS validation must reject invalid/non-future departure and identify it');
 console.log('Project X2.1 RRS exact missing-field and future-time validation checks PASS');
