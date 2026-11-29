@@ -59,3 +59,11 @@ assert.ok(!guestRrsSafety.includes('swift')&&!app.toLowerCase().includes('swift 
 const guestPaymentUi=app.slice(app.indexOf('frPlatformPaymentLinkOpen'),app.indexOf('function frUpdateRidePlatformEstimate'));
 assert.ok(guestPaymentUi.includes('server-verified fee confirmation')||app.includes('server-verified fee confirmation'),'Platform payment UI must disclose that server verification is still pending');
 console.log('Project X2.1 guest RRS payment/QR unlock safety and no-Swift contract checks PASS');
+
+// Project X2.1-A: booking RPC frontend payload must match the QA multi-passenger signature.
+const stationBookUi=app.slice(app.indexOf('async function frStationBook(id){'),app.indexOf('async function frStationCancelBooking',app.indexOf('async function frStationBook(id){')));
+assert.ok(stationBookUi.includes("sb.rpc('fr_station_book_ride',{p_ride_id:id,p_passengers:seats}"),'Station booking UI must send both named RPC parameters');
+const stationMultiMigration=fs.readFileSync('supabase/migrations/202611260011_fr_station_multi_passenger_booking.sql','utf8');
+assert.ok(stationMultiMigration.includes('fr_station_book_ride(p_ride_id uuid,p_passengers integer default 1)'), 'QA multi-passenger migration must expose the matching UUID+integer signature');
+assert.ok(stationMultiMigration.includes('grant execute on function public.fr_station_book_ride(uuid,integer) to authenticated'),'Station multi-seat booking RPC must be authenticated-only');
+console.log('Project X2.1-A station booking frontend payload ↔ QA RPC signature and auth contract PASS');
