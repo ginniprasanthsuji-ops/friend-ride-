@@ -38,6 +38,8 @@ jobs:
         run: node tests/project-x2-parcel-v2-integration-gate.test.cjs
       - name: Project X2 Parcel V2 frontend activation safety gate
         run: node tests/project-x2-parcel-v2-frontend-integration-gate.test.cjs
+      - name: Project X2.1A Food/Shop payment fail-closed safety QA
+        run: node tests/project-x2.1a-food-shop-payment-fail-closed.test.cjs
       - name: Run E2E and regression tests
         run: npx playwright test
       - name: Upload Playwright report and test artifacts
