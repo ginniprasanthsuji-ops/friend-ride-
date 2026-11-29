@@ -35,6 +35,19 @@ jobs:
           console.log('Buttons with inline handlers: '+handlers.length+'; unique handler targets: '+targets.length+'; missing: '+missing.length);
           if(missing.length){console.error(missing.join(', '));process.exitCode=1;}
           NODE
+      - name: Run Project X2.1A static contract tests
+        run: |
+          for test_file in \
+            tests/project-x2.1a-driver-review-rpc-draft.test.cjs \
+            tests/project-x2.1a-food-shop-payment-fail-closed.test.cjs \
+            tests/project-x2.1a-food-shop-payment-ownership-contract.test.cjs \
+            tests/project-x2.1a-food-shop-quote-expiry-contract.test.cjs \
+            tests/project-x2.1a-rrs-photo-privacy-contract.test.cjs \
+            tests/project-x2-food-shop-checkout-ui-contract.test.cjs \
+            tests/project-x2-parcel-v2-frontend-integration-gate.test.cjs; do
+            echo "Running $test_file"
+            node "$test_file"
+          done
       - name: Check driver approval RPC draft security contract
         run: |
           node <<'NODE'
