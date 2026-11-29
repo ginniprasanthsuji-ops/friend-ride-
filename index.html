@@ -1120,7 +1120,7 @@ async function loadDriverDocumentReviews(){
 async function reviewDriverDocument(id,decision){
  if(!id||!['verified','rejected'].includes(decision))return;
  const note=prompt('Review note (optional):')||null;
- if(!confirm('Review this document?'+decision+'Document status update failed.'))return;
+ if(!confirm('Confirm document review: '+decision.toUpperCase()+' this driver KYC document?'))return;
  try{const {data,error}=await sb.rpc('admin_review_driver_document',{p_document_id:id,p_decision:decision,p_note:note});if(error)throw error;if(data!==true)throw Error("Document status update failed.");await loadDriverDocumentReviews();}
  catch(e){alert('KYC review failed: '+(e.message||e));}
 }
