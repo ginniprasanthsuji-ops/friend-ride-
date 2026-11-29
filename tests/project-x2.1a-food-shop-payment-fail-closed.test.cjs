@@ -21,7 +21,7 @@ assert.ok(stateMachine.includes('Invalid order transition or payment not verifie
 assert.ok(html.includes('Payment reference submitted. Waiting for Shop confirmation; payment is not verified.'),'Customer claim UI must clearly state not verified');
 assert.ok(html.includes('Payment claim confirmation recorded. This is not independent bank/UPI verification.'),'Partner acknowledgement UI must not imply independent verification');
 assert.ok(html.includes('partner_confirmed:"Partner confirmed payment claim (not verified)"'),'Status label must disclose non-verified acknowledgement');
-const confirm=html.match(/async function frPartnerConfirmMarketPayment\\(orderId\\)\\{[\\s\\S]*?\\n\\}/)?.[0]||'';
+const confirm=html.match(/async function frPartnerConfirmMarketPayment\(orderId\)\{[\s\S]*?\n\}/)?.[0]||'';
 assert.ok(confirm.includes('Verify that the customer payment was received directly in your Shop bank/UPI account.'),'Partner confirmation requires explicit receipt prompt');
 assert.ok(!/Payment verified|Verified payment/i.test(confirm),'Partner confirmation must not claim payment verification');
 for(const marker of ['server-side','signature','verified','refund/chargeback','reconciliation'])
