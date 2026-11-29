@@ -44,6 +44,11 @@ const quoteExpiry=fs.readFileSync('supabase/migrations/202611290001_project_x2_f
 for(const s of ['quote_expires_at','v_expiry<=now()','Quote expired','where order_id=p_order_id and customer_id=v_customer for update','revoke all on function public.fr_customer_accept_market_quote','grant execute on function public.fr_customer_accept_market_quote'])
  assert.ok(quoteExpiry.includes(s),'Food/Shop quote acceptance expiry guard missing: '+s);
 
+
+assert.ok(stateMachine.includes("v_old='customer_quote_accepted' and p_status='preparing' and v_pay='verified'"),'Fulfillment must begin only from customer-accepted quote after trusted payment verification');
+assert.ok(!stateMachine.includes("v_old='accepted' and p_status='preparing'"),'Partner-accepted order must not bypass customer quote acceptance');
+assert.ok(!stateMachine.includes("v_old='quoted' and p_status='preparing'"),'Partner quote must not bypass customer quote acceptance');
+
 console.log('YT Project X2 Food/Shop draft contract safety checks PASS');
 const lockPos=idempotency.indexOf('perform pg_advisory_xact_lock');
 assert.ok(lockPos>=0,'Food/Shop idempotency lock must exist');
