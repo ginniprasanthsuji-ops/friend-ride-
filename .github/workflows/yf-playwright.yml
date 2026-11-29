@@ -40,6 +40,8 @@ jobs:
         run: node tests/project-x2-parcel-v2-frontend-integration-gate.test.cjs
       - name: Project X2.1A Food/Shop payment fail-closed safety QA
         run: node tests/project-x2.1a-food-shop-payment-fail-closed.test.cjs
+      - name: Project X2.1A RRS guest-photo privacy contract QA
+        run: node tests/project-x2.1a-rrs-photo-privacy-contract.test.cjs
       - name: Run E2E and regression tests
         run: npx playwright test
       - name: Upload Playwright report and test artifacts
