@@ -1183,13 +1183,15 @@ async function frLoadTrackingParcelOrders(){
  }catch(e){box.innerHTML='<div class="notice">Parcel tracking failed to load: '+safe(e.message||e)+'</div>';}
 }
 async function frCancelParcelRequest(parcelId){
- if(!parcelId||!confirm("Cancel this parcel request?"))return;
+ if(!currentUser||currentProfile?.role!=='customer'){alert('Customer login required');return;}
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(parcelId||''))){alert('Invalid parcel request ID');return;}
+ if(!confirm("Cancel this parcel request?"))return;
  try{const {error}=await sb.rpc('fr_customer_cancel_parcel_request',{p_parcel_id:parcelId});if(error)throw error;alert("Parcel request cancelled.");await frLoadTrackingParcelOrders();}
  catch(e){alert('Cancel failed: '+(e.message||e));}
 }
 async function frLoadTrackingMarketOrders(){
  const box=$('trackingCategoryResults');if(!box)return;
- if(!currentUser){box.innerHTML='<div class="notice">Please log in to track Food / Shop orders.</div>';return;}
+ if(!currentUser||currentProfile?.role!=='customer'){box.innerHTML='<div class="notice">Please log in as a customer to track Food / Shop orders.</div>';return;}
  box.innerHTML='<div class="notice">Refreshing your orders…</div>';
  try{
   const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
