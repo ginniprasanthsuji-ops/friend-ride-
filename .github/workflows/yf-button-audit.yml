@@ -40,6 +40,30 @@ jobs:
           console.log('App buttons: '+buttonTags.length+'; without inline/data action: '+buttonsWithoutAction.length+'; active without action: '+activeButtonsWithoutAction.length);
           if(activeButtonsWithoutAction.length){console.error(activeButtonsWithoutAction.join('\\n'));process.exitCode=1;}
           NODE
+      - name: Verify YT QA workflow branch isolation
+        run: |
+          node <<'NODE'
+          const fs=require('fs');
+          for (const file of ['.github/workflows/yf-button-audit.yml','.github/workflows/yf-playwright.yml']) {
+            const text=fs.readFileSync(file,'utf8');
+            const expected='branches: [yt-test-1-to-15]';
+            if (!text.includes(expected)) {
+              console.error('FAIL '+file+' is not scoped to YT QA branch');
+              process.exitCode=1;
+            } else {
+              console.log('PASS '+file+' trigger scoped to yt-test-1-to-15');
+            }
+            if (text.includes('yf-test-1-to-15')) {
+              console.error('FAIL '+file+' still contains YF branch trigger/reference');
+              process.exitCode=1;
+            }
+          }
+          const pw=fs.readFileSync('.github/workflows/yf-playwright.yml','utf8');
+          if (!pw.includes('name: yt-test-1-to-15-results')) {
+            console.error('FAIL Playwright artifact name is not YT-specific');
+            process.exitCode=1;
+          } else console.log('PASS Playwright artifact uses YT QA name');
+          NODE
       - name: Run Project X2.1A static contract tests
         run: |
           for test_file in \
