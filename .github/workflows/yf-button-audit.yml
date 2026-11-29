@@ -46,18 +46,13 @@ jobs:
           const fs=require('fs');
           for (const file of ['.github/workflows/yf-button-audit.yml','.github/workflows/yf-playwright.yml']) {
             const text=fs.readFileSync(file,'utf8');
+            const header=text.split('jobs:')[0];
+            const triggerLines=header.split('\n').filter(line=>line.trim().startsWith('branches:'));
             const expected='branches: [yt-test-1-to-15]';
-            if (!text.includes(expected)) {
-              console.error('FAIL '+file+' is not scoped to YT QA branch');
-              process.exitCode=1;
-            } else {
-              console.log('PASS '+file+' trigger scoped to yt-test-1-to-15');
-            }
-            const triggerLines=text.split(/\\r?\\n/).filter(line=>/^\\s*branches:/.test(line));
             if (triggerLines.length!==2 || triggerLines.some(line=>line.trim()!==expected)) {
               console.error('FAIL '+file+' push/PR triggers are not both restricted to YT QA');
               process.exitCode=1;
-            }
+            } else console.log('PASS '+file+' push/PR triggers YT-only');
           }
           const pw=fs.readFileSync('.github/workflows/yf-playwright.yml','utf8');
           if (!pw.includes('name: yt-test-1-to-15-results')) {
