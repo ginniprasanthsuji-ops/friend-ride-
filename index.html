@@ -308,18 +308,23 @@ body { background-image: none !important; }
 <script id="fr-role-launcher-click-guard">
 (function(){
   function handleRoleClick(event){
-    const card=event.target && event.target.closest && event.target.closest('#roleLauncher .fr-role-card[onclick]');
+    const card=event.target && event.target.closest && event.target.closest('#roleLauncher .fr-role-card');
     if(!card) return;
     event.preventDefault(); event.stopPropagation(); if(event.stopImmediatePropagation) event.stopImmediatePropagation();
     const role=['customer','driver','partner','admin'].find(r=>card.classList.contains(r))||'customer';
-    try{ if(typeof selectedRole!=='undefined') selectedRole=role; }catch(_e){}
+    try{window.selectedRole=role;}catch(_e){}
     const modal=document.getElementById('authModal');
-    try{ if(typeof openAuth==='function') openAuth('login',role); }catch(_e){}
-    if(modal){ modal.classList.add('show','fr-role-locked'); modal.setAttribute('aria-hidden','false'); }
     const launcher=document.getElementById('roleLauncher');
-    if(launcher && modal && modal.classList.contains('show')) launcher.classList.add('hide');
     document.querySelectorAll('[data-role]').forEach(btn=>btn.classList.toggle('active',btn.dataset.role===role));
-    if(typeof chooseRole==='function'){ try{chooseRole(role);}catch(_e){} }
+    if(modal){
+      modal.classList.add('show','fr-role-locked');
+      modal.style.display='flex'; modal.style.visibility='visible'; modal.style.opacity='1';
+      modal.setAttribute('aria-hidden','false');
+    }
+    if(launcher && modal) launcher.classList.add('hide');
+    try{ if(typeof window.openAuth==='function') window.openAuth('login',role); }catch(_e){}
+    try{ if(typeof window.chooseRole==='function') window.chooseRole(role); }catch(_e){}
+    if(modal){ modal.classList.add('show','fr-role-locked'); modal.style.display='flex'; }
   }
   document.addEventListener('click',handleRoleClick,true);
 })();
