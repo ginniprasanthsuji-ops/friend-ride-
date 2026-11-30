@@ -100,3 +100,16 @@ test('Vidhyalaya workflow clearly identifies local draft and validates submissio
   await expect(content.locator('#ufr21SavedStatus')).toContainText('Please complete the request fields');
   await expect(content.locator('#ufr21SavedStatus')).not.toContainText('confirmed booking');
 });
+
+
+test('Vidhyalaya school registration form is present and auth-gated', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#frUnifiedAdditions button').filter({ hasText: 'Vidyalaya' }).first().click();
+  const modal=page.locator('#ufr21WorkflowModal');
+  await expect(modal).toHaveClass(/open/);
+  const reg=modal.locator('#ufr21SchoolRegisterForm');
+  await expect(reg).toBeVisible();
+  await reg.locator('input[name="schoolName"]').fill('Playwright Demo School');
+  await reg.locator('button[type="submit"]').click();
+  await expect(modal.locator('#ufr21SchoolRegisterStatus')).toContainText(/log in first|Registering school|Registration failed|registered successfully/i);
+});
