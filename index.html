@@ -304,9 +304,8 @@ body { background-image: none !important; }
     const card=event.target && event.target.closest && event.target.closest('#roleLauncher .fr-role-card[onclick]');
     if(!card) return;
     event.preventDefault(); event.stopPropagation(); if(event.stopImmediatePropagation) event.stopImmediatePropagation();
-    const match=(card.getAttribute('onclick')||'').match(/enterRole\\(['\"](customer|driver|partner|admin)['\"]\\)/);
-    const role=match?match[1]:(['customer','driver','partner','admin'].find(r=>card.classList.contains(r))||'customer');
-    try{ if(typeof selectedRole!=='undefined') selectedRole=role; }catch(_e){}
+    const role=['customer','driver','partner','admin'].find(r=>card.classList.contains(r))||'customer';
+        try{ if(typeof selectedRole!=='undefined') selectedRole=role; }catch(_e){}
     const modal=document.getElementById('authModal');
     try{ if(typeof openAuth==='function') openAuth('login',role); }catch(_e){}
     if(modal){ modal.classList.add('show','fr-role-locked'); modal.setAttribute('aria-hidden','false'); }
