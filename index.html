@@ -3399,6 +3399,9 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
 })();
 </script>
 
+
+<!-- FRIEND RIDE role launcher final fallback -->
+<script id="fr-role-launcher-final-guard">(function(){if(window.__FR_ROLE_LAUNCHER_FINAL_GUARD__)return;window.__FR_ROLE_LAUNCHER_FINAL_GUARD__=true;document.addEventListener('click',function(ev){var card=ev.target&&ev.target.closest&&ev.target.closest('.fr-role-launcher .fr-role-card');if(!card)return;ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();var role=['customer','driver','partner','admin'].find(function(r){return card.classList.contains(r);})||'customer';window.selectedRole=role;document.querySelectorAll('.fr-role-launcher').forEach(function(el){el.classList.add('hide');el.style.display='none';});document.querySelectorAll('[data-role]').forEach(function(btn){btn.classList.toggle('active',btn.dataset.role===role);});var modal=document.querySelector('#authModal');if(modal){modal.classList.add('show','fr-role-locked');modal.style.display='flex';modal.style.visibility='visible';modal.style.opacity='1';modal.setAttribute('aria-hidden','false');}try{if(typeof window.openAuth==='function')window.openAuth('login',role);}catch(e){console.warn('FR openAuth fallback',e);}modal=document.querySelector('#authModal');if(modal){modal.classList.add('show','fr-role-locked');modal.style.display='flex';modal.style.visibility='visible';modal.style.opacity='1';modal.setAttribute('aria-hidden','false');}},true);})();</script>
 </body>
 </html>
 <style>
