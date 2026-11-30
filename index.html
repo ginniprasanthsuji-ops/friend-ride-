@@ -1179,14 +1179,30 @@ async function sendRegistrationOtp(){
 async function verifyRegistrationOtpAndRegister(){
   const uploaded=[];
   try {
-    const v=frValidateRegistration(),digits=v.phone.replace(/\D/g,''),token=frDigits('regOtp');
-    if(!/^\d{6}$/.test(token))throw Error('Enter the 6-digit registration OTP.');
-    if(frRequestedRegPhone&&digits!==frRequestedRegPhone)throw Error('Use the same mobile number that requested the OTP.');
-    const result=await callApitxtOtp({action:'verify',mobile:digits,otp:token});
-    const session=result.session||(result.access_token&&result.refresh_token?{access_token:result.access_token,refresh_token:result.refresh_token}:null);
-    if(result.verified!==true||!session?.access_token||!session?.refresh_token)throw Error(result.error||'Registration verification response did not include a Supabase Auth session.');
-    const {data,error}=await sb.auth.setSession(session);if(error)throw error;if(!data.user)throw Error('OTP verified, but no Auth user session was returned.');
-    const uid=data.user.id;
+    // OTP-first state: first invocation verifies identity only; next invocation submits completed details.
+    const otpVerified=window.frRegistrationOtpVerified===true;
+    const name=$('regName')?.value.trim(),phone=normalizePhone($('regPhone')?.value);
+    if(!name||!phone)throw Error("Enter your full name and valid 10-digit mobile number.");
+    if(selectedRole==='admin')throw Error("Admin self-registration is not allowed.");
+    const v=otpVerified?frValidateRegistration():{name,phone,address:$('regAddress')?.value.trim()||''};
+    const digits=v.phone.replace(/\D/g,''),token=frDigits('regOtp');
+    let uid;
+    if(otpVerified){
+      const {data,error}=await sb.auth.getSession();if(error)throw error;
+      if(!data.session?.user?.id)throw Error("OTP verification session expired. Send and verify OTP again.");
+      uid=data.session.user.id;
+    }else{
+      if(!/^\d{6}$/.test(token))throw Error('Enter the 6-digit registration OTP.');
+      if(frRequestedRegPhone&&digits!==frRequestedRegPhone)throw Error('Use the same mobile number that requested the OTP.');
+      const result=await callApitxtOtp({action:'verify',mobile:digits,otp:token});
+      const session=result.session||(result.access_token&&result.refresh_token?{access_token:result.access_token,refresh_token:result.refresh_token}:null);
+      if(result.verified!==true||!session?.access_token||!session?.refresh_token)throw Error(result.error||'Registration verification response did not include a Supabase Auth session.');
+      const {data,error}=await sb.auth.setSession(session);if(error)throw error;if(!data.user)throw Error('OTP verified, but no Auth user session was returned.');
+      uid=data.user.id;
+      window.frRegistrationOtpVerified=true;
+      showMessage("Mobile OTP verified. Complete the remaining registration details, then press Verify OTP & Complete Registration again.",'good');
+      return;
+    }
     const row={id:uid,full_name:v.name,phone:'+91'+digits,address:selectedRole==='customer'?v.address:(selectedRole==='partner'?$('regBusinessAddress').value.trim():null)};
     if(selectedRole==='driver')Object.assign(row,{vehicle_type:'Bike',vehicle_company:$('regVehicleCompany').value.trim(),vehicle_model:$('regVehicleModel').value.trim(),vehicle_number:$('regVehicleNumber').value.trim(),driver_license_number:$('regLicenseNumber').value.trim(),driver_aadhaar_number:frDigits('regAadhaarNumber'),driving_experience_years:Number($('regExperience').value||0)});
     if(selectedRole==='partner')Object.assign(row,{business_name:$('regBusinessName').value.trim(),partner_category:$('regPartnerCategory').value,gstin:$('regGSTIN').value.trim(),upi_id:$('regUPI').value.trim(),phonepe_number:frDigits('regPhonePe')});
