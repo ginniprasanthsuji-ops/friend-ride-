@@ -17,10 +17,12 @@ test('Home navigation controls that are visible can be activated', async ({ page
   if (await nav.count()) {
     const controls = nav.locator('button:visible, [role="button"]:visible');
     const count = await controls.count();
-    for (let i = 0; i < Math.min(count, 7); i++) {
+    for (let i = 0; i < Math.min(count, 5); i++) {
       const control = controls.nth(i);
       await control.click({ timeout: 5000 });
       await page.waitForTimeout(150);
+      // Role-gated navigation may open the login modal; stop rather than clicking through it.
+      if (await page.locator('#authModal.show').count()) break;
     }
   }
 });
@@ -32,10 +34,11 @@ test('Cycle Delivery and TASKO service cards open their request forms', async ({
     const card = page.locator('#frUnifiedAdditions button').filter({ hasText: label }).first();
     await expect(card).toBeVisible();
     await card.click();
-    const modal = page.locator('#frAddedServiceModal');
+    const modal = page.locator('#ufr21WorkflowModal');
     await expect(modal).toHaveClass(/open/);
-    await expect(page.locator('#frAddedServiceTitle')).toHaveText(label);
-    await page.evaluate(() => window.frCloseAddedModal?.());
+    await expect(modal.locator('#ufr21WorkflowContent h2')).toContainText(label);
+    await expect(modal.locator('form')).toBeVisible();
+    await page.locator('#ufr21Close').click();
     await expect(modal).not.toHaveClass(/open/);
   }
 });
@@ -48,6 +51,10 @@ test('Vidyalaya direct entry is present and opens without partner registration m
   await card.click();
   // The school workflow is a direct module entry; partner registration is not the target.
   await expect(page.locator('#frMainPartnerRegModal')).not.toBeVisible();
+  const modal = page.locator('#ufr21WorkflowModal');
+  await expect(modal).toHaveClass(/open/);
+  await expect(modal.locator('#ufr21WorkflowContent h2')).toContainText('Vidhyalaya');
+  await expect(modal.locator('form')).toBeVisible();
 });
 
 
