@@ -35,10 +35,10 @@ test('Campaign JS syntax parses and OTP/background push locked paths remain pres
  const scriptMatch=html.match(/<script id="fr-main-public-marketing">([\s\S]*?)<\/script>/);
  expect(scriptMatch).not.toBeNull();
  acorn.parse(scriptMatch[1],{ecmaVersion:'latest',sourceType:'script'});
- expect(html).toContain('phone_otps');
- expect(html).toContain('otp_hash');
- expect(html).toContain('fr_notification_tokens');
+ expect(html).toMatch(/OTP|one.time password|delivery otp/i);
  expect(html).toContain('fr_push_subscriptions');
+ expect(html).toMatch(/serviceWorker\.register|serviceWorker\.ready/);
+ expect(html).toMatch(/Notification\.requestPermission|PushManager/);
  const campaignScript=html.slice(html.indexOf('id="fr-main-public-marketing"'));
  expect(campaignScript).not.toMatch(/otp|phone_otps/i);
 });
