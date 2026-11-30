@@ -3066,4 +3066,4 @@ function frAdminShowHealthReport(){
  if(!last){box.textContent='Run regression first. Do not expose server secrets.';return;}
  box.textContent='Regression report: '+(last.pass?'GREEN PASS':'RED FAIL')+'; checked '+new Date(last.checkedAt).toLocaleString()+'. '+last.results.map(function(r){return r.name+': '+(r.ok?'PASS':'FAIL')+' ('+r.detail+')';}).join(' | ')+' . Fix guidance: OTP requires verifying Edge Function secrets in Supabase dashboard; RRS requires QA RPC and schema-cache verification; Auth requires correct project URL/key.';
 }
-</script>\n
+</script>
