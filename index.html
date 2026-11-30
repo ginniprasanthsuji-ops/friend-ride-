@@ -3326,15 +3326,15 @@ function frAdminShowHealthReport(){
  };
  window.frAddedServiceSubmit=async function(){
   const m=$('frAddedServiceModal'),name=m?.dataset.service,status=$('frServiceStatus');
-  try{if(!window.currentUser||window.currentProfile?.role!=='customer')throw Error('Customer login required.');
+  try{if(!currentUser||currentProfile?.role!=='customer')throw Error('Customer login required.');
    const v=id=>($(id)?.value||'').trim(),date=v('frAddedServiceDate'),time=v('frAddedServiceTime'),location=v('frAddedServiceLocation'),details=v('frAddedServiceDetails');
    if(!date||!time||location.length<8||details.length<5)throw Error('Please complete details, full location, date and time.');if(date<today())throw Error('Past date is not allowed.');
    let category=name,subcategory=name,notes=details,addr=location;
    if(name==='Cycle Delivery'){const pickup=v('frCyclePickup'),drop=v('frCycleDrop');if(pickup.length<8||drop.length<8)throw Error('Enter complete pickup and delivery addresses.');category='Cycle Delivery';subcategory=v('frCyclePackage');addr=pickup+' → '+drop;notes='Receiver: '+v('frCycleReceiver')+'; Phone: '+v('frCyclePhone')+'; Details: '+details;}
    if(name==='TASKO'){category=v('frTaskoCategory');subcategory='TASKO / GIGGER';notes='Hours: '+v('frTaskoHours')+'; Helper preference: '+v('frTaskoPreference')+'; Work: '+details;}
    if(name==='Learn / Teach'){const skill=v('frLearnSkill');if(skill.length<2)throw Error('Enter skill/course.');category='Learn / Teach';subcategory=skill;notes='Mode: '+v('frLearnMode')+'; Level: '+v('frLearnLevel')+'; Preferred tutor: '+v('frLearnTutor')+'; Details: '+details;}
-   const payload={customer_id:window.currentUser.id,service_type:name==='TASKO'?'tasko':'service',category,subcategory,service_date:date,service_time:time,pickup_address:addr,notes,status:'pending'};
-   const {data,error}=await window.sb.from('fr_service_bookings').insert(payload).select('id').single();if(error)throw error;
+   const payload={customer_id:currentUser.id,service_type:name==='TASKO'?'tasko':'service',category,subcategory,service_date:date,service_time:time,pickup_address:addr,notes,status:'pending'};
+   const {data,error}=await sb.from('fr_service_bookings').insert(payload).select('id').single();if(error)throw error;
    if(status)status.textContent='Request submitted successfully. Booking ID: '+data.id+' — status: Pending assignment. Check Orders / My Bookings for updates.';
    if(typeof showMessage==='function')showMessage('Service request submitted. ID: '+data.id,'good');
   }catch(e){if(status)status.textContent='Request not submitted: '+(e.message||e);else alert(e.message||e);}
@@ -3345,9 +3345,9 @@ function frAdminShowHealthReport(){
  };
  window.frVidyalayaRole=function(role){window.frVidRole=role;const f=$('frVidyalayaForm');f.hidden=false;$('frVidRoleTitle').textContent=role+' — '+(role==='Teacher'?'Teaching profile / offer':'Learning request');f.dataset.role=role;const b=f.querySelector('button');if(b)b.textContent='Submit '+role+' Request';};
  window.frVidyalayaSubmit=async function(){
-  const form=$('frVidyalayaForm'),role=form?.dataset.role,status=$('frVidStatus');try{if(!window.currentUser||window.currentProfile?.role!=='customer')throw Error('Customer login required.');const v=id=>($(id)?.value||'').trim(),name=v('frVidName'),subject=v('frVidSubject'),mode=v('frVidMode'),date=v('frVidDate')||today(),time=v('frVidTime')||'12:00',loc=v('frVidLocation'),details=v('frVidDetails');if(!role||!name||!subject)throw Error('Choose role and enter name and subject/course.');if(mode==='Offline'&&loc.length<8)throw Error('Enter address for offline service.');if(date<today())throw Error('Past date is not allowed.');
-  const payload={customer_id:window.currentUser.id,service_type:'service',category:'Vidyalaya',subcategory:role+' — '+subject,service_date:date,service_time:time,pickup_address:loc||'Online',notes:'Name: '+name+'; Class/Level: '+v('frVidClass')+'; Mode: '+mode+'; Details: '+details,status:'pending'};
-  const {data,error}=await window.sb.from('fr_service_bookings').insert(payload).select('id').single();if(error)throw error;if(status)status.textContent='Request submitted. ID: '+data.id+' — Pending assignment / review.';if(typeof showMessage==='function')showMessage('Vidyalaya request saved. ID: '+data.id,'good');
+  const form=$('frVidyalayaForm'),role=form?.dataset.role,status=$('frVidStatus');try{if(!currentUser||currentProfile?.role!=='customer')throw Error('Customer login required.');const v=id=>($(id)?.value||'').trim(),name=v('frVidName'),subject=v('frVidSubject'),mode=v('frVidMode'),date=v('frVidDate')||today(),time=v('frVidTime')||'12:00',loc=v('frVidLocation'),details=v('frVidDetails');if(!role||!name||!subject)throw Error('Choose role and enter name and subject/course.');if(mode==='Offline'&&loc.length<8)throw Error('Enter address for offline service.');if(date<today())throw Error('Past date is not allowed.');
+  const payload={customer_id:currentUser.id,service_type:'service',category:'Vidyalaya',subcategory:role+' — '+subject,service_date:date,service_time:time,pickup_address:loc||'Online',notes:'Name: '+name+'; Class/Level: '+v('frVidClass')+'; Mode: '+mode+'; Details: '+details,status:'pending'};
+  const {data,error}=await sb.from('fr_service_bookings').insert(payload).select('id').single();if(error)throw error;if(status)status.textContent='Request submitted. ID: '+data.id+' — Pending assignment / review.';if(typeof showMessage==='function')showMessage('Vidyalaya request saved. ID: '+data.id,'good');
   }catch(e){if(status)status.textContent='Submission failed: '+(e.message||e);else alert(e.message||e);}
  };
 })();
