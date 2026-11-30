@@ -16,7 +16,7 @@ test('cycle delivery dashboard shows order details and lifecycle actions', async
   await expect(page.getByRole('heading', { name: 'Cycle Delivery Partner' })).toBeVisible();
   await expect(page.getByText(/Customer: Priya/)).toBeVisible();
   await expect(page.getByText(/Pickup: Lakshmi Stores/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Accept', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Accept', exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /Delivered \/ Proof/ })).toBeVisible();
 });
 
