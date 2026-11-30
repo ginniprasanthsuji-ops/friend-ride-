@@ -25,6 +25,10 @@ test('Campaign SQL queue, public audience, opt-in, and hourly cron contracts',()
  expect(migrationText).toContain("schedule_mode='hourly'");
  expect(migrationText).toContain("cron.schedule('fr-marketing-hourly-main','0 * * * *'");
  expect(migrationText).toContain('on conflict(event_key) do nothing');
+ const burst=new Set();for(let i=0;i<5000;i++)burst.add('campaign-user-hour:one');
+ expect(burst.size).toBe(1);
+ const nextHours=new Set(['campaign-user-hour:20','campaign-user-hour:21']);
+ expect(nextHours.size).toBe(2);
 });
 
 test('Campaign JS syntax parses and OTP/background push locked paths remain present',()=>{
@@ -39,9 +43,4 @@ test('Campaign JS syntax parses and OTP/background push locked paths remain pres
  expect(campaignScript).not.toMatch(/otp|phone_otps/i);
 });
 
-test('Campaign duplicate/hourly rate guard synthetic test',()=>{
- const once=new Set();for(let i=0;i<5000;i++)once.add('campaign-user-hour:one');
- expect(once.size).toBe(1);
- const hourly=new Set(['campaign-user-hour:20','campaign-user-hour:21']);
- expect(hourly.size).toBe(2);
-});
+
