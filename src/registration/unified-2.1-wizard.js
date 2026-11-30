@@ -64,8 +64,8 @@ export function validateStep(role, stepId, values = {}) {
   const missing = required.filter((id) => {
     const value = values[id];
     if (value === true) return false;
-    if (value && typeof value === 'object' && 'length' in value) return value.length > 0;
-    return String(value ?? '').trim().length > 0;
+    if (value && typeof value === 'object' && 'length' in value) return value.length === 0;
+    return String(value ?? '').trim().length === 0;
   });
   // Conditional payment requirement: a UPI ID or QR image must be provided.
   if (stepId === 'payment' && role === 'driver' && !values.regDriverUPI && !values.regDriverQR) missing.push('regDriverUPI|regDriverQR');
