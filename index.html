@@ -1013,10 +1013,118 @@ function switchAuth(mode){clearMessage();const reg=mode==='register';const roleT
 function dashboardFor(r){return ({customer:'customerDashboard',driver:'driverDashboard',partner:'partnerDashboard',admin:'adminDashboard'})[r]||'customerDashboard';}
 async function register(){return sendRegistrationOtp();}
 function otpBackendNotice(){showMessage('SMS OTP integration needs backend verification and connection to the existing Supabase Sms-otp function. This is UI only; no OTP was sent.','error');}
-function sendLoginOtp(){const p=normalizePhone($('loginPhone').value);if(!p){showMessage("Enter a valid 10-digit mobile number.");return;}otpBackendNotice();}
-function verifyLoginOtp(){if(($('loginOtp').value||'').trim().length<4){showMessage("Enter the OTP.");return;}otpBackendNotice();}
-function sendRegistrationOtp(){const p=normalizePhone($('regPhone').value);if(!p){showMessage("Enter a valid 10-digit mobile number.");return;}otpBackendNotice();}
-function verifyRegistrationOtpAndRegister(){if(($('regOtp').value||'').trim().length<4){showMessage("Enter the registration OTP.");return;}otpBackendNotice();}
+function frOtpSendButton(){return document.querySelector('#loginForm button[onclick="sendLoginOtp()"]');}
+function frOtpCooldown(seconds=60){frOtpCooldownUntil=Date.now()+seconds*1000;const btn=frOtpSendButton();if(!btn)return;btn.disabled=true;clearInterval(frOtpCooldownTimer);const tick=()=>{const remaining=Math.max(0,Math.ceil((frOtpCooldownUntil-Date.now())/1000));btn.textContent=remaining?`Resend OTP (${remaining}s)`:'Send SMS OTP';btn.disabled=remaining>0||frOtpSendBusy;if(!remaining)clearInterval(frOtpCooldownTimer);};tick();frOtpCooldownTimer=setInterval(tick,1000);}
+function sendLoginOtp(){
+  if(frOtpSendBusy) return;
+  if(Date.now()<frOtpCooldownUntil){frOtpCooldown(Math.ceil((frOtpCooldownUntil-Date.now())/1000));return;}
+  frOtpSendBusy=true;const btn=frOtpSendButton();if(btn){btn.disabled=true;btn.textContent='Sending OTP…';}
+  try {
+    const digits=frDigits('loginPhone');
+    if(!/^[6-9]\d{9}$/.test(digits)) throw Error('సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.');
+    frAdminLoginMode=(selectedRole==='admin');
+    const result=await callApitxtOtp({action:'send',mobile:digits});
+    if(result.ok!==true) throw Error(result.error||'APITXT OTP request accepted కాలేదు.');
+    frRequestedLoginPhone=digits;
+    frOtpCooldown(60);
+    showMessage(result.message||'APITXT ద్వారా SMS OTP పంపించాం.');
+  } catch(e){showMessage('OTP పంపలేకపోయాం: '+e.message);}
+  finally{frOtpSendBusy=false;if(btn&&Date.now()>=frOtpCooldownUntil){btn.disabled=false;btn.textContent='Send SMS OTP';}}
+}
+function verifyLoginOtp(){
+  try {
+    const digits=frDigits('loginPhone'),token=frDigits('loginOtp');
+    if(!/^[6-9]\d{9}$/.test(digits)||!/^\d{6}$/.test(token)) throw Error('సరైన 10 అంకెల మొబైల్, 6 అంకెల OTP నమోదు చేయండి.');
+    if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone) throw Error('OTP కోరిన అదే మొబైల్ నంబర్ ఉపయోగించండి.');
+    const result=await callApitxtOtp({action:'verify',mobile:digits,otp:token});
+    const session=result.session||(result.access_token&&result.refresh_token?{access_token:result.access_token,refresh_token:result.refresh_token}:null);
+    if(result.verified!==true||!session?.access_token||!session?.refresh_token) throw Error(result.error||'OTP verify responseలో Supabase Auth session లేదు.');
+    const {data,error}=await sb.auth.setSession(session); if(error)throw error; if(!data.user)throw Error('Verified Supabase user session రాలేదు.');
+    await acceptSession(data.user);
+    if(frAdminLoginMode&&selectedRole!=='admin') throw Error('ఈ మొబైల్‌కు Admin అనుమతి లేదు.');
+    frAdminLoginMode=false;
+  } catch(e){showMessage('OTP Verify / Login కాలేదు: '+e.message);}
+}
+function sendRegistrationOtp(){
+  try {
+    const v=frValidateRegistration(),digits=v.phone.replace(/\D/g,'');
+    const result=await callApitxtOtp({action:'send',mobile:digits});
+    if(result.ok!==true)throw Error(result.error||'Registration OTP పంపబడలేదు.');
+    frRequestedRegPhone=digits;
+    showMessage(result.message||'Registration OTP పంపించాం. OTP నమోదు చేసి Verify చేయండి.','good');
+  } catch(e){showMessage('Registration OTP: '+e.message);}
+}
+function verifyRegistrationOtpAndRegister(){
+  const uploaded=[];
+  try {
+    const v=frValidateRegistration(),digits=v.phone.replace(/\D/g,''),token=frDigits('regOtp');
+    if(!/^\d{6}$/.test(token))throw Error('6 అంకెల Registration OTP నమోదు చేయండి.');
+    if(frRequestedRegPhone&&digits!==frRequestedRegPhone)throw Error('OTP కోరిన అదే మొబైల్ నంబర్ ఉపయోగించండి.');
+    const result=await callApitxtOtp({action:'verify',mobile:digits,otp:token});
+    const session=result.session||(result.access_token&&result.refresh_token?{access_token:result.access_token,refresh_token:result.refresh_token}:null);
+    if(result.verified!==true||!session?.access_token||!session?.refresh_token)throw Error(result.error||'Registration verify responseలో Supabase Auth session లేదు.');
+    const {data,error}=await sb.auth.setSession(session);if(error)throw error;if(!data.user)throw Error('OTP verify అయింది కానీ Auth user session రాలేదు.');
+    const uid=data.user.id;
+    const row={id:uid,full_name:v.name,phone:'+91'+digits,address:selectedRole==='customer'?v.address:(selectedRole==='partner'?$('regBusinessAddress').value.trim():null)};
+    if(selectedRole==='driver')Object.assign(row,{vehicle_type:'Bike',vehicle_company:$('regVehicleCompany').value.trim(),vehicle_model:$('regVehicleModel').value.trim(),vehicle_number:$('regVehicleNumber').value.trim(),driver_license_number:$('regLicenseNumber').value.trim(),driver_aadhaar_number:frDigits('regAadhaarNumber'),driving_experience_years:Number($('regExperience').value||0)});
+    if(selectedRole==='partner')Object.assign(row,{business_name:$('regBusinessName').value.trim(),partner_category:$('regPartnerCategory').value,gstin:$('regGSTIN').value.trim(),upi_id:$('regUPI').value.trim(),phonepe_number:frDigits('regPhonePe')});
+
+    if(selectedRole==='driver'){
+      const photoPath=await frUploadRegistrationFile('driver-profile-photos',uid,'profile',$('regDriverPhoto').files[0]);uploaded.push({bucket:'driver-profile-photos',path:photoPath});
+      const licencePath=await frUploadRegistrationFile('driver-kyc-documents',uid,'driving_license',$('regDriverLicense').files[0]);uploaded.push({bucket:'driver-kyc-documents',path:licencePath});
+      const aadhaarPath=await frUploadRegistrationFile('driver-kyc-documents',uid,'aadhaar',$('regDriverAadhaar').files[0]);uploaded.push({bucket:'driver-kyc-documents',path:aadhaarPath});
+      const rcPath=await frUploadRegistrationFile('driver-kyc-documents',uid,'vehicle_rc',$('regDriverRC').files[0]);uploaded.push({bucket:'driver-kyc-documents',path:rcPath});
+      Object.assign(row,{driver_profile_photo_path:photoPath,driving_license_document_path:licencePath,driver_aadhaar_document_path:aadhaarPath,vehicle_rc_document_path:rcPath});
+    }
+    if(selectedRole==='partner'){
+      const photoPath=await frUploadRegistrationFile('partner-profile-photos',uid,'profile',$('regPartnerPhoto').files[0]);uploaded.push({bucket:'partner-profile-photos',path:photoPath});
+      row.partner_profile_photo_path=photoPath;
+    }
+    let providerQrPath=null;
+    if(selectedRole==='driver'&&$('regDriverQR')?.files?.[0]){providerQrPath=await frUploadRegistrationFile('provider-payment-qr',uid,'upi_qr',$('regDriverQR').files[0]);uploaded.push({bucket:'provider-payment-qr',path:providerQrPath});}
+    if(selectedRole==='partner'&&$('regProviderQR')?.files?.[0]){providerQrPath=await frUploadRegistrationFile('provider-payment-qr',uid,'upi_qr',$('regProviderQR').files[0]);uploaded.push({bucket:'provider-payment-qr',path:providerQrPath});}
+    if(selectedRole==='driver'||selectedRole==='partner'){
+      const {data:registrationResult,error:registrationError}=await sb.rpc('fr_register_driver_partner',{p_role:selectedRole,p_profile:row});
+      if(registrationError)throw registrationError;
+      if(!registrationResult?.ok)throw Error('Driver/Partner registration database confirmation రాలేదు.');
+      if(selectedRole==='partner'){
+        const loc=await sb.rpc('fr_partner_save_location',{p_latitude:Number($('regBusinessLatitude').value),p_longitude:Number($('regBusinessLongitude').value)});
+        if(loc.error)throw loc.error;
+        if(!loc.data?.ok)throw Error('Store GPS location save కాలేదు. Partner dashboard నుంచి మళ్లీ save చేయండి.');
+      }
+      if(selectedRole==='driver'){
+        const docs=[
+          {driver_id:uid,owner_id:uid,document_type:'driving_license',storage_path:row.driving_license_document_path,verification_status:'pending'},
+          {driver_id:uid,owner_id:uid,document_type:'aadhaar',storage_path:row.driver_aadhaar_document_path,verification_status:'pending'},
+          {driver_id:uid,owner_id:uid,document_type:'vehicle_rc',storage_path:row.vehicle_rc_document_path,verification_status:'pending'}
+        ];
+        const {error:docError}=await sb.from('fr_driver_documents').insert(docs);
+        if(docError)throw docError;
+      }
+      const profilePaths={};
+      ['driver_profile_photo_path','driving_license_document_path','driver_aadhaar_document_path','vehicle_rc_document_path','partner_profile_photo_path'].forEach(k=>{if(row[k])profilePaths[k]=row[k];});
+      if(providerQrPath)profilePaths.provider_qr_path=providerQrPath;
+      const providerUpi=selectedRole==='driver'?($('regDriverUPI')?.value.trim()||''):($('regUPI')?.value.trim()||'');
+      if(providerUpi)profilePaths.upi_id=providerUpi;
+      if(Object.keys(profilePaths).length){const {error:pathError}=await sb.from('profiles').update(profilePaths).eq('id',uid);if(pathError)throw pathError;}
+    } else {
+      const existing=await sb.from('profiles').select('id,role').eq('id',uid).maybeSingle();
+      if(existing.error)throw existing.error;
+      if(existing.data){
+        if(String(existing.data.role||'customer').toLowerCase()!=='customer')throw Error('ఈ మొబైల్ ఇప్పటికే వేరే accountగా ఉంది. అదే accountతో Login చేయండి.');
+        const updateRow={...row};delete updateRow.id;
+        const saved=await sb.from('profiles').update(updateRow).eq('id',uid);if(saved.error)throw saved.error;
+      } else {const saved=await sb.from('profiles').insert({...row,role:'customer'});if(saved.error)throw saved.error;}
+    }
+    try{await sb.auth.updateUser({data:{gender:$('regCustomerGender')?.value||'male',profile_avatar:$('regCustomerAvatar')?.value||'male'}});}catch(metaError){console.warn('Avatar metadata save warning',metaError);}
+    uploaded.length=0;
+    await acceptSession(data.user);
+    showMessage('Registration విజయవంతమైంది. Driver/Partner approval pendingలో ఉంటుంది.','good');
+  } catch(e){
+    if(uploaded.length){try{await Promise.all(uploaded.map(x=>sb.storage.from(x.bucket).remove([x.path])));}catch(_cleanup){}}
+    showMessage('Registration పూర్తి కాలేదు: '+e.message);
+  }
+}
 function validateProfilePhotoFile(inputId){const el=$(inputId),f=el&&el.files&&el.files[0];if(!f)return false;return ['image/jpeg','image/png','image/webp'].includes(f.type)&&f.size<=3*1024*1024;}
 function previewDriverProfilePhoto(input){const f=input?.files?.[0];if(!f)return;if(!validateProfilePhotoFile('driverProfilePhoto')){alert("Photo must be JPG/PNG/WEBP and no larger than 3 MB.");input.value='';$('driverProfilePhotoPreview').classList.add('hide');return;}const reader=new FileReader();reader.onload=()=>{$('driverProfilePhotoImg').src=reader.result;$('driverProfilePhotoPreview').classList.remove('hide');};reader.readAsDataURL(f);}
 function validateTechnicianRegistration(){const ids=['techName','techPhone','techExperience','techAddress','techAadhaar','techPhonePe'];if(!validateProfilePhotoFile('techProfilePhoto')){alert("A passport-size photo is required (JPG/PNG/WEBP, maximum 3 MB).");return;}if(ids.some(id=>!$(id).value.trim())||!$('techAadhaarFile').files.length){alert("Technician details, Aadhaar file, and PhonePe number are required.");return;}if($('techAadhaarFile').files[0].size>2*1024*1024){alert("Aadhaar file must be no larger than 2 MB.");return;}alert("Technician fields validated. Private storage and Admin approval need backend SQL integration.");}
@@ -1773,7 +1881,7 @@ FR_FOOD_MENU.push(["Breakfast", "Ghee Karam Idli", "🥘"],["Breakfast", "Thatte
 <script>
 // FRIEND RIDE V7 integration layer: APITXT OTP + ride booking + live tracking + emergency.
 const FR_OTP_FUNCTION_URL = SUPABASE_URL + "/functions/v1/Sms-otp";
-let frRequestedLoginPhone = null, frRequestedRegPhone = null, frAdminLoginMode = false;
+let frRequestedLoginPhone = null, frRequestedRegPhone = null, frAdminLoginMode = false; let frOtpSendBusy = false, frOtpCooldownUntil = 0, frOtpCooldownTimer = null;
 let frActiveRideId = null, frDriverTrackTimer = null, frCustomerTrackTimer = null, frNearbyTimer = null, frOnlineGpsTimer = null, frDriverRequestTimer = null, frDriverLiveMap = null;
 let frDriverMapMarker = null, frCustomerMapMarker = null, frNearbyMarkers = [];
 let frLastEmergencyRole = 'customer';
