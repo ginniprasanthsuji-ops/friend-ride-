@@ -86,3 +86,17 @@ test('Protected existing-feature baseline markers remain present', async ({ page
   };
   expect(markers).toEqual(Object.fromEntries(Object.keys(markers).map(k => [k, true])));
 });
+
+
+test('Vidhyalaya workflow clearly identifies local draft and validates submission', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#frUnifiedAdditions button').filter({ hasText: 'Vidyalaya' }).first().click();
+  const modal=page.locator('#ufr21WorkflowModal');
+  await expect(modal).toHaveClass(/open/);
+  const content=modal.locator('#ufr21WorkflowContent');
+  await expect(content).toContainText('saved on this device as a draft');
+  const form=content.locator('form');
+  await form.locator('button[type="submit"]').click();
+  await expect(content.locator('#ufr21SavedStatus')).toContainText('Please complete the request fields');
+  await expect(content.locator('#ufr21SavedStatus')).not.toContainText('confirmed booking');
+});
