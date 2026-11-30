@@ -1,0 +1,13 @@
+{
+  "name": "friend-ride-unified-regression",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "serve": "http-server . -p 4173 -c-1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "http-server": "^14.1.1"
+  }
+}
