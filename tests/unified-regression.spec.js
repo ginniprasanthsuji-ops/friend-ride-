@@ -113,3 +113,30 @@ test('Vidhyalaya school registration form is present and auth-gated', async ({ p
   await reg.locator('button[type="submit"]').click();
   await expect(modal.locator('#ufr21SchoolRegisterStatus')).toContainText(/log in first|Registering school|Registration failed|registered successfully/i);
 });
+
+
+test('Book Ride page opens and booking controls are visible', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('button.tile').filter({ hasText: 'Book Ride' }).first().click();
+  await expect(page.locator('#ride')).toBeVisible();
+  await expect(page.locator('#pickup')).toBeVisible();
+  await expect(page.locator('#drop')).toBeVisible();
+  await expect(page.locator('#fare')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Find Drivers' })).toBeVisible();
+});
+
+test('ERS/RRS Station tabs and views switch correctly', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.fr-home-service').filter({ hasText: 'ERS / RRS Station' }).click();
+  await expect(page.locator('#rideStation')).toBeVisible();
+  await page.locator('#frTabERS').click();
+  await expect(page.locator('#frTabERS')).toHaveClass(/active/);
+  await page.locator('#frTabRRS').click();
+  await expect(page.locator('#frTabRRS')).toHaveClass(/active/);
+  await page.locator('#frStationPostTab').click();
+  await expect(page.locator('#frStationPostView')).toBeVisible();
+  await page.locator('#frStationBookingsTab').click();
+  await expect(page.locator('#frStationBookingsView')).toBeVisible();
+  await page.locator('#frStationLiveTab').click();
+  await expect(page.locator('#frStationLiveView')).toBeVisible();
+});
