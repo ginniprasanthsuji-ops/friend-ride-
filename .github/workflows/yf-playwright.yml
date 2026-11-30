@@ -16,6 +16,8 @@ jobs:
         run: npm install --no-save @playwright/test
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Marketing campaign contract and synthetic load/rate QA
+        run: node tests/fr-marketing-campaigns-contract.test.cjs
       - name: Project X2 transfer static QA
         run: node tests/project-x2-transfer-static.test.cjs
       - name: Project X2 Food/Shop draft contract QA
