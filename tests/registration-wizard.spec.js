@@ -1,0 +1,28 @@
+import { test, expect } from '@playwright/test';
+import { stepsForRole, wizardProgress, validateStep } from '../src/registration/unified-2.1-wizard.js';
+
+test('Unified 2.1 defines the required Driver six-step and Partner seven-step flows', () => {
+  expect(stepsForRole('driver')).toHaveLength(6);
+  expect(stepsForRole('partner')).toHaveLength(7);
+  expect(stepsForRole('customer')).toEqual({ mode: 'existing', protected: true });
+});
+
+test('Wizard progress is bounded and percentage-based', () => {
+  expect(wizardProgress('driver', 0)).toBe(17);
+  expect(wizardProgress('driver', 5)).toBe(100);
+  expect(wizardProgress('partner', 6)).toBe(100);
+  expect(wizardProgress('unknown', 0)).toBe(0);
+});
+
+test('Required-field validation reports missing driver personal details', () => {
+  const result = validateStep('driver', 'personal', { regName: 'Test', regPhone: '9876543210' });
+  expect(result.valid).toBe(false);
+  expect(result.missing).toContain('regAddress');
+  expect(result.missing).toContain('regDriverPhoto');
+});
+
+test('Required-field validation passes when supplied', () => {
+  const result = validateStep('partner', 'payment', { regUPI: 'shop@upi', regPhonePe: '9876543210' });
+  expect(result.valid).toBe(true);
+  expect(result.missing).toEqual([]);
+});
