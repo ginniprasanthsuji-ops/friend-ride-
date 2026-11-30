@@ -3292,3 +3292,63 @@ function frAdminShowHealthReport(){
  document.addEventListener("DOMContentLoaded",renderAdmin);setTimeout(renderAdmin,500);
 })();
 </script>
+
+<!-- MAIN CUSTOMER WORKFLOW FIX: Cycle Delivery, TASKO, Vidyalaya, Learn/Teach -->
+<style id="fr-main-service-workflow-v2">
+#frAddedServiceModal .fr-vidyalaya-panel,#frVidyalayaModal .fr-vidyalaya-panel{max-height:88vh;overflow:auto}
+#frAddedServiceModal .fr-vidyalaya-panel label,#frVidyalayaModal .fr-vidyalaya-panel label{margin-top:10px}
+#frAddedServiceModal .fr-workflow-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#frAddedServiceModal .fr-workflow-grid .full{grid-column:1/-1}
+#frAddedServiceModal .fr-service-status,#frVidyalayaModal .fr-service-status{margin-top:12px;padding:10px;border-radius:10px;background:#f2ecff;white-space:pre-wrap}
+@media(max-width:440px){#frAddedServiceModal .fr-workflow-grid{grid-template-columns:1fr}}
+</style>
+<script id="fr-main-service-workflow-v2-script">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id), esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const today=()=>new Date().toISOString().slice(0,10);
+ const modalBase=(id,title,desc,body,submitLabel,submitFn)=>{
+  let m=$(id);if(!m){m=document.createElement('div');m.id=id;m.className='fr-vidyalaya-modal';document.body.appendChild(m);}
+  m.innerHTML='<div class="fr-vidyalaya-panel"><button class="btn light" onclick="frCloseAddedModal()" style="width:100%;margin-bottom:12px">✕ Close</button><h2>'+title+'</h2><p>'+desc+'</p>'+body+'<button class="btn purple" style="width:100%;margin-top:14px" onclick="'+submitFn+'">'+submitLabel+'</button><div class="fr-service-status" id="frServiceStatus" role="status"></div></div>';
+  m.classList.add('open');return m;
+ };
+ function serviceForm(name){
+  const common='<div class="fr-workflow-grid"><div class="full"><label>Service details *</label><textarea id="frAddedServiceDetails" rows="3" placeholder="Describe the service you need"></textarea></div><div class="full"><label>Full address / area *</label><textarea id="frAddedServiceLocation" rows="2" placeholder="House, street, village / area"></textarea></div><div><label>Preferred date *</label><input id="frAddedServiceDate" type="date" min="'+today()+'"></div><div><label>Preferred time *</label><input id="frAddedServiceTime" type="time"></div>';
+  let extra='';
+  if(name==='Cycle Delivery')extra='<div><label>Pickup point *</label><input id="frCyclePickup" placeholder="Pickup address"></div><div><label>Delivery point *</label><input id="frCycleDrop" placeholder="Destination address"></div><div><label>Package type</label><select id="frCyclePackage"><option>Small parcel</option><option>Documents</option><option>Groceries / items</option><option>Other</option></select></div><div><label>Receiver name</label><input id="frCycleReceiver" placeholder="Receiver name"></div><div><label>Receiver phone</label><input id="frCyclePhone" type="tel" placeholder="Receiver contact"></div>';
+  if(name==='TASKO')extra='<div><label>Work category *</label><select id="frTaskoCategory"><option>General Helper</option><option>House Cleaning</option><option>Shop Assistant</option><option>Packing & Loading</option><option>Office Assistant</option><option>Event Helper</option><option>Delivery Helper</option><option>Other Local Work</option></select></div><div><label>Hours *</label><select id="frTaskoHours"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>12</option></select></div><div><label>Helper preference</label><select id="frTaskoPreference"><option value="no_preference">No preference</option><option value="male">Male</option><option value="female">Female</option></select></div>';
+  if(name==='Learn / Teach')extra='<div><label>Mode *</label><select id="frLearnMode"><option>Online</option><option>Offline</option><option>Both</option></select></div><div><label>Skill level</label><select id="frLearnLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div><div class="full"><label>Learning goal / skill *</label><input id="frLearnSkill" placeholder="Skill or course name"></div><div><label>Preferred tutor (optional)</label><input id="frLearnTutor" placeholder="Name, if known"></div>';
+  return common+extra+'</div><div id="frServiceStatus" class="fr-service-status" role="status"></div>';
+ }
+ window.frOpenAddedService=function(name){
+  const desc=name==='Cycle Delivery'?'Request local bicycle pickup and delivery; enter pickup, destination and receiver details.':name==='TASKO'?'Book a local helper. Category, hours, date, address and work details are required.':'Request skill learning or teaching. Enter the skill, mode, level, schedule and location.';
+  const body=serviceForm(name);let m=$('frAddedServiceModal');if(!m){m=document.createElement('div');m.id='frAddedServiceModal';m.className='fr-vidyalaya-modal';document.body.appendChild(m);}m.innerHTML='<div class="fr-vidyalaya-panel"><button class="btn light" onclick="frCloseAddedModal()" style="width:100%;margin-bottom:12px">✕ Close</button><h2>'+esc(name)+'</h2><p>'+desc+'</p>'+body+'<button class="btn purple" style="width:100%;margin-top:14px" onclick="frAddedServiceSubmit()">Submit Service Request</button></div>';m.dataset.service=name;m.classList.add('open');
+ };
+ window.frAddedServiceSubmit=async function(){
+  const m=$('frAddedServiceModal'),name=m?.dataset.service,status=$('frServiceStatus');
+  try{if(!window.currentUser||window.currentProfile?.role!=='customer')throw Error('Customer login required.');
+   const v=id=>($(id)?.value||'').trim(),date=v('frAddedServiceDate'),time=v('frAddedServiceTime'),location=v('frAddedServiceLocation'),details=v('frAddedServiceDetails');
+   if(!date||!time||location.length<8||details.length<5)throw Error('Please complete details, full location, date and time.');if(date<today())throw Error('Past date is not allowed.');
+   let category=name,subcategory=name,notes=details,addr=location;
+   if(name==='Cycle Delivery'){const pickup=v('frCyclePickup'),drop=v('frCycleDrop');if(pickup.length<8||drop.length<8)throw Error('Enter complete pickup and delivery addresses.');category='Cycle Delivery';subcategory=v('frCyclePackage');addr=pickup+' → '+drop;notes='Receiver: '+v('frCycleReceiver')+'; Phone: '+v('frCyclePhone')+'; Details: '+details;}
+   if(name==='TASKO'){category=v('frTaskoCategory');subcategory='TASKO / GIGGER';notes='Hours: '+v('frTaskoHours')+'; Helper preference: '+v('frTaskoPreference')+'; Work: '+details;}
+   if(name==='Learn / Teach'){const skill=v('frLearnSkill');if(skill.length<2)throw Error('Enter skill/course.');category='Learn / Teach';subcategory=skill;notes='Mode: '+v('frLearnMode')+'; Level: '+v('frLearnLevel')+'; Preferred tutor: '+v('frLearnTutor')+'; Details: '+details;}
+   const payload={customer_id:window.currentUser.id,service_type:name==='TASKO'?'tasko':'service',category,subcategory,service_date:date,service_time:time,pickup_address:addr,notes,status:'pending'};
+   const {data,error}=await window.sb.from('fr_service_bookings').insert(payload).select('id').single();if(error)throw error;
+   if(status)status.textContent='Request submitted successfully. Booking ID: '+data.id+' — status: Pending assignment. Check Orders / My Bookings for updates.';
+   if(typeof showMessage==='function')showMessage('Service request submitted. ID: '+data.id,'good');
+  }catch(e){if(status)status.textContent='Request not submitted: '+(e.message||e);else alert(e.message||e);}
+ };
+ window.frOpenVidyalaya=function(){
+  const body='<div class="role-grid"><button class="fr-vidyalaya-role" onclick="frVidyalayaRole(\'Teacher\')"><span>👩‍🏫</span>Teacher</button><button class="fr-vidyalaya-role" onclick="frVidyalayaRole(\'Student\')"><span>🎓</span>Student</button></div><div id="frVidyalayaForm" hidden><h3 id="frVidRoleTitle"></h3><div class="fr-workflow-grid"><div><label>Name *</label><input id="frVidName"></div><div><label>Subject / Course *</label><input id="frVidSubject"></div><div><label>Class / Level</label><input id="frVidClass"></div><div><label>Online / Offline *</label><select id="frVidMode"><option>Online</option><option>Offline</option><option>Both</option></select></div><div><label>Preferred date</label><input id="frVidDate" type="date" min="'+today()+'"></div><div><label>Preferred time</label><input id="frVidTime" type="time"></div><div class="full"><label>Address (required for offline)</label><textarea id="frVidLocation"></textarea></div><div class="full"><label>Details / qualification / learning goal</label><textarea id="frVidDetails" rows="3"></textarea></div></div><button class="btn purple" style="width:100%;margin-top:12px" onclick="frVidyalayaSubmit()">Submit '+(window.frVidRole||'')+' Request</button><div class="fr-service-status" id="frVidStatus"></div></div>';
+  const m=modalBase('frVidyalayaModal','🏫 Vidyalaya','Teacher and Student registration / learning request.',body,'', '');m.querySelectorAll('.btn.purple').forEach(b=>b.remove());m.dataset.role='';
+ };
+ window.frVidyalayaRole=function(role){window.frVidRole=role;const f=$('frVidyalayaForm');f.hidden=false;$('frVidRoleTitle').textContent=role+' — '+(role==='Teacher'?'Teaching profile / offer':'Learning request');f.dataset.role=role;const b=f.querySelector('button');if(b)b.textContent='Submit '+role+' Request';};
+ window.frVidyalayaSubmit=async function(){
+  const form=$('frVidyalayaForm'),role=form?.dataset.role,status=$('frVidStatus');try{if(!window.currentUser||window.currentProfile?.role!=='customer')throw Error('Customer login required.');const v=id=>($(id)?.value||'').trim(),name=v('frVidName'),subject=v('frVidSubject'),mode=v('frVidMode'),date=v('frVidDate')||today(),time=v('frVidTime')||'12:00',loc=v('frVidLocation'),details=v('frVidDetails');if(!role||!name||!subject)throw Error('Choose role and enter name and subject/course.');if(mode==='Offline'&&loc.length<8)throw Error('Enter address for offline service.');if(date<today())throw Error('Past date is not allowed.');
+  const payload={customer_id:window.currentUser.id,service_type:'service',category:'Vidyalaya',subcategory:role+' — '+subject,service_date:date,service_time:time,pickup_address:loc||'Online',notes:'Name: '+name+'; Class/Level: '+v('frVidClass')+'; Mode: '+mode+'; Details: '+details,status:'pending'};
+  const {data,error}=await window.sb.from('fr_service_bookings').insert(payload).select('id').single();if(error)throw error;if(status)status.textContent='Request submitted. ID: '+data.id+' — Pending assignment / review.';if(typeof showMessage==='function')showMessage('Vidyalaya request saved. ID: '+data.id,'good');
+  }catch(e){if(status)status.textContent='Submission failed: '+(e.message||e);else alert(e.message||e);}
+ };
+})();
+</script>
