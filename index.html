@@ -974,15 +974,16 @@ function chooseRole(role){
 }
 function openAuth(mode='login',role='customer'){
  chooseRole(role);
- const title=$('authTitle'),loginForm=$('loginForm'),regForm=$('registrationForm');
- if(mode==='register'||mode==='registration'){
+ const title=$('authTitle'),loginForm=$('loginForm'),regForm=$('registerForm');
+ const registering=(mode==='register'||mode==='registration');
+ if(registering){
   if(title)title.textContent='New Registration';
-  if(loginForm)loginForm.style.display='none';
-  if(regForm)regForm.style.display='block';
+  if(loginForm){loginForm.style.display='none';loginForm.classList.add('hide');}
+  if(regForm){regForm.style.display='block';regForm.classList.remove('hide');}
  }else{
   if(title)title.textContent='Login to FRIEND RIDE';
-  if(loginForm)loginForm.style.display='block';
-  if(regForm)regForm.style.display='none';
+  if(loginForm){loginForm.style.display='block';loginForm.classList.remove('hide');}
+  if(regForm){regForm.style.display='none';regForm.classList.add('hide');}
  }
 }
 window.closeAuth=closeAuth;window.chooseRole=chooseRole;window.openAuth=openAuth;
