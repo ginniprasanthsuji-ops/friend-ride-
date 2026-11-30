@@ -3579,7 +3579,20 @@ function openWorkflow(type){
   if(f[2]==='select')return '<label>'+f[1]+'<select name="'+f[0]+'"><option value="">Choose</option>'+f[3].split('/').map(x=>'<option>'+x+'</option>').join('')+'</select></label>';
   return '<label>'+f[1]+'<input name="'+f[0]+'" type="'+f[2]+'" placeholder="'+f[3]+'"></label>'
  }).join('')+'<button class="btn purple" type="submit">Save Request</button></form><div id="ufr21SavedStatus" class="notice" style="margin-top:10px"></div>';
- const form=content.querySelector('form');
+ if(type==='school'){
+  const reg=document.createElement('section');reg.className='ufr21-school-register';reg.innerHTML='<h3>Register a School / Institute</h3><form id="ufr21SchoolRegisterForm" class="ufr21-form"><label>School name<input name="schoolName" required minlength="2"></label><label>Academic year<input name="academicYear" value="2026-27"></label><button class="btn purple" type="submit">Register School (Admin)</button></form><div id="ufr21SchoolRegisterStatus" class="notice"></div>';
+  content.prepend(reg);
+  reg.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const status=reg.querySelector('#ufr21SchoolRegisterStatus');const values=Object.fromEntries(new FormData(e.target).entries());
+   if(!window.sb){status.textContent='Supabase connection unavailable. Please retry later.';return;}
+   const sessionResult=await window.sb.auth.getSession();const session=sessionResult?.data?.session;
+   if(!session){status.textContent='Please log in first to register a school. Your request form below can still be saved as a local draft.';return;}
+   status.textContent='Registering school…';
+   const result=await window.sb.rpc('fr_vschool_register_school',{p_name:values.schoolName,p_academic_year:values.academicYear||'2026-27'});
+   if(result.error){status.textContent='Registration failed: '+result.error.message;return;}
+   status.textContent='School registered successfully. Your account is now School Admin. School ID: '+result.data;
+  });
+ }
+ const form=content.querySelector('#ufr21Form');
  form.querySelectorAll('input,textarea').forEach(el=>{if(/address|pickup|drop/.test(el.name)){const b=document.createElement('button');b.type='button';b.className='ufr21-gps-btn';b.textContent='📍 Auto Detect Location';b.onclick=()=>window.ufr21DetectLocation(el);el.insertAdjacentElement('afterend',b)}});
  form.addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());if(!Object.values(data).some(v=>String(v).trim())){content.querySelector('#ufr21SavedStatus').textContent='Please complete the request fields.';return}const requests=safeGet();requests.unshift({id:'UFR21-'+Date.now(),type,status:'LOCAL_DRAFT',createdAt:new Date().toISOString(),data});safeSave(requests);content.querySelector('#ufr21SavedStatus').textContent='Saved locally as '+requests[0].id+'. This is not yet a confirmed booking; server workflow must be connected.';});
  m.classList.add('open');
