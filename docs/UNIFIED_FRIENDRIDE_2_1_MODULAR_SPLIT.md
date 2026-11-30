@@ -19,3 +19,11 @@ Separate dashboard modules: Customer, Driver, Partner, Admin, TASKO/Task, Cycle 
 5. Add additive Vidhyalaya schema: school, membership, parent-child linking, homework, submissions, notifications, attendance, role/class scoped RLS and RPCs. Validate references and security first; then apply only to QA.
 6. Playwright: module load/navigation, Vidyalaya tabs and prototype interactions, access/privacy boundary checks, plus auth and existing ride/order regression.
 7. CI on this branch and PR; upload reports/traces. Main/Production untouched.
+
+
+## Audit update (2026-12-01)
+- Verified the branch contains seven dashboard prototype pages and shared styles/scripts.
+- Verified Playwright prototype tests and workflow file are present; tests have not been executed in a browser environment in this session.
+- CI now runs on feature-branch pushes and PRs targeting Main. Main itself is not modified.
+- Vidyalaya migration draft was inspected and is **not safe to apply yet**: the SQL contains malformed policy statements/parentheses and ambiguous unqualified column references in policy subqueries. It is held for correction and validation; no SQL was applied to any Supabase project.
+- QA Supabase remains the only target for eventual migration. Main/Production are prohibited.
