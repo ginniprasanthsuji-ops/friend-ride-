@@ -1,4 +1,4 @@
-const CACHE_NAME = "friend-ride-v2";
+const CACHE_NAME = "friend-ride-v3-main-ersrrs-fix";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
