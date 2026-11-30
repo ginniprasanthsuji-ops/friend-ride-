@@ -3626,42 +3626,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 <!-- UNIFIED FRIENDRIDE 2.1 additive launch-safe patch: GPS refresh + marketing opt-in; existing logic preserved -->
-<script id="ufr21-launch-safe-additive">
-(function(){
- 'use strict';
- const LOCATION_REFRESH_MS=5*60*1000;
- const MARKETING_INTERVAL_MS=60*60*1000;
- const KEY_OPT='ufr21_hourly_marketing_optin';
- const KEY_LAST='ufr21_marketing_last_sent';
- let gpsTimer=null, marketingTimer=null;
- function updateLocationLabel(text){const el=document.getElementById('homeLocationText');if(el)el.textContent=text;}
- async function reverseGeocode(lat,lon){
-  try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon),{headers:{'Accept':'application/json'}});if(r.ok){const j=await r.json();return j.display_name||null;}}catch(e){} return null;
- }
- function refreshGps(){
-  if(!navigator.geolocation)return;
-  navigator.geolocation.getCurrentPosition(async p=>{
-   const lat=p.coords.latitude,lon=p.coords.longitude;
-   const addr=await reverseGeocode(lat,lon);
-   const el=document.getElementById('homeLocationText');
-   if(el){el.textContent=(addr||lat.toFixed(5)+', '+lon.toFixed(5))+' • GPS updated '+new Date().toLocaleTimeString();el.dataset.latitude=String(lat);el.dataset.longitude=String(lon);el.dataset.lastUpdated=String(Date.now());}
-  },e=>{if(e.code===1)updateLocationLabel('Location permission denied — manual address entry remains available.');}, {enableHighAccuracy:true,timeout:20000,maximumAge:60000});
- }
- function startGpsRefresh(){refreshGps();if(gpsTimer)clearInterval(gpsTimer);gpsTimer=setInterval(refreshGps,LOCATION_REFRESH_MS);}
- function getMarketingIdea(){
-  const hints=['Ride booking: check available rides near your location.','Friend Mart: explore nearby local-store offers.','Food delivery: discover restaurants around you.','TASKO: find help for your daily tasks.','Cycle Delivery: book eco-friendly local delivery.'];
-  try{const recent=JSON.parse(localStorage.getItem('friendride_recent_activity')||'[]');if(Array.isArray(recent)&&recent.length){const v=String(recent[0]).toLowerCase();if(v.includes('ride'))return hints[0];if(v.includes('shop')||v.includes('mart'))return hints[1];if(v.includes('food'))return hints[2];if(v.includes('task'))return hints[3];if(v.includes('cycle')||v.includes('delivery'))return hints[4];}}catch(e){}
-  return hints[Math.floor(Math.random()*hints.length)];
- }
- function previewMarketing(){const box=document.getElementById('frMarketingSuggestion');if(box)box.textContent=getMarketingIdea();}
- window.frMarketingPreview=previewMarketing;
- function optInControl(){const chk=document.getElementById('frHourlyMarketingOptIn');if(!chk)return;try{chk.checked=localStorage.getItem(KEY_OPT)==='1';}catch(e){}
-  chk.addEventListener('change',async()=>{if(chk.checked){if('Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}if('Notification' in window&&Notification.permission==='denied'){chk.checked=false;try{localStorage.setItem(KEY_OPT,'0')}catch(e){}const s=document.getElementById('frMarketingStatus');if(s)s.textContent='Notifications are blocked in browser settings; opt-in was not enabled.';return;}try{localStorage.setItem(KEY_OPT,'1')}catch(e){}previewMarketing();}else{try{localStorage.setItem(KEY_OPT,'0')}catch(e){}}});
- }
- function hourlyMarketing(){const chk=document.getElementById('frHourlyMarketingOptIn');if(!chk||!chk.checked)return;const now=Date.now();let last=0;try{last=Number(localStorage.getItem(KEY_LAST)||0)}catch(e){}if(now-last<MARKETING_INTERVAL_MS)return;const idea=getMarketingIdea();previewMarketing();if('Notification' in window&&Notification.permission==='granted'&&document.visibilityState==='visible'){try{new Notification('FRIEND RIDE suggestion',{body:idea,tag:'ufr21-hourly-marketing'});try{localStorage.setItem(KEY_LAST,String(now))}catch(e){}}catch(e){}}}
- function init(){optInControl();startGpsRefresh();marketingTimer=setInterval(hourlyMarketing,MARKETING_INTERVAL_MS);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshGps();hourlyMarketing();}});}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();
-</script>
+
 </body>
 </html>
