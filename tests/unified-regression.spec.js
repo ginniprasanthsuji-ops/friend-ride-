@@ -73,10 +73,10 @@ test('Protected existing-feature baseline markers remain present', async ({ page
   const html = await page.locator('body').innerHTML();
   const markers = {
     otp: /otp/i.test(source + html),
-    serviceWorkerNotifications: /serviceWorker\\.register|serviceWorker\\.ready/i.test(source + html),
-    notificationPermission: /Notification\\.requestPermission/i.test(source + html),
+    serviceWorkerNotifications: /serviceWorker\.register|serviceWorker\.ready/i.test(source + html),
+    notificationPermission: /Notification\.requestPermission/i.test(source + html),
     pushManagerSupport: /PushManager/i.test(source + html),
-    marketCheckout: /marketCheckout\\s*\\(/i.test(source + html),
+    marketCheckout: /marketCheckout\s*\(/i.test(source + html),
     rideWorkflow: /ride/i.test(source + html),
     foodWorkflow: /food/i.test(source + html),
     parcelWorkflow: /parcel/i.test(source + html),
