@@ -4,7 +4,7 @@ test('Cycle Delivery professional dashboard shows metrics and tabs', async ({ pa
   await page.goto('/dashboards/cycle-delivery.html');
   await expect(page.getByRole('heading', { name: /Cycle Delivery Workspace/ })).toBeVisible();
   for (const metric of ['Incoming Requests','Active Deliveries','Completed Today',"Today's Earnings"]) {
-    await expect(page.getByText(metric, { exact: true })).toBeVisible();
+    await expect(page.locator('.metric').filter({ hasText: metric })).toBeVisible();
   }
   await expect(page.getByRole('tab', { name: /Incoming Requests/ })).toBeVisible();
   await expect(page.getByRole('tab', { name: /My Deliveries/ })).toBeVisible();
