@@ -235,7 +235,7 @@ main{max-width:920px;padding:10px 16px 22px}.home-banner-wrap{margin:5px 0 17px}
 @media(min-width:650px){.home-banner{min-height:230px}.home-service{min-height:250px}.service-art{height:150px}.cab-art{height:230px}}
 </style>
 <style>
-.fr-role-launcher{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;overflow:auto;padding:22px 16px;background:radial-gradient(circle at 12% 8%,#6845a9 0,#25104f 42%,#100b25 100%);color:#fff;font-family:inherit}
+#roleLauncher{display:none!important}\r\n#roleLauncher.show{display:flex!important}\r\n.fr-role-launcher{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;overflow:auto;padding:22px 16px;background:radial-gradient(circle at 12% 8%,#6845a9 0,#25104f 42%,#100b25 100%);color:#fff;font-family:inherit}
 .fr-role-launcher.hide{display:none!important}
 #authModal.fr-role-locked .rolegrid{display:none!important}
 .fr-launcher-inner{width:min(100%,560px);margin:auto}
@@ -926,6 +926,20 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{pers
 const frRrsGuestSb=window.supabase.createClient('https://pqsangtvietawkfgpgfu.supabase.co','sb_publishable_tFvhxu087vPefh3gdJ-fuQ_Q-iMHlAo',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 let selectedRole='customer',currentUser=null,currentProfile=null,afterLoginAction=null,rideVehicle='Bike',online=false,rideMap=null,trackingMap=null,pickupMarker=null,dropMarker=null,driverMarker=null,pickupCoords=null,dropCoords=null,driverWatchId=null,frTrackingRideData=null,frRouteLayer=null;
 const $=id=>document.getElementById(id);
+// Navigation recovery: define missing page routing helpers and make public home the default.
+function dashboardFor(role){return ({customer:'customerDashboard',driver:'driverDashboard',partner:'partnerDashboard',admin:'adminDashboard'})[role]||'home';}
+function showPage(id){
+ const target=document.getElementById(id);if(!target||!target.classList.contains('page')){console.warn('FR navigation: unknown page',id);return;}
+ document.querySelectorAll('main .page').forEach(p=>p.classList.toggle('active',p.id===id));
+ try{window.scrollTo({top:0,behavior:'instant'});}catch(_e){window.scrollTo(0,0);}
+}
+function enterRole(role){
+ role=['customer','driver','partner','admin'].includes(String(role))?String(role):'customer';
+ selectedRole=role;window.selectedRole=role;
+ const gate=$('roleLauncher');if(gate)gate.classList.add('hide');
+ openAuth('login',role);
+}
+window.dashboardFor=dashboardFor;window.showPage=showPage;window.enterRole=enterRole;
 // FRIEND RIDE auth-modal compatibility repair: restore missing global helpers.
 function closeAuth(){
  const modal=$('authModal'),launcher=$('roleLauncher');
