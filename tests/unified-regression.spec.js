@@ -65,3 +65,24 @@ test('inline scripts are syntactically valid with line diagnostics', async ({ pa
  for(const s of scripts){try{acorn.parse(s.text,{ecmaVersion:'latest',sourceType:'script',allowAwaitOutsideFunction:true});}catch(e){invalid.push({index:s.index,id:s.id,line:e.loc?.line,column:e.loc?.column,error:e.message});}}
  expect(invalid,'inline script syntax errors with source locations').toEqual([]);
 });
+
+
+test('Protected existing-feature baseline markers remain present', async ({ page }) => {
+  await page.goto('/');
+  const source = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
+  const html = await page.locator('body').innerHTML();
+  const markers = {
+    otp: /otp/i.test(source + html),
+    serviceWorkerNotifications: /serviceWorker\\.register|serviceWorker\\.ready/i.test(source + html),
+    notificationPermission: /Notification\\.requestPermission/i.test(source + html),
+    pushManagerSupport: /PushManager/i.test(source + html),
+    marketCheckout: /marketCheckout\\s*\\(/i.test(source + html),
+    rideWorkflow: /ride/i.test(source + html),
+    foodWorkflow: /food/i.test(source + html),
+    parcelWorkflow: /parcel/i.test(source + html),
+    unifiedTasko: /ufr21OpenTask/i.test(source + html),
+    unifiedCycle: /ufr21OpenCycle/i.test(source + html),
+    unifiedSchool: /ufr21OpenSchool/i.test(source + html)
+  };
+  expect(markers).toEqual(Object.fromEntries(Object.keys(markers).map(k => [k, true])));
+});
