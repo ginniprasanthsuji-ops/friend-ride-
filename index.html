@@ -992,7 +992,7 @@ function frHomeSearch(value){
  if(!box)return; if(!q){box.hidden=true;box.innerHTML='';return;}
  const routes=[['ride','Ride booking','bike auto car taxi'],['food','Food & restaurants','food meals restaurant'],['shops','Local shops','shopping store groceries'],['homeServices','Home services','repair electrician plumber cleaning'],['parcel','Parcel delivery','parcel courier'],['goods','Goods delivery','goods transport'],['eventServices','Events & services','catering dj sound lights makeover'],['bankingServices','Banking & financial services','bank insurance loans finance tax gst']];
  const matches=routes.filter(r=>(r[1]+' '+r[2]).includes(q));
- box.innerHTML=matches.map(r=>'<button type="button" class="fr-home-search-result" onclick="requireLogin(()=>showPage(\\''+r[0]+'\\'))"><b>'+r[1]+'</b><small>Open service</small></button>').join('');box.hidden=!matches.length;
+ box.innerHTML=matches.map(r=>'<button type="button" class="fr-home-search-result" data-route="'+r[0]+'"><b>'+r[1]+'</b><small>Open service</small></button>').join('');box.hidden=!matches.length;box.querySelectorAll('[data-route]').forEach(btn=>btn.addEventListener('click',()=>requireLogin(()=>showPage(btn.dataset.route))));
 }
 function frHomeSearchGo(){const input=document.getElementById('frHomeSearchInput');frHomeSearch(input?.value);const box=document.getElementById('frHomeSearchResults');if(box&&!box.hidden){const first=box.querySelector('button');if(first)first.click();}}
 window.frHomeSearch=frHomeSearch;window.frHomeSearchGo=frHomeSearchGo;
