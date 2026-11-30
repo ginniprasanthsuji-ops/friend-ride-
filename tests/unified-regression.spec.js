@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('Unified app home loads without uncaught JS errors', async ({ page }) => {
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', e => errors.push(e.stack || e.message));
   await page.goto('/');
   await expect(page.locator('#home')).toBeVisible({ timeout: 15000 });
   expect(errors, 'uncaught JS errors').toEqual([]);
