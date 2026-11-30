@@ -13,3 +13,9 @@ button,a.btn{transition:transform var(--motion-fast),filter var(--motion-fast),b
 .fr-motion-poster>*{position:relative;z-index:1}.fr-motion-poster h2{font-size:clamp(20px,4vw,30px);margin:0 0 6px;font-weight:900;letter-spacing:-.03em}.fr-motion-poster p{margin:0;opacity:.94}.fr-poster-dots{display:flex;gap:6px}.fr-poster-dot{width:7px;height:7px;border-radius:50%;background:#ffffff70}.fr-poster-dot.active{width:22px;border-radius:9px;background:white;transition:width .3s}
 @keyframes frPosterGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@keyframes frPosterShine{from{transform:translateX(-35%) rotate(12deg)}to{transform:translateX(35%) rotate(12deg)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Unified 2.1 reusable delivery vehicle motion assets (illustrative only) */
+.fr-route-vehicle{position:absolute;top:50%;left:8%;transform:translate(-50%,-50%);display:inline-block;font-size:27px;line-height:1;filter:drop-shadow(0 2px 3px #22334430);animation:frVehicleRoute 8s ease-in-out infinite alternate}
+.fr-route-vehicle[data-vehicle="cycle"]::before{content:"🚲"}.fr-route-vehicle[data-vehicle="bike"]::before{content:"🏍️"}.fr-route-vehicle[data-vehicle="car"]::before{content:"🚗"}
+@keyframes frVehicleRoute{from{left:8%}to{left:92%}}
+@media(prefers-reduced-motion:reduce){.fr-route-vehicle{animation:none!important;left:50%!important}}
