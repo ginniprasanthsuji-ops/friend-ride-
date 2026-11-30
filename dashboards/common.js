@@ -1,0 +1,1 @@
+(function(){window.FRDash={tab(id){document.querySelectorAll('[data-tab-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.tabPanel!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));}};document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>FRDash.tab(b.dataset.tab)));})();
