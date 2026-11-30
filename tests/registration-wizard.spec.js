@@ -40,3 +40,13 @@ test('Partner payment accepts UPI or QR and submission enters admin review', () 
   expect(applicationStatusAfterSubmit('partner')).toBe('pending_admin_approval');
   expect(applicationStatusAfterSubmit('driver')).toBe('pending_admin_approval');
 });
+
+
+test('Required-field validator rejects whitespace and empty upload arrays but accepts populated values', () => {
+  const invalid = validateStep('driver', 'personal', { regName: '   ', regPhone: '9876543210', regAddress: '', regDriverPhoto: [] });
+  expect(invalid.valid).toBe(false);
+  expect(invalid.missing).toEqual(['regName','regAddress','regDriverPhoto']);
+  const valid = validateStep('driver', 'personal', { regName: 'Test Driver', regPhone: '9876543210', regAddress: 'Town', regDriverPhoto: ['photo.jpg'] });
+  expect(valid.valid).toBe(true);
+  expect(valid.missing).toEqual([]);
+});
