@@ -18,8 +18,8 @@ const checks=[
  ['Public cron RPC access revoked',sql.includes('revoke all on function public.fr_marketing_enqueue_due_campaigns() from public,anon,authenticated')],
  ['Hourly queue only active hourly campaigns',sql.includes("schedule_mode='hourly'")&&sql.includes("status='active'")],
  ['Log sync ignores processing status',sql.includes("new.status in ('sent','failed','skipped')")],
- ['Existing OTP path retained',app.includes('phone_otps')&&app.includes('otp_hash')],
- ['Existing push token registration retained',app.includes('fr_notification_tokens')],
+ ['Existing OTP login controls retained',app.includes('sendLoginOtp()')&&app.includes('verifyLoginOtp()')&&app.includes("frDigits('loginOtp')")],
+ ['Existing notification UI and permission path retained',app.includes('fr-notify-enable')&&app.includes('EnableDeviceAlerts')],
  ['Marketing dispatch remains isolated function',dispatcher.includes('fr-marketing-campaign-dispatch')||dispatcher.includes('fr_marketing_campaign_delivery_log')],
  ['No OTP references in campaign script',(()=>{const s=app.slice(app.indexOf('id="fr-marketing-admin-qa"'));return !/otp|phone_otps/i.test(s)})()]
 ];
