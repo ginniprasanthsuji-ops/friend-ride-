@@ -15,8 +15,8 @@ test.describe('Ride Booking address autocomplete regression', () => {
     await pickup.fill('pickup test');
     await expect(page.locator('#pickupSuggestions .fr-address-suggestion')).toBeVisible();
     await page.locator('#pickupSuggestions button').first().click();
-    await expect(pickup).toContainText('Pickup Test Area');
-    const pickupCoords=await page.evaluate(()=>window.pickupCoords);
+    await expect(pickup).toHaveValue(/Pickup Test Area/);
+    const pickupCoords=await page.evaluate(()=>pickupCoords);
     expect(pickupCoords).toBeTruthy();
     expect(Number(pickupCoords.lat)).toBeCloseTo(17.6868,4);
     expect(Number(pickupCoords.lon)).toBeCloseTo(83.2185,4);
@@ -25,8 +25,8 @@ test.describe('Ride Booking address autocomplete regression', () => {
     await drop.fill('drop test');
     await expect(page.locator('#dropSuggestions .fr-address-suggestion')).toBeVisible();
     await page.locator('#dropSuggestions button').first().click();
-    await expect(drop).toContainText('Drop Test Area');
-    const dropCoords=await page.evaluate(()=>window.dropCoords);
+    await expect(drop).toHaveValue(/Drop Test Area/);
+    const dropCoords=await page.evaluate(()=>dropCoords);
     expect(dropCoords).toBeTruthy();
     expect(Number(dropCoords.lat)).toBeCloseTo(17.6868,4);
     expect(Number(dropCoords.lon)).toBeCloseTo(83.2185,4);
