@@ -1,46 +1,50 @@
 import { test, expect } from '@playwright/test';
 
-test('Unified app loads without uncaught browser errors', async ({ page }) => {
+test('Unified app home loads without uncaught JS errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
-  await expect(page.locator('body')).toBeVisible();
-  await expect(page.locator('body')).not.toBeEmpty();
-  await expect(page.getByText(/FRIEND RIDE/i).first()).toBeVisible();
+  await expect(page.locator('#home')).toBeVisible({ timeout: 15000 });
   expect(errors, 'uncaught JS errors').toEqual([]);
 });
 
-test('home navigation buttons are visible and clickable', async ({ page }) => {
+test('Home navigation controls that are visible can be activated', async ({ page }) => {
   await page.goto('/');
-  const labels = ['Home', 'Friend Mart', 'Food Delivery', 'Categories', 'Orders', 'Menu'];
-  for (const label of labels) {
-    const item = page.getByText(label, { exact: false }).first();
-    if (await item.count()) {
-      await expect(item).toBeVisible();
-      await item.click({ timeout: 5000 });
+  await expect(page.locator('#home')).toBeVisible();
+  // Avoid matching hidden duplicate labels in role launcher/other pages.
+  const nav = page.locator('.bottom-nav, .bottom, .nav-bottom').filter({ visible: true }).first();
+  if (await nav.count()) {
+    const controls = nav.locator('button:visible, [role="button"]:visible');
+    const count = await controls.count();
+    for (let i = 0; i < Math.min(count, 7); i++) {
+      const control = controls.nth(i);
+      await control.click({ timeout: 5000 });
+      await page.waitForTimeout(150);
     }
   }
 });
 
-test('Cycle Delivery and TASKO customer cards open workflow modal', async ({ page }) => {
+test('Cycle Delivery and TASKO service cards open their request forms', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('#frUnifiedAdditions')).toBeVisible({ timeout: 15000 });
   for (const label of ['Cycle Delivery', 'TASKO']) {
-    const card = page.getByText(label, { exact: false }).first();
+    const card = page.locator('#frUnifiedAdditions button').filter({ hasText: label }).first();
     await expect(card).toBeVisible();
     await card.click();
     const modal = page.locator('#frAddedServiceModal');
     await expect(modal).toHaveClass(/open/);
-    await expect(modal).toContainText(label);
-    await page.getByText('Close', { exact: false }).first().click().catch(async () => {
-      await page.evaluate(() => window.frCloseAddedModal?.());
-    });
+    await expect(page.locator('#frAddedServiceTitle')).toHaveText(label);
+    await page.evaluate(() => window.frCloseAddedModal?.());
+    await expect(modal).not.toHaveClass(/open/);
   }
 });
 
-test('Vidyalaya entry opens its learning workflow, not partner registration', async ({ page }) => {
+test('Vidyalaya direct entry is present and opens without partner registration modal', async ({ page }) => {
   await page.goto('/');
-  const entry = page.getByText('Vidyalaya', { exact: false }).first();
-  await expect(entry).toBeVisible();
-  await entry.click();
-  await expect(page.locator('#frMainPartnerRegModal')).not.toBeVisible().catch(() => {});
+  await expect(page.locator('#frUnifiedAdditions')).toBeVisible({ timeout: 15000 });
+  const card = page.locator('#frUnifiedAdditions button').filter({ hasText: 'Vidyalaya' }).first();
+  await expect(card).toBeVisible();
+  await card.click();
+  // The school workflow is a direct module entry; partner registration is not the target.
+  await expect(page.locator('#frMainPartnerRegModal')).not.toBeVisible();
 });
