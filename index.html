@@ -220,6 +220,8 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 
 /* Larger profile photo/avatar only; keep app logo untouched */
 .fr-profile-identity{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:12px 4px 8px}.fr-profile-photo-large,.fr-profile-avatar-large{width:144px;height:144px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 7px 22px #15182830,0 0 0 2px #d9d2e5;display:grid;place-items:center;overflow:hidden;margin:4px auto 12px}.fr-profile-avatar-large svg{width:100%;height:100%;display:block}.fr-profile-identity b{font-size:1.15rem}.fr-profile-identity p{margin:3px 0}
+/* Home header: actual app logo + live profile image/avatar beside notification */
+.fr-home-brand{display:flex;align-items:center;gap:10px;min-width:0}.fr-home-logo{width:48px;height:48px;object-fit:contain;border-radius:13px;background:#fff;padding:3px;box-shadow:0 3px 9px #0002}.fr-top-profile-btn{padding:0!important;overflow:hidden;display:grid;place-items:center}.fr-header-profile-photo{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.fr-header-profile-avatar{width:100%;height:100%;display:block;overflow:hidden;border-radius:50%}.fr-header-profile-avatar svg{width:100%;height:100%;display:block}.fr-top-profile-btn #frTopProfileAvatar{display:block;width:100%;height:100%}
 </style><style>
 /* FRIEND RIDE visual refresh: colourful marketplace-style home */
 body{background:#fffaf7;color:#171717;padding-bottom:100px}
@@ -290,7 +292,7 @@ body { background-image: none !important; }
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
  <div class="fr-launcher-inner">
-  <div class="fr-launcher-brand"><div class="fr-launcher-logo"><img src="./friendride-icon.svg" alt="FRIEND RIDE logo"></div><div><div class="fr-launcher-kicker">WELCOME TO</div><h1>FRIEND RIDE</h1><p>Rides • Services • Local business</p></div></div>
+  <div class="fr-launcher-brand"><div class="fr-launcher-logo"><img src="./icons/icon-512.png" alt="FRIEND RIDE logo"></div><div><div class="fr-launcher-kicker">WELCOME TO</div><h1>FRIEND RIDE</h1><p>Rides • Services • Local business</p></div></div>
   <div class="fr-launcher-title"><h2>Who are you?</h2><p>Choose your dashboard</p></div>
   <div class="fr-launcher-grid">
    <button class="fr-role-card customer" onclick="enterRole('customer')"><span class="fr-role-icon">👤</span><b>Customer</b><small>Ride • Food • Shop • Services</small><span class="fr-role-arrow">Continue →</span></button>
@@ -304,12 +306,12 @@ body { background-image: none !important; }
 <header class="topbar home-topbar">
  <button class="iconbtn menu-open" aria-label="Open side menu" onclick="openDrawer()">&#9776;</button>
  <div class="location-head" onclick="useHomeLocation()"><b>📍 Your Location</b><span id="homeLocationText">Tap to detect your location</span></div>
- <button class="notify-btn" aria-label="Login / Account" onclick="currentUser?showPage('profile'):openAuth('login','customer')">♙</button><button class="notify-btn fr-notify-bell" aria-label="Notifications" onclick="requireLogin(()=>showPage('notifications'))">&#128276;<i></i><span id="frRideUnreadBadge" class="fr-ride-unread-badge" hidden>0</span></button>
+ <button id="frTopProfileBtn" class="notify-btn fr-top-profile-btn" aria-label="My Profile" onclick="currentUser?showPage('profile'):openAuth('login','customer')"><span id="frTopProfileAvatar">👤</span></button><button class="notify-btn fr-notify-bell" aria-label="Notifications" onclick="requireLogin(()=>showPage('notifications'))">&#128276;<i></i><span id="frRideUnreadBadge" class="fr-ride-unread-badge" hidden>0</span></button>
 </header>
 <main>
 <section id="home" class="page active">
  <div class="fr-home-welcome">
-  <div class="fr-home-brand-row"><div><span class="fr-home-eyebrow">YOUR LOCAL SUPER APP</span><h1>FRIEND RIDE</h1><p>Your ride, services and local shopping — all in one app.</p></div><button class="fr-home-profile" onclick="showPage('profile')" aria-label="My Profile">👤</button></div>
+  <div class="fr-home-brand-row"><div class="fr-home-brand"><img class="fr-home-logo" src="./icons/icon-512.png" alt="FRIEND RIDE logo"><div><span class="fr-home-eyebrow">YOUR LOCAL SUPER APP</span><h1>FRIEND RIDE</h1><p>Your ride, services and local shopping — all in one app.</p></div></div><button class="fr-home-profile" onclick="showPage('profile')" aria-label="My Profile"><span id="frHomeProfileAvatar">👤</span></button></div>
   <div class="fr-home-search"><span>⌕</span><input id="frHomeSearchInput" type="search" placeholder="Search rides, food, stores, services..." autocomplete="off" oninput="frHomeSearch(this.value)" onkeydown="if(event.key==='Enter')frHomeSearchGo()"><button onclick="frHomeSearchGo()">Search</button></div>
   <div id="frHomeSearchResults" class="fr-home-search-results" hidden></div>
  </div>
@@ -798,7 +800,7 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 </nav>
 
 <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)closeDrawer()"><aside class="drawer">
- <div class="drawer-head"><button class="close" style="float:right" onclick="closeDrawer()">✕</button><div class="logo"><img src="./friendride-icon.svg" alt="FRIEND RIDE logo"></div><b>FRIEND RIDE ULTIMATE</b><br><small id="drawerUser">One app. Every local need.</small></div>
+ <div class="drawer-head"><button class="close" style="float:right" onclick="closeDrawer()">✕</button><div class="logo"><img src="./icons/icon-512.png" alt="FRIEND RIDE logo"></div><b>FRIEND RIDE ULTIMATE</b><br><small id="drawerUser">One app. Every local need.</small></div>
  <button class="menu-item" onclick="menuGo('home')"><span class="mi">🏠</span>Home</button>
  <div class="menu-label">Dashboards</div>
  <button class="menu-item" onclick="menuGo('customerDashboard')"><span class="mi">👤</span>Customer Dashboard</button>
@@ -2106,8 +2108,8 @@ async function acceptSession(authUser){
   const addr=currentProfile.address||'';
   ['foodAddress','shopAddress','shoppingAddress','homeServiceAddress','goodsPickup'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=addr;});
   let profilePhotoUrl='';
-  const profilePhotoPath=role==='driver'?currentProfile.driver_profile_photo_path:(role==='partner'?currentProfile.partner_profile_photo_path:null);
-  const profilePhotoBucket=role==='driver'?'driver-profile-photos':'partner-profile-photos';
+  const profilePhotoPath=role==='driver'?currentProfile.driver_profile_photo_path:(role==='partner'?currentProfile.partner_profile_photo_path:(role==='customer'?currentProfile.customer_profile_photo_path:null));
+  const profilePhotoBucket=role==='driver'?'driver-profile-photos':(role==='partner'?'partner-profile-photos':'customer-profile-photos');
   if(profilePhotoPath){try{const signed=await sb.storage.from(profilePhotoBucket).createSignedUrl(profilePhotoPath,3600);if(!signed.error)profilePhotoUrl=signed.data?.signedUrl||'';}catch(_photoError){}}
   // Large profile picture; if missing, show gender-based illustrated 3D avatar. App logo intentionally unchanged.
   const profileGender=String(currentProfile.gender||currentProfile.sex||authUser.user_metadata?.gender||'').toLowerCase();
@@ -2116,6 +2118,9 @@ async function acceptSession(authUser){
    ? '<svg viewBox="0 0 160 160" aria-label="Female 3D avatar"><defs><linearGradient id="frFaceF" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd9b4"/><stop offset="1" stop-color="#c98155"/></linearGradient><linearGradient id="frHairF" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4b2118"/><stop offset="1" stop-color="#160c0b"/></linearGradient></defs><circle cx="80" cy="80" r="78" fill="#f6d9ef"/><path d="M35 45 Q38 12 80 12 Q124 12 127 48 L133 116 Q125 142 105 145 L55 145 Q31 132 27 104Z" fill="url(#frHairF)"/><ellipse cx="80" cy="73" rx="42" ry="48" fill="url(#frFaceF)"/><path d="M38 60 Q42 19 80 22 Q120 24 123 62 Q103 40 83 40 Q61 43 38 60Z" fill="url(#frHairF)"/><ellipse cx="64" cy="75" rx="5" ry="4" fill="#2b1712"/><ellipse cx="96" cy="75" rx="5" ry="4" fill="#2b1712"/><path d="M70 94 Q80 102 90 94" fill="none" stroke="#9b4f43" stroke-width="4" stroke-linecap="round"/><path d="M44 137 Q51 113 80 111 Q109 113 116 137Z" fill="#a43b92"/></svg>'
    : '<svg viewBox="0 0 160 160" aria-label="Male 3D avatar"><defs><linearGradient id="frFaceM" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdbb5"/><stop offset="1" stop-color="#b9754c"/></linearGradient><linearGradient id="frHairM" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#382018"/><stop offset="1" stop-color="#120b08"/></linearGradient></defs><circle cx="80" cy="80" r="78" fill="#d9eaff"/><ellipse cx="80" cy="76" rx="42" ry="49" fill="url(#frFaceM)"/><path d="M38 59 Q37 18 80 18 Q120 17 122 59 Q104 37 80 39 Q56 38 38 59Z" fill="url(#frHairM)"/><ellipse cx="64" cy="75" rx="5" ry="4" fill="#24150e"/><ellipse cx="96" cy="75" rx="5" ry="4" fill="#24150e"/><path d="M70 95 Q80 101 90 95" fill="none" stroke="#8e4a3d" stroke-width="4" stroke-linecap="round"/><path d="M43 137 Q51 112 80 111 Q109 112 117 137Z" fill="#3276c4"/></svg>';
   const profilePhotoHtml=profilePhotoUrl?'<img src="'+safe(profilePhotoUrl)+'" alt="Profile photo" class="fr-profile-photo-large">':'<div class="fr-profile-avatar-large">'+avatarSvg+'</div>';
+  const frHeaderAvatar=profilePhotoUrl?'<img src="'+safe(profilePhotoUrl)+'" alt="Profile photo" class="fr-header-profile-photo">':'<span class="fr-header-profile-avatar">'+avatarSvg+'</span>';
+  if($('frTopProfileAvatar'))$('frTopProfileAvatar').innerHTML=frHeaderAvatar;
+  if($('frHomeProfileAvatar'))$('frHomeProfileAvatar').innerHTML=frHeaderAvatar;
   $('profileInfo').innerHTML='<div class="fr-profile-identity">'+profilePhotoHtml+'<b>'+safe(currentProfile.full_name||'User')+'</b><p>Mobile: '+safe(authUser.phone||currentProfile.phone||'')+'</p><p>Account: '+safe(role.toUpperCase())+'</p><p>'+safe(addr)+'</p></div>';
   $('customerWelcome').textContent='Welcome, '+(currentProfile.full_name||'Customer');$('driverWelcome').textContent='Welcome, '+(currentProfile.full_name||'Driver');
   $('drawerUser').textContent=(currentProfile.full_name||'FRIEND RIDE user')+' • '+role.toUpperCase();if($('headerAuth'))$('headerAuth').textContent='Account';
