@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import * as acorn from 'acorn';
 
 test('Unified app home loads without uncaught JS errors', async ({ page }) => {
   const errors = [];
@@ -50,8 +51,10 @@ test('Vidyalaya direct entry is present and opens without partner registration m
 });
 
 
-test('inline scripts are syntactically valid', async ({ page }) => {
+test('inline scripts are syntactically valid with line diagnostics', async ({ page }) => {
  await page.goto('/');
- const invalid=await page.locator('script:not([src])').evaluateAll(nodes=>nodes.map((node,index)=>{try{new Function(node.textContent);return null}catch(e){return {index,id:node.id||'(no id)',error:e.message}}}).filter(Boolean));
- expect(invalid,'inline script syntax errors').toEqual([]);
+ const scripts=await page.locator('script:not([src])').evaluateAll(nodes=>nodes.map((node,index)=>({index,id:node.id||'(no id)',text:node.textContent})));
+ const invalid=[];
+ for(const s of scripts){try{acorn.parse(s.text,{ecmaVersion:'latest',sourceType:'script',allowAwaitOutsideFunction:true});}catch(e){invalid.push({index:s.index,id:s.id,line:e.loc?.line,column:e.loc?.column,error:e.message});}}
+ expect(invalid,'inline script syntax errors with source locations').toEqual([]);
 });
