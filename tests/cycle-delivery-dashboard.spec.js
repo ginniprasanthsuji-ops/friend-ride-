@@ -44,5 +44,16 @@ test('Cycle Delivery tracking preview clearly labels demo route and animation', 
   await expect(tracking).toBeVisible();
   await expect(tracking).toContainText('not GPS/live tracking');
   await expect(tracking).toContainText('ETA: 12 min · demo estimate');
-  await expect(tracking.locator('.tracking-vehicle')).toBeVisible();
+  await expect(tracking.locator('.fr-route-vehicle[data-vehicle="cycle"]')).toBeVisible();
+});
+
+
+test('shared route vehicle animation respects reduced-motion preference', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/dashboards/cycle-delivery.html');
+  await page.getByRole('button', { name: /Accept Request/ }).first().click();
+  const vehicle = page.locator('.fr-route-vehicle[data-vehicle="cycle"]');
+  await expect(vehicle).toBeVisible();
+  const animation = await vehicle.evaluate(el => getComputedStyle(el).animationName);
+  expect(animation).toBe('none');
 });
