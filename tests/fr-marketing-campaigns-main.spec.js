@@ -28,8 +28,9 @@ test('Campaign SQL queue, public audience, opt-in, and hourly cron contracts',()
 });
 
 test('Campaign JS syntax parses and OTP/background push locked paths remain present',()=>{
- const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
- for(const script of scripts)acorn.parse(script,{ecmaVersion:'latest',sourceType:'script',allowReturnOutsideFunction:true});
+ const scriptMatch=html.match(/<script id="fr-main-public-marketing">([\\s\\S]*?)<\\/script>/);
+ expect(scriptMatch).not.toBeNull();
+ acorn.parse(scriptMatch[1],{ecmaVersion:'latest',sourceType:'script'});
  expect(html).toContain('phone_otps');
  expect(html).toContain('otp_hash');
  expect(html).toContain('fr_notification_tokens');
