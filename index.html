@@ -3165,6 +3165,50 @@ async function frErsSaveContact(){const name=document.getElementById('frErsConta
 async function frErsSOS(){const name=document.getElementById('frErsContactName').value.trim(),phone=document.getElementById('frErsContactPhone').value.trim().replace(/[\\s()-]/g,'');const msg=document.getElementById('frErsMessage').value.trim()||'FRIEND RIDE emergency alert. Please call me immediately.';const status=document.getElementById('frErsAlertStatus');if(!currentUser){status.textContent='Login required.';return;}if(name.length<2||!/^\\+?[0-9]{10,15}$/.test(phone)){status.textContent='Save a valid emergency contact first.';return;}if(!confirm('Create SOS alert and open phone dialer to call '+name+'?'))return;try{const save=await sb.rpc('fr_ers_save_contact',{p_name:name,p_phone:phone});if(save.error)throw save.error;const alertRes=await sb.rpc('fr_ers_create_alert',{p_message:msg,p_ride_id:null});if(alertRes.error)throw alertRes.error;status.textContent='SOS alert recorded. Dialer opening — confirm the call yourself.';window.location.href='tel:'+phone;}catch(e){status.textContent='SOS failed: '+(e.message||e);}}
 </script>
 
+
+<!-- Unified inventory additions: Cycle Delivery, TASKO and Vidyalaya (Teacher/Student) -->
+<style id="fr-unified-inventory-additions">
+.fr-unified-additions{margin:16px 14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#eaf4ff,#f2eaff);border:1px solid #d7e4ff}
+.fr-unified-additions h2{margin:0 0 4px;font-size:19px}.fr-unified-additions p{margin:0 0 12px;color:#655a7d;font-size:13px}
+.fr-unified-additions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fr-unified-addition-btn{border:1px solid #d8d5e8;background:#fff;border-radius:14px;padding:13px 10px;text-align:left;box-shadow:0 3px 10px #2110440b;color:#251741}
+.fr-unified-addition-btn b{display:block;font-size:14px}.fr-unified-addition-btn small{display:block;margin-top:3px;color:#766d8b}
+.fr-vidyalaya-modal{position:fixed;inset:0;background:#160c2dcc;z-index:99999;display:none;overflow:auto;padding:18px}
+.fr-vidyalaya-modal.open{display:block}.fr-vidyalaya-panel{max-width:540px;margin:30px auto;background:#fff;border-radius:22px;padding:20px;color:#211044}
+.fr-vidyalaya-panel h2{margin:0 0 6px}.fr-vidyalaya-panel .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.fr-vidyalaya-role{border:1px solid #ddd4f3;background:#f7f3ff;border-radius:16px;padding:18px;text-align:center;font-size:16px;font-weight:700}
+.fr-vidyalaya-role span{display:block;font-size:30px;margin-bottom:6px}.fr-vidyalaya-panel label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.fr-vidyalaya-panel input,.fr-vidyalaya-panel select,.fr-vidyalaya-panel textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px}
+</style>
+<script id="fr-unified-inventory-additions-script">
+(function(){
+function ensureFeatureCards(){
+ const home=document.getElementById('home'); if(!home||document.getElementById('frUnifiedAdditions'))return;
+ const box=document.createElement('section');box.id='frUnifiedAdditions';box.className='fr-unified-additions';
+ box.innerHTML='<h2>🌟 More FRIEND RIDE Services</h2><p>New unified features — separate modules, no duplicate services.</p><div class="fr-unified-additions-grid">'+
+ '<button class="fr-unified-addition-btn" onclick="frOpenAddedService(\'Cycle Delivery\')"><b>🚲 Cycle Delivery</b><small>Local eco delivery</small></button>'+
+ '<button class="fr-unified-addition-btn" onclick="frOpenAddedService(\'TASKO\')"><b>🧰 TASKO</b><small>On-demand daily helpers</small></button>'+
+ '<button class="fr-unified-addition-btn" onclick="frOpenVidyalaya()"><b>🏫 Vidyalaya</b><small>Teacher & Student learning</small></button>'+
+ '<button class="fr-unified-addition-btn" onclick="frOpenAddedService(\'Learn / Teach\')"><b>📚 Learn / Teach</b><small>Skill & financial education</small></button></div>';
+ home.insertBefore(box,home.children[1]||null);
+}
+window.frOpenAddedService=function(name){
+ let modal=document.getElementById('frAddedServiceModal');if(!modal){modal=document.createElement('div');modal.id='frAddedServiceModal';modal.className='fr-vidyalaya-modal';modal.innerHTML='<div class="fr-vidyalaya-panel"><button class="btn light" onclick="frCloseAddedModal()">✕ Close</button><h2 id="frAddedServiceTitle"></h2><p id="frAddedServiceDesc"></p><label>Service details</label><textarea id="frAddedServiceDetails" rows="3" placeholder="Describe what you need"></textarea><label>Pickup / location</label><input id="frAddedServiceLocation" placeholder="Enter location"><button class="btn purple" style="margin-top:12px;width:100%" onclick="frAddedServiceSubmit()">Continue</button></div>';document.body.appendChild(modal);}
+ document.getElementById('frAddedServiceTitle').textContent=name;
+ document.getElementById('frAddedServiceDesc').textContent=name==='Cycle Delivery'?'Eco-friendly local delivery request.':'Request local daily helper, skill learning or teaching service.';
+ modal.dataset.service=name;modal.classList.add('open');
+};
+window.frOpenVidyalaya=function(){
+ let modal=document.getElementById('frVidyalayaModal');if(!modal){modal=document.createElement('div');modal.id='frVidyalayaModal';modal.className='fr-vidyalaya-modal';modal.innerHTML='<div class="fr-vidyalaya-panel"><button class="btn light" onclick="frCloseAddedModal()">✕ Close</button><h2>🏫 Vidyalaya</h2><p>Choose your role to continue.</p><div class="role-grid"><button class="fr-vidyalaya-role" onclick="frVidyalayaRole(\'Teacher\')"><span>👩‍🏫</span>Teacher</button><button class="fr-vidyalaya-role" onclick="frVidyalayaRole(\'Student\')"><span>🎓</span>Student</button></div><div id="frVidyalayaForm" hidden><h3 id="frVidyalayaRoleTitle"></h3><label>Name</label><input id="frVidName" placeholder="Your name"><label>Subject / Course</label><input id="frVidSubject" placeholder="Subject or course"><label>Class / Level</label><input id="frVidClass" placeholder="Class or learning level"><label>Details</label><textarea id="frVidDetails" rows="3" placeholder="Teaching or learning requirements"></textarea><button class="btn purple" style="width:100%;margin-top:12px" onclick="frVidyalayaSubmit()">Continue</button></div></div>';document.body.appendChild(modal);}
+ modal.classList.add('open');
+};
+window.frVidyalayaRole=function(role){const f=document.getElementById('frVidyalayaForm');f.hidden=false;document.getElementById('frVidyalayaRoleTitle').textContent=role+' Registration';f.dataset.role=role;};
+window.frVidyalayaSubmit=function(){const form=document.getElementById('frVidyalayaForm');const role=form.dataset.role;const name=document.getElementById('frVidName').value.trim();const subject=document.getElementById('frVidSubject').value.trim();if(!name||!subject){alert('Please enter name and subject/course.');return;}alert('Vidyalaya '+role+' form prepared. Backend registration and approval workflow must be connected in QA.');};
+window.frAddedServiceSubmit=function(){const n=document.getElementById('frAddedServiceModal').dataset.service;const d=document.getElementById('frAddedServiceDetails').value.trim();const l=document.getElementById('frAddedServiceLocation').value.trim();if(!d||!l){alert('Please enter service details and location.');return;}alert(n+' request form prepared. Server-side booking/order workflow must be connected in QA.');};
+window.frCloseAddedModal=function(){document.querySelectorAll('.fr-vidyalaya-modal').forEach(m=>m.classList.remove('open'));};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureFeatureCards);else ensureFeatureCards();
+})();
+</script>
 </body>
 </html>
 <style>
