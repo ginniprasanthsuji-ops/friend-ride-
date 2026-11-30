@@ -3512,5 +3512,117 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
 <script id="fr-hourly-marketing-notifications">
 (()=>{const KEY='frHourlyMarketingOptIn';const suggestions=['Explore items similar to your recent purchases in Friend Mart.','Need a repeat order? Check your recent orders for quick reorder.','Discover services related to your recent activity on FRIEND RIDE.'];function notify(){if(!localStorage.getItem(KEY)||Notification.permission!=='granted')return;const msg=suggestions[Math.floor(Date.now()/3600000)%suggestions.length];navigator.serviceWorker?.getRegistration().then(reg=>reg?.showNotification('FRIEND RIDE suggestion',{body:msg,tag:'fr-hourly-marketing',renotify:false,data:{url:'/'} })).catch(()=>{});}window.frMarketingPreview=()=>{const box=document.getElementById('frMarketingSuggestion');if(box)box.textContent=suggestions[Math.floor(Date.now()/3600000)%suggestions.length];};window.addEventListener('load',()=>{const checkbox=document.getElementById('frHourlyMarketingOptIn');if(!checkbox)return;checkbox.checked=localStorage.getItem(KEY)==='1';checkbox.addEventListener('change',async()=>{if(checkbox.checked){if(!('Notification'in window)){checkbox.checked=false;return;}if(Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){checkbox.checked=false;return;}}localStorage.setItem(KEY,'1');notify();}else localStorage.removeItem(KEY);});if(checkbox.checked&&Notification.permission==='granted'){setInterval(notify,3600000);}});})();
 </script>
+
+<!-- Unified FriendRide 2.1 additive launch-safe upgrades: GPS persistence, customer workflow forms, opt-in marketing -->
+<style id="ufr21-additive-style">
+.ufr21-location-badge{font-size:12px;display:flex;align-items:center;gap:6px;max-width:100%;padding:7px 10px;border-radius:12px;background:#f0eaff;color:#432080;margin:6px 0;overflow-wrap:anywhere}
+.ufr21-gps-btn{border:1px solid #d9c9ef;background:#f4edff;color:#4d1da0;border-radius:10px;padding:8px 10px;font-weight:700;margin:4px 0}
+.ufr21-form{display:grid;gap:10px}.ufr21-form input,.ufr21-form textarea,.ufr21-form select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px}
+.ufr21-workflow-modal{position:fixed;inset:0;z-index:100000;background:#160c2dcc;display:none;overflow:auto;padding:14px}.ufr21-workflow-modal.open{display:block}
+.ufr21-workflow-panel{max-width:600px;margin:18px auto;background:#fff;color:#211044;padding:18px;border-radius:20px}
+.ufr21-workflow-panel h2{margin:6px 0 12px}.ufr21-workflow-panel .btn{margin-top:8px}
+</style>
+<script id="ufr21-additive-upgrade">
+(function(){
+'use strict';
+const STORE='ufr21_local_requests_v1';
+function safeGet(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch(e){return []}}
+function safeSave(a){try{localStorage.setItem(STORE,JSON.stringify(a))}catch(e){}}
+function reverseAddress(lat,lon){return fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon),{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(d=>d&&d.display_name||lat.toFixed(5)+', '+lon.toFixed(5)).catch(()=>lat.toFixed(5)+', '+lon.toFixed(5))}
+let lastCoords=null, refreshTimer=null, refreshBusy=false;
+function setTopLocation(text){const el=document.getElementById('homeLocationText');if(el)el.textContent=text}
+function detectLocation(cb){
+ if(!navigator.geolocation){cb(null,'GPS not supported');return}
+ navigator.geolocation.getCurrentPosition(async p=>{lastCoords={lat:p.coords.latitude,lon:p.coords.longitude};const addr=await reverseAddress(lastCoords.lat,lastCoords.lon);cb({coords:lastCoords,address:addr},null)},e=>cb(null,e.code===1?'Location permission denied':e.code===2?'GPS unavailable':'GPS timeout'),{enableHighAccuracy:true,timeout:25000,maximumAge:0})
+}
+async function refreshTop(){
+ if(refreshBusy)return;refreshBusy=true;
+ detectLocation((res,err)=>{refreshBusy=false;if(err){if(!lastCoords)setTopLocation(err);return}setTopLocation(res.address+' · GPS updated');})
+}
+function startPersistentGPS(){
+ refreshTop();
+ if(refreshTimer)clearInterval(refreshTimer);
+ refreshTimer=setInterval(refreshTop,5*60*1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTop()});
+}
+window.ufr21DetectLocation=function(target){
+ detectLocation((res,err)=>{if(err){if(target)target.value=err;return}if(target)target.value=res.address;});
+};
+function addGPSButtons(){
+ const fields=[...document.querySelectorAll('input:not([type]),input[type="text"],textarea')];
+ fields.forEach(el=>{
+  if(el.dataset.ufr21gps||el.disabled||el.readOnly)return;
+  const hint=((el.id||'')+' '+(el.name||'')+' '+(el.placeholder||'')).toLowerCase();
+  const label=el.labels&&el.labels[0]?el.labels[0].textContent.toLowerCase():'';
+  if(!/(location|address|pickup|drop|destination|city|area|service zone)/.test(hint+' '+label))return;
+  el.dataset.ufr21gps='1';
+  const b=document.createElement('button');b.type='button';b.className='ufr21-gps-btn';b.textContent='📍 Auto Detect';
+  b.addEventListener('click',()=>window.ufr21DetectLocation(el));
+  el.insertAdjacentElement('afterend',b);
+ });
+}
+function createModal(){
+ let m=document.getElementById('ufr21WorkflowModal');if(m)return m;
+ m=document.createElement('div');m.id='ufr21WorkflowModal';m.className='ufr21-workflow-modal';
+ m.innerHTML='<div class="ufr21-workflow-panel"><button class="btn light" type="button" id="ufr21Close">✕ Close</button><div id="ufr21WorkflowContent"></div></div>';
+ document.body.appendChild(m);m.querySelector('#ufr21Close').onclick=()=>m.classList.remove('open');m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')});return m;
+}
+const formSpecs={
+ task:{title:'🧰 TASKO — Customer Task Request',fields:[['category','Task category','text','e.g. repair, cleaning, errands'],['details','Task details','textarea','Describe what you need'],['when','Preferred date/time','datetime-local'],['address','Service address','text','Address or tap Auto Detect']]},
+ cycle:{title:'🚲 Cycle Delivery — Booking',fields:[['pickup','Pickup address','text','Pickup address'],['drop','Delivery address','text','Destination address'],['parcel','Parcel type / size','text','Documents or small parcel'],['receiver','Receiver name & phone','text','Receiver details'],['instructions','Delivery instructions','textarea','Instructions']]},
+ school:{title:'🏫 Vidhyalaya — Parent/Student request',fields:[['role','Request type','select','Parent/Student/Teacher'],['school','School / institute','text','School name'],['student','Student name','text','Student full name'],['class','Class / section','text','Class & section'],['details','Request / homework / admission details','textarea','Explain request'],['address','School / contact address','text','Address']]}
+};
+function openWorkflow(type){
+ const spec=formSpecs[type];if(!spec)return;const m=createModal(),content=m.querySelector('#ufr21WorkflowContent');
+ content.innerHTML='<h2>'+spec.title+'</h2><p class="muted">Request is saved on this device as a draft. Live partner assignment/backend booking is not connected by this front-end patch.</p><form class="ufr21-form" id="ufr21Form">'+spec.fields.map(f=>{
+  if(f[2]==='textarea')return '<label>'+f[1]+'<textarea name="'+f[0]+'" placeholder="'+f[3]+'" rows="3"></textarea></label>';
+  if(f[2]==='select')return '<label>'+f[1]+'<select name="'+f[0]+'"><option value="">Choose</option>'+f[3].split('/').map(x=>'<option>'+x+'</option>').join('')+'</select></label>';
+  return '<label>'+f[1]+'<input name="'+f[0]+'" type="'+f[2]+'" placeholder="'+f[3]+'"></label>'
+ }).join('')+'<button class="btn purple" type="submit">Save Request</button></form><div id="ufr21SavedStatus" class="notice" style="margin-top:10px"></div>';
+ const form=content.querySelector('form');
+ form.querySelectorAll('input,textarea').forEach(el=>{if(/address|pickup|drop/.test(el.name)){const b=document.createElement('button');b.type='button';b.className='ufr21-gps-btn';b.textContent='📍 Auto Detect Location';b.onclick=()=>window.ufr21DetectLocation(el);el.insertAdjacentElement('afterend',b)}});
+ form.addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());if(!Object.values(data).some(v=>String(v).trim())){content.querySelector('#ufr21SavedStatus').textContent='Please complete the request fields.';return}const requests=safeGet();requests.unshift({id:'UFR21-'+Date.now(),type,status:'LOCAL_DRAFT',createdAt:new Date().toISOString(),data});safeSave(requests);content.querySelector('#ufr21SavedStatus').textContent='Saved locally as '+requests[0].id+'. This is not yet a confirmed booking; server workflow must be connected.';});
+ m.classList.add('open');
+}
+window.ufr21OpenTask=()=>openWorkflow('task');
+window.ufr21OpenCycle=()=>openWorkflow('cycle');
+window.ufr21OpenSchool=()=>openWorkflow('school');
+window.ufr21ListDrafts=()=>safeGet();
+function attachWorkflowButtons(){
+ const box=document.getElementById('frUnifiedAdditions');
+ if(box){
+  const btns=[...box.querySelectorAll('button')];
+  btns.forEach(b=>{const txt=b.textContent.toLowerCase();if(txt.includes('cycle delivery'))b.addEventListener('click',()=>openWorkflow('cycle'));else if(txt.includes('tasko'))b.addEventListener('click',()=>openWorkflow('task'));else if(txt.includes('vidyalaya'))b.addEventListener('click',()=>openWorkflow('school'));});
+ }
+}
+function setupMarketing(){
+ const chk=document.getElementById('frHourlyMarketingOptIn'),status=document.getElementById('frMarketingStatus'),suggestion=document.getElementById('frMarketingSuggestion');
+ if(!chk||chk.dataset.ufr21)return;chk.dataset.ufr21='1';
+ let timer=null;const choices=['Explore nearby rides and local services','Check offers from Friend Mart and food partners','Discover local task services and delivery options'];
+ function preview(showNotification){
+  const msg=choices[Math.floor(Math.random()*choices.length)];
+  if(suggestion)suggestion.textContent='Suggested: '+msg;
+  if(showNotification&&'Notification' in window&&Notification.permission==='granted'&&document.visibilityState==='visible'){
+   try{new Notification('FRIEND RIDE suggestion',{body:msg})}catch(e){}
+  }
+ }
+ window.frMarketingPreview=()=>preview(false);
+ chk.addEventListener('change',async()=>{
+  if(chk.checked){
+   if(!('Notification' in window)){chk.checked=false;if(status)status.textContent='Notifications are not supported in this browser.';return}
+   let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();
+   if(p!=='granted'){chk.checked=false;if(status)status.textContent='Notification permission not granted. Marketing remains off.';return}
+   try{localStorage.setItem('ufr21_marketing_optin','1')}catch(e){}
+   preview(false);if(status)status.textContent='Opt-in saved. Hourly reminders run only while the app is open and the page is visible; background scheduled marketing is not connected.';
+   timer=setInterval(()=>{if(!document.hidden)preview(true)},60*60*1000);
+  }else{if(timer)clearInterval(timer);try{localStorage.setItem('ufr21_marketing_optin','0')}catch(e){}if(status)status.textContent='Hourly marketing disabled.'}
+ });
+ try{if(localStorage.getItem('ufr21_marketing_optin')==='1')chk.checked=false}catch(e){}
+}
+function init(){startPersistentGPS();addGPSButtons();attachWorkflowButtons();setupMarketing();setInterval(addGPSButtons,3000);setInterval(attachWorkflowButtons,3000)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
 </body>
 </html>
