@@ -37,7 +37,7 @@ test('Cycle Delivery and TASKO service cards open their request forms', async ({
     const modal = page.locator('#ufr21WorkflowModal');
     await expect(modal).toHaveClass(/open/);
     await expect(modal.locator('#ufr21WorkflowContent h2')).toContainText(label);
-    await expect(modal.locator('form')).toBeVisible();
+    await expect(modal.locator('#ufr21Form')).toBeVisible();
     await page.locator('#ufr21Close').click();
     await expect(modal).not.toHaveClass(/open/);
   }
@@ -95,7 +95,7 @@ test('Vidhyalaya workflow clearly identifies local draft and validates submissio
   await expect(modal).toHaveClass(/open/);
   const content=modal.locator('#ufr21WorkflowContent');
   await expect(content).toContainText('saved on this device as a draft');
-  const form=content.locator('form');
+  const form=content.locator('#ufr21Form');
   await form.locator('button[type="submit"]').click();
   await expect(content.locator('#ufr21SavedStatus')).toContainText('Please complete the request fields');
   await expect(content.locator('#ufr21SavedStatus')).not.toContainText('confirmed booking');
