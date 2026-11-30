@@ -977,6 +977,34 @@ function openAuth(mode='login',role='customer'){
  }
 }
 window.closeAuth=closeAuth;window.chooseRole=chooseRole;window.openAuth=openAuth;
+// Restore missing unified-app UI helpers discovered by handler audit.
+function switchAuth(mode){openAuth(mode==='register'?'register':'login',selectedRole||'customer');}
+window.switchAuth=switchAuth;
+function frSetAvatarGender(gender){
+ gender=gender==='female'?'female':'male';
+ document.querySelectorAll('.fr-avatar-pick[data-gender]').forEach(b=>b.classList.toggle('active',b.dataset.gender===gender));
+ window.frSelectedAvatarGender=gender;
+ const hidden=document.getElementById('regGender');if(hidden)hidden.value=gender;
+}
+window.frSetAvatarGender=frSetAvatarGender;
+function frHomeSearch(value){
+ const q=String(value||'').trim().toLowerCase(),box=document.getElementById('frHomeSearchResults');
+ if(!box)return; if(!q){box.hidden=true;box.innerHTML='';return;}
+ const routes=[['ride','Ride booking','bike auto car taxi'],['food','Food & restaurants','food meals restaurant'],['shops','Local shops','shopping store groceries'],['homeServices','Home services','repair electrician plumber cleaning'],['parcel','Parcel delivery','parcel courier'],['goods','Goods delivery','goods transport'],['eventServices','Events & services','catering dj sound lights makeover'],['bankingServices','Banking & financial services','bank insurance loans finance tax gst']];
+ const matches=routes.filter(r=>(r[1]+' '+r[2]).includes(q));
+ box.innerHTML=matches.map(r=>'<button type="button" class="fr-home-search-result" onclick="requireLogin(()=>showPage(\\''+r[0]+'\\'))"><b>'+r[1]+'</b><small>Open service</small></button>').join('');box.hidden=!matches.length;
+}
+function frHomeSearchGo(){const input=document.getElementById('frHomeSearchInput');frHomeSearch(input?.value);const box=document.getElementById('frHomeSearchResults');if(box&&!box.hidden){const first=box.querySelector('button');if(first)first.click();}}
+window.frHomeSearch=frHomeSearch;window.frHomeSearchGo=frHomeSearchGo;
+function frAdminRunHealthRegression(){
+ const checks=[['Home page exists',!!document.getElementById('home')],['Notifications page exists',!!document.getElementById('notifications')],['Notification bell exists',!!document.querySelector('.fr-notify-bell')],['Role launcher exists',!!document.getElementById('roleLauncher')],['Auth modal exists',!!document.getElementById('authModal')],['Ride page exists',!!document.getElementById('ride')],['Food page exists',!!document.getElementById('food')],['Shop page exists',!!document.getElementById('shops')],['Parcel page exists',!!document.getElementById('parcel')],['Dashboard pages exist',!!document.getElementById('customerDashboard')&&!!document.getElementById('driverDashboard')&&!!document.getElementById('partnerDashboard')&&!!document.getElementById('adminDashboard')],['Navigation helper exists',typeof showPage==='function'],['Notification auth guard exists',typeof requireLogin==='function']];
+ const passed=checks.filter(c=>c[1]).length,total=checks.length;const overall=document.getElementById('frAdminHealthOverall'),out=document.getElementById('frAdminHealthChecks');
+ if(overall)overall.textContent='Static UI regression checks: '+passed+'/'+total+' passed'+(passed===total?' — PASS':' — FAIL');
+ if(out)out.innerHTML=checks.map(c=>'<div class="stat"><small>'+c[0]+'</small><b style="color:'+(c[1]?'#14844a':'#c12d45')+'">'+(c[1]?'PASS':'FAIL')+'</b></div>').join('');
+ window.frAdminHealthLast={checks,passed,total,at:new Date().toISOString()};return window.frAdminHealthLast;
+}
+function frAdminShowHealthReport(){const report=document.getElementById('frAdminHealthReport');if(!report)return;const last=window.frAdminHealthLast||frAdminRunHealthRegression();report.style.display='block';report.textContent='Static UI audit '+last.passed+'/'+last.total+' passed. This checks DOM presence and helper availability only; it does not verify live OTP, database, payments, SMS, or real Playwright browser behavior.';}
+window.frAdminRunHealthRegression=frAdminRunHealthRegression;window.frAdminShowHealthReport=frAdminShowHealthReport;
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function showMessage(msg,type='error'){const el=$('message');if(!el)return;el.textContent=msg;el.className='show '+type;}
 function clearMessage(){const el=$('message');if(el){el.className='';el.textContent='';}}
