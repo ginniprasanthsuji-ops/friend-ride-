@@ -5,21 +5,21 @@
  * existing Supabase RPCs and storage policies.
  */
 export const DRIVER_STEPS = [
-  { id: 'personal', title: 'Personal Profile', fields: ['regName','regPhone','regAddress','regDriverPhoto'] },
-  { id: 'licence', title: 'Driving Licence', fields: ['regLicenseNumber','regDriverLicense','regAadhaarNumber','regDriverAadhaar'] },
-  { id: 'vehicle', title: 'Vehicle Details', fields: ['regVehicleNumber','regVehicleCompany','regVehicleModel','regDriverRC'] },
-  { id: 'payment', title: 'Payment Details', fields: ['regDriverUPI','regDriverQR'] },
-  { id: 'services', title: 'Services & Setup', fields: ['rideVehicle','engageRide','parcel','goods'] },
+  { id: 'personal', title: 'Personal Profile', fields: ['regName','regPhone','regEmail','regAddress','regDriverPhoto','regEmergencyContact'] },
+  { id: 'licence', title: 'Driving Licence', fields: ['regLicenseNumber','regDriverLicenseFront','regDriverLicenseBack','regDriverAadhaar','regAadhaarNumber','regExperience','regLicenseCategory','regLicenseExpiry'] },
+  { id: 'vehicle', title: 'Vehicle Details', fields: ['regVehicleType','regVehicleNumber','regVehicleCompany','regVehicleModel','regVehicleColour','regDriverVehiclePhoto','regDriverRC','regVehicleInsurance','regVehicleFitness','regVehiclePermit'] },
+  { id: 'payment', title: 'Payment Details', fields: ['regDriverUPI','regDriverQR','regDriverReceiverName','regDriverBankDetails'] },
+  { id: 'services', title: 'Services & Setup', fields: ['rideVehicle','engageRide','goodsDelivery','parcelDelivery','foodDelivery','serviceAreas','availability'] },
   { id: 'review', title: 'Review & Submit', fields: ['terms','regOtp'] }
 ];
 
 export const PARTNER_STEPS = [
-  { id: 'owner', title: 'Owner Profile', fields: ['regName','regPhone','regAddress','regPartnerPhoto'] },
-  { id: 'business', title: 'Business Identity', fields: ['regPartnerCategory','regBusinessName','regBusinessAddress','regBusinessLatitude','regBusinessLongitude'] },
-  { id: 'photos', title: 'Business Photos', fields: ['shopFrontPhoto','ownerPhoto','productPhotos'] },
-  { id: 'documents', title: 'Documents', fields: ['regBusinessProof','regGSTIN'] },
-  { id: 'payment', title: 'Payment Details', fields: ['regUPI','regProviderQR','regPhonePe'] },
-  { id: 'catalogue', title: 'Catalogue & Services', fields: ['catalogueItems','serviceItems','availability','serviceArea'] },
+  { id: 'owner', title: 'Owner Profile', fields: ['regName','regPhone','regEmail','regAddress','regPartnerPhoto'] },
+  { id: 'business', title: 'Business Identity', fields: ['regPartnerCategory','regBusinessName','regBusinessContact','regBusinessWhatsApp','regBusinessAddress','regBusinessLatitude','regBusinessLongitude','regBusinessHours','regWeeklyHoliday'] },
+  { id: 'photos', title: 'Business Photos', fields: ['shopFrontPhoto','ownerPhoto','insidePhotos','productPhotos'] },
+  { id: 'documents', title: 'Documents', fields: ['regBusinessProof','regGSTIN','regFSSAI','regOtherLicence'] },
+  { id: 'payment', title: 'Payment Details', fields: ['regUPI','regProviderQR','regReceiverName','regBankDetails'] },
+  { id: 'catalogue', title: 'Catalogue & Services', fields: ['catalogueItems','serviceItems','availability','serviceArea','unit','packages','stock'] },
   { id: 'review', title: 'Review & Submit', fields: ['terms','regOtp'] }
 ];
 
@@ -39,23 +39,22 @@ export function wizardProgress(role, stepIndex) {
   return Math.round(((current + 1) / steps.length) * 100);
 }
 
-/** Mandatory field IDs by step; optional documents are intentionally omitted. */
 export const REQUIRED_FIELDS = Object.freeze({
   driver: {
     personal: ['regName','regPhone','regAddress','regDriverPhoto'],
-    licence: ['regLicenseNumber','regDriverLicense','regAadhaarNumber','regDriverAadhaar'],
-    vehicle: ['regVehicleNumber','regVehicleCompany','regVehicleModel','regDriverRC'],
-    payment: [], // UPI ID OR QR is validated as a pair by the integrated controller.
+    licence: ['regLicenseNumber','regDriverLicenseFront','regDriverLicenseBack','regAadhaarNumber','regDriverAadhaar','regExperience','regLicenseCategory','regLicenseExpiry'],
+    vehicle: ['regVehicleType','regVehicleNumber','regVehicleCompany','regVehicleModel','regDriverRC'],
+    payment: [],
     services: [],
     review: ['terms','regOtp']
   },
   partner: {
     owner: ['regName','regPhone','regAddress','regPartnerPhoto'],
     business: ['regPartnerCategory','regBusinessName','regBusinessAddress','regBusinessLatitude','regBusinessLongitude'],
-    photos: [], // shop-front photo requirement will be added during HTML integration.
+    photos: ['shopFrontPhoto'],
     documents: [],
-    payment: ['regUPI','regPhonePe'],
-    catalogue: [], // category-dependent catalogue validation.
+    payment: [],
+    catalogue: ['catalogueItems'],
     review: ['terms','regOtp']
   }
 });
@@ -68,5 +67,12 @@ export function validateStep(role, stepId, values = {}) {
     if (value && typeof value === 'object' && 'length' in value) return value.length > 0;
     return String(value ?? '').trim().length > 0;
   });
+  // Conditional payment requirement: a UPI ID or QR image must be provided.
+  if (stepId === 'payment' && role === 'driver' && !values.regDriverUPI && !values.regDriverQR) missing.push('regDriverUPI|regDriverQR');
+  if (stepId === 'payment' && role === 'partner' && !values.regUPI && !values.regProviderQR) missing.push('regUPI|regProviderQR');
   return { valid: missing.length === 0, missing };
+}
+
+export function applicationStatusAfterSubmit(role) {
+  return role === 'driver' || role === 'partner' ? 'pending_admin_approval' : 'existing_customer_flow';
 }
