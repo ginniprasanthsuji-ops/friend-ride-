@@ -1023,7 +1023,7 @@ function previewDriverProfilePhoto(input){const f=input?.files?.[0];if(!f)return
 function validateTechnicianRegistration(){const ids=['techName','techPhone','techExperience','techAddress','techAadhaar','techPhonePe'];if(!validateProfilePhotoFile('techProfilePhoto')){alert('Passport-size photo JPG/PNG/WEBP 3 MB లోపు తప్పనిసరి.');return;}if(ids.some(id=>!$(id).value.trim())||!$('techAadhaarFile').files.length){alert('Technician వివరాలు, Aadhaar file మరియు PhonePe number తప్పనిసరి.');return;}if($('techAadhaarFile').files[0].size>2*1024*1024){alert('Aadhaar file 2 MB లోపు ఉండాలి.');return;}alert('Technician application fields validate అయ్యాయి. Private file storage మరియు Admin approval backend SQL దశలో connect చేయాలి.');}
 function confirmParcelRelease(){if(!$('parcelTrackingId').value.trim()||$('parcelDeliveryOtp').value.trim().length<4){alert('Tracking ID మరియు recipient OTP నమోదు చేయండి.');return;}if($('parcelReleaseStatus'))$('parcelReleaseStatus').textContent='Release request captured in UI. Server-side verified payment + OTP validation must approve parcel release.';alert('Frontend మాత్రమే ఆధారంగా parcel release చేయలేం. Backend payment verification మరియు OTP validation తర్వాతే release చేయాలి.');}
 async function login(){return verifyLoginOtp();}
-async function acceptSession(user){
+async function acceptSession(user,options={}){
  currentUser=user;let profile=null;
  let q=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(!q.error)profile=q.data;
@@ -1035,7 +1035,7 @@ async function acceptSession(user){
  if(adminCheck.error)throw adminCheck.error;
  if(adminCheck.data){dbRole='admin';}else if(dbRole==='admin'){throw new Error('ఈ ఖాతాకు Admin permission లేదు.');}
  if(!['customer','driver','partner','admin'].includes(dbRole))dbRole='customer';
- if(selectedRole!==dbRole)throw new Error('మీరు ఎంచుకున్న account type ఈ ఖాతాతో సరిపోలడం లేదు.');
+ if(options.restore!==true&&selectedRole!==dbRole)throw new Error('మీరు ఎంచుకున్న account type ఈ ఖాతాతో సరిపోలడం లేదు.');
  if(dbRole==='driver'){const approval=String(profile?.driver_approval_status||user.user_metadata?.driver_approval_status||'pending').toLowerCase();const isApproved=['approved','verified','active'].includes(approval);$('driverApproval').textContent=isApproved?'Approved':'Approval Pending';$('driverApproval').className='status '+(isApproved?'ok':'');$('onlineBtn').disabled=!isApproved;const photoPath=profile?.driver_profile_photo_path;if(photoPath){const {data:signed}=await sb.storage.from('driver-profile-photos').createSignedUrl(photoPath,3600);if(signed?.signedUrl&&$('driverProfilePhotoImg')){$('driverProfilePhotoImg').src=signed.signedUrl;$('driverProfilePhotoPreview').classList.remove('hide');}}}
  selectedRole=dbRole;$('profileInfo').innerHTML='<b>'+safe(profile?.full_name||profile?.name||user.user_metadata?.full_name||'User')+'</b><p>Mobile: '+safe(user.phone||'')+'</p><p>Account: '+safe(dbRole.toUpperCase())+'</p><p>'+safe(profile?.address||user.user_metadata?.address||'')+'</p>';
  $('customerWelcome').textContent='Welcome, '+(profile?.full_name||user.user_metadata?.full_name||'Customer');$('driverWelcome').textContent='Welcome, '+(profile?.full_name||user.user_metadata?.full_name||'Driver');
@@ -1438,7 +1438,7 @@ window.frRestoringSession=true;
 sb.auth.getSession().then(async({data,error})=>{
  if(error){console.warn('FRIEND RIDE session restore delayed:',error.message);return;}
  if(data?.session?.user){
-  try{await acceptSession(data.session.user);}
+  try{await acceptSession(data.session.user,{restore:true});}
   catch(e){console.error('FRIEND RIDE session restore error:',e);showMessage('Login Session కొనసాగుతోంది. Profile load సమస్య: '+(e.message||e)+' — Logout చేయకుండా మళ్లీ ప్రయత్నించండి.','error');}
  }
 }).catch(e=>console.warn('FRIEND RIDE session restore retry on next load:',e))
