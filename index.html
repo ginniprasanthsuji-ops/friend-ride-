@@ -3229,6 +3229,155 @@ window.FR_PAYMENT_LINKS = Object.freeze({platformFee:'https://rzp.io/rzp/VDAnsnX
 window.FR_FINAL_CHARGE_RULES = Object.freeze({customerRate:0.025,driverPartnerSubscribedRate:0,driverPartnerUnsubscribedRate:0.02});
 window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){var n=Math.max(0,Number(amount)||0),r=String(role||'customer').toLowerCase(),customerFee=n*0.025,partnerDriverFee=(r==='driver'||r==='partner')?(subscriptionActive?0:n*0.02):0;return {baseAmount:n,customerPlatformFee:customerFee,driverPartnerPlatformDeduction:partnerDriverFee,customerPayable:n+customerFee,driverPartnerNet:n-partnerDriverFee,subscriptionActive:!!subscriptionActive,platformFeePaymentLink:window.FR_PAYMENT_LINKS.platformFee,subscriptionPaymentLink:window.FR_PAYMENT_LINKS.driverPartnerSubscription};};
 </script>
+
+<!-- FRIEND RIDE Vidhyalaya School Connect module -->
+<style id="fr-vschool-dashboard-css">
+.fr-vschool-overlay{position:fixed;inset:0;z-index:10020;background:#0d1530a8;display:none;overflow:auto;padding:12px}
+.fr-vschool-overlay.open{display:block}
+.fr-vschool-shell{max-width:1240px;margin:10px auto;background:#f4f7fc;border-radius:22px;overflow:hidden;color:#13233d;box-shadow:0 24px 70px #0004}
+.fr-vschool-top{background:linear-gradient(120deg,#123b70,#244e92);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fr-vschool-top h2{margin:0;font-size:25px}.fr-vschool-top small{opacity:.85}
+.fr-vschool-body{padding:18px}
+.fr-vschool-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0}
+.fr-vschool-stat{background:white;border-radius:14px;padding:14px;border:1px solid #e3eaf5;box-shadow:0 2px 6px #12294b08}
+.fr-vschool-stat b{display:block;font-size:24px;margin-top:5px}.fr-vschool-stat span{font-size:12px;color:#66758a}
+.fr-vschool-card{background:#fff;border:1px solid #e2e9f4;border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 2px 6px #12294b08}
+.fr-vschool-card h3{margin:0 0 12px;font-size:17px}
+.fr-vschool-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fr-vschool-body label{display:block;font-size:12px;font-weight:700;color:#51627a;margin:8px 0 5px}
+.fr-vschool-body input,.fr-vschool-body select,.fr-vschool-body textarea{width:100%;box-sizing:border-box;border:1px solid #d7e0ed;border-radius:10px;padding:10px;background:#fff;color:#182b45;font:inherit}
+.fr-vschool-body textarea{min-height:70px}
+.fr-vschool-btn{border:0;border-radius:10px;background:#5420b8;color:#fff;padding:11px 14px;font-weight:800;cursor:pointer}
+.fr-vschool-btn.secondary{background:#e7edfa;color:#203d68}.fr-vschool-btn.warn{background:#db3f4b}
+.fr-vschool-nav{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.fr-vschool-nav button{border:0;border-radius:999px;padding:9px 12px;background:#e7edfa;color:#243f68;font-weight:800}
+.fr-vschool-nav button.active{background:#5420b8;color:white}
+.fr-vschool-item{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #edf1f7;padding:10px 0}
+.fr-vschool-item:last-child{border-bottom:0}
+.fr-vschool-item .right{margin-left:auto;text-align:right;min-width:100px}
+.fr-vschool-chip{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2ff;color:#3e57a5;font-size:11px;font-weight:800}
+.fr-vschool-progress{height:10px;border-radius:99px;background:#e5ebf4;overflow:hidden}.fr-vschool-progress>i{display:block;height:100%;background:linear-gradient(90deg,#36b875,#25a7a5)}
+.fr-vschool-message{white-space:pre-wrap;background:#f0f5ff;padding:10px;border-radius:10px;margin-top:8px}
+.fr-vschool-close{background:#fff;color:#173b70;border:0;border-radius:10px;padding:10px 13px;font-weight:800}
+@media(max-width:760px){.fr-vschool-grid{grid-template-columns:repeat(2,1fr)}.fr-vschool-row{grid-template-columns:1fr}.fr-vschool-body{padding:12px}.fr-vschool-top h2{font-size:21px}}
+</style>
+<div id="frVSchoolOverlay" class="fr-vschool-overlay">
+ <div class="fr-vschool-shell">
+  <div class="fr-vschool-top"><div><h2>🎓 Vidhyalaya · School Connect</h2><small>School management · Homework · Notifications · Checklist</small></div><button class="fr-vschool-close" onclick="frVSchoolClose()">Close ✕</button></div>
+  <div class="fr-vschool-body" id="frVSchoolContent"><div class="fr-vschool-card">Loading school dashboard…</div></div>
+ </div>
+</div>
+<script id="fr-vschool-dashboard-script">
+(function(){
+ 'use strict';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const root=()=>document.getElementById('frVSchoolContent');
+ let school=null,member=null,tab='dashboard';
+ const msg=(t)=>'<div class="fr-vschool-message">'+esc(t)+'</div>';
+ function modal(){document.getElementById('frVSchoolOverlay')?.classList.add('open')}
+ window.frVSchoolClose=()=>document.getElementById('frVSchoolOverlay')?.classList.remove('open');
+ function requireLogin(){if(!window.currentUser?.id||!window.sb){root().innerHTML='<div class="fr-vschool-card"><h3>Login required</h3><p>Please login to FRIEND RIDE first, then open Vidhyalaya.</p></div>';return false}return true}
+ function start(){if(!requireLogin())return;modal();loadSchools()}
+ async function loadSchools(){
+  root().innerHTML='<div class="fr-vschool-card">Loading your school membership…</div>';
+  try{
+   const {data,error}=await sb.from('fr_vschool_members').select('school_id,school_role,class_name,section,subjects,display_name').eq('user_id',currentUser.id);
+   if(error)throw error;
+   if(!data?.length){school=null;member=null;renderCreate();return}
+   const ids=data.map(x=>x.school_id);
+   const {data:schools,error:e2}=await sb.from('fr_vschools').select('*').in('id',ids);
+   if(e2)throw e2;
+   school=schools?.[0]||null;member=data.find(x=>x.school_id===school?.id)||data[0];
+   if(!school){renderCreate();return}
+   renderDashboard();
+  }catch(e){root().innerHTML='<div class="fr-vschool-card"><h3>Vidhyalaya setup</h3>'+msg(e.message||e)+'<button class="fr-vschool-btn" onclick="frVSchoolReload()">Retry</button></div>'}
+ }
+ window.frVSchoolReload=loadSchools;
+ function renderCreate(){
+  root().innerHTML='<div class="fr-vschool-card"><h3>🏫 Create School Workspace</h3><p>First login can create a school workspace. The creator becomes School Admin.</p><div class="fr-vschool-row"><div><label>School name</label><input id="frVSchoolName" placeholder="e.g. Springfield School"></div><div><label>Academic year</label><input id="frVSchoolYear" value="2026-27"></div></div><button class="fr-vschool-btn" onclick="frVSchoolCreate()">Create School Workspace</button>'+msg('School roles and homework data are private to enrolled school members.')+'</div>';
+ }
+ window.frVSchoolCreate=async()=>{
+  try{const n=document.getElementById('frVSchoolName').value.trim(),y=document.getElementById('frVSchoolYear').value.trim();if(n.length<2)throw Error('Enter school name.');const {data,error}=await sb.rpc('fr_vschool_create',{p_name:n,p_academic_year:y});if(error)throw error;await loadSchools()}catch(e){root().insertAdjacentHTML('beforeend',msg(e.message||e))}
+ };
+ async function renderDashboard(){
+  const {data:members,error:mErr}=await sb.from('fr_vschool_members').select('id,user_id,school_role,class_name,section,subjects,display_name').eq('school_id',school.id);
+  if(mErr){root().innerHTML=msg(mErr.message);return}
+  const {data:hw,error:hErr}=await sb.from('fr_vschool_homework').select('id,class_name,section,subject,title,instructions,due_at,created_at').eq('school_id',school.id).order('due_at',{ascending:true});
+  if(hErr){root().innerHTML=msg(hErr.message);return}
+  const {data:notifications,error:nErr}=await sb.from('fr_vschool_notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20);
+  if(nErr){root().innerHTML=msg(nErr.message);return}
+  const students=members.filter(x=>x.school_role==='student'),teachers=members.filter(x=>x.school_role==='teacher');
+  const myClass=member.class_name||'',mySec=member.section||'';
+  const mine=member.school_role==='student'?hw.filter(x=>x.class_name===myClass&&String(x.section||'')===String(mySec||'')):hw;
+  let stats='<div class="fr-vschool-grid"><div class="fr-vschool-stat">Students<span><b>'+students.length+'</b></span></div><div class="fr-vschool-stat">Teachers<span><b>'+teachers.length+'</b></span></div><div class="fr-vschool-stat">Homework<span><b>'+hw.length+'</b></span></div><div class="fr-vschool-stat">Notifications<span><b>'+notifications.filter(x=>!x.read_at).length+'</b></span></div><div class="fr-vschool-stat">Academic Year<span><b>'+esc(school.academic_year)+'</b></span></div></div>';
+  let nav='<div class="fr-vschool-nav">'+['dashboard','homework','notifications'].map(x=>'<button class="'+(tab===x?'active':'')+'" onclick="frVSchoolTab(\''+x+'\')">'+({dashboard:'Dashboard',homework:'Homework',notifications:'Notifications'}[x])+'</button>').join('')+(member.school_role==='admin'?'<button class="'+(tab==='members'?'active':'')+'" onclick="frVSchoolTab(\'members\')">Members</button>':'')+'</div>';
+  root().innerHTML='<div class="fr-vschool-card"><b>'+esc(school.name)+'</b> · '+esc(member.display_name)+' <span class="fr-vschool-chip">'+esc(member.school_role.toUpperCase())+'</span> '+(member.class_name?'<span class="fr-vschool-chip">Class '+esc(member.class_name)+' '+esc(member.section||'')+'</span>':'')+'<button class="fr-vschool-btn secondary" style="float:right" onclick="frVSchoolReload()">Refresh</button></div>'+stats+nav+'<div id="frVSchoolTabPanel"></div>';
+  if(tab==='members')renderMembers(members);else if(tab==='notifications')renderNotifications(notifications);else if(tab==='homework')renderHomework(mine,hw);else renderOverview(members,hw,notifications);
+ }
+ window.frVSchoolTab=x=>{tab=x;renderDashboard()};
+ function renderOverview(members,hw,notifications){
+  const pending=hw.filter(x=>new Date(x.due_at)>=new Date()).length;
+  let workflow='<div class="fr-vschool-card"><h3>Homework Workflow</h3><div class="fr-vschool-item">👩‍🏫 <b>Teacher assigns</b> → 🔔 Student notified → ☑ Student checklist → 📝 Submit → ✅ Teacher checks → 📊 Progress updated</div><div class="fr-vschool-item"><div style="width:100%"><b>Active Homework</b><div class="fr-vschool-progress"><i style="width:'+Math.min(100,hw.length*12)+'%"></i></div>'+hw.length+' assignments · '+pending+' upcoming</div></div></div>';
+  const notif=notifications.slice(0,4).map(n=>'<div class="fr-vschool-item">🔔 <div><b>'+esc(n.title)+'</b><div>'+esc(n.message)+'</div><small>'+new Date(n.created_at).toLocaleString()+'</small></div></div>').join('')||'<p>No notifications yet.</p>';
+  const panel=document.getElementById('frVSchoolTabPanel');
+  panel.innerHTML=workflow+'<div class="fr-vschool-card"><h3>Recent Notifications</h3>'+notif+'</div><div class="fr-vschool-card"><h3>Quick Actions</h3><button class="fr-vschool-btn" onclick="frVSchoolTab(\'homework\')">Open Homework & Checklist</button> '+(member.school_role==='admin'?'<button class="fr-vschool-btn secondary" onclick="frVSchoolTab(\'members\')">Manage Members</button>':'')+'</div>';
+ }
+ function renderMembers(members){
+  const panel=document.getElementById('frVSchoolTabPanel');
+  const rows=members.map(x=>'<div class="fr-vschool-item"><div><b>'+esc(x.display_name)+'</b><div>'+esc(x.school_role)+' · '+esc(x.class_name||'')+' '+esc(x.section||'')+'</div><small>User ID: '+esc(x.user_id)+'</small></div></div>').join('');
+  panel.innerHTML='<div class="fr-vschool-card"><h3>School Members</h3>'+rows+'</div><div class="fr-vschool-card"><h3>Add Teacher / Student</h3><p>Use the FRIEND RIDE account UUID of the member. This keeps membership linked to their login.</p><div class="fr-vschool-row"><div><label>FRIEND RIDE User UUID</label><input id="frVMemberUid" placeholder="Auth user UUID"></div><div><label>School role</label><select id="frVMemberRole"><option value="teacher">Teacher</option><option value="student">Student</option></select></div><div><label>Display name</label><input id="frVMemberName"></div><div><label>Class (students)</label><input id="frVMemberClass" placeholder="8"></div><div><label>Section</label><input id="frVMemberSection" placeholder="A"></div><div><label>Subjects (comma separated)</label><input id="frVMemberSubjects" placeholder="Math, Science"></div></div><button class="fr-vschool-btn" onclick="frVSchoolAddMember()">Add member</button><div id="frVSchoolMemberMsg"></div></div>';
+ }
+ window.frVSchoolAddMember=async()=>{
+  const v=id=>document.getElementById(id)?.value.trim()||'';
+  try{if(member.school_role!=='admin')throw Error('School Admin only.');if(!v('frVMemberUid')||!v('frVMemberName'))throw Error('UUID and name required.');
+   const payload={school_id:school.id,user_id:v('frVMemberUid'),school_role:v('frVMemberRole'),display_name:v('frVMemberName'),class_name:v('frVMemberClass')||null,section:v('frVMemberSection')||null,subjects:v('frVMemberSubjects').split(',').map(x=>x.trim()).filter(Boolean)};
+   const {error}=await sb.from('fr_vschool_members').insert(payload);if(error)throw error;await renderDashboard();
+  }catch(e){const m=document.getElementById('frVSchoolMemberMsg');if(m)m.innerHTML=msg(e.message||e)}
+ };
+ function renderNotifications(list){
+  const panel=document.getElementById('frVSchoolTabPanel');
+  panel.innerHTML='<div class="fr-vschool-card"><h3>Notifications</h3>'+list.map(n=>'<div class="fr-vschool-item"><div><b>'+esc(n.title)+'</b><p>'+esc(n.message)+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div><div class="right">'+(n.read_at?'<span class="fr-vschool-chip">Read</span>':'<button class="fr-vschool-btn secondary" onclick="frVSchoolRead(\''+n.id+'\')">Mark read</button>')+'</div></div>').join('')+'</div>';
+ }
+ window.frVSchoolRead=async id=>{await sb.from('fr_vschool_notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentUser.id);renderDashboard()};
+ async function renderHomework(list,all){
+  const panel=document.getElementById('frVSchoolTabPanel');
+  let teacherControls='';
+  if(['teacher','admin'].includes(member.school_role))teacherControls='<div class="fr-vschool-card"><h3>📝 Assign Homework</h3><div class="fr-vschool-row"><div><label>Class</label><input id="frVHwClass" placeholder="8"></div><div><label>Section</label><input id="frVHwSection" placeholder="A"></div><div><label>Subject</label><input id="frVHwSubject" placeholder="Math"></div><div><label>Title</label><input id="frVHwTitle" placeholder="Exercise 5.2 - Q1 to Q10"></div><div class="full"><label>Instructions</label><textarea id="frVHwInstructions" placeholder="Homework instructions..."></textarea></div><div><label>Due date</label><input type="date" id="frVHwDate" min="'+new Date().toISOString().slice(0,10)+'"></div><div><label>Due time</label><input type="time" id="frVHwTime" value="23:59"></div><div class="full"><label>Attachment URL (optional)</label><input id="frVHwAttachment" placeholder="https://..."></div></div><button class="fr-vschool-btn" onclick="frVSchoolAssign()">Assign & Notify Students</button><div id="frVSchoolAssignMsg"></div></div>';
+  const homeworkRows=list.map(h=>'<div class="fr-vschool-item"><div style="flex:1"><b>'+esc(h.subject)+' — '+esc(h.title)+'</b><p>'+esc(h.instructions)+'</p><small>Due: '+new Date(h.due_at).toLocaleString()+' · Class '+esc(h.class_name)+' '+esc(h.section||'')+'</small></div><div class="right"><span class="fr-vschool-chip">'+(new Date(h.due_at)<new Date()?'Overdue':'Assigned')+'</span></div></div>').join('')||'<p>No homework assigned yet.</p>';
+  let checklist='';
+  if(member.school_role==='student'){
+   const {data:subs,error}=await sb.from('fr_vschool_submissions').select('*').in('homework_id',list.map(h=>h.id)).eq('student_id',currentUser.id);if(error){panel.innerHTML=msg(error.message);return}
+   const subMap=Object.fromEntries((subs||[]).map(s=>[s.homework_id,s]));
+   checklist='<div class="fr-vschool-card"><h3>☑ My Homework Checklist</h3>'+list.map(h=>{const s=subMap[h.id]||{status:'pending',checklist_done:false};const checked=s.checklist_done?'checked':'';return '<div class="fr-vschool-item"><div style="flex:1"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" '+checked+' onchange="frVSchoolCheck(\''+h.id+'\',this.checked)" style="width:auto">'+esc(h.subject)+' — '+esc(h.title)+'</label><small>Due '+new Date(h.due_at).toLocaleDateString()+' · Status: '+esc(s.status)+'</small>'+ (s.feedback?'<p><b>Teacher feedback:</b> '+esc(s.feedback)+'</p>':'')+'</div><div class="right"><button class="fr-vschool-btn secondary" onclick="frVSchoolSubmitWork(\''+h.id+'\')">Submit</button></div></div>'}).join('')+'</div>';
+  }
+  let review='';
+  if(['teacher','admin'].includes(member.school_role)){
+   const {data:subs,error}=await sb.from('fr_vschool_submissions').select('*').in('homework_id',all.map(h=>h.id));if(error){panel.innerHTML=msg(error.message);return}
+   const hwMap=Object.fromEntries(all.map(h=>[h.id,h]));
+   review='<div class="fr-vschool-card"><h3>Teacher View — Check Homework</h3>'+subs.filter(s=>s.status==='submitted'||s.status==='revision_required').map(s=>{const h=hwMap[s.homework_id];return '<div class="fr-vschool-item"><div style="flex:1"><b>'+esc(h?.title||'Homework')+'</b><div>Student: '+esc(s.student_id)+'</div><div>Submission: '+esc(s.submission_text||'No text')+'</div><small>Status: '+esc(s.status)+'</small></div><div class="right"><button class="fr-vschool-btn" onclick="frVSchoolReview(\''+s.id+'\',\'checked\')">Check</button><button class="fr-vschool-btn warn" onclick="frVSchoolReview(\''+s.id+'\',\'revision_required\')">Revision</button></div></div>'}).join('')||'<p>No submitted work awaiting review.</p>'+'</div>';
+  }
+  panel.innerHTML=teacherControls+'<div class="fr-vschool-card"><h3>Homework Overview</h3>'+homeworkRows+'</div>'+checklist+review;
+ }
+ window.frVSchoolAssign=async()=>{
+  const v=id=>document.getElementById(id)?.value.trim()||'';
+  try{const title=v('frVHwTitle'),instr=v('frVHwInstructions'),date=v('frVHwDate'),time=v('frVHwTime');if(!v('frVHwClass')||!v('frVHwSubject')||!title||!instr||!date)throw Error('Fill class, subject, title, instructions and due date.');const due=new Date(date+'T'+(time||'23:59')+':00').toISOString();const {data,error}=await sb.rpc('fr_vschool_assign_homework',{p_school:school.id,p_class:v('frVHwClass'),p_section:v('frVHwSection'),p_subject:v('frVHwSubject'),p_title:title,p_instructions:instr,p_due:due,p_attachment:v('frVHwAttachment')||null});if(error)throw error;document.getElementById('frVSchoolAssignMsg').innerHTML=msg('Homework assigned. ID: '+data+'; notification sent to class students.');renderDashboard()}catch(e){document.getElementById('frVSchoolAssignMsg').innerHTML=msg(e.message||e)}
+ };
+ window.frVSchoolCheck=async(homeworkId,checked)=>{
+  try{const {error}=await sb.from('fr_vschool_submissions').upsert({homework_id:homeworkId,student_id:currentUser.id,checklist_done:checked,updated_at:new Date().toISOString()},{onConflict:'homework_id,student_id'});if(error)throw error}catch(e){alert('Checklist update failed: '+e.message)}
+ };
+ window.frVSchoolSubmitWork=async homeworkId=>{
+  const text=prompt('Enter homework answer / submission note (optional):')||'Checklist completed';
+  try{const {error}=await sb.from('fr_vschool_submissions').upsert({homework_id:homeworkId,student_id:currentUser.id,status:'submitted',checklist_done:true,submission_text:text,submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'homework_id,student_id'});if(error)throw error;renderDashboard()}catch(e){alert('Submission failed: '+e.message)}
+ };
+ window.frVSchoolReview=async(id,status)=>{
+  let marks=null,feedback=prompt(status==='checked'?'Feedback / remarks (optional)':'Revision instructions');if(status==='checked'){const m=prompt('Marks (optional)');if(m!==null&&m.trim()!=='')marks=Number(m)}
+  try{const {error}=await sb.rpc('fr_vschool_review_submission',{p_submission:id,p_status:status,p_marks:marks,p_feedback:feedback});if(error)throw error;renderDashboard()}catch(e){alert('Review failed: '+e.message)}
+ };
+ window.frOpenVidyalaya=function(){start()};
+ document.addEventListener('click',e=>{if(e.target?.id==='frVSchoolOverlay')window.frVSchoolClose()});
+})();
+</script>
+
 </body>
 </html>
 <style>
