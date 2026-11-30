@@ -1015,7 +1015,7 @@ async function register(){return sendRegistrationOtp();}
 function otpBackendNotice(){showMessage('SMS OTP integration needs backend verification and connection to the existing Supabase Sms-otp function. This is UI only; no OTP was sent.','error');}
 function frOtpSendButton(){return document.querySelector('#loginForm button[onclick="sendLoginOtp()"]');}
 function frOtpCooldown(seconds=60){frOtpCooldownUntil=Date.now()+seconds*1000;const btn=frOtpSendButton();if(!btn)return;btn.disabled=true;clearInterval(frOtpCooldownTimer);const tick=()=>{const remaining=Math.max(0,Math.ceil((frOtpCooldownUntil-Date.now())/1000));btn.textContent=remaining?`Resend OTP (${remaining}s)`:'Send SMS OTP';btn.disabled=remaining>0||frOtpSendBusy;if(!remaining)clearInterval(frOtpCooldownTimer);};tick();frOtpCooldownTimer=setInterval(tick,1000);}
-function sendLoginOtp(){
+async function sendLoginOtp(){
   if(frOtpSendBusy) return;
   if(Date.now()<frOtpCooldownUntil){frOtpCooldown(Math.ceil((frOtpCooldownUntil-Date.now())/1000));return;}
   frOtpSendBusy=true;const btn=frOtpSendButton();if(btn){btn.disabled=true;btn.textContent='Sending OTP…';}
@@ -1031,7 +1031,7 @@ function sendLoginOtp(){
   } catch(e){showMessage('OTP పంపలేకపోయాం: '+e.message);}
   finally{frOtpSendBusy=false;if(btn&&Date.now()>=frOtpCooldownUntil){btn.disabled=false;btn.textContent='Send SMS OTP';}}
 }
-function verifyLoginOtp(){
+async function verifyLoginOtp(){
   try {
     const digits=frDigits('loginPhone'),token=frDigits('loginOtp');
     if(!/^[6-9]\d{9}$/.test(digits)||!/^\d{6}$/.test(token)) throw Error('సరైన 10 అంకెల మొబైల్, 6 అంకెల OTP నమోదు చేయండి.');
@@ -1045,7 +1045,7 @@ function verifyLoginOtp(){
     frAdminLoginMode=false;
   } catch(e){showMessage('OTP Verify / Login కాలేదు: '+e.message);}
 }
-function sendRegistrationOtp(){
+async function sendRegistrationOtp(){
   try {
     const v=frValidateRegistration(),digits=v.phone.replace(/\D/g,'');
     const result=await callApitxtOtp({action:'send',mobile:digits});
@@ -1054,7 +1054,7 @@ function sendRegistrationOtp(){
     showMessage(result.message||'Registration OTP పంపించాం. OTP నమోదు చేసి Verify చేయండి.','good');
   } catch(e){showMessage('Registration OTP: '+e.message);}
 }
-function verifyRegistrationOtpAndRegister(){
+async function verifyRegistrationOtpAndRegister(){
   const uploaded=[];
   try {
     const v=frValidateRegistration(),digits=v.phone.replace(/\D/g,''),token=frDigits('regOtp');
