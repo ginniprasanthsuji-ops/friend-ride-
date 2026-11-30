@@ -1,7 +1,7 @@
 const fs=require('node:fs');const assert=require('node:assert/strict');
 const app=fs.readFileSync('index.html','utf8');
 // RRS guest client and RPC payload regression coverage.
-assert.ok(app.includes('const frRrsGuestSb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});'),'Dedicated guest Supabase client must be initialized with isolated auth.');
+assert.ok(app.includes('const frRrsGuestSb=window.supabase.createClient(\'https://pqsangtvietawkfgpgfu.supabase.co\',\'sb_publishable_tFvhxu087vPefh3gdJ-fuQ_Q-iMHlAo\',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});'),'Dedicated guest Supabase client must use QA endpoint with isolated auth.');
 assert.ok(app.includes("frRrsGuestSb.rpc('fr_station_post_rrs_guest',{p_name:name,p_phone:phone,p_vehicle:vehicle,p_from:f,p_to:t,p_fare:fare,p_passengers:passengers,p_departure_at:new Date(depart).toISOString(),p_photo_data:frRRSCompressedPhotoData})"),'RRS guest post RPC payload must include departure, passengers, and compressed photo.');
 assert.ok(app.includes('RRS guest connection is not ready'),'RRS connection readiness error must remain clear.');
 const post=fs.readFileSync('supabase/migrations/202611260007_fr_ers_rrs_station_guest_post.sql','utf8');
