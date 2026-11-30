@@ -2,9 +2,9 @@ name: FRIEND RIDE Playwright Regression
 
 on:
   push:
-    branches: [main]
+    branches: [main, unified-friendride-2.1-registration-wizard]
   pull_request:
-    branches: [main]
+    branches: [main, unified-friendride-2.1-registration-wizard]
   workflow_dispatch:
 
 permissions:
