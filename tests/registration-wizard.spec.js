@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { stepsForRole, wizardProgress, validateStep } from '../src/registration/unified-2.1-wizard.js';
+import { stepsForRole, wizardProgress, validateStep, applicationStatusAfterSubmit } from '../src/registration/unified-2.1-wizard.js';
 
 test('Unified 2.1 defines the required Driver six-step and Partner seven-step flows', () => {
   expect(stepsForRole('driver')).toHaveLength(6);
@@ -25,4 +25,18 @@ test('Required-field validation passes when supplied', () => {
   const result = validateStep('partner', 'payment', { regUPI: 'shop@upi', regPhonePe: '9876543210' });
   expect(result.valid).toBe(true);
   expect(result.missing).toEqual([]);
+});
+
+
+test('Driver payment requires either UPI ID or QR', () => {
+  expect(validateStep('driver', 'payment', {}).valid).toBe(false);
+  expect(validateStep('driver', 'payment', { regDriverUPI: 'driver@upi' }).valid).toBe(true);
+  expect(validateStep('driver', 'payment', { regDriverQR: ['qr.png'] }).valid).toBe(true);
+});
+
+test('Partner payment accepts UPI or QR and submission enters admin review', () => {
+  expect(validateStep('partner', 'payment', {}).valid).toBe(false);
+  expect(validateStep('partner', 'payment', { regProviderQR: ['qr.png'] }).valid).toBe(true);
+  expect(applicationStatusAfterSubmit('partner')).toBe('pending_admin_approval');
+  expect(applicationStatusAfterSubmit('driver')).toBe('pending_admin_approval');
 });
