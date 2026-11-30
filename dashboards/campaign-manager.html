@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FRIEND RIDE · Campaign Manager</title><link rel="stylesheet" href="common.css">
+<style>
+.cm-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:16px}
+.cm-field{display:grid;gap:6px;margin:12px 0}.cm-field input,.cm-field textarea,.cm-field select{width:100%;padding:12px;border:1px solid #dce3f0;border-radius:12px;background:#fff;color:#17233e;font:inherit}
+.cm-preview{border-radius:18px;padding:18px;background:linear-gradient(135deg,#eaf3ff,#f6edff);color:#1a2450;min-height:150px}
+.cm-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.cm-status{font-size:.9rem;color:#667085}.cm-log{padding:10px;border-bottom:1px solid #e9edf5}.cm-btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}.cm-primary{background:#225de5;color:white}.cm-secondary{background:#edf2ff;color:#2449a8}
+@media(max-width:760px){.cm-grid{grid-template-columns:1fr}}
+</style></head>
+<body><header><div><div class="brand">FRIEND RIDE · Campaign Manager</div><div class="sub">Admin-only campaign workflow · demo interface, backend not connected</div></div><a class="btn secondary" href="admin.html">Admin Dashboard</a></header>
+<main><h1>Campaign & Public Push</h1><p class="muted">Compose, preview, and prepare campaigns. Sending is intentionally disabled until secure backend authorization, opt-in audience targeting, and delivery logging are integrated.</p>
+<div class="grid"><div class="card">Campaigns prepared<div class="stat" id="draftCount">0</div></div><div class="card">Public audience<div class="stat">All eligible opted-in users</div></div><div class="card">Hourly scheduler<div class="stat">Off · backend pending</div></div><div class="card">Delivery history<div class="stat">Demo only</div></div></div>
+<div class="cm-grid"><section class="card"><h2>Compose campaign</h2>
+<label class="cm-field">Campaign title<input id="campaignTitle" maxlength="80" placeholder="e.g. Festival offer"></label>
+<label class="cm-field">Message<textarea id="campaignMessage" maxlength="240" rows="4" placeholder="Write the notification message…"></textarea></label>
+<label class="cm-field">Deep link (optional)<input id="campaignLink" placeholder="FRIEND RIDE app page or offer route"></label>
+<label class="cm-field">Audience<select id="campaignAudience"><option value="all">All eligible app users (Public)</option><option value="customers">Customers</option><option value="drivers">Drivers</option><option value="partners">Partners</option></select></label>
+<div class="cm-row"><button id="previewBtn" class="cm-btn cm-secondary">Preview</button><button id="draftBtn" class="cm-btn cm-secondary">Save demo draft</button><button id="sendBtn" class="cm-btn cm-primary" disabled title="Backend integration pending">Send Public Push · Disabled</button></div>
+<p class="cm-status" id="status" role="status">Send is disabled in this prototype. No notification will be sent.</p></section>
+<section class="card"><h2>Notification preview</h2><div class="cm-preview" id="preview"><b>📣 FRIEND RIDE</b><h3 id="previewTitle">Campaign title preview</h3><p id="previewMessage">Your message preview will appear here.</p><small id="previewAudience">Audience: All eligible opted-in users</small></div><h2>Hourly campaign</h2><div class="cm-row"><label><input type="checkbox" id="hourlyToggle" disabled> Enable hourly campaign</label></div><p class="cm-status">Hourly schedule is display-only until scheduler backend, consent/preferences, quiet-hours rules, and deduplication are implemented.</p><label class="cm-field">Hourly message<textarea rows="2" placeholder="Hourly campaign message" disabled></textarea></label></section></div>
+<section class="card"><h2>Campaign history (demo)</h2><div id="history"><p class="cm-status">No demo drafts yet.</p></div></section></main>
+<script>
+(()=>{const title=document.querySelector('#campaignTitle'),msg=document.querySelector('#campaignMessage'),aud=document.querySelector('#campaignAudience'),link=document.querySelector('#campaignLink'),status=document.querySelector('#status'),history=document.querySelector('#history');let drafts=0;
+const audienceText=()=>({all:'All eligible opted-in users',customers:'Customers',drivers:'Drivers',partners:'Partners'})[aud.value];
+function update(){document.querySelector('#previewTitle').textContent=title.value.trim()||'Campaign title preview';document.querySelector('#previewMessage').textContent=msg.value.trim()||'Your message preview will appear here.';document.querySelector('#previewAudience').textContent='Audience: '+audienceText();}
+document.querySelector('#previewBtn').onclick=()=>{update();status.textContent='Preview refreshed. No push was sent.';};
+document.querySelector('#draftBtn').onclick=()=>{if(!title.value.trim()||!msg.value.trim()){status.textContent='Enter a title and message before saving a demo draft.';return;}drafts++;document.querySelector('#draftCount').textContent=drafts;const item=document.createElement('div');item.className='cm-log';item.textContent='Draft '+drafts+' · '+title.value.trim()+' · '+audienceText()+(link.value.trim()?' · Link included':'');history.prepend(item);status.textContent='Demo draft saved locally on this page only. No push sent.';};
+[title,msg,aud,link].forEach(el=>el.addEventListener('input',update));aud.addEventListener('change',update);update();
+})();
+</script></body></html>
