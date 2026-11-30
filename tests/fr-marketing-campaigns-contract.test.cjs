@@ -21,7 +21,7 @@ const checks=[
  ['Existing OTP login controls retained',app.includes('sendLoginOtp()')&&app.includes('verifyLoginOtp()')&&app.includes("frDigits('loginOtp')")],
  ['Existing notification UI and permission path retained',app.includes('fr-notify-enable')&&app.includes('EnableDeviceAlerts')],
  ['Marketing dispatch remains isolated function',dispatcher.includes('fr-marketing-campaign-dispatch')||dispatcher.includes('fr_marketing_campaign_delivery_log')],
- ['No OTP references in isolated campaign script',(()=>{const s=app.match(/<script id="fr-marketing-admin-qa">([\s\S]*?)<\\/script>/)?.[1]||'';return !!s&&!/otp|phone_otps/i.test(s)})()]
+ ['No OTP references in isolated campaign script',(()=>{const start=app.indexOf('<script id="fr-marketing-admin-qa">');const end=app.indexOf('</script>',start);const s=start>=0&&end>start?app.slice(start,end):'';return !!s&&!/otp|phone_otps/i.test(s)})()]
 ];
 for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)process.exitCode=1;}
 if(process.exitCode)process.exit(1);
