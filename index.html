@@ -3041,4 +3041,29 @@ input,textarea,select{box-shadow:0 1px 2px #24104405}
 .fr-ers-sos-card h3,.fr-ers-sos-card p,.fr-ers-sos-card label,.fr-ers-sos-card .muted,.fr-ers-sos-card .notice{color:#211044!important;opacity:1!important}
 .fr-ers-sos-card input,.fr-ers-sos-card textarea{background:#fff!important;color:#201936!important;border:1px solid #d8d3e4!important}
 .fr-ers-sos-card input::placeholder,.fr-ers-sos-card textarea::placeholder{color:#77718a!important;opacity:1!important}
-</style><script id="fr-admin-app-health-regression">\nasync function frAdminRunHealthRegression(){const overall=document.getElementById('frAdminHealthOverall'),checks=document.getElementById('frAdminHealthChecks');if(!overall||!checks)return;overall.textContent='Running checks…';checks.innerHTML='';const results=[];async function check(name,url,method='GET'){try{const res=await fetch(url,{method,headers:{apikey:SUPABASE_ANON_KEY},mode:'cors'});const ok=res.ok;results.push({name,ok,detail:'HTTP '+res.status});}catch(e){results.push({name,ok:false,detail:e.message||'Network error'});}}await check('Supabase Auth health',SUPABASE_URL+'/auth/v1/health');await check('OTP Edge Function reachable',FR_OTP_FUNCTION_URL,'OPTIONS');await check('RRS guest RPC endpoint reachable',SUPABASE_URL+'/rest/v1/rpc/fr_station_post_rrs_guest','OPTIONS');const pass=results.every(r=>r.ok);overall.textContent=(pass?'🟢 APP STATUS: GREEN — all checks passed':'🔴 APP STATUS: RED — one or more checks failed')+' | '+new Date().toLocaleString();overall.style.background=pass?'#e8f8ee':'#fde8e8';overall.style.color=pass?'#166534':'#991b1b';checks.innerHTML=results.map(r=>'<div class="stat"><small>'+frEscapeHtml(r.name)+'</small><b style="color:'+(r.ok?'#16a34a':'#dc2626')+'">'+(r.ok?'🟢 PASS':'🔴 FAIL')+'</b><small>'+frEscapeHtml(r.detail)+'</small></div>').join('');window.frAdminHealthLast={results,pass,checkedAt:new Date().toISOString()};frAdminShowHealthReport();}\nfunction frAdminShowHealthReport(){const box=document.getElementById('frAdminHealthReport');if(!box)return;const last=window.frAdminHealthLast;if(!last){box.style.display='block';box.textContent='Run the regression check first. If red, capture the failing check and fix the server-side configuration or endpoint; do not expose secrets.';return;}box.style.display='block';box.innerHTML='<b>Regression report</b><br>Overall: '+(last.pass?'GREEN / PASS':'RED / FAIL')+'<br>Checked: '+frEscapeHtml(new Date(last.checkedAt).toLocaleString())+'<br>'+last.results.map(r=>frEscapeHtml(r.name)+': '+(r.ok?'PASS':'FAIL')+' — '+frEscapeHtml(r.detail)).join('<br>')+'<br><br><b>Fix guidance:</b> OTP failure → verify required Edge Function secrets in Supabase dashboard (never paste secrets here). RRS failure → verify QA Supabase endpoint and guest RPC signature/migration. Auth failure → verify project URL and key configuration.';}\n</script>\n
+</style><script id="fr-admin-app-health-regression">
+async function frAdminRunHealthRegression(){
+ const overall=document.getElementById('frAdminHealthOverall'),checks=document.getElementById('frAdminHealthChecks');
+ if(!overall||!checks)return;
+ overall.textContent='Running checks…';checks.innerHTML='';
+ const results=[];
+ async function check(name,url,method){
+  try{const response=await fetch(url,{method:method||'GET',headers:{apikey:SUPABASE_ANON_KEY},mode:'cors'});results.push({name:name,ok:response.ok,detail:'HTTP '+response.status});}
+  catch(error){results.push({name:name,ok:false,detail:error.message||'Network error'});}
+ }
+ await check('Supabase Auth health',SUPABASE_URL+'/auth/v1/health');
+ await check('OTP Edge Function reachable',FR_OTP_FUNCTION_URL,'OPTIONS');
+ await check('RRS guest RPC endpoint reachable',SUPABASE_URL+'/rest/v1/rpc/fr_station_post_rrs_guest','OPTIONS');
+ const pass=results.every(function(item){return item.ok;});
+ overall.textContent=(pass?'GREEN / PASS':'RED / FAIL')+' — '+new Date().toLocaleString();
+ overall.style.background=pass?'#e8f8ee':'#fde8e8';overall.style.color=pass?'#166534':'#991b1b';
+ results.forEach(function(item){const card=document.createElement('div');card.className='stat';const name=document.createElement('small');name.textContent=item.name;const status=document.createElement('b');status.textContent=item.ok?'GREEN PASS':'RED FAIL';status.style.color=item.ok?'#16a34a':'#dc2626';const detail=document.createElement('small');detail.textContent=item.detail;card.append(name,status,detail);checks.append(card);});
+ window.frAdminHealthLast={results:results,pass:pass,checkedAt:new Date().toISOString()};frAdminShowHealthReport();
+}
+function frAdminShowHealthReport(){
+ const box=document.getElementById('frAdminHealthReport');if(!box)return;
+ const last=window.frAdminHealthLast;box.style.display='block';
+ if(!last){box.textContent='Run regression first. Do not expose server secrets.';return;}
+ box.textContent='Regression report: '+(last.pass?'GREEN PASS':'RED FAIL')+'; checked '+new Date(last.checkedAt).toLocaleString()+'. '+last.results.map(function(r){return r.name+': '+(r.ok?'PASS':'FAIL')+' ('+r.detail+')';}).join(' | ')+' . Fix guidance: OTP requires verifying Edge Function secrets in Supabase dashboard; RRS requires QA RPC and schema-cache verification; Auth requires correct project URL/key.';
+}
+</script>\n
