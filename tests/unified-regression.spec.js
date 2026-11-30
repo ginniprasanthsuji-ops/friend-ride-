@@ -48,3 +48,10 @@ test('Vidyalaya direct entry is present and opens without partner registration m
   // The school workflow is a direct module entry; partner registration is not the target.
   await expect(page.locator('#frMainPartnerRegModal')).not.toBeVisible();
 });
+
+
+test('inline scripts are syntactically valid', async ({ page }) => {
+ await page.goto('/');
+ const invalid=await page.locator('script:not([src])').evaluateAll(nodes=>nodes.map((node,index)=>{try{new Function(node.textContent);return null}catch(e){return {index,id:node.id||'(no id)',error:e.message}}}).filter(Boolean));
+ expect(invalid,'inline script syntax errors').toEqual([]);
+});
