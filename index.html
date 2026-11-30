@@ -933,6 +933,13 @@ function showPage(id){
  document.querySelectorAll('main .page').forEach(p=>p.classList.toggle('active',p.id===id));
  try{window.scrollTo({top:0,behavior:'instant'});}catch(_e){window.scrollTo(0,0);}
 }
+function requireLogin(action){
+ if(currentUser){if(typeof action==='function')action();return true;}
+ if(typeof action==='function')afterLoginAction=action;
+ openAuth('login','customer');
+ return false;
+}
+window.requireLogin=requireLogin;
 function enterRole(role){
  role=['customer','driver','partner','admin'].includes(String(role))?String(role):'customer';
  selectedRole=role;window.selectedRole=role;
