@@ -3595,7 +3595,24 @@ function attachWorkflowButtons(){
   btns.forEach(b=>{const txt=b.textContent.toLowerCase();if(txt.includes('cycle delivery'))b.onclick=()=>openWorkflow('cycle');else if(txt.includes('tasko'))b.onclick=()=>openWorkflow('task');else if(txt.includes('vidyalaya'))b.onclick=()=>openWorkflow('school');});
  }
 }
-function init(){startPersistentGPS();addGPSButtons();attachWorkflowButtons();setInterval(addGPSButtons,3000);setInterval(attachWorkflowButtons,3000)}
+/* Smart Grocery EMI: additive local application draft; no fake CIBIL data or backend approval */
+function openSmartGroceryEMI(){
+ const modal=createModal(), content=modal.querySelector('#ufr21WorkflowContent');
+ content.innerHTML='<h2>🛒 Smart Grocery EMI</h2><p>Apply for a grocery EMI limit. CIBIL score is optional; if unavailable, Admin can manually review your application. This draft is saved on this device only.</p><form class="ufr21-form" id="ufr21EmiForm"><label>Customer name<input name="name" required></label><label>Phone<input name="phone" type="tel" required></label><label>Address<textarea name="address" required rows="2"></textarea></label><label>Requested EMI limit (₹)<input name="requestedLimit" type="number" min="1" required></label><label>CIBIL score (if available)<input name="cibilScore" type="number" min="300" max="900" placeholder="Leave blank if unavailable"></label><label>CIBIL status<select name="cibilStatus"><option value="AVAILABLE">Score available</option><option value="UNAVAILABLE">Score unavailable / no score</option><option value="NOT_CHECKED">Not checked yet</option></select></label><label>Quotation / grocery needs<textarea name="quotation" rows="3" placeholder="Items, quantity and estimated total"></textarea></label><button class="btn purple" type="submit">Submit application draft</button></form><div id="ufr21EmiStatus" class="notice" style="margin-top:10px"></div>';
+ const form=content.querySelector('#ufr21EmiForm');
+ form.addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());const all=safeGet();const item={id:'UFR21-EMI-'+Date.now(),type:'SMART_GROCERY_EMI',status:'ADMIN_REVIEW_PENDING',createdAt:new Date().toISOString(),data};all.unshift(item);safeSave(all);content.querySelector('#ufr21EmiStatus').textContent='Application draft saved: '+item.id+'. Admin approval, real CIBIL integration and catalog checkout are not connected in this frontend-only update.';});
+ modal.classList.add('open');
+}
+window.ufr21OpenSmartGroceryEMI=openSmartGroceryEMI;
+function attachSmartGroceryCard(){
+ const box=document.getElementById('frUnifiedAdditions');if(!box)return;
+ const grid=box.querySelector('.fr-unified-additions-grid');if(!grid||grid.querySelector('[data-ufr21-smart-emi]'))return;
+ const b=document.createElement('button');b.type='button';b.className='fr-unified-addition-btn';b.setAttribute('data-ufr21-smart-emi','1');
+ b.innerHTML='<b>🛒 Smart Grocery EMI</b><small>Apply for limit · Admin review · Grocery catalog</small>';
+ b.addEventListener('click',openSmartGroceryEMI);grid.appendChild(b);
+}
+
+function init(){startPersistentGPS();addGPSButtons();attachWorkflowButtons();attachSmartGroceryCard();setInterval(addGPSButtons,3000);setInterval(()=>{attachWorkflowButtons();attachSmartGroceryCard()},3000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
