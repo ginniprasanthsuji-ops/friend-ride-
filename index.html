@@ -1762,6 +1762,9 @@ FR_FOOD_MENU.push(["Breakfast", "Ghee Karam Idli", "🥘"],["Breakfast", "Thatte
 // FRIEND RIDE V7 integration layer: APITXT OTP + ride booking + live tracking + emergency.
 const FR_OTP_FUNCTION_URL = SUPABASE_URL + "/functions/v1/Sms-otp";
 let frRequestedLoginPhone = null, frRequestedRegPhone = null, frAdminLoginMode = false;
+let frOtpSendBusy = false, frOtpCooldownUntil = 0, frOtpCooldownTimer = null;
+function frOtpSendButton(){return document.querySelector('#loginForm button[onclick="sendLoginOtp()"]');}
+function frOtpCooldown(seconds=60){frOtpCooldownUntil=Date.now()+seconds*1000;const btn=frOtpSendButton();if(!btn)return;btn.disabled=true;clearInterval(frOtpCooldownTimer);const tick=()=>{const remaining=Math.max(0,Math.ceil((frOtpCooldownUntil-Date.now())/1000));btn.textContent=remaining?`Resend OTP (${remaining}s)`:'Send SMS OTP';btn.disabled=remaining>0||frOtpSendBusy;if(!remaining)clearInterval(frOtpCooldownTimer);};tick();frOtpCooldownTimer=setInterval(tick,1000);}
 let frActiveRideId = null, frDriverTrackTimer = null, frCustomerTrackTimer = null, frNearbyTimer = null, frOnlineGpsTimer = null, frDriverRequestTimer = null, frDriverLiveMap = null;
 let frDriverMapMarker = null, frCustomerMapMarker = null, frNearbyMarkers = [];
 let frLastEmergencyRole = 'customer';
@@ -1783,6 +1786,9 @@ function frDigits(id){return String($(id)?.value||'').replace(/\D/g,'');}
 function frShow(id,msg){const el=$(id);if(el)el.textContent=msg;}
 function startAdminLogin(){chooseRole('admin');frAdminLoginMode=true;showMessage('Adminగా ముందుగా అనుమతి పొందిన మొబైల్ నంబర్‌కు APITXT OTP పంపండి.');$('loginPhone')?.focus();}
 async function sendLoginOtp(){
+  if(frOtpSendBusy) return;
+  if(Date.now()<frOtpCooldownUntil){frOtpCooldown(Math.ceil((frOtpCooldownUntil-Date.now())/1000));return;}
+  frOtpSendBusy=true;const btn=frOtpSendButton();if(btn){btn.disabled=true;btn.textContent='Sending OTP…';}
   try {
     const digits=frDigits('loginPhone');
     if(!/^[6-9]\d{9}$/.test(digits)) throw Error('సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.');
@@ -1790,8 +1796,10 @@ async function sendLoginOtp(){
     const result=await callApitxtOtp({action:'send',mobile:digits});
     if(result.ok!==true) throw Error(result.error||'APITXT OTP request accepted కాలేదు.');
     frRequestedLoginPhone=digits;
+    frOtpCooldown(60);
     showMessage(result.message||'APITXT ద్వారా SMS OTP పంపించాం.');
   } catch(e){showMessage('OTP పంపలేకపోయాం: '+e.message);}
+  finally{frOtpSendBusy=false;if(btn&&Date.now()>=frOtpCooldownUntil){btn.disabled=false;btn.textContent='Send SMS OTP';}}
 }
 async function verifyLoginOtp(){
   try {
