@@ -13,7 +13,7 @@ test('Home navigation controls that are visible can be activated', async ({ page
   await page.goto('/');
   await expect(page.locator('#home')).toBeVisible();
   // Avoid matching hidden duplicate labels in role launcher/other pages.
-  const nav = page.locator('.bottom-nav, .bottom, .nav-bottom').filter({ visible: true }).first();
+  const nav = page.locator('.bottom-nav:visible, .bottom:visible, .nav-bottom:visible').first();
   if (await nav.count()) {
     const controls = nav.locator('button:visible, [role="button"]:visible');
     const count = await controls.count();
