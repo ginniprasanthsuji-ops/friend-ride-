@@ -1,22 +1,19 @@
-# Unified Frontend 2.1 — Driver Pro Dashboard Turn
+# Unified Frontend 2.1 — Turn 4 Driver Pro Dashboard
 
-## Implementation
-- Professional responsive Driver Pro dashboard prototype.
-- Ride Requests, Engage Ride, Vehicle & Documents, Safety tabs.
-- Demo request cards with local accept/decline/view actions.
-- Engage Ride form with required-field validation and route preview only (not published).
-- Privacy and safety guidance; no duplicate SOS or live GPS controls.
-- Added a launch tile to existing main app Driver Dashboard to open the prototype in a new tab.
-- Existing authenticated main driver workflow remains intact.
+## Implemented
+- Responsive Driver Pro standalone dashboard
+- Ride Requests, Engage Ride, Vehicle Readiness, Safety tabs
+- Demo request accept interaction
+- Engage Ride local form validation and demo listing
+- Four-item vehicle readiness checklist with progress
+- Safety guidance only; directs users to existing live SOS
+- Existing Main app already contains Driver Pro preview launch tile; no duplicate navigation change required this turn.
 
 ## SQL
-No SQL required: this turn only adds prototype UI/navigation/tests. No backend or Supabase data changed.
+No SQL required: frontend prototype interactions only, no live backend mutation.
 
 ## Playwright
-Added tests for rendering/tabs, demo accept/decline, Engage Ride form validation and route preview, plus main app launch tile integration.
+Added tests for UI/tabs, request acceptance and readiness checklist, Engage Ride validation/local demo creation.
 
-## CI
-Uses existing Playwright regression workflow. Actual run result must be observed.
-
-## Protected behavior
-No modifications to OTP/auth, push/background notification/FCM, existing ride lifecycle, driver document uploads, GPS tracking, SOS/emergency calls, payment/booking database, Main or Production deployments.
+## Safety
+No changes to existing live driver ride/availability/OTP/GPS/FCM/background push/SOS flows. Main/Production untouched. Demo page does not invoke real ride actions.
