@@ -1169,7 +1169,7 @@ async function sendRegistrationOtp(){
     const name=$('regName')?.value.trim(),phone=normalizePhone($('regPhone')?.value);
     if(!name||!phone)throw Error("Enter your full name and valid 10-digit mobile number first.");
     if(selectedRole==='admin')throw Error("Admin self-registration is not allowed.");
-    const v={name,phone,address:$('regAddress')?.value.trim()||''},digits=v.phone.replace(/\D/g,'');
+    window.frRegistrationOtpVerified=false;window.frRegistrationVerifiedPhone=null;window.frRegistrationVerifiedRole=null;\n    const v={name,phone,address:$('regAddress')?.value.trim()||''},digits=v.phone.replace(/\D/g,'');
     const result=await callApitxtOtp({action:'send',mobile:digits});
     if(result.ok!==true)throw Error(result.error||'Registration OTP was not sent.');
     frRequestedRegPhone=digits;
