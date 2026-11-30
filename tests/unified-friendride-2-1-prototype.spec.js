@@ -23,7 +23,7 @@ test.describe('Unified FRIEND RIDE 2.1 dashboard prototype', () => {
     await expect(page.getByText('Order #CD5687 · Grocery delivery')).toBeVisible();
     await expect(page.getByText(/Customer: Priya/)).toBeVisible();
     await expect(page.getByText(/Pickup: Lakshmi Stores/)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Accept', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Accept', exact: true }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Reject', exact: true })).toBeVisible();
     await expect(page.getByText(/Pickup → In Transit → Delivered/)).toBeVisible();
   });
