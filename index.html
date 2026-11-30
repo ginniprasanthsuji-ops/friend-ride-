@@ -1030,28 +1030,6 @@ function toggleOnline(){if(!currentUser||selectedRole!=='driver')return;online=!
 function shareInvite(){const text='Join FRIEND RIDE – Local Ride, Delivery & Services. Customer referral reward: ₹50 after 2 completed orders. Driver referral: 1 month free subscription after 2 completed rides and approval. Partner referral: 1 month free subscription after 2 eligible completed orders and approval. Cancelled orders/rides do not count. Terms apply.';if(navigator.share)navigator.share({title:'FRIEND RIDE',text});else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('Invite text copied.'));else alert(text);}
 
 function initRideMap(){if(!window.L||!$('rideMap')||rideMap)return;rideMap=L.map('rideMap').setView([17.6868,83.2185],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(rideMap);setTimeout(()=>rideMap.invalidateSize(),150);}
-// Main branch Ride Booking autocomplete: Photon first, India-scoped Nominatim fallback
-let frMainAddressTimers={pickup:null,drop:null},frMainAddressCache={pickup:[],drop:[]},frMainAddressControllers={pickup:null,drop:null};
-function frMainAddressNormalize(features){return (features||[]).map(f=>{const p=f.properties||{},c=f.geometry?.coordinates||[],parts=[p.name,p.street,p.housenumber,p.locality,p.city,p.district,p.state,p.country].filter(Boolean);return {display_name:[...new Set(parts)].join(', '),lat:c[1],lon:c[0]};}).filter(x=>x.display_name&&Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lon)));}
-async function frMainAddressFetch(q,signal){
- try{const p=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=5&lang=en',{signal});if(p.ok){const j=await p.json(),a=frMainAddressNormalize(j.features);if(a.length)return a;}}catch(e){if(e.name==='AbortError')throw e;}
- const n=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=in&accept-language=en&q='+encodeURIComponent(q),{signal});if(!n.ok)throw Error('Address search unavailable');const j=await n.json();return (j||[]).map(x=>({display_name:x.display_name,lat:x.lat,lon:x.lon}));
-}
-function frMainAddressSuggest(kind){
- const el=$(kind),box=$(kind==='pickup'?'frPickupSuggestions':'frDropSuggestions');if(!el||!box)return;const q=el.value.trim();
- if(kind==='pickup')pickupCoords=null;else dropCoords=null;
- if(frMainAddressControllers[kind])frMainAddressControllers[kind].abort();
- clearTimeout(frMainAddressTimers[kind]);
- if(q.length<3){box.classList.remove('open');box.innerHTML='';frMainAddressCache[kind]=[];return;}
- box.innerHTML='<div class="muted" style="padding:10px">Searching addresses…</div>';box.classList.add('open');
- frMainAddressTimers[kind]=setTimeout(async()=>{const controller=new AbortController();frMainAddressControllers[kind]=controller;try{
-  const a=await frMainAddressFetch(q,controller.signal);if(controller.signal.aborted||$(kind)?.value.trim()!==q)return;frMainAddressCache[kind]=a;
-  box.innerHTML=a.map((x,i)=>'<button type="button" role="option" data-index="'+i+'">'+safe(x.display_name)+'</button>').join('');
-  box.classList.toggle('open',a.length>0);if(!a.length){box.innerHTML='<div style="padding:10px" class="muted">No addresses found. Try adding area or landmark.</div>';box.classList.add('open');}
- }catch(e){if(e.name==='AbortError')return;box.innerHTML='<div style="padding:10px" class="muted">Suggestions temporarily unavailable. You can enter address manually.</div>';box.classList.add('open');}},350);
-}
-function frMainAddressSelect(kind,index){const x=frMainAddressCache[kind]?.[Number(index)];if(!x)return;$(kind).value=x.display_name;const box=$(kind==='pickup'?'frPickupSuggestions':'frDropSuggestions');box.classList.remove('open');box.innerHTML='';setMapPoint(kind,Number(x.lat),Number(x.lon),x.display_name);}
-for(const kind of ['pickup','drop']){$(kind)?.addEventListener('input',()=>frMainAddressSuggest(kind));$(kind==='pickup'?'frPickupSuggestions':'frDropSuggestions')?.addEventListener('click',e=>{const b=e.target.closest('button[data-index]');if(b)frMainAddressSelect(kind,b.dataset.index);});}
 function setMapPoint(kind,lat,lon,label){const pt=[lat,lon];initRideMap();if(!rideMap)return;if(kind==='pickup'){pickupCoords={lat,lon};if(pickupMarker)rideMap.removeLayer(pickupMarker);pickupMarker=L.marker(pt).addTo(rideMap).bindPopup('Pickup: '+label);}else{dropCoords={lat,lon};if(dropMarker)rideMap.removeLayer(dropMarker);dropMarker=L.marker(pt).addTo(rideMap).bindPopup('Drop: '+label);}if(pickupMarker&&dropMarker)rideMap.fitBounds(L.featureGroup([pickupMarker,dropMarker]).getBounds().pad(.2));else rideMap.setView(pt,15);}
 function useMyLocation(){if(!navigator.geolocation){alert('ఈ browserలో GPS support లేదు.');return;}$('pickupCoords').textContent='మీ location గుర్తిస్తున్నాం…';navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;pickupCoords={lat,lon};$('pickup').value='Current Location ('+lat.toFixed(6)+', '+lon.toFixed(6)+')';$('pickupCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('pickup',lat,lon,'Current Location');fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon).then(r=>r.json()).then(d=>{if(d.display_name)$('pickup').value=d.display_name;}).catch(()=>{});},e=>{ $('pickupCoords').textContent='GPS error: '+e.message;alert('Location permission ఇవ్వండి. HTTPSలో GPS పనిచేస్తుంది.');},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});}
 async function findDropOnMap(){const q=$('drop').value.trim();if(!q){alert('ముందుగా Drop Address నమోదు చేయండి.');return;}$('dropCoords').textContent='Destination వెతుకుతున్నాం…';try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));const a=await r.json();if(!a.length)throw new Error('Location దొరకలేదు. పూర్తి address ఇవ్వండి.');const lat=Number(a[0].lat),lon=Number(a[0].lon);$('dropCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('drop',lat,lon,a[0].display_name);}catch(e){$('dropCoords').textContent=e.message;alert(e.message);}}
@@ -1833,17 +1811,22 @@ function frDistanceKm(a,b){const rad=x=>x*Math.PI/180,R=6371,dLat=rad(b[0]-a[0])
 function frParsePickupCoords(){if(pickupCoords?.lat!=null&&pickupCoords?.lon!=null)return [Number(pickupCoords.lat),Number(pickupCoords.lon)];const m=String($('pickup')?.value||'').match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);return m?[Number(m[1]),Number(m[2])]:null;}
 function frEnsureTrackingMap(center){initTrackingMap();if(trackingMap&&center)trackingMap.setView(center,14);return trackingMap;}
 async function saveRideRequest(){
+  const submitButton=document.querySelector('#ride button[onclick="saveRideRequest()"]');
+  if(submitButton?.disabled)return;
+  if(submitButton){submitButton.disabled=true;submitButton.dataset.originalText=submitButton.textContent;submitButton.textContent='Booking…';}
   try{
     if(!currentUser||currentProfile?.role!=='customer')throw Error('Customer OTP Login అవసరం.');
     const pickup=$('pickup').value.trim(),drop=$('drop').value.trim(),fare=Number($('fare').value);
     if(!pickup||!drop||!Number.isFinite(fare)||fare<=0)throw Error('Pickup, Drop, సరైన Fare నమోదు చేయండి.');
+    if(!['Bike','Auto','Car'].includes(rideVehicle))throw Error('Ride type ఎంచుకోండి.');
     const coords=frParsePickupCoords();
-    const row={customer_id:currentUser.id,vehicle_type:rideVehicle,pickup,drop,fare_offer:fare,notes:$('rideNotes')?.value.trim()||'',status:'requested'};
+    const row={customer_id:currentUser.id,vehicle_type:rideVehicle,pickup,drop,pickup_text:pickup,drop_text:drop,fare_offer:fare,notes:$('rideNotes')?.value.trim()||'',status:'requested'};
     if(coords){row.pickup_lat=coords[0];row.pickup_lng=coords[1];}
     const {data,error}=await sb.from('rides').insert(row).select('id,status').single();if(error)throw error;
     frActiveRideId=data.id;frShow('trackingStatus','Ride Request పంపబడింది. దగ్గరలోని Drivers కోసం చూస్తున్నాం…');frShow('liveRideStatus','Active Ride ID: '+data.id+' • Driver response కోసం వేచి ఉంది.');
     showPage('tracking');frEnsureTrackingMap(coords);await refreshNearbyDrivers();if(frNearbyTimer)clearInterval(frNearbyTimer);frNearbyTimer=setInterval(()=>{if(!document.hidden&&currentUser?.id)refreshNearbyDrivers();},10000);
   }catch(e){alert('Ride Booking Error: '+e.message);}
+  finally{if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||'Find Drivers';}}
 }
 async function refreshNearbyDrivers(){
   try{
