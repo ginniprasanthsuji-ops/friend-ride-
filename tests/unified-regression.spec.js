@@ -54,7 +54,7 @@ test('Vidyalaya direct entry is present and opens without partner registration m
   const modal = page.locator('#ufr21WorkflowModal');
   await expect(modal).toHaveClass(/open/);
   await expect(modal.locator('#ufr21WorkflowContent h2')).toContainText('Vidhyalaya');
-  await expect(modal.locator('form')).toBeVisible();
+  await expect(modal.locator('form#ufr21Form')).toBeVisible();
 });
 
 
