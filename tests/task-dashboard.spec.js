@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('Task Service dashboard professional UI and tabs render', async ({ page }) => {
   await page.goto('/dashboards/task.html');
   await expect(page.getByRole('heading', { name: /Task Service Workspace/ })).toBeVisible();
-  for (const metric of ['New Tasks','In Progress','Completed Today',"Today's Earnings"]) await expect(page.getByText(metric, { exact:true })).toBeVisible();
+  for (const metric of ['New Tasks','In Progress','Completed Today',"Today's Earnings"]) await expect(page.locator('.metric').filter({ hasText: metric })).toBeVisible();
   for (const tab of ['Task Requests','My Tasks','History']) await expect(page.getByRole('tab', { name:tab })).toBeVisible();
   await expect(page.getByRole('link', { name:/Return to App/i })).toBeVisible();
 });
