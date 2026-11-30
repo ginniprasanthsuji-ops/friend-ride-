@@ -32,7 +32,7 @@ test('Campaign SQL queue, public audience, opt-in, and hourly cron contracts',()
 });
 
 test('Campaign JS syntax parses and OTP/background push locked paths remain present',()=>{
- const scriptMatch=html.match(/<script id="fr-main-public-marketing">([\\s\\S]*?)<\\/script>/);
+ const scriptMatch=html.match(/<script id="fr-main-public-marketing">([\s\S]*?)<\/script>/);
  expect(scriptMatch).not.toBeNull();
  acorn.parse(scriptMatch[1],{ecmaVersion:'latest',sourceType:'script'});
  expect(html).toContain('phone_otps');
