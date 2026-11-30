@@ -3341,13 +3341,14 @@ function ensureFeatureCards(){
  const home=document.getElementById('home'); if(!home||document.getElementById('frUnifiedAdditions'))return;
  const box=document.createElement('section');box.id='frUnifiedAdditions';box.className='fr-unified-additions';
  box.innerHTML='<h2>🌟 More FRIEND RIDE Services</h2><p>New unified features — separate modules, no duplicate services.</p><div class="fr-unified-additions-grid">'+
- '<button class="fr-unified-addition-btn" onclick="frOpenAddedService(\'Cycle Delivery\')"><b>🚲 Cycle Delivery</b><small>Local eco delivery</small></button>'+
- '<button class="fr-unified-addition-btn" onclick="frOpenAddedService(\'TASKO\')"><b>🧰 TASKO</b><small>On-demand daily helpers</small></button>'+
+ '<button class="fr-unified-addition-btn" data-added-service="Cycle Delivery"><b>🚲 Cycle Delivery</b><small>Local eco delivery</small></button>'+
+ '<button class="fr-unified-addition-btn" data-added-service="TASKO"><b>🧰 TASKO</b><small>On-demand daily helpers</small></button>'+
  '<button class="fr-unified-addition-btn" onclick="frOpenVidyalaya()"><b>🏫 Vidyalaya</b><small>Teacher & Student learning</small></button>'+
- '<button class="fr-unified-addition-btn" onclick="frOpenAddedService(\'Learn / Teach\')"><b>📚 Learn / Teach</b><small>Skill & financial education</small></button></div>';
+ '<button class="fr-unified-addition-btn" data-added-service="Learn / Teach"><b>📚 Learn / Teach</b><small>Skill & financial education</small></button></div>';
  home.insertBefore(box,home.children[1]||null);
  box.querySelectorAll('[data-added-service]').forEach(button=>button.addEventListener('click',function(e){e.preventDefault();window.frOpenAddedService(button.dataset.addedService);}));
- box.querySelectorAll('[data-added-service]').forEach(button=>button.addEventListener('click',function(e){e.preventDefault();window.frOpenAddedService(button.dataset.addedService);}));
+
+
 }
 window.frOpenAddedService=function(name){
  let modal=document.getElementById('frAddedServiceModal');if(!modal){modal=document.createElement('div');modal.id='frAddedServiceModal';modal.className='fr-vidyalaya-modal';modal.innerHTML='<div class="fr-vidyalaya-panel"><button class="btn light" onclick="frCloseAddedModal()">✕ Close</button><h2 id="frAddedServiceTitle"></h2><p id="frAddedServiceDesc"></p><label>Service details</label><textarea id="frAddedServiceDetails" rows="3" placeholder="Describe what you need"></textarea><label>Pickup / location</label><input id="frAddedServiceLocation" placeholder="Enter location"><button class="btn purple" style="margin-top:12px;width:100%" onclick="frAddedServiceSubmit()">Continue</button></div>';document.body.appendChild(modal);}
