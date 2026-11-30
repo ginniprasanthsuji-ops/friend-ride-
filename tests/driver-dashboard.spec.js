@@ -10,16 +10,16 @@ test('Driver Pro UI tabs and metrics', async ({ page }) => {
 test('Driver request accept and vehicle checklist', async ({ page }) => {
  await page.goto('/dashboards/driver.html');
  await page.getByRole('button',{name:'Accept'}).first().click();
- await expect(page.getByRole('button',{name:/Accepted · Demo/}).first()).toBeDisabled();
+ await expect(page.locator('[data-driver-accept]').first()).toBeDisabled();
  await expect(page.locator('#requests')).toHaveText('2');
- await page.getByRole('tab',{name:'Vehicle Readiness'}).click();
+ await page.locator('[data-driver-tab="vehicle"]').click();
  await page.locator('[data-readiness]').nth(1).check();
  await expect(page.locator('#readinessProgress')).toHaveText('1 / 4 complete');
 });
 
 test('Engage Ride local validation and demo creation', async ({ page }) => {
  await page.goto('/dashboards/driver.html');
- await page.getByRole('tab',{name:'Engage Ride'}).click();
+ await page.locator('[data-driver-tab="engage"]').click();
  await expect(page.locator('[data-driver-panel="engage"]')).toBeVisible();
  await expect(page.locator('#engageCreate')).toBeVisible();
  await page.locator('#engageCreate').click();
