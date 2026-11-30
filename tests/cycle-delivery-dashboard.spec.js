@@ -35,3 +35,14 @@ test('Cycle Delivery proof validation and local-only success', async ({ page }) 
   await page.getByRole('button', { name: 'Submit Delivery Proof' }).click();
   await expect(page.locator('#proofStatus')).toContainText('submitted locally');
 });
+
+
+test('Cycle Delivery tracking preview clearly labels demo route and animation', async ({ page }) => {
+  await page.goto('/dashboards/cycle-delivery.html');
+  await page.getByRole('button', { name: /Accept Request/ }).first().click();
+  const tracking = page.locator('#deliveryTrackingDemo');
+  await expect(tracking).toBeVisible();
+  await expect(tracking).toContainText('not GPS/live tracking');
+  await expect(tracking).toContainText('ETA: 12 min · demo estimate');
+  await expect(tracking.locator('.tracking-vehicle')).toBeVisible();
+});
