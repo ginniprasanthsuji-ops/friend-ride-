@@ -3595,31 +3595,7 @@ function attachWorkflowButtons(){
   btns.forEach(b=>{const txt=b.textContent.toLowerCase();if(txt.includes('cycle delivery'))b.onclick=()=>openWorkflow('cycle');else if(txt.includes('tasko'))b.onclick=()=>openWorkflow('task');else if(txt.includes('vidyalaya'))b.onclick=()=>openWorkflow('school');});
  }
 }
-function setupMarketing(){
- const chk=document.getElementById('frHourlyMarketingOptIn'),status=document.getElementById('frMarketingStatus'),suggestion=document.getElementById('frMarketingSuggestion');
- if(!chk||chk.dataset.ufr21)return;chk.dataset.ufr21='1';
- let timer=null;const choices=['Explore nearby rides and local services','Check offers from Friend Mart and food partners','Discover local task services and delivery options'];
- function preview(showNotification){
-  const msg=choices[Math.floor(Math.random()*choices.length)];
-  if(suggestion)suggestion.textContent='Suggested: '+msg;
-  if(showNotification&&'Notification' in window&&Notification.permission==='granted'&&document.visibilityState==='visible'){
-   try{new Notification('FRIEND RIDE suggestion',{body:msg})}catch(e){}
-  }
- }
- window.frMarketingPreview=()=>preview(false);
- chk.addEventListener('change',async()=>{
-  if(chk.checked){
-   if(!('Notification' in window)){chk.checked=false;if(status)status.textContent='Notifications are not supported in this browser.';return}
-   let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();
-   if(p!=='granted'){chk.checked=false;if(status)status.textContent='Notification permission not granted. Marketing remains off.';return}
-   try{localStorage.setItem('ufr21_marketing_optin','1')}catch(e){}
-   preview(false);if(status)status.textContent='Opt-in saved. Hourly reminders run only while the app is open and the page is visible; background scheduled marketing is not connected.';
-   timer=setInterval(()=>{if(!document.hidden)preview(true)},60*60*1000);
-  }else{if(timer)clearInterval(timer);try{localStorage.setItem('ufr21_marketing_optin','0')}catch(e){}if(status)status.textContent='Hourly marketing disabled.'}
- });
- try{if(localStorage.getItem('ufr21_marketing_optin')==='1')chk.checked=false}catch(e){}
-}
-function init(){startPersistentGPS();addGPSButtons();attachWorkflowButtons();setupMarketing();setInterval(addGPSButtons,3000);setInterval(attachWorkflowButtons,3000)}
+function init(){startPersistentGPS();addGPSButtons();attachWorkflowButtons();setInterval(addGPSButtons,3000);setInterval(attachWorkflowButtons,3000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
