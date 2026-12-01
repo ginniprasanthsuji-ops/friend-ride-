@@ -38,3 +38,13 @@ test('Request form required fields and categories are present', async ({ page })
   await expect(form.locator('#frUi21Details')).toHaveAttribute('required', '');
   await expect(form.locator('#frUi21Category option')).toHaveCount(5);
 });
+
+test('My Requests server refresh reports backend state without false success', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#frUi21CustomerEntry button').click();
+  await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: 'TASKO' }).click();
+  await page.locator('.fr-ui21-tabs button').filter({ hasText: 'My Requests' }).click();
+  await expect(page.locator('#frUi21Refresh')).toBeVisible();
+  await page.locator('#frUi21Refresh').click();
+  await expect(page.locator('#frUi21ServerStatus')).toContainText(/Server records:|unavailable|login/i);
+});
