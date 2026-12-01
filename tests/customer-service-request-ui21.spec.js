@@ -1,0 +1,28 @@
+import { test, expect } from '@playwright/test';
+
+test('Unified customer request center opens and module request forms validate', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#frUi21CustomerEntry')).toBeVisible({ timeout: 15000 });
+  await page.locator('#frUi21CustomerEntry button').click();
+  const modal = page.locator('#frUi21Modal');
+  await expect(modal).toHaveClass(/open/);
+  for (const moduleName of ['Vidyalaya', 'TASKO', 'Cycle Delivery']) {
+    await modal.locator('.fr-ui21-grid button').filter({ hasText: moduleName }).click();
+    await expect(modal.locator('#frUi21Form')).toBeVisible();
+    await expect(modal.locator('#frUi21Category')).toBeVisible();
+    await expect(modal.locator('#frUi21Phone')).toHaveAttribute('pattern', '[0-9]{10}');
+    await modal.locator('.fr-ui21-tabs button').filter({ hasText: 'Dashboard' }).click();
+    await expect(modal.locator('#frUi21Content')).toContainText('Welcome');
+  }
+  await page.locator('#frUi21Modal button').filter({ hasText: 'Close' }).click();
+  await expect(modal).not.toHaveClass(/open/);
+});
+
+test('Customer service form location button handles permission denial', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#frUi21CustomerEntry button').click();
+  await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: 'TASKO' }).click();
+  await page.context().grantPermissions([], { origin: 'http://127.0.0.1:4173' }).catch(() => {});
+  await page.locator('#frUi21Detect').click();
+  await expect(page.locator('#frUi21Status')).toBeVisible();
+});
