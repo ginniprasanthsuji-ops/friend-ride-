@@ -58,18 +58,51 @@ test.describe('Startup, role selection and navigation behavior', () => {
 });
 
 test.describe('Registration validation browser behavior', () => {
-  test('registration validation prevents OTP request when required data is incomplete', async ({ page }) => {
+  test('customer missing address gets correct feedback and OTP is not requested', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => window.openAuth('register', 'customer'));
     await page.locator('#regName').fill('Behavior Test Customer');
     await page.locator('#regPhone').fill('9876543210');
+    await page.locator('#regAddress').fill('');
     await page.locator('#terms').check();
     const otpRequests = [];
     page.on('request', request => {
       if (/otp|sms|auth/i.test(request.url())) otpRequests.push(request.url());
     });
     await page.getByRole('button', { name: 'Send Registration SMS OTP' }).click();
-    await expect(page.locator('#message')).toContainText(/registration otp|enter|required|select/i);
+    await expect(page.locator('#message')).toContainText(/customer's address/i);
+    expect(otpRequests).toEqual([]);
+  });
+
+  test('driver missing payout/KYC details is blocked before OTP request', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.openAuth('register', 'driver'));
+    await page.locator('#regName').fill('Behavior Test Driver');
+    await page.locator('#regPhone').fill('9876543210');
+    await page.locator('#regAddress').fill('Test address');
+    await page.locator('#terms').check();
+    const otpRequests = [];
+    page.on('request', request => {
+      if (/otp|sms|auth/i.test(request.url())) otpRequests.push(request.url());
+    });
+    await page.getByRole('button', { name: 'Send Registration SMS OTP' }).click();
+    await expect(page.locator('#message')).toContainText(/UPI ID or upload your UPI QR/i);
+    expect(otpRequests).toEqual([]);
+  });
+
+  test('partner missing profile/business details is blocked before OTP request', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.openAuth('register', 'partner'));
+    await page.locator('#regName').fill('Behavior Test Partner');
+    await page.locator('#regPhone').fill('9876543210');
+    await page.locator('#regAddress').fill('Test address');
+    await page.locator('#terms').check();
+    const otpRequests = [];
+    page.on('request', request => {
+      if (/otp|sms|auth/i.test(request.url())) otpRequests.push(request.url());
+    });
+    await page.getByRole('button', { name: 'Send Registration SMS OTP' }).click();
+    await expect(page.locator('#message')).toContainText(/Partner Passport Photo/i);
     expect(otpRequests).toEqual([]);
   });
 
