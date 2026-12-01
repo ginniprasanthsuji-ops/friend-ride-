@@ -21,6 +21,7 @@ test('Cycle partner registration wizard requires profile, Aadhaar and cycle phot
   await modal.getByRole('button', { name: /Next/ }).click();
   await expect(modal).toContainText('Aadhaar Verification');
 
+  await expect(modal.locator('#frCPAadhaar')).toHaveAttribute('type', 'password');
   await modal.locator('#frCPAadhaar').fill('123456789012');
   await modal.locator('#frCPFront').setInputFiles(tinyPng);
   await modal.locator('#frCPBack').setInputFiles(tinyPng);
@@ -38,6 +39,9 @@ test('Cycle partner registration wizard requires profile, Aadhaar and cycle phot
   await modal.getByRole('button', { name: /Submit Application/ }).click();
   await expect(modal).toContainText('Application Draft Prepared');
   await expect(modal).toContainText('server submission');
+  const savedDraft = await page.evaluate(() => localStorage.getItem('fr_cycle_partner_draft_v1') || '');
+  expect(savedDraft).not.toContain('123456789012');
+  expect(savedDraft).not.toContain('Aadhaar');
 });
 
 test('Cycle Partner Dashboard preview has approved modules and no fake data', async ({ page }) => {
