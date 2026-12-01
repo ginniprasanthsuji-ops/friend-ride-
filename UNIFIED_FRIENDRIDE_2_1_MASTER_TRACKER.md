@@ -1,0 +1,212 @@
+# FRIEND RIDE — UNIFIED 2.1 Master Checklist
+
+This is the consolidated tracker for all Unified FriendRide 2.1 workstreams. New requests and features belong in this single project checklist.
+
+## Operating rules
+- Work on **Main** only.
+- Do not use QA/PUA/YT branches for this project.
+- Never apply SQL/database migrations without explicit user approval.
+- Preserve login/OTP, customer/driver/partner registration, Book Ride, ERS/RRS, and background push notification behavior.
+- Mark items complete only after implementation and verification evidence.
+- Overall progress must be based on the consolidated checklist; no workstream is a separate project.
+
+## Naming corrections
+- **Vidyalaya (విద్యాలయ):** Vijayalakshmi's daughter Vidyalaya-related workflow/dashboard. Track under the correct name Vidyalaya.
+- **TASKO (టాస్కో):** feature/service name. It is not called Task Delivery.
+- **Cycle Delivery:** separate delivery service.
+- **Smart Grocery:** separate service/workflow.
+
+## Master workstreams
+
+### 1. Authentication and registration
+- [ ] Customer registration
+- [ ] Driver registration
+- [ ] Partner-specific registration form
+- [ ] Partner registration seven-step flow
+- [ ] Validation and error handling
+- [ ] OTP and login/logout
+- [ ] Registration confirmation and navigation
+- [ ] Admin approval/status
+- [ ] Duplicate registration prevention
+
+### 2. Partner
+- [ ] Partner dashboard and access controls
+- [ ] Profile and document workflow
+- [ ] Approval/status
+- [ ] Partner services and requests/orders
+- [ ] Earnings/settlements
+- [ ] Notifications
+- [ ] Seven-step registration regression test
+
+### 3. Driver
+- [ ] Driver dashboard
+- [ ] Profile/documents/approval
+- [ ] Online/offline
+- [ ] Ride requests and delivery requests
+- [ ] Earnings
+- [ ] Notifications
+- [ ] Registration regression test
+
+### 4. Vidyalaya
+- [ ] Confirm and implement Vidyalaya-specific workflow
+- [ ] Vidyalaya dashboard
+- [ ] Access/role rules
+- [ ] UI/navigation
+- [ ] Functional verification
+
+### 5. Cycle Delivery
+- [ ] Service UI
+- [ ] Request/booking workflow
+- [ ] Assignment
+- [ ] Live status/tracking
+- [ ] ETA/countdown
+- [ ] Completion
+- [ ] Payment/earnings
+- [ ] Admin controls
+
+### 6. TASKO
+- [ ] TASKO service UI and correct naming
+- [ ] TASKO workflow creation
+- [ ] Assignment/worker-partner flow
+- [ ] Status updates
+- [ ] Customer tracking
+- [ ] Completion/payment
+- [ ] Admin management
+
+### 7. Smart Grocery
+- [ ] Store/product listing
+- [ ] Product management
+- [ ] Cart and checkout
+- [ ] Order creation/acceptance
+- [ ] Inventory
+- [ ] Delivery assignment/tracking
+- [ ] Payment/status
+- [ ] Admin operations
+
+### 8. Notifications and marketing
+- [ ] Preserve existing background push system
+- [ ] FCM/token registration
+- [ ] Permission handling
+- [ ] Background delivery
+- [ ] Customer/driver/partner/admin notification routes
+- [ ] Notification history
+- [ ] Admin campaign section
+- [ ] Campaign creation/content/audience
+- [ ] Campaign scheduling/enable-disable
+- [ ] Campaign history/delivery status/analytics
+- [ ] Hourly marketing notification controls
+- [ ] Frequency safeguards and duplicate prevention
+- [ ] Delivery logs and real delivery verification
+
+### 9. Animated, native-style experience
+- [ ] Attractive animated posters and onboarding
+- [ ] GIF assets where suitable
+- [ ] Cycle vehicle animation for Cycle Delivery
+- [ ] Bike animation for bike delivery
+- [ ] Auto/car animations for applicable rides
+- [ ] Live map and route visualization
+- [ ] Vehicle marker animation tied to real location updates
+- [ ] ETA countdown that ticks every second
+- [ ] Recalculate ETA from latest route/location data when estimate expires or changes
+- [ ] Customer location/status refresh target: every 2 minutes while active, where live data is available
+- [ ] Delay/ETA-expired state
+- [ ] Smooth page and dashboard transitions
+- [ ] Button/modal/loading animations
+- [ ] Order status timeline and completion animation
+- [ ] Mobile-first responsive UI
+- [ ] Lightweight animation alternatives (CSS/SVG/Lottie) where GIF impacts performance
+- [ ] Reduced-motion/accessibility fallback
+- [ ] Animation performance testing on slower phones
+
+### 10. Admin dashboard and operations
+- [ ] Admin login/dashboard
+- [ ] Customer/driver/partner management
+- [ ] Registration approvals
+- [ ] Cycle Delivery operations
+- [ ] TASKO operations
+- [ ] Smart Grocery operations
+- [ ] Campaign management
+- [ ] Hourly marketing notifications
+- [ ] Orders/rides/ERS/RRS
+- [ ] Payment/reporting
+- [ ] Permissions and controls
+
+### 11. Ride, ERS/RRS
+- [ ] Book Ride (bike/auto/car)
+- [ ] Ride request/assignment/confirmation
+- [ ] Status/tracking
+- [ ] ERS Engage Ride
+- [ ] RRS Registered Ride Station
+- [ ] Seat availability/join ride
+- [ ] No-overbooking protection
+- [ ] Booking/payment hold and completion confirmation rules
+- [ ] No-show/refund handling
+- [ ] Contact privacy
+- [ ] Regression tests
+
+### 12. Food, shops, parcel and goods
+- [ ] Food delivery
+- [ ] Local shops and partner workflow
+- [ ] Product/order management
+- [ ] Parcel delivery
+- [ ] Goods delivery
+- [ ] Assignment, tracking and completion
+- [ ] Payment and regression tests
+
+### 13. Payments and finance
+- [ ] Payment integration/status
+- [ ] Platform fee rules
+- [ ] Partner commissions/subscriptions
+- [ ] Driver subscription
+- [ ] Earnings ledger
+- [ ] Refund handling
+- [ ] Invoice/GST display
+- [ ] Failure handling and regression
+
+### 14. Front-end architecture
+- [ ] Audit existing monolithic index.html and dependencies
+- [ ] Map script/function/DOM dependencies before extraction
+- [ ] Plan true modular extraction without iframe-wrapper architecture as final design
+- [ ] Preserve shared runtime and navigation/showPage compatibility
+- [ ] Duplicate ID/script cleanup
+- [ ] Button, modal, navigation, responsive checks
+- [ ] PWA/performance checks
+
+### 15. QA, deployment and launch
+- [ ] Login/OTP
+- [ ] Customer/driver/partner registration
+- [ ] Partner seven-step form
+- [ ] All dashboards and navigation/buttons
+- [ ] Vidyalaya
+- [ ] Cycle Delivery
+- [ ] TASKO
+- [ ] Smart Grocery
+- [ ] Campaigns/hourly marketing notifications
+- [ ] Background push regression
+- [ ] Book Ride/ERS/RRS
+- [ ] Food/shop/parcel/goods
+- [ ] Payment regression
+- [ ] Mobile regression
+- [ ] Main commit verification
+- [ ] Deployment verification
+- [ ] friendride.in live verification
+- [ ] Final launch audit
+
+## Tracking status (baseline, not a completion claim)
+- Main branch audit: Started / baseline reviewed
+- Entry-page wrapper files: Created, but these are iframe wrappers and **not true modular extraction**
+- True modular extraction: Pending
+- Authentication/registration full verification: Pending
+- Partner seven-step flow: Pending verification
+- Vidyalaya: Requirements tracked; implementation/verification pending
+- TASKO: Requirements tracked; implementation/verification pending
+- Cycle Delivery: Requirements tracked; implementation/verification pending
+- Smart Grocery: Requirements tracked; implementation/verification pending
+- Campaign/hourly marketing notifications: Requirements tracked; implementation/verification pending
+- Animation/live tracking/ETA: Requirements tracked; implementation/verification pending
+- Background push: Preserve; regression verification pending
+- Ride/ERS/RRS and other services: Regression verification pending
+- QA/live deployment: Pending
+
+## Progress reporting
+Maintain one overall project percentage, based on checklist work and evidence. Requirements documentation alone is not implementation. A task is 100% only after implementation and verification.
