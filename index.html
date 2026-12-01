@@ -2120,12 +2120,11 @@ async function acceptSession(authUser){
   if(adminCheck.data){
     role='admin';
     selectedRole='admin';
-  } else if(selectedRole==='admin'){
-    throw Error("This mobile number is not approved for Admin access.");
-  } else if(window.frRestoringSession){
+  } else {
+    // OTP-authenticated profile role is authoritative for every non-admin account.
+    // Role selection is only a hint; never reject a valid OTP because the UI selected
+    // Customer/Driver/Partner/Admin incorrectly or defaulted to a stale role.
     selectedRole=role;
-  } else if(selectedRole!==role) {
-    throw Error('Please select '+selectedRole+' account is not available for this mobile number. Select the correct role.');
   }
   const addr=currentProfile.address||'';
   ['foodAddress','shopAddress','shoppingAddress','homeServiceAddress','goodsPickup'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=addr;});
