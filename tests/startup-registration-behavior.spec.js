@@ -13,12 +13,15 @@ test.describe('Startup, role selection and navigation behavior', () => {
   for (const role of ['customer', 'driver', 'partner', 'admin']) {
     test(`role selection opens login modal for ${role}`, async ({ page }) => {
       await page.goto('/');
-      await page.evaluate(role => window.enterRole(role), role);
+      // Expose the intentionally gated launcher in the test, then exercise the real visible card click.
+      await page.locator('#roleLauncher').evaluate(el => { el.classList.remove('hide'); el.classList.add('show'); });
+      await page.locator(`#roleLauncher .fr-role-card.${role}`).click();
       await expect(page.locator('#authModal')).toHaveClass(/show/);
       await expect(page.locator('#loginForm')).toBeVisible();
       await expect(page.locator('#registerForm')).toBeHidden();
       expect(await page.evaluate(() => window.selectedRole)).toBe(role);
       await expect(page.locator(`#authModal [data-role="${role}"]`)).toHaveClass(/active/);
+      await expect(page.locator('#roleLauncher')).toBeHidden();
       await expect(page.locator('#roleLauncher')).toBeHidden();
     });
   }
