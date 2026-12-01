@@ -54,6 +54,12 @@ test('Cycle Partner Dashboard preview has approved modules and no fake data', as
     await expect(modal).toContainText(moduleName);
   }
   await expect(modal).toContainText('Live orders, customer chat');
+  await modal.locator('#frCPDemoOnlineToggle').click();
+  await expect(modal.locator('#frCPDemoOnlineToggle')).toContainText('Online — Tap to Go Offline');
+  await expect(modal).toContainText('Demo availability is now Online');
+  await modal.locator('#frCPDemoOnlineToggle').click();
+  await expect(modal.locator('#frCPDemoOnlineToggle')).toContainText('Go Online (demo only)');
+  await expect(modal).toContainText('Demo availability is now Offline');
   await modal.getByRole('button', { name: /Customer Chat/ }).click();
   await expect(modal).toContainText('Live records, order acceptance');
 });
