@@ -866,8 +866,6 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
  <button class="menu-item" onclick="menuGo('partnerDashboard')"><span class="mi">🏪</span>Partner Dashboard</button>
  <button class="menu-item" onclick="menuGo('adminDashboard')"><span class="mi">🛡️</span>Admin Dashboard</button>
  <div class="menu-label">Services</div>
- <button class="menu-item" onclick="closeDrawer();window.frCycleCustomerShow?.()"><span class="mi">🚲</span>Cycle Delivery Booking</button>
- <button class="menu-item" onclick="closeDrawer();window.frMainPartnerRegOpen?.('cycle_delivery')"><span class="mi">📝</span>Cycle Partner Registration</button>
  <button class="menu-item" onclick="closeDrawer();window.frCyclePartnerDashboard?.()"><span class="mi">📊</span>Cycle Delivery Dashboard</button>
  <button class="menu-item" onclick="menuGo('ride')"><span class="mi">🛵</span>Ride Booking</button>
  <button class="menu-item" onclick="menuGo('goods')"><span class="mi">🚚</span>Goods Delivery</button>
@@ -3716,18 +3714,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 <!-- FRIEND RIDE Unified 2.1: visible Cycle Delivery entry points -->
-<script id="frCycleDeliveryHomeEntryFix">
-(function(){
- function ensureCycleDeliveryEntry(){
-  const home=document.getElementById('home');
-  if(!home||document.getElementById('frCycleDeliveryHomeEntryFixCard'))return;
-  const card=document.createElement('section');card.id='frCycleDeliveryHomeEntryFixCard';card.className='card';
-  card.innerHTML='<h2>🚲 Cycle Delivery</h2><p>Customer booking, partner registration and partner dashboard.</p><div style="display:grid;grid-template-columns:1fr;gap:10px"><button class="btn purple" type="button" data-fr-cycle-customer>📦 Book a Delivery</button><button class="btn" type="button" data-fr-cycle-register>🤝 Cycle Partner Registration</button><button class="btn" type="button" data-fr-cycle-dashboard>📊 Cycle Partner Dashboard</button></div>';card.querySelector('[data-fr-cycle-customer]').addEventListener('click',()=>{if(typeof window.frOpenAddedService==='function')window.frOpenAddedService('Cycle Delivery');else if(typeof window.frCycleCustomerShow==='function')window.frCycleCustomerShow();else alert('Cycle Delivery form is not ready. Reload the app and try again.')});card.querySelector('[data-fr-cycle-register]').addEventListener('click',()=>window.frMainPartnerRegOpen?.('cycle_delivery'));card.querySelector('[data-fr-cycle-dashboard]').addEventListener('click',()=>window.frCyclePartnerDashboard?.());
-  home.insertBefore(card,home.children[1]||null);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureCycleDeliveryEntry);else ensureCycleDeliveryEntry();
-})();
-</script>
+
 </body>
 </html>
 <!-- Unified 2.1 UI-first dashboard modules: Vidyalaya, TASKO, Cycle Delivery, Customer Request -->
@@ -3847,8 +3834,7 @@ function dashboard(){const m=modal();m.innerHTML=header()+'<div class="fr-cp-bod
 function action(name){const panel=$('frCPDashContent');if(!panel)return;panel.innerHTML='<b>'+esc(name)+'</b><p>UI screen preview. Live records, order acceptance, customer messaging, schedule management and earnings ledger are not connected yet.</p>'}
 window.frCyclePartnerClose=()=>modal().classList.remove('open');window.frCyclePartnerNext=next;window.frCyclePartnerBack=back;window.frCyclePartnerDashboard=dashboard;window.frCyclePartnerAction=action;
 const oldOpen=window.frMainPartnerRegOpen;window.frMainPartnerRegOpen=function(key){if(key==='cycle_delivery'){openRegistration();return}if(typeof oldOpen==='function')oldOpen(key)};
-function addDashboardPreview(){const home=$('home');if(!home||$('frCyclePartnerDashboardPreview'))return;const b=document.createElement('div');b.id='frCyclePartnerDashboardPreview';b.className='card';b.innerHTML='<h3>🚲 Cycle Partner Dashboard</h3><p>Preview the approved partner dashboard layout. Live partner role and data integration are pending.</p><button class="btn purple" onclick="frCyclePartnerDashboard()">Open Dashboard Preview</button>';home.appendChild(b)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addDashboardPreview);else addDashboardPreview();
+
 })();
 </script>
 
