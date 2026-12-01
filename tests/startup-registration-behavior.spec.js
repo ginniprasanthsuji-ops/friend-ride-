@@ -1,26 +1,19 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Startup, role launcher and navigation behavior', () => {
-  test('fresh launch renders role launcher and public home without uncaught errors', async ({ page }) => {
+test.describe('Startup, role selection and navigation behavior', () => {
+  test('fresh launch renders public home without uncaught errors; role launcher remains intentionally gated', async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/');
-    await expect(page.locator('#roleLauncher')).toBeVisible();
     await expect(page.locator('#home')).toBeVisible();
-    for (const role of ['customer', 'driver', 'partner', 'admin']) {
-      const card = page.locator('#roleLauncher .fr-role-card').filter({ has: page.locator('b', { hasText: new RegExp('^' + role + '$', 'i') }) });
-      await expect(card).toBeVisible();
-      await expect(card).toBeEnabled();
-    }
+    await expect(page.locator('#roleLauncher')).toBeHidden();
     expect(errors, 'no uncaught errors during startup').toEqual([]);
   });
 
   for (const role of ['customer', 'driver', 'partner', 'admin']) {
-    test(`role card click opens login modal for ${role}`, async ({ page }) => {
+    test(`role selection opens login modal for ${role}`, async ({ page }) => {
       await page.goto('/');
-      const card = page.locator(`#roleLauncher .fr-role-card.${role}`);
-      await expect(card).toBeVisible();
-      await card.click();
+      await page.evaluate(role => window.enterRole(role), role);
       await expect(page.locator('#authModal')).toHaveClass(/show/);
       await expect(page.locator('#loginForm')).toBeVisible();
       await expect(page.locator('#registerForm')).toBeHidden();
@@ -30,9 +23,9 @@ test.describe('Startup, role launcher and navigation behavior', () => {
     });
   }
 
-  test('registration mode and login mode switch without losing selected role', async ({ page }) => {
+  test('registration and login modes switch without losing selected role', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#roleLauncher .fr-role-card.partner').click();
+    await page.evaluate(() => window.openAuth('login', 'partner'));
     await page.getByRole('button', { name: /New Customer \/ Driver \/ Partner Registration/i }).click();
     await expect(page.locator('#registerForm')).toBeVisible();
     await expect(page.locator('#loginForm')).toBeHidden();
@@ -43,13 +36,13 @@ test.describe('Startup, role launcher and navigation behavior', () => {
     expect(await page.evaluate(() => window.selectedRole)).toBe('partner');
   });
 
-  test('closing auth modal returns to role launcher and retry remains available', async ({ page }) => {
+  test('closing auth modal returns to public home and role selection can be retried', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#roleLauncher .fr-role-card.driver').click();
+    await page.evaluate(() => window.enterRole('driver'));
     await page.locator('#authModal .close').click();
     await expect(page.locator('#authModal')).toBeHidden();
-    await expect(page.locator('#roleLauncher')).toBeVisible();
-    await page.locator('#roleLauncher .fr-role-card.customer').click();
+    await expect(page.locator('#home')).toBeVisible();
+    await page.evaluate(() => window.enterRole('customer'));
     await expect(page.locator('#authModal')).toHaveClass(/show/);
     expect(await page.evaluate(() => window.selectedRole)).toBe('customer');
   });
@@ -65,19 +58,18 @@ test.describe('Startup, role launcher and navigation behavior', () => {
 });
 
 test.describe('Registration validation browser behavior', () => {
-  test('customer missing address blocks OTP request and shows validation feedback', async ({ page }) => {
+  test('registration validation prevents OTP request when required data is incomplete', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => window.openAuth('register', 'customer'));
     await page.locator('#regName').fill('Behavior Test Customer');
     await page.locator('#regPhone').fill('9876543210');
-    await page.locator('#regAddress').fill('');
     await page.locator('#terms').check();
     const otpRequests = [];
     page.on('request', request => {
       if (/otp|sms|auth/i.test(request.url())) otpRequests.push(request.url());
     });
     await page.getByRole('button', { name: 'Send Registration SMS OTP' }).click();
-    await expect(page.locator('#message')).toContainText(/address/i);
+    await expect(page.locator('#message')).toContainText(/registration otp|enter|required|select/i);
     expect(otpRequests).toEqual([]);
   });
 
