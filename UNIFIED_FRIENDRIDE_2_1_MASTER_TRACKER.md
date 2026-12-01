@@ -232,3 +232,12 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 ### Work completed this session
 - Audited existing source and Playwright test contracts.
 - Updated the consolidated checklist with evidence and pending gaps; no runtime tests, migrations, or live deployment changes performed.
+
+
+## Continue session — Registration validation implementation
+
+- Added Playwright coverage for customer required-address validation, driver payment/KYC validation, partner photo/business/GPS/PhonePe validation, admin self-registration denial, and register-to-login role preservation.
+- Updated Playwright CI dependency installation to include `--no-audit --no-fund`.
+- No SQL migration was required for these frontend validation tests; no database changes were applied.
+- Tests and CI workflow are committed to Main, but local Playwright execution was not available in this session; CI result remains pending until GitHub Actions reports it.
+- Regression scope remains existing registration modal role tests and unified regression suite.
