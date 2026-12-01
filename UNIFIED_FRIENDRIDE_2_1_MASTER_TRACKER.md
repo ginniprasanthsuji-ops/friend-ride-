@@ -329,3 +329,14 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Evidence is CI status and source-contract tests, **not** live SMS OTP, Supabase-backed registrations, actual admin review actions, real push delivery, or device/runtime end-to-end verification.
 - Next priority: inspect the actual registration/login UI flows and current test assertions for false-positive source-string coverage; add behavior-level Playwright checks using mocked network/auth states, then investigate startup/dashboard Continue dead-click incident under the locked stability checklist. Do not apply migrations.
 - Main only. No SQL/database changes in this verification step.
+
+
+## Continue session — Startup/navigation and registration behavior tests (2026-12-01)
+
+- Main-only source inspection confirmed role launcher cards use `enterRole(role)`; a capture-phase role-click guard also opens the auth modal. Existing auth functions route login/register and role switching; `showPage` rejects unknown routes safely.
+- Fixed a malformed login OTP input attribute in `index.html`: `inputmode="numeric"` and `placeholder="6 digit OTP"` now have separate valid attributes. No authentication logic changed.
+- Added `tests/startup-registration-behavior.spec.js` with browser-behavior checks: fresh startup visibility/no uncaught errors; Customer, Driver, Partner, Admin card clicks each open role-specific login; registration/login switching preserves Partner role; close-and-retry launcher behavior; showPage navigation and unknown-route safe handling; customer missing-address validation blocks OTP request; Admin self-registration denial blocks OTP request.
+- This test file adds no real SMS/auth/backend calls for validation tests. Existing tests remain in place.
+- Commits: index markup fix `0e409c6a`; behavior tests `3d0da34d`. Main only.
+- No SQL/database migrations applied. CI and Pages status pending at tracker update time.
+- Seven-step Partner registration flow is **not found in the current main source** by searched markers; existing partner registration is a single auth form with business category/fields, not a verified seven-step flow. Treat seven-step feature implementation/verification as open.
