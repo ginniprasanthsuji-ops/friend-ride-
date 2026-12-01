@@ -483,3 +483,10 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Added a Playwright source assertion that the Cycle Partner Dashboard preview clearly shows “Demo / Pending backend activation,” so prototype access is not confused with an approved live partner account.
 - Commit: `ce0007e`.
 - Test source changed only. Execution remains unavailable in this session; CI run/status not verified. Main only; SQL not applied; Production unchanged.
+
+
+## Cycle Delivery continuation — demo online/offline interaction (2026-12-01)
+
+- Replaced the inert Go Online / Offline preview button with a session-only interactive demo toggle; it changes its label and shows a clear demo message for Online/Offline state.
+- Added Playwright source assertions for both toggle directions and displayed state. Commits: `0050125` UI; `97c1a61` regression.
+- This toggle is prototype-only, not persisted and not connected to verified-partner eligibility or backend availability. Test execution/CI still unverified. Main only; SQL not applied; Production untouched.
