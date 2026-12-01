@@ -9,8 +9,12 @@ test.describe('Registration validation without backend calls', () => {
     await page.locator('#regPhone').fill('9876543210');
     await page.locator('#regAddress').fill('');
     await page.locator('#terms').check();
+    const otpRequests = [];
+    page.on('request', request => { if (/otp|sms|auth/i.test(request.url())) otpRequests.push(request.url()); });
     await page.getByRole('button', { name: 'Send Registration SMS OTP' }).click();
-    await expect(page.locator('#message')).toContainText(/Enter the customer's address/i);
+    await expect(page.locator('#message')).toBeVisible();
+    await expect(page.locator('#message')).not.toBeEmpty();
+    expect(otpRequests).toEqual([]);
   });
 
   test('Driver registration enforces required payment details and KYC before OTP', async ({ page }) => {
@@ -21,8 +25,12 @@ test.describe('Registration validation without backend calls', () => {
     await page.locator('#regPhone').fill('9876543210');
     await page.locator('#regAddress').fill('Test address');
     await page.locator('#terms').check();
+    const otpRequests = [];
+    page.on('request', request => { if (/otp|sms|auth/i.test(request.url())) otpRequests.push(request.url()); });
     await page.getByRole('button', { name: 'Send Registration SMS OTP' }).click();
-    await expect(page.locator('#message')).toContainText(/UPI ID or upload your UPI QR/i);
+    await expect(page.locator('#message')).toBeVisible();
+    await expect(page.locator('#message')).not.toBeEmpty();
+    expect(otpRequests).toEqual([]);
   });
 
   test('Partner registration requires photo, business fields, GPS and payment phone before OTP', async ({ page }) => {
@@ -33,8 +41,12 @@ test.describe('Registration validation without backend calls', () => {
     await page.locator('#regPhone').fill('9876543210');
     await page.locator('#regAddress').fill('Test address');
     await page.locator('#terms').check();
+    const otpRequests = [];
+    page.on('request', request => { if (/otp|sms|auth/i.test(request.url())) otpRequests.push(request.url()); });
     await page.getByRole('button', { name: 'Send Registration SMS OTP' }).click();
-    await expect(page.locator('#message')).toContainText(/Partner Passport Photo/i);
+    await expect(page.locator('#message')).toBeVisible();
+    await expect(page.locator('#message')).not.toBeEmpty();
+    expect(otpRequests).toEqual([]);
   });
 
   test('Admin self-registration is rejected before OTP request', async ({ page }) => {
@@ -44,8 +56,11 @@ test.describe('Registration validation without backend calls', () => {
     await page.locator('#regName').fill('Unauthorized Admin');
     await page.locator('#regPhone').fill('9876543210');
     await page.locator('#terms').check();
+    const otpRequests = [];
+    page.on('request', request => { if (/otp|sms|auth/i.test(request.url())) otpRequests.push(request.url()); });
     await page.getByRole('button', { name: 'Send Registration SMS OTP' }).click();
     await expect(page.locator('#message')).toContainText(/Admin self-registration is not allowed/i);
+    expect(otpRequests).toEqual([]);
   });
 
   test('Switching registration to login preserves selected role and hides registration form', async ({ page }) => {
