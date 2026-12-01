@@ -158,6 +158,11 @@ test('Cycle Partner registration address auto-detect fills Address only and Aadh
   await expect(modal.locator('#frCPAddress')).toHaveValue(/Test Road.*Test Village/);
   await expect(modal.locator('#frCPCity')).toHaveValue('');
   await expect(modal.locator('#frCPAddressStatus')).toContainText(/Address detected/i);
+  // Step 1 has required fields; satisfy them before advancing to Aadhaar step.
+  await modal.locator('#frCPName').fill('Test Cycle Partner');
+  await modal.locator('#frCPPhone').fill('9876543210');
+  await modal.locator('#frCPCity').fill('Test District');
+  await modal.locator('#frCPProfile').setInputFiles(tinyPng);
   await modal.getByRole('button', { name: /Next/i }).click();
   await expect(modal).toContainText('Identify your Aadhaar card');
   await expect(modal).toContainText('Aadhaar Back Side');
