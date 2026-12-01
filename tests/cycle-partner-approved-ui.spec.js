@@ -76,6 +76,9 @@ test('Cycle Partner approved operational workflow preview covers order acceptanc
   await expect(modal).toContainText('Pickup Completed');
   await modal.getByRole('button', { name: /Start On the Way/ }).click();
   await expect(modal).toContainText('On the Way');
+  await modal.getByRole('button', { name: /My Deliveries \(demo\)/ }).click();
+  await expect(modal).toContainText('Status: On the Way');
+  await modal.getByRole('button', { name: /Open Delivery \(demo\)/ }).first().click();
   await modal.getByRole('button', { name: /Customer Chat/ }).click();
   await expect(modal).toContainText('Customer Chat (sample)');
   await modal.locator('#frCPChatInput').fill('Pickup confirmed');
