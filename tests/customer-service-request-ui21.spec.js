@@ -10,10 +10,25 @@ test('Customer request form is removed and dashboard entry cards remain', async 
   await expect(additions.locator('.fr-unified-addition-btn').filter({ hasText: 'Vidyalaya' })).toBeVisible();
 });
 
-test('Cycle Delivery dashboard displays order workflow sections', async ({ page }) => {
+test('Homepage Cycle Delivery launcher opens the customer booking workflow, not partner dashboard', async ({ page }) => {
   await page.goto('/');
   await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' }).click();
+  const modal = page.locator('#ufr21Modal');
+  await expect(modal).toBeVisible();
+  await expect(modal).toContainText('Choose Delivery Service');
+  await expect(modal).toContainText('Pickup & Delivery Locations');
+  await expect(modal).toContainText('Item Details');
+  await expect(modal).toContainText('Receiver Details');
+  await expect(modal).toContainText('Choose Delivery Partner');
+  await expect(modal).toContainText('Schedule Delivery');
+  await expect(modal).not.toContainText('New Delivery Orders');
+});
+
+test('Cycle Delivery partner dashboard remains a separate module', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => window.frUi21Module('Cycle Delivery', 'dashboard'));
   const modal = page.locator('#frUi21Modal');
+  await expect(modal).toContainText('Cycle Delivery Dashboard');
   await expect(modal).toContainText('New Delivery Orders');
   await expect(modal).toContainText('Active Deliveries');
   await expect(modal).toContainText('Completed Deliveries');
