@@ -89,6 +89,23 @@ test.describe('Registration validation without backend calls', () => {
     await expect(page.locator('#regPartnerPhoto')).toBeHidden();
   });
 
+  test('Partner wizard Back navigation preserves owner profile values', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.openAuth('register', 'partner'));
+    const wizard = page.locator('#frPartnerWizard');
+    await expect(wizard).toBeVisible();
+    await expect(page.locator('#frPartnerWizardBack')).toBeHidden();
+    await page.locator('#regName').fill('Back Navigation Partner');
+    await page.locator('#regPhone').fill('9876543210');
+    await page.locator('#frPartnerWizardNext').click();
+    await expect(page.locator('#frPartnerWizardStepCount')).toHaveText('Step 2 / 7');
+    await expect(page.locator('#frPartnerWizardBack')).toBeVisible();
+    await page.locator('#frPartnerWizardBack').click();
+    await expect(page.locator('#frPartnerWizardStepCount')).toHaveText('Step 1 / 7');
+    await expect(page.locator('#regName')).toHaveValue('Back Navigation Partner');
+    await expect(page.locator('#regPhone')).toHaveValue('9876543210');
+  });
+
   test('Partner wizard includes services selection and final review/OTP stage', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => window.openAuth('register', 'partner'));
