@@ -241,3 +241,13 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - No SQL migration was required for these frontend validation tests; no database changes were applied.
 - Tests and CI workflow are committed to Main, but local Playwright execution was not available in this session; CI result remains pending until GitHub Actions reports it.
 - Regression scope remains existing registration modal role tests and unified regression suite.
+
+
+## Continue session — Login OTP validation & input hardening
+
+- Added Playwright tests for login modal controls, invalid phone rejection, malformed OTP rejection, role-switching, and Admin OTP guidance.
+- Hardened login mobile and OTP inputs with inline numeric-only sanitization and maximum digit length (10/6).
+- Added Playwright test verifying non-digit stripping and maximum lengths.
+- No SQL migration required; no database changes applied.
+- CI is automatically triggered by Main commits. Final run status pending; tests were not locally executed in this session.
+- Static audit found duplicate function declarations for `verifyLoginOtp`, `sendRegistrationOtp`, and `verifyRegistrationOtpAndRegister`; they remain untouched pending careful refactor and regression coverage.
