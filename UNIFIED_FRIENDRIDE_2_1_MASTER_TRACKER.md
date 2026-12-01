@@ -408,3 +408,13 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - `index.html` commits `d19b21fc203ce13b60abb09fca6a1115a9b88700` and `e08e4a83f788c04d541a5c8a76a79af176658be7`: request draft list escapes user-controlled text to prevent HTML injection, adds delete-draft control, validates 10-digit phone, adds field length limits, and reports local-storage save failure. Fixed form markup string issue in follow-up commit.
 - `tests/startup-registration-behavior.spec.js` commit `d8150795f67207d9a1e214ffa02d614666155e00`: regression for safe rendering and delete behavior.
 - Playwright and CI remain unverified (status endpoints previously empty); no SQL or migrations applied; Main only; production untouched.
+
+
+## Continue session — Admin OTP login role auto-detection fix
+
+- Root cause identified in `acceptSession`: login role validation compared the selected role (often Customer default) to the profile role before reliably treating `admin_users` membership as authoritative. Admin account can therefore hit the “customer account is not available” role mismatch.
+- Main fix: query `admin_users` membership for the authenticated Supabase user before selected-role mismatch validation. If membership exists, force authoritative role `admin` and route to Admin dashboard. If Admin was explicitly selected but membership is absent, reject Admin access. Session restoration also uses the same membership check.
+- Added `tests/admin-login-role-autodetect.spec.js` source-contract regression.
+- Main commits: `c26498e` (fix), `d36898a` (regression test).
+- Playwright CI and Pages deployment are running for the latest Main commit; runtime results are pending.
+- No SQL migration or database change.
