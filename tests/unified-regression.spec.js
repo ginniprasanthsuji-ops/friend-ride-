@@ -193,6 +193,6 @@ test('RRS post form blocks incomplete ride details before backend submission', a
   await page.locator('#frStationPostTab').click();
   await expect(page.locator('#frStationRRSForm')).toBeVisible();
   await page.locator('#frStationRRSForm button[onclick="frStationPostRRS()"]').click();
-  await expect(page.locator('#frRrsPostMsg')).toContainText(/Please complete\/fix:.*driver photo.*rider name.*10-digit mobile.*bike registration.*from location.*to location .*fare greater than.*future departure/i);
+  await expect(page.locator('#frRrsPostMsg')).toContainText(/Please complete\/fix:.*driver photo.*rider name.*10-digit mobile.*bike registration.*from location.*to location.*fare greater than.*future departure/i);
   await expect(page.locator('#frRrsPostMsg')).not.toContainText(/SUCCESS: RRS ride posted/i);
 });
