@@ -187,3 +187,16 @@ test('Cycle Partner address detection handles denied location with manual addres
   await expect(modal.locator('#frCPAddress')).toHaveValue('Manually entered address, Tekkali');
   await expect(modal.locator('#frCPCity')).toHaveValue('Srikakulam');
 });
+
+
+test('Cycle Partner corrective mobile UI override is present and mobile modal remains scrollable', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#frCyclePartnerMobileCorrectiveUI')).toHaveCount(1);
+  const css = await page.locator('#frCyclePartnerMobileCorrectiveUI').textContent();
+  for (const rule of ['overflow-y:auto','min-height:100dvh','fr-cp-location-detect','fr-cp-aadhaar-guide','safe-area-inset-bottom','linear-gradient']) expect(css).toContain(rule);
+  await page.getByRole('button', { name: /Cycle Delivery Partner/i }).first().click();
+  const modal = page.locator('#frCyclePartnerModal');
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('#frCPCycleType')).toHaveCount(0); // Cycle fields appear on step 3, not the initial basic-info screen.
+  await expect(modal.locator('.fr-cp-nav button.primary')).toBeVisible();
+});
