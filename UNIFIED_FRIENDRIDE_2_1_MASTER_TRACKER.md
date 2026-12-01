@@ -366,3 +366,11 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Main commit: `7d7f55be8857bb3b96ea372994c2ea88e285a36a`.
 - CI/test execution is not verified in this environment; no passing test claim.
 - No app runtime code, SQL, backend, notifications, or production deployment changed.
+
+
+## Accelerated continuation — Registration OTP network guard tests (2026-12-01)
+
+- Updated `tests/registration-validation.spec.js` Customer, Driver, and Partner validation cases to assert visible non-empty feedback without binding to exact validation-message order.
+- Added request monitoring for OTP/SMS/auth URLs and asserts no request is sent when validation blocks registration. Admin self-registration test also verifies no OTP/auth request.
+- Main commit: `018208d058131eb572a226456b581f38f0d53687`.
+- CI and Playwright execution remain unverified; no passing claim. SQL/migrations not applied.
