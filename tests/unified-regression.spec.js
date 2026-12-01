@@ -144,3 +144,14 @@ test('ERS/RRS Station tabs and views switch correctly', async ({ page }) => {
   await page.locator('#frStationLiveTab').click();
   await expect(page.locator('#frStationLiveView')).toBeVisible();
 });
+
+
+test('Driver Accept handler prevents duplicate clicks and restores on error', async ({ page }) => {
+  await page.goto('/');
+  const source = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
+  expect(source).toContain('if(accept.disabled)return');
+  expect(source).toContain("accept.textContent='Accepting…'");
+  expect(source).toContain("accept.textContent='Accepted ✓'");
+  expect(source).toContain("accept.disabled=false;accept.textContent='✓ Accept'");
+  expect(source).toContain("sb.rpc('accept_ride',{p_ride_id:r.id})");
+});
