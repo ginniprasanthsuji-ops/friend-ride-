@@ -1,63 +1,43 @@
 import { test, expect } from '@playwright/test';
 
-test('Unified customer request center opens and module request forms validate', async ({ page }) => {
+test('Customer request form is removed and dashboard entry cards remain', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#frUi21CustomerEntry')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#frUi21CustomerEntry')).toHaveCount(0);
+  await expect(page.getByText('Open Customer Request Form')).toHaveCount(0);
+  const additions = page.locator('#frUnifiedAdditions');
+  await expect(additions.locator('.fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' })).toBeVisible();
+  await expect(additions.locator('.fr-unified-addition-btn').filter({ hasText: 'TASKO' })).toBeVisible();
+  await expect(additions.locator('.fr-unified-addition-btn').filter({ hasText: 'Vidyalaya' })).toBeVisible();
+});
+
+test('Cycle Delivery dashboard displays order workflow sections', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' }).click();
   const modal = page.locator('#frUi21Modal');
-  for (const moduleName of ['Vidyalaya', 'TASKO', 'Cycle Delivery']) {
-    await page.locator('#frUi21CustomerEntry button').click();
-    await expect(modal).toHaveClass(/open/);
-    await modal.locator('.fr-ui21-grid button').filter({ hasText: moduleName }).click();
-    await expect(modal.locator('#frUi21Form')).toBeVisible();
-    await expect(modal.locator('#frUi21Category')).toBeVisible();
-    await expect(modal.locator('#frUi21Phone')).toHaveAttribute('pattern', '[0-9]{10}');
-    await modal.locator('.fr-ui21-tabs button').filter({ hasText: 'Dashboard' }).click();
-    await expect(modal.locator('#frUi21Content')).toContainText('Welcome');
-    await page.locator('#frUi21Modal button').filter({ hasText: 'Close' }).click();
-    await expect(modal).not.toHaveClass(/open/);
-  }
-});
-test('Customer service form location button handles permission denial', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('#frUi21CustomerEntry button').click();
-  await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: 'TASKO' }).click();
-  await page.context().grantPermissions(['geolocation'], { origin: 'http://127.0.0.1:4173' });
-  await page.context().setGeolocation({ latitude: 17.6868, longitude: 83.2185 });
-  await page.locator('#frUi21Detect').click();
-  await expect(page.locator('#frUi21Status')).toBeVisible();
+  await expect(modal).toContainText('New Delivery Orders');
+  await expect(modal).toContainText('Active Deliveries');
+  await expect(modal).toContainText('Completed Deliveries');
+  await expect(modal).toContainText('Earnings');
+  await modal.getByRole('button', { name: /New Delivery Orders/ }).click();
+  await expect(modal).toContainText('Backend data and actions are not connected');
 });
 
-test('Request form required fields and categories are present', async ({ page }) => {
+test('TASKO dashboard displays task workflow sections', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#frUi21CustomerEntry button').click();
-  await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: 'Vidyalaya' }).click();
-  const form = page.locator('#frUi21Form');
-  await expect(form.locator('#frUi21Name')).toHaveAttribute('required', '');
-  await expect(form.locator('#frUi21Phone')).toHaveAttribute('required', '');
-  await expect(form.locator('#frUi21Location')).toHaveAttribute('required', '');
-  await expect(form.locator('#frUi21Details')).toHaveAttribute('required', '');
-  await expect(form.locator('#frUi21Category option')).toHaveCount(5);
-});
-test('My Requests view displays refresh control and handles anonymous backend access', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('#frUi21CustomerEntry button').click();
-  await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: 'Cycle Delivery' }).click();
-  await page.locator('#frUi21Modal .fr-ui21-tabs button').filter({ hasText: 'My Requests' }).click();
-  await expect(page.locator('#frUi21Refresh')).toBeVisible();
-  await page.locator('#frUi21Refresh').click();
-  await expect(page.locator('#frUi21ServerStatus')).toContainText(/Server records:|unavailable|login/i);
+  await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'TASKO' }).click();
+  const modal = page.locator('#frUi21Modal');
+  await expect(modal).toContainText('New Tasks');
+  await expect(modal).toContainText('In Progress');
+  await expect(modal).toContainText('Completed');
+  await expect(modal).toContainText('Earnings');
 });
 
-
-test('Unified dashboards expose module-specific workflow cards and clear backend limitation', async ({ page }) => {
+test('Vidyalaya dashboard displays education workflow sections', async ({ page }) => {
   await page.goto('/');
-  for (const [moduleName, expected] of [['Cycle Delivery', 'New Delivery Requests'], ['TASKO', 'New Tasks'], ['Vidyalaya', 'Homework & Assignments']]) {
-    await page.locator('#frUi21CustomerEntry button').click();
-    await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: moduleName }).click();
-    const content = page.locator('#frUi21Content');
-    await expect(content).toContainText(expected);
-    await expect(content).toContainText(/backend workflow integration/i);
-    await expect(content.locator('button').filter({ hasText: 'Create Request' })).toBeVisible();
-    await page.locator('#frUi21Modal button').filter({ hasText: 'Close' }).click();
-  }
+  await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Vidyalaya' }).click();
+  const modal = page.locator('#frUi21Modal');
+  await expect(modal).toContainText('Homework & Assignments');
+  await expect(modal).toContainText('Students & Classes');
+  await expect(modal).toContainText('Progress & Feedback');
+  await expect(modal).toContainText('Messages & Notifications');
 });
