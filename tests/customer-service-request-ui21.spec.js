@@ -38,4 +38,12 @@ test('Request form required fields and categories are present', async ({ page })
   await expect(form.locator('#frUi21Details')).toHaveAttribute('required', '');
   await expect(form.locator('#frUi21Category option')).toHaveCount(5);
 });
-
+test('My Requests view displays refresh control and handles anonymous backend access', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#frUi21CustomerEntry button').click();
+  await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: 'Cycle Delivery' }).click();
+  await page.locator('#frUi21Modal .fr-ui21-tabs button').filter({ hasText: 'My Requests' }).click();
+  await expect(page.locator('#frUi21Refresh')).toBeVisible();
+  await page.locator('#frUi21Refresh').click();
+  await expect(page.locator('#frUi21ServerStatus')).toContainText(/Server records:|unavailable|login/i);
+});
