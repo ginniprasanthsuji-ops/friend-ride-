@@ -51,6 +51,50 @@ test.describe('Startup, role selection and navigation behavior', () => {
     expect(await page.evaluate(() => window.selectedRole)).toBe('customer');
   });
 
+  test('Unified 2.1 home exposes Customer Request Center and three service dashboards', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#frUi21CustomerEntry')).toBeVisible();
+    await expect(page.locator('#frUnifiedAdditions')).toBeVisible();
+    await page.locator('#frUnifiedAdditions').getByRole('button', { name: /Cycle Delivery/i }).click();
+    await expect(page.locator('#frUi21Modal')).toBeVisible();
+    await expect(page.locator('#frUi21Modal')).toContainText('Cycle Delivery Dashboard');
+    await page.getByRole('button', { name: /Close/i }).click();
+    await page.locator('#frUnifiedAdditions').getByRole('button', { name: /TASKO/i }).click();
+    await expect(page.locator('#frUi21Modal')).toContainText('TASKO Dashboard');
+    await page.getByRole('button', { name: /Close/i }).click();
+    await page.locator('#frUnifiedAdditions').getByRole('button', { name: /Vidyalaya/i }).click();
+    await expect(page.locator('#frUi21Modal')).toContainText('Vidyalaya Dashboard');
+  });
+
+  test('Customer request center opens and routes into a service request form', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#frUi21CustomerEntry button').click();
+    await expect(page.locator('#frUi21Modal')).toContainText('Customer Service Request');
+    await page.getByRole('button', { name: /TASKO/i }).click();
+    await expect(page.locator('#frUi21Form')).toBeVisible();
+    await expect(page.locator('#frUi21Category')).toBeVisible();
+    await expect(page.locator('#frUi21Name')).toBeVisible();
+    await expect(page.locator('#frUi21Phone')).toBeVisible();
+    await expect(page.locator('#frUi21Location')).toBeVisible();
+    await expect(page.locator('#frUi21Details')).toBeVisible();
+  });
+
+  test('Service request draft saves locally and does not claim server submission', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.removeItem('fr_unified_ui21_local_requests'));
+    await page.evaluate(() => window.frUi21Module('Cycle Delivery', 'request'));
+    await page.locator('#frUi21Name').fill('UI Test Customer');
+    await page.locator('#frUi21Phone').fill('9876543210');
+    await page.locator('#frUi21Location').fill('Tekkali');
+    await page.locator('#frUi21Details').fill('Test pickup request');
+    await page.locator('#frUi21Form button[type=submit]').click();
+    await expect(page.locator('#frUi21Status')).toContainText(/saved locally/i);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('fr_unified_ui21_local_requests') || '[]'));
+    expect(saved).toHaveLength(1);
+    expect(saved[0].service).toBe('Cycle Delivery');
+    expect(saved[0].details).toBe('Test pickup request');
+  });
+
   test('showPage navigation changes visible page and unknown route is safely ignored', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => window.showPage('explore'));
