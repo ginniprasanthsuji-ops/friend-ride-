@@ -392,3 +392,12 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Main commit: `8c1ab37741c66562e6131bc047ef4e5189f18f37`.
 - CI status and local Playwright execution not available/verified; no test-pass claim.
 - No runtime code, SQL, migrations, notifications, or deployment changes.
+
+
+## UI-first implementation priority update (2026-12-01)
+
+User reprioritized implementation ahead of registration testing: App Vidyalaya, TASKO, Cycle Delivery dashboards and Customer Request Form.
+
+- `index.html` commit `dadf3465d6aaabd7eb9a064b30fd61974de42dae`: added unified service dashboard/request form UI. Customer Request Center entry added to home. Each service has dashboard, request form and local request list. Drafts are stored in browser localStorage only; explicitly labels backend integration as pending. No server submission is falsely claimed.
+- `tests/startup-registration-behavior.spec.js` commit `f5144f3980d5fcfdb8d9b025c6ddcdf225c3576b`: added UI tests for dashboard launchers, Customer Request Center routing, request form fields and local draft save.
+- Playwright/CI status pending verification. No SQL/migration applied. Main only. Production untouched.
