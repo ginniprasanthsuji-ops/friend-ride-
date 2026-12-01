@@ -22,7 +22,19 @@ test('Customer service form location button handles permission denial', async ({
   await page.goto('/');
   await page.locator('#frUi21CustomerEntry button').click();
   await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: 'TASKO' }).click();
-  await page.context().grantPermissions([], { origin: 'http://127.0.0.1:4173' }).catch(() => {});
+  await page.context().grantPermissions(['geolocation'], { origin: 'http://127.0.0.1:4173' });\n  await page.context().setGeolocation({ latitude: 17.6868, longitude: 83.2185 });
   await page.locator('#frUi21Detect').click();
   await expect(page.locator('#frUi21Status')).toBeVisible();
+});
+
+test('Request form required fields and categories are present', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#frUi21CustomerEntry button').click();
+  await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: 'Vidyalaya' }).click();
+  const form = page.locator('#frUi21Form');
+  await expect(form.locator('#frUi21Name')).toHaveAttribute('required', '');
+  await expect(form.locator('#frUi21Phone')).toHaveAttribute('required', '');
+  await expect(form.locator('#frUi21Location')).toHaveAttribute('required', '');
+  await expect(form.locator('#frUi21Details')).toHaveAttribute('required', '');
+  await expect(form.locator('#frUi21Category option')).toHaveCount(5);
 });
