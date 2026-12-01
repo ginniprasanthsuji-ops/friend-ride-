@@ -3711,6 +3711,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  window.frDriverWizardStep=()=>active;window.frDriverWizardNext=()=>{$('frDriverWizardNext')?.click();};document.addEventListener('DOMContentLoaded',()=>{if(window.selectedRole==='driver'&&$('registerForm')?.style.display!=='none')create();});
 })();
 </script>
+
+<!-- FRIEND RIDE Unified 2.1: visible Cycle Delivery entry points -->
+<script id="frCycleDeliveryHomeEntryFix">
+(function(){
+ function ensureCycleDeliveryEntry(){
+  const home=document.getElementById('home');
+  if(!home||document.getElementById('frCycleDeliveryHomeEntryFixCard'))return;
+  const card=document.createElement('section');card.id='frCycleDeliveryHomeEntryFixCard';card.className='card';
+  card.innerHTML='<h2>🚲 Cycle Delivery</h2><p>Customer booking, partner registration and partner dashboard are available from these direct entry points.</p><div style="display:grid;grid-template-columns:1fr;gap:10px"><button class="btn purple" type="button" onclick="frOpenAddedService(\\'Cycle Delivery\\')">📦 Book a Delivery</button><button class="btn" type="button" onclick="window.frMainPartnerRegOpen(\\'cycle_delivery\\')">🤝 Cycle Partner Registration</button><button class="btn" type="button" onclick="window.frCyclePartnerDashboard()">📊 Cycle Partner Dashboard</button></div>';
+  home.insertBefore(card,home.children[1]||null);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureCycleDeliveryEntry);else ensureCycleDeliveryEntry();
+})();
+</script>
 </body>
 </html>
 <!-- Unified 2.1 UI-first dashboard modules: Vidyalaya, TASKO, Cycle Delivery, Customer Request -->
