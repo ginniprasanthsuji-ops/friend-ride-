@@ -260,3 +260,12 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - No SQL migration required; no database changes applied.
 - Main commits: `c0b5c20` (source consolidation), `4de7fee` (tests). CI triggered; final result pending.
 - Static code change is verified by source fetch; browser tests have not yet completed.
+
+
+## Continue session — OTP phone consistency regression
+
+- Added Playwright tests ensuring Login and Customer Registration OTP verification cannot proceed when the entered phone differs from the phone that requested the OTP.
+- Tests set the request-phone state directly and expect the client validation message; no real SMS or backend request is made.
+- Test file: `tests/otp-phone-consistency.spec.js` (commits `1fe6441`, locator correction `5df2acf`).
+- CI regression run triggered by latest tracker commit; result pending.
+- No SQL/database changes.
