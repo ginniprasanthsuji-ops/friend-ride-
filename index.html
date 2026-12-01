@@ -1979,7 +1979,7 @@ function frValidateRegistration(){
   const name=$('regName')?.value.trim(),phone=normalizePhone($('regPhone')?.value),address=$('regAddress')?.value.trim();
   if(!name||!phone)throw Error("Enter your full name and a valid 10-digit mobile number.");
   if(selectedRole==='admin')throw Error("Admin self-registration is not allowed.");
-  if(selectedRole==='customer'&&!address)throw Error("Enter the customer's full name.");
+  if(selectedRole==='customer'&&!address)throw Error("Enter the customer's address.");
   if(selectedRole==='driver'){
     const driverUpi=$('regDriverUPI')?.value.trim()||'',driverQr=$('regDriverQR')?.files?.[0];
     if(!driverUpi&&!driverQr)throw Error("Enter a UPI ID or upload your UPI QR code.");
