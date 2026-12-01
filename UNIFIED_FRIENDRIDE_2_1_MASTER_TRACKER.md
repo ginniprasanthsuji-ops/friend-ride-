@@ -349,3 +349,11 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Test correction commit: `67ff7b19f953d0faf863314d8c7216faeac99502` (Main only). This is a **test correction**, not an app code change.
 - Pages deployment run #1167 for `f143b423` succeeded. Playwright #153 (`0e409c6a`) passed; #154 and #155 failed on the newly added test assumptions. CI for the test-correction commit is pending.
 - No SQL/migrations applied. Critical Book Ride, ERS/RRS, OTP/login/registration and background push behavior remain protected; no changes to those systems in this test-only correction.
+
+
+## Continue session — Registration validation test resilience (2026-12-01)
+
+- Updated `tests/startup-registration-behavior.spec.js` to assert visible, non-empty validation feedback for Customer/Driver/Partner invalid registration attempts rather than hard-coding a particular validation-order message. The tests still assert no OTP/SMS/auth request is sent before validation passes.
+- Commit: `e5a522c85f83f59e26656b125200b3756bd382ff` (Main only).
+- CI run/status could not be confirmed through the connected GitHub Actions run/status endpoints; no test pass is claimed.
+- No app runtime code, SQL, backend, push notification, or deployment changes made in this step.
