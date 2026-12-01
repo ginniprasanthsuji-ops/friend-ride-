@@ -170,7 +170,7 @@ test('Driver Accept handler prevents duplicate clicks and restores on error', as
   expect(handler).toContain('await startDriverLiveTracking(r.id)');
   expect(handler).toContain('Ride accepted, but follow-up refresh/tracking failed');
   expect(handler).toContain('accept.disabled=false;accept.textContent=\'✓ Accept\'');
-  expect(handler).toContain('Ride Accept: '+ 'e.message');
+  expect(handler).toContain("alert('Ride Accept: '+e.message)");
 });
 
 
