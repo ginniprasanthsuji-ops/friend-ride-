@@ -210,3 +210,25 @@ This is the consolidated tracker for all Unified FriendRide 2.1 workstreams. New
 
 ## Progress reporting
 Maintain one overall project percentage, based on checklist work and evidence. Requirements documentation alone is not implementation. A task is 100% only after implementation and verification.
+
+## Latest audit (Continue session)
+
+### Confirmed in Main source (static audit only; not runtime-tested)
+- Unified additions script contains Cycle Delivery, TASKO, and Vidyalaya entry cards and request forms. Requests are explicitly local drafts; live partner assignment/backend booking is not connected in this source section.
+- Smart Grocery EMI application draft exists, uses the existing grocery catalogue, and is labeled as local/admin-review draft; backend checkout/approval is not connected by this UI patch.
+- Public/admin campaign UI exists in index.html: campaign title/body, audience, once/hourly schedule mode, optional offer/poster, publish, pause/activate, and queue-now controls.
+- A campaign SQL migration file and regression test file exist in repository. Migration includes hourly campaign due-queue function/cron contract, promo opt-in targeting, delivery logs, and event deduplication. **Migration was not applied**; SQL changes still require user approval.
+- Existing Playwright tests cover home loading/no uncaught JS errors, visible navigation activation, Cycle/TASKO/Vidyalaya modal flows, inline-script syntax, protected feature markers, Book Ride UI/source contracts, ERS/RRS tabs, driver accept-handler contract, RRS photo compression, and campaign SQL/JS contracts.
+- The test suite was inspected but **not executed in this environment**.
+
+### Gaps/risks identified
+- True modular extraction remains pending; wrapper pages are iframe wrappers only.
+- Cycle Delivery and TASKO request forms are local-draft-only in the inspected source; live workflow integration remains pending.
+- Vidyalaya request draft and school registration UI exist; end-to-end backend/role/approval verification is pending.
+- Smart Grocery EMI is not equivalent to a complete live grocery ordering/checkout workflow.
+- Campaign frontend + hourly migration artifacts exist, but deployed migration, scheduled execution, notification delivery, and real-device delivery are unverified.
+- Animated vehicle/map tracking with ETA countdown and 2-minute updates was not found/verified in this audit; treat as implementation pending until code/runtime evidence is checked.
+
+### Work completed this session
+- Audited existing source and Playwright test contracts.
+- Updated the consolidated checklist with evidence and pending gaps; no runtime tests, migrations, or live deployment changes performed.
