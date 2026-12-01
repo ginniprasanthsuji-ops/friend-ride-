@@ -418,3 +418,14 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Main commits: `c26498e` (fix), `d36898a` (regression test).
 - Playwright CI and Pages deployment are running for the latest Main commit; runtime results are pending.
 - No SQL migration or database change.
+
+
+## OTP role-selection fix — all account types (Main)
+
+- User clarified the OTP role mismatch must never affect Customer, Driver, Partner, or Admin accounts—not only Admin.
+- Updated `acceptSession`: after OTP-authenticated profile lookup, profile role is authoritative for non-admin accounts; selected role is now treated as a UI hint and automatically corrected. Admin membership in `admin_users` remains authoritative and routes to Admin.
+- Removed the selected-role mismatch rejection path from OTP session acceptance. This prevents valid OTP users from being rejected because Customer/Driver/Partner/Admin selection was stale or wrong.
+- Expanded regression source-contract test to cover role auto-detection for all account types.
+- Main commits: `a5799aa` code fix; `a722e8b` regression test.
+- No SQL migration applied.
+- Playwright CI and deployment verification pending.
