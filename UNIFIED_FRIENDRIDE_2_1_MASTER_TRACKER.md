@@ -287,3 +287,11 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Expanded `tests/auth-handler-uniqueness.spec.js` to assert `acceptSession` is unique.
 - Commits: `e024d0e` (legacy session handler removal), `ebe7b2c` (uniqueness test), tracker update pending CI.
 - No database or SQL changes. Main only.
+
+
+## Customer registration workflow regression added
+
+- Added `tests/customer-registration-workflow.spec.js` with isolated mocked OTP/Supabase scenarios: new customer profile insert, existing customer profile update (preserving id), and rejection of registration when mobile belongs to a non-customer role.
+- Test mocks are local to Playwright and do not send real SMS or modify production/backend data.
+- Commits: `c87939b` (test addition), `368abeb` (mock fix).
+- Awaiting CI execution results. Main only; no SQL applied.
