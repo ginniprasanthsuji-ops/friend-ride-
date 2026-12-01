@@ -1168,31 +1168,6 @@ function previewDriverProfilePhoto(input){const f=input?.files?.[0];if(!f)return
 function validateTechnicianRegistration(){const ids=['techName','techPhone','techExperience','techAddress','techAadhaar','techPhonePe'];if(!validateProfilePhotoFile('techProfilePhoto')){alert("A passport-size photo is required (JPG/PNG/WEBP, maximum 3 MB).");return;}if(ids.some(id=>!$(id).value.trim())||!$('techAadhaarFile').files.length){alert("Technician details, Aadhaar file, and PhonePe number are required.");return;}if($('techAadhaarFile').files[0].size>2*1024*1024){alert("Aadhaar file must be no larger than 2 MB.");return;}alert("Technician fields validated. Private storage and Admin approval need backend SQL integration.");}
 function confirmParcelRelease(){if(!$('parcelTrackingId').value.trim()||$('parcelDeliveryOtp').value.trim().length<4){alert('Tracking ID and recipient OTP are required.');return;}if($('parcelReleaseStatus'))$('parcelReleaseStatus').textContent='Demo UI validation only. No parcel release was executed. Server-side verified payment and OTP validation are not implemented.';alert('Demo UI validation only — no parcel release was executed. Server-side verified payment and OTP validation must be implemented before release.');}
 async function login(){return verifyLoginOtp();}
-async function acceptSession(user){
- currentUser=user;let profile=null;
- let q=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
- if(!q.error)profile=q.data;
- if(!profile){q=await sb.from('profiles').select('*').eq('user_id',user.id).maybeSingle();if(!q.error)profile=q.data;}
- currentProfile=profile;
- const savedAddress=profile?.address||user.user_metadata?.address||'';['foodAddress','shopAddress','shoppingAddress','homeServiceAddress','goodsPickup'].forEach(id=>{const el=$(id);if(el&&!el.value&&savedAddress)el.value=savedAddress;});
- let dbRole=profile?.role||user.user_metadata?.role||'customer';
- const adminCheck=await sb.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
- if(adminCheck.error)throw adminCheck.error;
- if(adminCheck.data){dbRole='admin';}else if(dbRole==='admin'){throw new Error("Admin permission is required for this account.");}
- if(!['customer','driver','partner','admin'].includes(dbRole))dbRole='customer';
- if(selectedRole!==dbRole){
-  // OTP verified the mobile number. Use the account role stored on its profile,
-  // instead of blocking login when the launcher role was tapped incorrectly.
-  selectedRole=dbRole;
-  document.querySelectorAll('[data-role]').forEach(btn=>btn.classList.toggle('active',btn.dataset.role===dbRole));
-  window.selectedRole=dbRole;
- }
- if(dbRole==='driver'){const approval=String(profile?.driver_approval_status||user.user_metadata?.driver_approval_status||'pending').toLowerCase();const isApproved=['approved','verified','active'].includes(approval);$('driverApproval').textContent=isApproved?'Approved':'Approval Pending';$('driverApproval').className='status '+(isApproved?'ok':'');$('onlineBtn').disabled=!isApproved;const photoPath=profile?.driver_profile_photo_path;if(photoPath){const {data:signed}=await sb.storage.from('driver-profile-photos').createSignedUrl(photoPath,3600);if(signed?.signedUrl&&$('driverProfilePhotoImg')){$('driverProfilePhotoImg').src=signed.signedUrl;$('driverProfilePhotoPreview').classList.remove('hide');}}}
- selectedRole=dbRole;$('profileInfo').innerHTML='<b>'+safe(profile?.full_name||profile?.name||user.user_metadata?.full_name||'User')+'</b><p>Mobile: '+safe(user.phone||'')+'</p><p>Account: '+safe(dbRole.toUpperCase())+'</p><p>'+safe(profile?.address||user.user_metadata?.address||'')+'</p>';
- $('customerWelcome').textContent='Welcome, '+(profile?.full_name||user.user_metadata?.full_name||'Customer');$('driverWelcome').textContent='Welcome, '+(profile?.full_name||user.user_metadata?.full_name||'Driver');
- $('drawerUser').textContent=(profile?.full_name||user.user_metadata?.full_name||'FRIEND RIDE user')+' • '+dbRole.toUpperCase();if($('headerAuth'))$('headerAuth').textContent='Account';
- closeAuth();showPage(dashboardFor(dbRole));if(afterLoginAction){const fn=afterLoginAction;afterLoginAction=null;fn();}
-}
 async function logout(){await sb.auth.signOut();currentUser=null;currentProfile=null;selectedRole='customer';online=false;if($('headerAuth'))$('headerAuth').textContent='Login';$('drawerUser').textContent='One app. Every local need.';closeDrawer();showPage('home');const gate=$('roleLauncher');if(gate)gate.classList.add('hide');}
 async function forgotPassword(){showMessage("Password login is not available in FRIEND RIDE. Use SMS OTP.");}
 // Safe address autocomplete isolated from existing ride-booking flow
