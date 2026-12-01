@@ -50,6 +50,10 @@ create policy "fr_service_requests_provider_select_assigned"
 on public.fr_service_requests for select to authenticated
 using (assigned_provider_user_id = auth.uid());
 
--- Intentionally no direct provider UPDATE policy in this draft.\n-- Assignment and status changes must be mediated by a trusted, role-checked RPC\n-- with explicit transition rules, after the app's admin/provider roles are verified.\n\n-- No anonymous insert/select policies are intentionally included.
+-- Intentionally no direct provider UPDATE policy in this draft.
+-- Assignment and status changes must be mediated by a trusted, role-checked RPC
+-- with explicit transition rules, after the app's admin/provider roles are verified.
+
+-- No anonymous insert/select policies are intentionally included.
 -- Admin access should be granted through the app's verified admin role mechanism,
 -- not a broad policy.
