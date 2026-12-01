@@ -383,3 +383,12 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Main commit: `b913596bf43013bc573f598e9bf66104faa3cfeb`.
 - Regression workflow configuration inspected: push to Main, PR, and manual dispatch; installs Chromium and runs `npm test`, uploads reports/traces. Current commit status and workflow run endpoints returned no entries; tests not executed here.
 - No runtime code or SQL/migration changed; push notifications and production behavior untouched.
+
+
+## Continued registration regression — Partner wizard Back navigation (2026-12-01)
+
+- Added a browser behavior test for Partner wizard Step 1 → Step 2 → Back → Step 1.
+- Verifies Back is hidden on the first step, visible after moving forward, and owner name/mobile values are retained after returning.
+- Main commit: `8c1ab37741c66562e6131bc047ef4e5189f18f37`.
+- CI status and local Playwright execution not available/verified; no test-pass claim.
+- No runtime code, SQL, migrations, notifications, or deployment changes.
