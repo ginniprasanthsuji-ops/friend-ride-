@@ -117,7 +117,11 @@ test('Vidhyalaya school registration form is present and auth-gated', async ({ p
 
 test('Book Ride page opens and booking controls are visible', async ({ page }) => {
   await page.goto('/');
-  await page.locator('button.tile').filter({ hasText: 'Book Ride' }).first().click();
+  // Use the visible public Explore path; hidden dashboard tiles can duplicate labels.
+  await page.getByRole('button', { name: /All services/i }).click();
+  const rideBooking = page.locator('#explore button.tile').filter({ hasText: 'Ride Booking' }).first();
+  await expect(rideBooking).toBeVisible();
+  await rideBooking.click();
   await expect(page.locator('#ride')).toBeVisible();
   await expect(page.locator('#pickup')).toBeVisible();
   await expect(page.locator('#drop')).toBeVisible();
