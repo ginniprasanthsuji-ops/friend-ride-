@@ -513,3 +513,10 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - The earlier successful-location test and denied-permission fallback test are present in the cycle partner UI test file.
 - No actual Playwright execution or CI run could be confirmed from available GitHub status/workflow results for the UI commits; statuses/runs were empty. Do not report execution as passing.
 - Main-only; no SQL migrations; Production untouched.
+
+
+## Cycle Partner UI regression CI setup (2026-12-01)
+- Added `.github/workflows/friendride-main-regression.yml` on Main (commit `370af76` then lockfile-cache correction `27af20b`). Workflow triggers on push to Main, PRs targeting Main, and manual dispatch.
+- CI installs Node 20, npm dependencies, Playwright Chromium, runs full `npm test` Playwright suite, then `npm run test:sql-regression` static draft SQL checks. It does NOT apply SQL migrations.
+- CI status/workflow-run endpoints did not yet return a run for the latest workflow commit during this check; execution remains pending/unverified.
+- Main only. No migrations applied; Production unchanged.
