@@ -55,4 +55,42 @@ test.describe('Customer registration workflow source safeguards', () => {
     expect(source).toContain("if(selectedRole==='admin')throw Error(\"Admin self-registration is not allowed.\")");
     expect(source).toContain("if(!$('terms')?.checked)throw Error(\"Please read the Terms and Privacy Policy.\")");
   });
+  
+  test('Driver approval queue and decision actions require Admin role and valid UUID', async ({ page }) => {
+    await page.goto('/');
+    const source = await page.locator('body').evaluate(() => document.documentElement.innerHTML);
+    expect(source).toContain("if(!currentUser||selectedRole!=='admin')throw Error('Admin login required.')");
+    expect(source).toContain("sb.rpc('admin_list_driver_applications')");
+    expect(source).toContain("sb.rpc('admin_review_driver',{p_driver_id:id,p_decision:decision})");
+    expect(source).toContain("!['approved','rejected'].includes(decision)");
+    expect(source).toContain("if(data!==true)throw Error('Driver status update failed.");
+  });
+
+  test('Partner approval list and decision are Admin guarded and server RPC backed', async ({ page }) => {
+    await page.goto('/');
+    const source = await page.locator('body').evaluate(() => document.documentElement.innerHTML);
+    expect(source).toContain("sb.rpc('fr_admin_list_partner_applications')");
+    expect(source).toContain("sb.rpc('fr_admin_review_partner',{p_partner_id:id,p_decision:decision})");
+    expect(source).toContain("!currentUser||selectedRole!=='admin'");
+    expect(source).toContain("!['approved','rejected'].includes(decision)");
+  });
+
+  test('Driver approval gates online activation and partner marketplace approval state is displayed', async ({ page }) => {
+    await page.goto('/');
+    const source = await page.locator('body').evaluate(() => document.documentElement.innerHTML);
+    expect(source).toContain("$('onlineBtn').disabled=!approved");
+    expect(source).toContain("Online activation requires Admin approval.");
+    expect(source).toContain("partnerApproval').textContent=currentProfile.partner_approval_status||'Approval Pending'");
+    expect(source).toContain('Only stores approved by Admin are shown');
+  });
+
+  test('Session routing validates profile role and Admin membership', async ({ page }) => {
+    await page.goto('/');
+    const source = await page.locator('body').evaluate(() => document.documentElement.innerHTML);
+    expect(source).toContain("if(!['customer','driver','partner','admin'].includes(role))");
+    expect(source).toContain("sb.from('admin_users').select('user_id')");
+    expect(source).toContain("This mobile number is not approved for Admin access.");
+    expect(source).toContain("showPage(dashboardFor(role))");
+  });
+
 });
