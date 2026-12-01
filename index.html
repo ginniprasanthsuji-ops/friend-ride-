@@ -900,9 +900,9 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
   <button class="role" data-role="admin" onclick="chooseRole('admin')">🛡️ Admin</button>
  </div>
  <div id="loginForm">
-  <div class="field"><label>Mobile Number</label><input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,10)"></div>
+  <div class="field"><label>Mobile Number</label><input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
   <button class="btn" style="width:100%" onclick="sendLoginOtp()">Send SMS OTP</button>
-  <div class="field" id="otpArea"><label>SMS OTP</label><input id="loginOtp" type="tel" inputmode="numeric" maxlength="6" placeholder="6 digit OTP" autocomplete="one-time-code" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,6)"></div>
+  <div class="field" id="otpArea"><label>SMS OTP</label><input id="loginOtp" type="tel" inputmode="numeric" maxlength="6" placeholder="6 digit OTP" autocomplete="one-time-code" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"></div>
   <button class="btn light" style="width:100%" onclick="verifyLoginOtp()">Verify OTP & Continue</button>
   <button class="btn light" style="width:100%;margin-top:8px" onclick="startAdminLogin()">🛡️ Admin OTP Login</button>
   <button class="btn light" style="width:100%;margin-top:8px" onclick="switchAuth('register')">New Customer / Driver / Partner Registration</button>
