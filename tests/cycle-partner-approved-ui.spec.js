@@ -52,3 +52,26 @@ test('Cycle Partner Dashboard preview has approved modules and no fake data', as
   await modal.getByRole('button', { name: /Customer Chat/ }).click();
   await expect(modal).toContainText('Live records, order acceptance');
 });
+
+
+test('Cycle Partner approved operational workflow preview covers order acceptance, chat and delivery status', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#frCyclePartnerDashboardPreview').getByRole('button', { name: /Open Dashboard Preview/ }).click();
+  const modal = page.locator('#frCyclePartnerModal');
+  await modal.getByRole('button', { name: /Available Orders/ }).click();
+  await expect(modal).toContainText('Available Orders (sample)');
+  await expect(modal).toContainText('Demo data only');
+  await modal.getByRole('button', { name: /Accept \(demo\)/ }).first().click();
+  await expect(modal).toContainText('Order Details — #CD2456');
+  await modal.getByRole('button', { name: /Mark Pickup Completed/ }).click();
+  await expect(modal).toContainText('Pickup Completed');
+  await modal.getByRole('button', { name: /Start On the Way/ }).click();
+  await expect(modal).toContainText('On the Way');
+  await modal.getByRole('button', { name: /Customer Chat/ }).click();
+  await expect(modal).toContainText('Customer Chat (sample)');
+  await modal.locator('#frCPChatInput').fill('Pickup confirmed');
+  await modal.getByRole('button', { name: /Send \(demo only\)/ }).click();
+  await expect(modal).toContainText('Demo message locally previewed');
+  await modal.getByRole('button', { name: /My Earnings/ }).click();
+  await expect(modal).toContainText('Sample figures only');
+});
