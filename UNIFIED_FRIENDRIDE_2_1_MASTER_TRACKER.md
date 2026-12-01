@@ -277,3 +277,13 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Fix: removed native maxlength on login phone/OTP inputs while retaining oninput digit filtering and explicit 10/6 digit caps; updated role regression to invoke the role-selection function deterministically and assert selected-role/modal visibility.
 - Changes committed on Main: `80000ce` (input sanitation), `c076b55` (role regression test). New OTP consistency tests included in latest run.
 - Regression rerun is pending. No SQL/database changes.
+
+
+## CI verified — Login fixes and session handler cleanup
+
+- Latest full regression run for commit `1e8f27c` completed **32 passed**; login sanitizer and role switching fixes are included. CI job succeeded.
+- GitHub Pages deployment for commit `1e8f27c` completed success.
+- Static inspection found a second shadowed legacy `acceptSession(user)` declaration. Removed only the old shadowed implementation; retained the later role-aware session handler that loads profile, validates role/admin membership, updates UI, and routes to role dashboard.
+- Expanded `tests/auth-handler-uniqueness.spec.js` to assert `acceptSession` is unique.
+- Commits: `e024d0e` (legacy session handler removal), `ebe7b2c` (uniqueness test), tracker update pending CI.
+- No database or SQL changes. Main only.
