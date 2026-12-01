@@ -302,3 +302,11 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - First mocked customer-registration Playwright attempt failed because the Supabase client is a lexical constant and not exposed as `window.sb`; 32 other tests passed in that run.
 - Replaced brittle runtime client monkey-patching with deterministic source safeguards checking OTP/session gate, profile update-vs-insert logic, existing non-customer role guard, Driver/Partner registration RPC, driver document insert, and Partner location RPC.
 - Commit: `0457da2`. Awaiting new CI. This is test-only; no app code/database changes.
+
+
+## Customer registration test verification and Driver/Partner validation coverage
+
+- CI run `46561996480` for commit `0457da2`: Playwright regression **passed**; GitHub Pages deploy for the immediately preceding commit `0457da2` was cancelled because a newer commit arrived, and Pages deployed successfully for tracker commit `3c9b40f`.
+- Test-only follow-up adds checks for Driver KYC required files, Aadhaar digits, UPI/QR requirement and vehicle details; Partner photo/business GPS/address/PhonePe validation; Admin self-registration blocked; Terms acceptance required.
+- New test commit: `1ae60c1`. Awaiting fresh regression and deployment CI.
+- No application behavior changed in this test-only step. No SQL migrations applied. Main only.
