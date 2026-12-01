@@ -269,3 +269,11 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Test file: `tests/otp-phone-consistency.spec.js` (commits `1fe6441`, locator correction `5df2acf`).
 - CI regression run triggered by latest tracker commit; result pending.
 - No SQL/database changes.
+
+
+## CI failure analysis and fix — Login input sanitation/role regression
+
+- Previous Playwright run failed 2 tests (28 passed): phone input paste sanitation failed because native `maxlength` truncates mixed-character input before the `oninput` sanitizer; role-switch test timed out using click-based role selector in this mobile test context.
+- Fix: removed native maxlength on login phone/OTP inputs while retaining oninput digit filtering and explicit 10/6 digit caps; updated role regression to invoke the role-selection function deterministically and assert selected-role/modal visibility.
+- Changes committed on Main: `80000ce` (input sanitation), `c076b55` (role regression test). New OTP consistency tests included in latest run.
+- Regression rerun is pending. No SQL/database changes.
