@@ -114,3 +114,25 @@ test('Cycle Partner UI matches mobile purple registration and dashboard design c
   await expect(modal.locator('.fr-cp-progress')).toBeVisible();
   await expect(modal.locator('.fr-cp-nav button.primary')).toBeVisible();
 });
+
+
+test('Cycle Delivery customer booking UI follows service, addresses, item, receiver, partner and schedule flow', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Cycle Delivery/i }).first().click();
+  const modal = page.locator('#frCycleCustomerModal');
+  await expect(modal).toBeVisible();
+  for (const field of ['frCyclePickup','frCycleDrop','frCycleItem','frCycleReceiver','frCycleReceiverPhone','frCycleCustomerConsent']) {
+    await expect(modal.locator('#'+field)).toBeVisible();
+  }
+  await modal.locator('#frCyclePickup').fill('Tekkali Bus Stand');
+  await modal.locator('#frCycleDrop').fill('Main Market, Tekkali');
+  await modal.locator('#frCycleItem').fill('Grocery bag');
+  await modal.locator('#frCycleReceiver').fill('Test Receiver');
+  await modal.locator('#frCycleReceiverPhone').fill('9876543210');
+  await modal.locator('#frCycleCustomerConsent').check();
+  await modal.getByRole('button', { name: /Review & Prepare Booking/i }).click();
+  await expect(modal).toContainText('Booking draft prepared locally');
+  const draft = await page.evaluate(() => localStorage.getItem('fr_cycle_delivery_booking_draft_v1') || '');
+  expect(draft).toContain('Tekkali Bus Stand');
+  expect(draft).toContain('Grocery bag');
+});
