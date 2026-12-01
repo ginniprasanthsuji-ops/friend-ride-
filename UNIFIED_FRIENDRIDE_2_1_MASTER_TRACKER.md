@@ -476,3 +476,10 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Added Playwright assertions to verify Aadhaar input masking and that the saved local draft does not contain the test Aadhaar number or the word Aadhaar. Commit `ca575c2`.
 - Also tracked current operational flow fixes: demo accepted-order list and delivery status persistence across navigation. Latest regression source is extended; tests have not been executed in this environment. CI endpoints still unverified/no run reported.
 - Main only, SQL/migrations not applied, Production unchanged.
+
+
+## Cycle Delivery continuation — dashboard activation-state regression (2026-12-01)
+
+- Added a Playwright source assertion that the Cycle Partner Dashboard preview clearly shows “Demo / Pending backend activation,” so prototype access is not confused with an approved live partner account.
+- Commit: `ce0007e`.
+- Test source changed only. Execution remains unavailable in this session; CI run/status not verified. Main only; SQL not applied; Production unchanged.
