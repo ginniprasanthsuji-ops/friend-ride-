@@ -127,6 +127,10 @@ test('Book Ride page opens and booking controls are visible', async ({ page }) =
   await expect(page.locator('#drop')).toBeVisible();
   await expect(page.locator('#fare')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Find Drivers' })).toBeVisible();
+  const appSource = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
+  expect(appSource).toContain("currentProfile?.role!=='customer'");
+  expect(appSource).toContain('Enter pickup, drop-off, and a valid fare.');
+  expect(appSource).toContain("sb.from('rides').insert(row).select('id,status').single()");
 });
 
 test('ERS/RRS Station tabs and views switch correctly', async ({ page }) => {
