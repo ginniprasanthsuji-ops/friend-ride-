@@ -401,3 +401,10 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - `index.html` commit `dadf3465d6aaabd7eb9a064b30fd61974de42dae`: added unified service dashboard/request form UI. Customer Request Center entry added to home. Each service has dashboard, request form and local request list. Drafts are stored in browser localStorage only; explicitly labels backend integration as pending. No server submission is falsely claimed.
 - `tests/startup-registration-behavior.spec.js` commit `f5144f3980d5fcfdb8d9b025c6ddcdf225c3576b`: added UI tests for dashboard launchers, Customer Request Center routing, request form fields and local draft save.
 - Playwright/CI status pending verification. No SQL/migration applied. Main only. Production untouched.
+
+
+## UI request drafts reliability & regression coverage (2026-12-01)
+
+- `index.html` commits `d19b21fc203ce13b60abb09fca6a1115a9b88700` and `e08e4a83f788c04d541a5c8a76a79af176658be7`: request draft list escapes user-controlled text to prevent HTML injection, adds delete-draft control, validates 10-digit phone, adds field length limits, and reports local-storage save failure. Fixed form markup string issue in follow-up commit.
+- `tests/startup-registration-behavior.spec.js` commit `d8150795f67207d9a1e214ffa02d614666155e00`: regression for safe rendering and delete behavior.
+- Playwright and CI remain unverified (status endpoints previously empty); no SQL or migrations applied; Main only; production untouched.
