@@ -3657,3 +3657,51 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script></body>
 </html>
+<!-- Unified 2.1 UI-first dashboard modules: Vidyalaya, TASKO, Cycle Delivery, Customer Request -->
+<style id="frUnifiedUi21">
+.fr-ui21-modal{position:fixed;inset:0;background:#120b24e8;z-index:100000;display:none;overflow:auto;padding:14px}
+.fr-ui21-modal.open{display:block}.fr-ui21-shell{max-width:760px;margin:16px auto;background:#fff;color:#20143b;border-radius:22px;padding:18px;box-shadow:0 20px 70px #0005}
+.fr-ui21-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.fr-ui21-head h2{margin:0;font-size:21px}.fr-ui21-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.fr-ui21-stat{border:1px solid #e7e1f1;background:#f8f6ff;border-radius:14px;padding:13px}.fr-ui21-stat strong{display:block;font-size:20px}.fr-ui21-stat small{color:#746783}
+.fr-ui21-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.fr-ui21-tabs button{border:1px solid #ddd4f0;background:#f6f2ff;border-radius:10px;padding:8px 11px}
+.fr-ui21-form label{display:block;font-weight:600;font-size:13px;margin:9px 0 4px}.fr-ui21-form input,.fr-ui21-form select,.fr-ui21-form textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d9d3e5;border-radius:10px}
+.fr-ui21-form .submit{width:100%;margin-top:12px;background:#6d38c8;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:700}
+.fr-ui21-status{padding:10px;border-radius:10px;background:#f0fdf4;color:#166534;margin-top:10px;display:none}.fr-ui21-queue{font-size:13px;color:#665879;max-height:160px;overflow:auto}
+@media(max-width:480px){.fr-ui21-grid{grid-template-columns:1fr 1fr}.fr-ui21-shell{padding:14px;margin:6px auto}}
+</style>
+<script id="frUnifiedUi21Script">
+(function(){
+ const storeKey='fr_unified_ui21_local_requests';
+ function getQueue(){try{return JSON.parse(localStorage.getItem(storeKey)||'[]')}catch(_){return []}}
+ function saveQueue(items){try{localStorage.setItem(storeKey,JSON.stringify(items))}catch(_e){}}
+ const serviceInfo={
+  'Vidyalaya':{emoji:'🏫',desc:'Teacher, tutor, student and learning support requests',categories:['Teacher / Tutor','Student / Learner','Institute / Course','Online learning','Offline learning']},
+  'TASKO':{emoji:'🧰',desc:'Local task helpers, technicians and everyday services',categories:['Home cleaning','Repair / Technician','Moving help','Personal helper','Other task']},
+  'Cycle Delivery':{emoji:'🚲',desc:'Eco-friendly local delivery and pickup service',categories:['Parcel pickup','Local shopping','Food pickup','Document delivery','Other delivery']}
+ };
+ function modal(){let m=document.getElementById('frUi21Modal');if(!m){m=document.createElement('div');m.id='frUi21Modal';m.className='fr-ui21-modal';document.body.appendChild(m);}return m;}
+ function openModule(name,view='dashboard'){
+  const info=serviceInfo[name];if(!info)return;
+  const m=modal(),q=getQueue().filter(x=>x.service===name);
+  m.innerHTML='<div class="fr-ui21-shell"><div class="fr-ui21-head"><h2>'+info.emoji+' '+name+' Dashboard</h2><button type="button" class="btn light" onclick="frUi21Close()">✕ Close</button></div><p>'+info.desc+'</p>'+
+   '<div class="fr-ui21-grid"><div class="fr-ui21-stat"><strong>'+q.length+'</strong><small>Saved demo requests on this device</small></div><div class="fr-ui21-stat"><strong>UI Ready</strong><small>Backend/API connection pending</small></div></div>'+
+   '<div class="fr-ui21-tabs"><button type="button" onclick="frUi21Module(\''+name+'\',\'dashboard\')">Dashboard</button><button type="button" onclick="frUi21Module(\''+name+'\',\'request\')">Create Request</button><button type="button" onclick="frUi21Module(\''+name+'\',\'queue\')">My Requests</button></div>'+
+   '<div id="frUi21Content"></div></div>';
+  m.classList.add('open');render(name,view);
+ }
+ function render(name,view){
+  const info=serviceInfo[name],content=document.getElementById('frUi21Content');if(!content)return;
+  if(view==='dashboard'){content.innerHTML='<div class="fr-ui21-stat"><strong>Welcome</strong><small>Choose an action to continue.</small></div><button class="btn purple" style="width:100%;margin-top:12px" onclick="frUi21Module(\''+name+'\',\'request\')">＋ New '+name+' Request</button><button class="btn light" style="width:100%;margin-top:8px" onclick="frUi21Module(\''+name+'\',\'queue\')">View saved requests</button>';return;}
+  if(view==='queue'){const q=getQueue().filter(x=>x.service===name);content.innerHTML='<h3>Requests saved on this device</h3><div class="fr-ui21-queue">'+(q.length?q.map(x=>'<div class="fr-ui21-stat"><b>'+x.category+'</b><br>'+x.details+'<br><small>'+x.location+' · '+x.created+'</small></div>').join(''):'No saved requests yet.')+'</div><p class="notice">Local demo only — these records are not sent to FRIEND RIDE servers.</p>';return;}
+  content.innerHTML='<form class="fr-ui21-form" id="frUi21Form"><label>Request type *</label><select id="frUi21Category" required>'+info.categories.map(x=>'<option>'+x+'</option>').join('')+'</select><label>Your name *</label><input id="frUi21Name" required placeholder="Full name"><label>Mobile number *</label><input id="frUi21Phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile"><label>Location / area *</label><input id="frUi21Location" required placeholder="Area, town"><label>Request details *</label><textarea id="frUi21Details" rows="3" required placeholder="Describe what you need"></textarea><label>Preferred date / time (optional)</label><input id="frUi21When" type="datetime-local"><button class="submit" type="submit">Save Request Draft</button><div id="frUi21Status" class="fr-ui21-status" role="status"></div></form><p class="notice">Demo UI: save stores a draft locally on this device. Live request routing, partner matching and notifications are not connected yet.</p>';
+  document.getElementById('frUi21Form').onsubmit=function(e){e.preventDefault();const item={id:'local-'+Date.now(),service:name,category:document.getElementById('frUi21Category').value,name:document.getElementById('frUi21Name').value.trim(),phone:document.getElementById('frUi21Phone').value.trim(),location:document.getElementById('frUi21Location').value.trim(),details:document.getElementById('frUi21Details').value.trim(),when:document.getElementById('frUi21When').value,created:new Date().toLocaleString()};const q=getQueue();q.unshift(item);saveQueue(q);const s=document.getElementById('frUi21Status');s.style.display='block';s.textContent='Request draft saved locally. It has not been sent to a server or partner.';};
+ }
+ window.frUi21Module=openModule;window.frUi21Close=function(){modal().classList.remove('open')};
+ window.frUi21CustomerRequest=function(){const m=modal();m.innerHTML='<div class="fr-ui21-shell"><div class="fr-ui21-head"><h2>📝 Customer Service Request</h2><button class="btn light" onclick="frUi21Close()">✕ Close</button></div><p>Tell us what service you need. Choose a module to start a local request draft.</p><div class="fr-ui21-grid">'+Object.keys(serviceInfo).map(n=>'<button class="tile" onclick="frUi21Module(\''+n+'\',\'request\')">'+serviceInfo[n].emoji+'<b>'+n+'</b><small>Create request</small></button>').join('')+'</div><div class="fr-ui21-stat"><strong>Customer Request Form</strong><small>Unified entry point for service requests. Backend submission remains pending.</small></div></div>';m.classList.add('open');};
+ function wire(){const home=document.getElementById('home');if(!home)return;
+  const cards=document.getElementById('frUnifiedAdditions');if(cards){cards.querySelectorAll('.fr-unified-addition-btn').forEach(b=>{const label=b.textContent;if(label.includes('Cycle Delivery'))b.setAttribute('onclick',"frUi21Module('Cycle Delivery','dashboard')");else if(label.includes('TASKO'))b.setAttribute('onclick',"frUi21Module('TASKO','dashboard')");else if(label.includes('Vidyalaya'))b.setAttribute('onclick',"frUi21Module('Vidyalaya','dashboard')");});}
+  if(!document.getElementById('frUi21CustomerEntry')){const entry=document.createElement('section');entry.id='frUi21CustomerEntry';entry.className='card';entry.innerHTML='<h2>📝 Customer Request Center</h2><p>Start a request for Cycle Delivery, TASKO or Vidyalaya.</p><button type="button" class="btn purple" style="width:100%" onclick="frUi21CustomerRequest()">Open Customer Request Form</button>';home.insertBefore(entry,home.children[1]||null);}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();
+</script>
