@@ -498,3 +498,11 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Kept the partner dashboard module distinct; added Playwright source coverage for both customer booking via Home and the separate dashboard module, including its sections and backend-not-connected notice.
 - Main commits: `85a6079` homepage launcher; `187ae62` test split; `8e79bd3` modal selector correction.
 - This is a code/test-source update; Playwright not executed and CI status not verified. No SQL applied. Production untouched.
+
+
+## Cycle Partner registration address + Aadhaar UI continuation (2026-12-01)
+
+- Main commit `b2f4d04`: approved purple registration styling retained; address field now has GPS Auto Detect Address, reverse-geocoding fills Address only, District/City remains manual; optional Email field; Aadhaar front/back visual upload guides.
+- Added Playwright source regression in Main commit `b6f2a3a`: mocked geolocation/reverse-geocoding, verifies detected address populates Address without touching District/City, and checks Aadhaar guide/upload controls.
+- Source checks passed; latest Main HTML contains the UI changes and Aadhaar fields remain excluded from local draft storage. Existing wizard validation still requires profile, Aadhaar number/front/back and cycle details; draft stores only non-sensitive summary.
+- Playwright execution and CI/deployment status are not verified in this session; GitHub status/run endpoints currently report no status entries/runs for the UI commit. Do not mark tests passed. No SQL migration applied; Main only; Production untouched.
