@@ -3655,7 +3655,44 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(typeof originalOpenAuth==='function'&&!originalOpenAuth.__frWizardWrapped){const wrapped=function(mode,role){const out=originalOpenAuth.apply(this,arguments);if((mode==='register'||mode==='registration')&&role==='partner'){restore();active=1;setTimeout(create,0);}else if(wizard)restore();return out;};wrapped.__frWizardWrapped=true;window.openAuth=wrapped;}
  document.addEventListener('DOMContentLoaded',()=>{if(window.selectedRole==='partner'&&document.getElementById('registerForm')?.style.display!=='none')create();});
 })();
-</script></body>
+</script>
+<script id="fr-driver-registration-wizard-main">
+(function(){
+ const $=id=>document.getElementById(id);let active=1,wizard=null,hidden=new Map();
+ const steps=[
+  {title:'Driver Profile',desc:'Name and contact details with your profile avatar.',selectors:['regName','regPhone','regEmail']},
+  {title:'Address Details',desc:'Enter your complete residential address.',selectors:['regAddress']},
+  {title:'Driving Details',desc:'Aadhaar number, driving licence number and experience.',selectors:['regAadhaarNumber','regLicenseNumber','regExperience']},
+  {title:'Vehicle Details',desc:'Add the vehicle registration number, company and model.',selectors:['regVehicleNumber','regVehicleCompany','regVehicleModel']},
+  {title:'Documents',desc:'Upload driver photo, driving licence, Aadhaar and vehicle RC.',selectors:['regDriverPhoto','regDriverLicense','regDriverAadhaar','regDriverRC']},
+  {title:'Payment Details',desc:'Add your UPI ID or payment QR code.',selectors:['regDriverUPI','regDriverQR']},
+  {title:'Review & Submit',desc:'Review your driver details, request OTP and submit for admin approval.',selectors:[]}
+ ];
+ const wrap=id=>{const el=$(id);return el&&(el.closest('.field')||el.parentElement)};
+ function hide(id){const w=wrap(id);if(!w)return;if(!hidden.has(w))hidden.set(w,w.style.display);w.dataset.frDriverWizardHidden='1';w.style.display='none';}
+ function restore(){hidden.forEach((v,w)=>{w.style.display=v;delete w.dataset.frDriverWizardHidden;});hidden.clear();wizard?.remove();wizard=null;}
+ function buttonByOnclick(key){return [...document.querySelectorAll('#registerForm button')].find(b=>(b.getAttribute('onclick')||'').includes(key));}
+ function buttonByText(t){return [...document.querySelectorAll('#registerForm button')].find(b=>b.textContent.trim().includes(t));}
+ function err(t){$('frDriverWizardError').textContent=t;}
+ function val(id){return ($(id)?.value||'').trim();}
+ function validate(n){
+  if(n===1){if(val('regName').length<2)return 'Enter your full name.';if(!/^\\d{10}$/.test(val('regPhone').replace(/\\D/g,'')))return 'Enter a valid 10-digit mobile number.';}
+  if(n===2&&val('regAddress').length<8)return 'Enter your complete address.';
+  if(n===3){if(!/^\\d{12}$/.test(val('regAadhaarNumber')))return 'Enter a valid 12-digit Aadhaar number.';if(val('regLicenseNumber').length<4)return 'Enter your driving licence number.';if(val('regExperience')===''||Number(val('regExperience'))<0)return 'Enter your driving experience in years.';}
+  if(n===4){if(val('regVehicleNumber').length<5)return 'Enter your vehicle number.';if(val('regVehicleCompany').length<2)return 'Enter vehicle company.';if(val('regVehicleModel').length<1)return 'Enter vehicle model.';}
+  if(n===5){for(const id of ['regDriverPhoto','regDriverLicense','regDriverAadhaar','regDriverRC'])if(!$(id)?.files?.length)return 'Upload all required driver documents before continuing.';}
+  if(n===6&&!val('regDriverUPI')&&!$('regDriverQR')?.files?.length)return 'Add a UPI ID or payment QR code.';
+  return '';
+ }
+ function esc(v){return String(v).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
+ function summary(){return '<b>Name:</b> '+esc(val('regName')||'—')+'<br><b>Mobile:</b> '+esc(val('regPhone')||'—')+'<br><b>Email:</b> '+esc(val('regEmail')||'—')+'<br><b>Address:</b> '+esc(val('regAddress')||'—')+'<br><b>Aadhaar:</b> '+esc(val('regAadhaarNumber')||'—')+'<br><b>Licence:</b> '+esc(val('regLicenseNumber')||'—')+'<br><b>Experience:</b> '+esc(val('regExperience')||'—')+' years<br><b>Vehicle:</b> '+esc([val('regVehicleNumber'),val('regVehicleCompany'),val('regVehicleModel')].filter(Boolean).join(' ')||'—')+'<br><b>UPI:</b> '+esc(val('regDriverUPI')||'—')+'<br><b>Admin approval:</b> Required';}
+ function render(){if(!wizard)return;steps.forEach(s=>s.selectors.forEach(id=>{const w=wrap(id);if(w)w.style.display='none';}));const step=steps[active-1];$('frDriverWizardTitle').textContent=step.title;$('frDriverWizardDesc').textContent=step.desc;$('frDriverWizardStepCount').textContent='Step '+active+' / 7';$('frDriverWizardProgress').style.width=(active/7*100)+'%';err('');step.selectors.forEach(id=>{const w=wrap(id);if(w)w.style.display='';});const gender=document.querySelector('.fr-gender-avatar-field');if(gender)gender.style.display=active===1?'':'none';$('frDriverWizardSummary').style.display=active===7?'block':'none';if(active===7)$('frDriverWizardSummary').innerHTML=summary();$('frDriverWizardBack').style.display=active===1?'none':'';$('frDriverWizardNext').style.display=active===7?'none':'';$('frDriverWizardNext').textContent=active===6?'Review →':'Next →';const otp=buttonByOnclick('sendRegistrationOtp'),submit=buttonByOnclick('verifyRegistrationOtpAndRegister'),login=buttonByText('Already have an account? Login');if(otp)otp.style.display=active===7?'':'';if(submit)submit.style.display=active===7?'':'';if(login)login.style.display=active===7?'':'';}
+ function create(){const form=$('registerForm');if(!form||wizard||window.selectedRole!=='driver')return;wizard=document.createElement('section');wizard.id='frDriverWizard';wizard.className='fr-partner-wizard';wizard.innerHTML='<div class="fr-partner-wizard-head"><span>🚗 Driver Registration Wizard</span><span id="frDriverWizardStepCount">Step 1 / 7</span></div><div class="fr-partner-wizard-progress"><span id="frDriverWizardProgress" style="width:14.28%"></span></div><div class="fr-partner-wizard-step" id="frDriverWizardTitle"></div><div class="fr-partner-wizard-desc" id="frDriverWizardDesc"></div><div id="frDriverWizardSummary" class="fr-partner-wizard-summary" style="display:none"></div><div class="fr-partner-wizard-nav"><button type="button" id="frDriverWizardBack" class="btn light">← Back</button><button type="button" id="frDriverWizardNext" class="btn purple">Next →</button></div><div id="frDriverWizardError" class="notice" role="status"></div>';const name=wrap('regName');if(name)form.insertBefore(wizard,name);else form.prepend(wizard);steps.forEach(st=>st.selectors.forEach(hide));const gender=document.querySelector('.fr-gender-avatar-field');if(gender){hidden.set(gender,gender.style.display);gender.style.display='none';}const otp=buttonByOnclick('sendRegistrationOtp'),submit=buttonByOnclick('verifyRegistrationOtpAndRegister'),login=buttonByText('Already have an account? Login');[otp,submit,login].filter(Boolean).forEach(b=>{hidden.set(b,b.style.display);b.style.display='none';});$('frDriverWizardBack').onclick=()=>{if(active>1){active--;render();}};$('frDriverWizardNext').onclick=()=>{const e=validate(active);if(e){err(e);return;}if(active<7){active++;render();}};render();}
+ const original=window.openAuth;if(typeof original==='function'&&!original.__frDriverWizardWrapped){const wrapped=function(mode,role){const out=original.apply(this,arguments);if((mode==='register'||mode==='registration')&&role==='driver'){restore();active=1;setTimeout(create,0);}else if(wizard)restore();return out;};wrapped.__frDriverWizardWrapped=true;window.openAuth=wrapped;}
+ window.frDriverWizardStep=()=>active;window.frDriverWizardNext=()=>{$('frDriverWizardNext')?.click();};document.addEventListener('DOMContentLoaded',()=>{if(window.selectedRole==='driver'&&$('registerForm')?.style.display!=='none')create();});
+})();
+</script>
+</body>
 </html>
 <!-- Unified 2.1 UI-first dashboard modules: Vidyalaya, TASKO, Cycle Delivery, Customer Request -->
 <style id="frUnifiedUi21">
