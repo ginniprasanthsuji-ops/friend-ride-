@@ -357,3 +357,12 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Commit: `e5a522c85f83f59e26656b125200b3756bd382ff` (Main only).
 - CI run/status could not be confirmed through the connected GitHub Actions run/status endpoints; no test pass is claimed.
 - No app runtime code, SQL, backend, push notification, or deployment changes made in this step.
+
+
+## Continue session — Real role-card click regression (2026-12-01)
+
+- Updated `tests/startup-registration-behavior.spec.js` role-selection cases for Customer/Driver/Partner/Admin to expose the intentionally gated launcher within the test and click the real visible launcher card instead of calling `window.enterRole()` directly.
+- The test asserts the selected role, login modal/form, role-active state, and launcher dismissal.
+- Main commit: `7d7f55be8857bb3b96ea372994c2ea88e285a36a`.
+- CI/test execution is not verified in this environment; no passing test claim.
+- No app runtime code, SQL, backend, notifications, or production deployment changed.
