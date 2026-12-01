@@ -183,3 +183,16 @@ test('RRS driver photo compression produces preview under 1 MB', async ({ page }
   const compressed = await page.evaluate(() => window.frRRSCompressedPhotoData || '');
   expect(compressed).toMatch(/^data:image\/jpeg;base64,/);
 });
+
+
+test('RRS post form blocks incomplete ride details before backend submission', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.fr-home-service').filter({ hasText: 'ERS / RRS Station' }).click();
+  await expect(page.locator('#rideStation')).toBeVisible();
+  await page.locator('#frTabRRS').click();
+  await page.locator('#frStationPostTab').click();
+  await expect(page.locator('#frStationRRSForm')).toBeVisible();
+  await page.locator('#frStationRRSForm button[onclick="frStationPostRRS()"]').click();
+  await expect(page.locator('#frRrsPostMsg')).toContainText(/Please complete\/fix:.*driver photo.*rider name.*10-digit mobile.*bike registration.*from location.*to location.*fare greater than.*seats.*future departure/i);
+  await expect(page.locator('#frRrsPostMsg')).not.toContainText(/SUCCESS: RRS ride posted/i);
+});
