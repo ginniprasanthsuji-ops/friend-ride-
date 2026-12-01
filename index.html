@@ -2113,17 +2113,17 @@ async function acceptSession(authUser){
   currentProfile=q.data;
   let role=String(currentProfile.role||authUser.user_metadata?.role||'customer').toLowerCase();
   if(!['customer','driver','partner','admin'].includes(role))throw Error('Invalid account role.');
-  // During Chrome session restore, infer role from the saved profile and authoritative admin membership.
-  if(window.frRestoringSession){
-    const a=await sb.from('admin_users').select('user_id').eq('user_id',authUser.id).maybeSingle();
-    if(a.error)throw Error('Session role check failed: '+a.error.message);
-    if(a.data)role='admin';
-    selectedRole=role;
-  } else if(selectedRole==='admin'){
-    const a=await sb.from('admin_users').select('user_id').eq('user_id',authUser.id).maybeSingle();
-    if(a.error)throw Error('Admin permission check failed: '+a.error.message);
-    if(!a.data)throw Error("This mobile number is not approved for Admin access.");
+  // Admin membership is authoritative and takes precedence over the selected profile role.
+  // This prevents Admin mobile numbers from failing when the login modal defaults to Customer.
+  const adminCheck=await sb.from('admin_users').select('user_id').eq('user_id',authUser.id).maybeSingle();
+  if(adminCheck.error)throw Error((window.frRestoringSession?'Session':'Admin')+' role check failed: '+adminCheck.error.message);
+  if(adminCheck.data){
     role='admin';
+    selectedRole='admin';
+  } else if(selectedRole==='admin'){
+    throw Error("This mobile number is not approved for Admin access.");
+  } else if(window.frRestoringSession){
+    selectedRole=role;
   } else if(selectedRole!==role) {
     throw Error('Please select '+selectedRole+' account is not available for this mobile number. Select the correct role.');
   }
