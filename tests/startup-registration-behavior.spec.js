@@ -95,6 +95,22 @@ test.describe('Startup, role selection and navigation behavior', () => {
     expect(saved[0].details).toBe('Test pickup request');
   });
 
+  test('Customer service request list safely renders text and deletes saved drafts', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('fr_unified_ui21_local_requests', JSON.stringify([{
+      id:'local-safe-1', service:'TASKO', category:'Repair / Technician',
+      name:'Test User', phone:'9876543210', location:'Tekkali',
+      details:'<img src=x onerror=alert(1)>', created:'test timestamp', when:''
+    }])));
+    await page.evaluate(() => window.frUi21Module('TASKO', 'queue'));
+    await expect(page.locator('#frUi21Content')).toContainText('<img src=x onerror=alert(1)>');
+    await expect(page.locator('#frUi21Content img')).toHaveCount(0);
+    await page.locator('[data-fr-ui21-delete="local-safe-1"]').click();
+    await expect(page.locator('#frUi21Content')).toContainText('No saved requests yet');
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('fr_unified_ui21_local_requests') || '[]'));
+    expect(stored).toHaveLength(0);
+  });
+
   test('showPage navigation changes visible page and unknown route is safely ignored', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => window.showPage('explore'));
