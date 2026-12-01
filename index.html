@@ -312,7 +312,15 @@ input,select,textarea,button{max-width:100%;min-width:0}
 .bottom,.premium-bottom{width:100%;left:0;right:0}
 @media(max-width:380px){main{padding-inline:10px}.card{padding:14px}.fr-launcher-brand{gap:9px}.fr-launcher-logo{width:54px;height:54px}.fr-launcher-title h2{font-size:22px}.fr-role-card{padding:12px;min-height:148px}.fr-role-card b{font-size:17px}.fr-role-card small{font-size:11px}.premium-bottom button{font-size:9px}.premium-bottom button span{font-size:19px}}
 </style>
-</head>
+
+<style id="fr-partner-registration-wizard-style">
+.fr-partner-wizard{border:1px solid #e5d8f4;border-radius:16px;background:#fbf8ff;padding:12px;margin:10px 0}
+.fr-partner-wizard-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;color:#4b1a96}
+.fr-partner-wizard-progress{height:7px;background:#e9e1f4;border-radius:9px;overflow:hidden;margin:9px 0}.fr-partner-wizard-progress>span{display:block;height:100%;background:linear-gradient(90deg,#5420b8,#ff8a24);transition:width .2s}
+.fr-partner-wizard-step{font-size:12px;color:#66547f;font-weight:800}.fr-partner-wizard-desc{font-size:12px;color:#716682;margin:4px 0 8px}
+.fr-partner-wizard-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.fr-partner-wizard-services label{display:flex;gap:7px;align-items:center;border:1px solid #e4d9ef;background:#fff;border-radius:10px;padding:9px;font-size:12px;font-weight:700}.fr-partner-wizard-services input{width:auto}
+.fr-partner-wizard-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.fr-partner-wizard-nav button{margin:0}.fr-partner-wizard-summary{border:1px solid #e5d8f4;border-radius:12px;padding:10px;background:#fff;font-size:12px;line-height:1.6}
+</style></head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
  <div class="fr-launcher-inner">
@@ -3577,6 +3585,75 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const tog=e.target.closest('[data-fr-main-toggle]');if(tog){try{const {data,error}=await sb.from('fr_marketing_campaigns').select('status').eq('id',tog.dataset.frMainToggle).single();if(error)throw error;const {error:u}=await sb.from('fr_marketing_campaigns').update({status:data.status==='active'?'paused':'active',updated_at:new Date().toISOString()}).eq('id',tog.dataset.frMainToggle);if(u)throw u;window.frMarketingMainRefresh()}catch(err){alert('Update failed: '+(err.message||err))}}
   const send=e.target.closest('[data-fr-main-send]');if(send){try{const {data,error}=await sb.rpc('fr_marketing_enqueue_campaign',{p_campaign_id:send.dataset.frMainSend});if(error)throw error;$('frMarketingMainStatus').textContent='Push queue result: '+JSON.stringify(data);window.frMarketingMainRefresh()}catch(err){$('frMarketingMainStatus').textContent='Queue failed: '+(err.message||err)}}
  });
+})();
+</script>
+<script id="fr-partner-registration-wizard-main">
+(function(){
+ const $=id=>document.getElementById(id);
+ const steps=[
+  {title:'Partner Profile',desc:'Owner name and contact details.',selectors:['regName','regPhone','regEmail']},
+  {title:'Business / Shop Details',desc:'Category, business name, address and required store GPS.',selectors:['regPartnerCategory','regBusinessName','regBusinessAddress','regBusinessLatitude','regBusinessLongitude']},
+  {title:'Shop Photos',desc:'Upload the required partner owner photo. Additional shop-photo support will be added in a later implementation step.',selectors:['regPartnerPhoto']},
+  {title:'Business Documents',desc:'Add available business proof. Document upload is optional in the current backend contract.',selectors:['regBusinessProof']},
+  {title:'Payment & QR',desc:'Provide payout UPI and PhonePe contact. QR uploads are optional.',selectors:['regGSTIN','regUPI','regPartnerQR','regProviderQR','regPhonePe']},
+  {title:'Services & Catalogue Setup',desc:'Choose what your business offers. Current master catalogue and price setup remains in Partner Dashboard.',selectors:[]},
+  {title:'Review & Submit',desc:'Review your application, accept terms, request SMS OTP, then submit.',selectors:['terms','regOtp']}
+ ];
+ let active=1, wizard=null, savedDisplays=new Map();
+ const fieldWrap=id=>{const el=$(id);if(!el)return null;return el.closest('.field')||el.parentElement;};
+ function captureAndHide(id){const el=$(id);if(!el)return;const wrap=fieldWrap(id)||el; if(!savedDisplays.has(wrap))savedDisplays.set(wrap,wrap.style.display);wrap.dataset.frWizardHidden='1';wrap.style.display='none';}
+ function show(id){const el=$(id);if(!el)return;const wrap=fieldWrap(id)||el;wrap.style.display=savedDisplays.get(wrap)||'';delete wrap.dataset.frWizardHidden;}
+ function restore(){savedDisplays.forEach((v,el)=>{el.style.display=v;delete el.dataset.frWizardHidden;});savedDisplays.clear();wizard?.remove();wizard=null;}
+ function findButtonByOnclick(text){return [...document.querySelectorAll('#registerForm button')].find(b=>(b.getAttribute('onclick')||'').includes(text));}
+ function findButtonByText(text){return [...document.querySelectorAll('#registerForm button')].find(b=>b.textContent.trim().includes(text));}
+ function create(){
+  const form=$('registerForm');if(!form||wizard)return;
+  wizard=document.createElement('section');wizard.id='frPartnerWizard';wizard.className='fr-partner-wizard';wizard.innerHTML='<div class="fr-partner-wizard-head"><span>🏪 Partner Registration Wizard</span><span id="frPartnerWizardStepCount">Step 1 / 7</span></div><div class="fr-partner-wizard-progress"><span id="frPartnerWizardProgress" style="width:14.28%"></span></div><div class="fr-partner-wizard-step" id="frPartnerWizardStepTitle"></div><div class="fr-partner-wizard-desc" id="frPartnerWizardStepDesc"></div><div id="frPartnerWizardServices" class="fr-partner-wizard-services"></div><div id="frPartnerWizardSummary" class="fr-partner-wizard-summary" style="display:none"></div><div class="fr-partner-wizard-nav"><button type="button" id="frPartnerWizardBack" class="btn light">← Back</button><button type="button" id="frPartnerWizardNext" class="btn purple">Next →</button></div><div id="frPartnerWizardError" class="notice" role="status"></div>';
+  const name=fieldWrap('regName'),phone=fieldWrap('regPhone'),email=fieldWrap('regEmail');
+  const gender=document.querySelector('.fr-gender-avatar-field');
+  if(name)form.insertBefore(wizard,name);
+  else form.prepend(wizard);
+  const serviceList=['Ride pickup / delivery','Food & restaurant orders','Local store products','Home services','Beauty / makeover','Catering','DJ / Sound & Lights','Other services'];
+  const services=$('frPartnerWizardServices');services.innerHTML=serviceList.map((s,i)=>'<label><input type="checkbox" data-fr-partner-service="'+i+'"> '+s+'</label>').join('');
+  services.querySelectorAll('input').forEach(cb=>cb.addEventListener('change',saveDraft));
+  const otpSend=findButtonByOnclick('sendRegistrationOtp'),submit=findButtonByOnclick('verifyRegistrationOtpAndRegister'),login=findButtonByText('Already have an account? Login');
+  if(otpSend)otpSend.dataset.frPartnerWizardOtp='1';if(submit)submit.dataset.frPartnerWizardSubmit='1';if(login)login.dataset.frPartnerWizardLogin='1';
+  steps.forEach(s=>s.selectors.forEach(captureAndHide));
+  if(gender){savedDisplays.set(gender,gender.style.display);gender.style.display='none';}
+  if(otpSend)otpSend.style.display='none';if(submit)submit.style.display='none';if(login)login.style.display='none';
+  const proofNotice=[...document.querySelectorAll('#partnerRegFields .notice')].find(n=>n.textContent.includes('Master Catalogue'));if(proofNotice){savedDisplays.set(proofNotice,proofNotice.style.display);proofNotice.style.display='none';proofNotice.dataset.frPartnerWizardNotice='catalog';}
+  const payNotice=[...document.querySelectorAll('#partnerExtraFields .notice')].find(n=>n.textContent.includes('Payment Details'));if(payNotice){savedDisplays.set(payNotice,payNotice.style.display);payNotice.style.display='none';payNotice.dataset.frPartnerWizardNotice='payment';}
+  $('frPartnerWizardBack').onclick=()=>{if(active>1){active--;render();}};
+  $('frPartnerWizardNext').onclick=()=>{const err=validateStep(active);if(err){$('frPartnerWizardError').textContent=err;return;}saveDraft();if(active<7){active++;render();}};
+  render();
+ }
+ function validateStep(n){
+  const val=id=>($(id)?.value||'').trim();
+  if(n===1){if(val('regName').length<2)return 'Enter the owner full name.';if(!/^\d{10}$/.test(val('regPhone').replace(/\D/g,'')))return 'Enter a valid 10-digit mobile number.';}
+  if(n===2){if(!val('regPartnerCategory'))return 'Select your business category.';if(val('regBusinessName').length<2)return 'Enter your business name.';if(val('regBusinessAddress').length<8)return 'Enter a complete business address.';if(!val('regBusinessLatitude')||!val('regBusinessLongitude'))return 'Capture the store GPS location before continuing.';}
+  if(n===3&&!$('regPartnerPhoto')?.files?.length)return 'Upload the required partner profile photo.';
+  if(n===5){if(!val('regUPI')&&!$('regPartnerQR')?.files?.length&&!$('regProviderQR')?.files?.length)return 'Add a UPI ID or payment QR code.';if(!/^\d{10}$/.test(val('regPhonePe').replace(/\D/g,'')))return 'Enter the 10-digit PhonePe mobile number.';}
+  if(n===6&&!document.querySelector('[data-fr-partner-service]:checked'))return 'Select at least one service or business operation.';
+  return '';
+ }
+ function summary(){const val=id=>($(id)?.value||'').trim()||'—';const cat=$('regPartnerCategory')?.selectedOptions?.[0]?.text||'—';const chosen=[...document.querySelectorAll('[data-fr-partner-service]:checked')].map(x=>x.parentElement.textContent.trim());return '<b>Owner:</b> '+esc(val('regName'))+'<br><b>Mobile:</b> '+esc(val('regPhone'))+'<br><b>Business:</b> '+esc(val('regBusinessName'))+'<br><b>Category:</b> '+esc(cat)+'<br><b>Address:</b> '+esc(val('regBusinessAddress'))+'<br><b>GPS:</b> '+esc(val('regBusinessLatitude'))+', '+esc(val('regBusinessLongitude'))+'<br><b>UPI:</b> '+esc(val('regUPI'))+'<br><b>PhonePe:</b> '+esc(val('regPhonePe'))+'<br><b>Selected services:</b> '+esc(chosen.join(', ')||'—')+'<br><b>Admin approval:</b> Required after registration';}
+ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function render(){
+  if(!wizard)return;steps.forEach(s=>s.selectors.forEach(id=>{const w=fieldWrap(id);if(w)w.style.display='none';}));
+  const title=$('frPartnerWizardStepTitle'),desc=$('frPartnerWizardStepDesc');title.textContent=steps[active-1].title;desc.textContent=steps[active-1].desc;$('frPartnerWizardStepCount').textContent='Step '+active+' / 7';$('frPartnerWizardProgress').style.width=(active/7*100)+'%';$('frPartnerWizardError').textContent='';
+  steps[active-1].selectors.forEach(id=>{const w=fieldWrap(id);if(w)w.style.display='';});
+  const gender=document.querySelector('.fr-gender-avatar-field');if(active===1&&gender)gender.style.display='';
+  const catalogNotice=[...document.querySelectorAll('#partnerRegFields .notice')].find(n=>n.textContent.includes('Master Catalogue'));if(catalogNotice)catalogNotice.style.display=active===6?'':'none';
+  const paymentNotice=[...document.querySelectorAll('#partnerExtraFields .notice')].find(n=>n.textContent.includes('Payment Details'));if(paymentNotice)paymentNotice.style.display=active===5?'':'none';
+  $('frPartnerWizardServices').style.display=active===6?'grid':'none';$('frPartnerWizardSummary').style.display=active===7?'block':'none';if(active===7)$('frPartnerWizardSummary').innerHTML=summary();
+  $('frPartnerWizardBack').style.display=active===1?'none':'';$('frPartnerWizardNext').style.display=active===7?'none':'';$('frPartnerWizardNext').textContent=active===6?'Review →':'Next →';
+  const otpSend=findButtonByOnclick('sendRegistrationOtp'),submit=findButtonByOnclick('verifyRegistrationOtpAndRegister'),login=findButtonByText('Already have an account? Login');if(otpSend)otpSend.style.display=active===7?'':'none';if(submit)submit.style.display=active===7?'':'none';if(login)login.style.display=active===7?'':'none';
+ }
+ function saveDraft(){try{const data={services:[...document.querySelectorAll('[data-fr-partner-service]:checked')].map(x=>x.parentElement.textContent.trim()),step:active,updatedAt:new Date().toISOString()};localStorage.setItem('fr_partner_registration_wizard_draft_v1',JSON.stringify(data));}catch(e){}}
+ window.frPartnerWizardStep=()=>active;window.frPartnerWizardNext=()=>{if($('frPartnerWizardNext'))$('frPartnerWizardNext').click();};
+ const originalOpenAuth=window.openAuth;
+ if(typeof originalOpenAuth==='function'&&!originalOpenAuth.__frWizardWrapped){const wrapped=function(mode,role){const out=originalOpenAuth.apply(this,arguments);if((mode==='register'||mode==='registration')&&role==='partner'){restore();active=1;setTimeout(create,0);}else if(wizard)restore();return out;};wrapped.__frWizardWrapped=true;window.openAuth=wrapped;}
+ document.addEventListener('DOMContentLoaded',()=>{if(window.selectedRole==='partner'&&document.getElementById('registerForm')?.style.display!=='none')create();});
 })();
 </script></body>
 </html>
