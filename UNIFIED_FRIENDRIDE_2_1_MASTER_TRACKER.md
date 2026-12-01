@@ -310,3 +310,11 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Test-only follow-up adds checks for Driver KYC required files, Aadhaar digits, UPI/QR requirement and vehicle details; Partner photo/business GPS/address/PhonePe validation; Admin self-registration blocked; Terms acceptance required.
 - New test commit: `1ae60c1`. Awaiting fresh regression and deployment CI.
 - No application behavior changed in this test-only step. No SQL migrations applied. Main only.
+
+
+## Registration + approval gate verification
+
+- Registration test correction verified: CI run `46562010233` passed; Pages deploy for same tracker commit `3c9b40f` succeeded.
+- Driver/Partner validation safeguards added in test-only commit `1ae60c1`; CI on tracker commit `855b5da` succeeded, and Pages deployment succeeded.
+- New approval-gate coverage added: Admin-only driver/partner queues and review RPCs, UUID/decision validation, driver approval gate for online activation, partner approval state, approved-store visibility, role/profile validation, Admin membership checks.
+- New test commit: `3d28570`; pending CI. No application code or SQL changed.
