@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('Cycle Delivery approved customer workflow offers service, item, partner and schedule selections', async ({ page }) => {
+test('Cycle Delivery 5-step wizard validates service, details, partner, schedule and review', async ({ page }) => {
   await page.goto('/');
   await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' }).click();
   const modal=page.locator('#ufr21WorkflowModal');
@@ -10,16 +10,33 @@ test('Cycle Delivery approved customer workflow offers service, item, partner an
   await expect(form.locator('[data-service]')).toHaveCount(7);
   await form.locator('[data-service="Grocery"]').click();
   await expect(form.locator('input[name="service"]')).toHaveValue('Grocery');
+  await form.locator('#ufr21CycleNext').click();
+  await expect(form.locator('input[name="customerName"]')).toBeVisible();
+  await form.locator('input[name="customerName"]').fill('Test Customer');
+  await form.locator('input[name="customerPhone"]').fill('9876543210');
+  await form.locator('input[name="pickup"]').fill('Pickup address test');
+  await form.locator('input[name="drop"]').fill('Drop address test');
   await expect(form.locator('[data-gps="pickup"]')).toContainText('Use Current Location');
   await expect(form.locator('[data-gps="drop"]')).toContainText('Use Current Location');
+  await form.locator('input[name="itemDetails"]').fill('Grocery bag');
+  await form.locator('input[name="receiverName"]').fill('Test Receiver');
+  await form.locator('input[name="receiverPhone"]').fill('9876543211');
+  await form.locator('#ufr21CycleNext').click();
   await expect(form.locator('[data-partner="registered"]')).toBeVisible();
   await form.locator('[data-partner="registered"]').click();
   await expect(form.locator('#ufr21CycleMemberWrap')).toBeVisible();
   await form.locator('[data-partner="everyone"]').click();
   await expect(form.locator('#ufr21CycleMemberWrap')).toBeHidden();
+  await form.locator('#ufr21CycleNext').click();
+  await expect(form.locator('[data-schedule="later"]')).toBeVisible();
   await form.locator('[data-schedule="later"]').click();
   await expect(form.locator('#ufr21CycleScheduleWrap')).toBeVisible();
-  await form.locator('[data-schedule="now"]').click();
-  await expect(form.locator('#ufr21CycleScheduleWrap')).toBeHidden();
-  await expect(form).toContainText('local draft only');
+  await form.locator('input[name="scheduledAt"]').fill('2026-12-02T10:00');
+  await form.locator('#ufr21CycleNext').click();
+  await expect(form.locator('#ufr21CycleReview')).toBeVisible();
+  await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Grocery');
+  await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Test Customer');
+  await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Pickup address test');
+  await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Test Receiver');
+  await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Schedule Later');
 });
