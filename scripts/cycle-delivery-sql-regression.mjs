@@ -1,0 +1,19 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const sql=fs.readFileSync('supabase/migrations/DRAFT_fr_cycle_delivery_backend_workflow.sql','utf8');
+const pgtap=fs.readFileSync('tests/sql/cycle-delivery-backend.pgtap.sql','utf8');
+const checks=[
+ ['draft approval guard',sql.includes('DRAFT ONLY')],
+ ['partner profile table',sql.includes('fr_cycle_delivery_partner_profiles')],
+ ['orders table',sql.includes('fr_cycle_delivery_orders')],
+ ['RLS enabled on tables',sql.includes('enable row level security')],
+ ['approved online partner requirement',sql.includes("verification_status = 'Approved'") && sql.includes("availability = 'Online'")],
+ ['accept-order RPC',sql.includes('fr_cycle_delivery_accept_order')],
+ ['status transition RPC',sql.includes('fr_cycle_delivery_update_status')],
+ ['atomic pending-order claim',sql.includes("status = 'Pending' and partner_user_id is null")],
+ ['ordered transition rules',sql.includes("status = 'Accepted' and p_next_status = 'Pickup Completed'") && sql.includes("status = 'Pickup Completed' and p_next_status = 'On the Way'") && sql.includes("status = 'On the Way' and p_next_status = 'Delivered'")],
+ ['authenticated RPC grants',sql.includes('grant execute on function') && sql.includes('revoke all on function')],
+ ['pgTAP coverage',pgtap.includes('select plan(9)') && pgtap.includes('RLS enabled')]
+];
+for (const [label,ok] of checks){assert.ok(ok, 'SQL regression failed: '+label);console.log('PASS '+label)}
+console.log('Cycle Delivery SQL draft regression: '+checks.length+'/'+checks.length+' PASS');
