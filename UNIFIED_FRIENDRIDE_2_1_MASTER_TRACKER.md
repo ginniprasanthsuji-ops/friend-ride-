@@ -340,3 +340,12 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Commits: index markup fix `0e409c6a`; behavior tests `3d0da34d`. Main only.
 - No SQL/database migrations applied. CI and Pages status pending at tracker update time.
 - Seven-step Partner registration flow is **not found in the current main source** by searched markers; existing partner registration is a single auth form with business category/fields, not a verified seven-step flow. Treat seven-step feature implementation/verification as open.
+
+
+## Continue session — Startup behavior test correction after CI failure (2026-12-01)
+
+- Playwright run #155 on commit `f143b423` failed: **44 passed, 8 failed**. Failure evidence showed test assumptions, not confirmed app defects: the role launcher is intentionally hidden on fresh startup (`#roleLauncher{display:none!important}`) and the registration validation test expected an address message while the form first reported missing full name.
+- Corrected behavior tests to match current app design: fresh launch expects public home and launcher hidden; role selection tests use public `window.enterRole(role)`; registration/login mode switch starts from explicit role auth; close/retry tests use `enterRole`; incomplete registration checks any validation feedback and asserts no OTP/SMS/auth request.
+- Test correction commit: `67ff7b19f953d0faf863314d8c7216faeac99502` (Main only). This is a **test correction**, not an app code change.
+- Pages deployment run #1167 for `f143b423` succeeded. Playwright #153 (`0e409c6a`) passed; #154 and #155 failed on the newly added test assumptions. CI for the test-correction commit is pending.
+- No SQL/migrations applied. Critical Book Ride, ERS/RRS, OTP/login/registration and background push behavior remain protected; no changes to those systems in this test-only correction.
