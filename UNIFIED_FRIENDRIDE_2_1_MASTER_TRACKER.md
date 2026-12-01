@@ -450,3 +450,12 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Main commits: `668c4b1` operational screens; `aba31b1` syntax correction for order details; `05cdc97` sequential delivery status controls; `140fb33` Playwright test added for sample operational workflow.
 - Regression coverage now includes order list/accept preview, delivery statuses, customer chat local demo send, and earnings sample. Tests not executed in this environment; CI still needs verification.
 - SQL/migrations not applied. Production untouched. Main only.
+
+
+## Cycle Delivery continued code review — Available Orders & status guard (2026-12-01)
+
+- Review of the latest operational prototype found a missing close parenthesis in the Available Orders panel builder. Fixed in Main commit `a75ba42`.
+- Added demo workflow transition guard: Accepted → Pickup Completed → On the Way → Delivered. Out-of-order demo status changes now show a notice and are rejected in Main commit `2b8c352`.
+- Playwright regression expanded to attempt Delivered prematurely and assert it is rejected, then verify the ordered progression, chat demo, and sample earnings screen. Test source commit `70e95f2`.
+- This is a code review/patch based on source inspection only. Playwright has not been executed; CI status/workflow endpoints returned no runs. Do not mark this verification as passed.
+- Backend/SQL still pending and no migration applied; Main only; Production unchanged.
