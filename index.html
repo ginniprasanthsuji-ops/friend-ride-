@@ -3936,3 +3936,25 @@ window.frCycleCustomerSubmit=()=>{const $=id=>document.getElementById(id);const 
 window.frOpenAddedService=function(name){if(name==='Cycle Delivery'){show();return}const modal=document.getElementById('frAddedServiceModal');if(modal){document.getElementById('frAddedServiceTitle').textContent=name;document.getElementById('frAddedServiceDesc').textContent='Request local daily helper, skill learning or teaching service.';modal.dataset.service=name;modal.classList.add('open')}};
 })();
 </script>
+
+<!-- Cycle Partner mobile UI corrective override (screenshot-driven) -->
+<style id="frCyclePartnerMobileCorrectiveUI">
+#frCyclePartnerModal{padding:0!important;background:#17072beF!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#frCyclePartnerModal .fr-cp-shell{width:min(100%,520px)!important;max-width:520px!important;min-height:100dvh!important;margin:0 auto!important;border-radius:20px 20px 0 0!important;overflow:visible!important;background:#fcfaff!important;display:flex!important;flex-direction:column!important}
+#frCyclePartnerModal .fr-cp-top{position:sticky!important;top:0!important;z-index:20!important;padding:13px 16px!important;background:linear-gradient(115deg,#42108e,#7020c5,#8b35df)!important}
+#frCyclePartnerModal .fr-cp-hero{display:flex!important;gap:12px!important;align-items:center!important;background:linear-gradient(115deg,#efe4ff,#fff,#e9f7ee)!important;padding:16px!important}
+#frCyclePartnerModal .fr-cp-body{padding:14px 16px 22px!important;min-width:0!important}
+#frCyclePartnerModal .fr-cp-form label{font-weight:650!important;color:#33204e!important;display:block!important;margin:13px 0 6px!important}
+#frCyclePartnerModal .fr-cp-form input:not([type=file]):not([type=radio]),#frCyclePartnerModal .fr-cp-form select,#frCyclePartnerModal .fr-cp-form textarea{width:100%!important;min-height:48px!important;box-sizing:border-box!important;border:1px solid #c8b4e5!important;border-radius:14px!important;background:#fff!important;color:#27133e!important;padding:12px 14px!important;font-size:16px!important;box-shadow:0 2px 7px #3c14600b!important}
+#frCyclePartnerModal .fr-cp-form select{appearance:auto!important;background-color:#fff!important}
+#frCyclePartnerModal .fr-cp-form input[type=file]{width:100%!important;box-sizing:border-box!important;border:1px dashed #8b4ac7!important;border-radius:14px!important;background:#f8f3ff!important;padding:10px!important;color:#3a2055!important}
+#frCyclePartnerModal .fr-cp-upload{background:linear-gradient(135deg,#f7f0ff,#fff)!important;border:1px dashed #9258c7!important;border-radius:16px!important;padding:12px!important}
+#frCyclePartnerModal .fr-cp-location-detect{display:block!important;margin:10px 0!important;border:1px solid #cbb2e8!important;border-radius:13px!important;background:#f2e8ff!important;color:#55169a!important;padding:12px 16px!important;font-weight:750!important}
+#frCyclePartnerModal .fr-cp-location-status{font-size:12px!important;color:#684d85!important;margin:5px 0 10px!important}
+#frCyclePartnerModal .fr-cp-nav{position:sticky!important;bottom:0!important;z-index:15!important;display:flex!important;gap:9px!important;background:#fff!important;padding:12px 14px calc(12px + env(safe-area-inset-bottom))!important;box-shadow:0 -5px 18px #38115b12!important}
+#frCyclePartnerModal .fr-cp-nav button{min-height:50px!important;border-radius:14px!important;font-size:15px!important;font-weight:800!important}
+#frCyclePartnerModal .fr-cp-nav button.primary{background:linear-gradient(100deg,#4b0ca4,#7b25d2)!important;color:#fff!important;border:0!important}
+#frCyclePartnerModal .fr-cp-aadhaar-guide{display:flex!important;gap:12px!important;align-items:center!important;background:#f4ecff!important;border:1px solid #dfcef3!important;border-radius:15px!important;padding:12px!important;margin:10px 0!important}
+#frCyclePartnerModal .fr-cp-aadhaar-guide small{display:block!important;line-height:1.45!important;color:#5c4777!important;margin-top:5px!important}
+@media(max-width:480px){#frCyclePartnerModal .fr-cp-shell{width:100%!important}#frCyclePartnerModal .fr-cp-row{grid-template-columns:1fr 1fr!important}}
+</style>
