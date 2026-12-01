@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('Authentication and registration handlers have one active declaration each', async ({ page }) => {
   await page.goto('/');
   const scripts = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\n'));
-  const targets = ['verifyLoginOtp', 'sendRegistrationOtp', 'verifyRegistrationOtpAndRegister'];
+  const targets = ['verifyLoginOtp', 'sendRegistrationOtp', 'verifyRegistrationOtpAndRegister', 'acceptSession'];
   for (const name of targets) {
     const declaration = new RegExp('(?:async\\s+)?function\\s+' + name + '\\s*\\(', 'g');
     const count = (scripts.match(declaration) || []).length;
