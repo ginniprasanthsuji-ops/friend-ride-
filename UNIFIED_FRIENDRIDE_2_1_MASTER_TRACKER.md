@@ -520,3 +520,10 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - CI installs Node 20, npm dependencies, Playwright Chromium, runs full `npm test` Playwright suite, then `npm run test:sql-regression` static draft SQL checks. It does NOT apply SQL migrations.
 - CI status/workflow-run endpoints did not yet return a run for the latest workflow commit during this check; execution remains pending/unverified.
 - Main only. No migrations applied; Production unchanged.
+
+
+## Playwright success-path test correction (2026-12-01)
+- Reviewed the address-auto-detect Playwright test and found it attempted to advance from Step 1 without completing required name, phone, city and profile-photo fields. This would fail validation before reaching Aadhaar.
+- Corrected the test in Main commit `8bfdfaf` by filling the required Step 1 fields and uploading the shared tiny test PNG before clicking Next. The test now isolates the intended address auto-detect behavior and then verifies Aadhaar guides/upload controls.
+- GitHub status and workflow-run API still return empty entries for this commit; CI execution is unverified. No local Playwright runtime is available through the current connected GitHub actions; do not mark execution passing.
+- Main only; no SQL migrations; Production untouched.
