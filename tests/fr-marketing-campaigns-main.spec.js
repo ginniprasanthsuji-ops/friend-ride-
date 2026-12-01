@@ -25,6 +25,9 @@ test('Campaign SQL queue, public audience, opt-in, and hourly cron contracts',()
  expect(migrationText).toContain("schedule_mode='hourly'");
  expect(migrationText).toContain("cron.schedule('fr-marketing-hourly-main','0 * * * *'");
  expect(migrationText).toContain('on conflict(event_key) do nothing');
+ expect(migrationText).toContain("scheduled_at is null or scheduled_at<=now()");
+ expect(migrationText).toContain("campaign is not scheduled yet");
+ expect(migrationText).toContain("reason','not_due");
  const burst=new Set();for(let i=0;i<5000;i++)burst.add('campaign-user-hour:one');
  expect(burst.size).toBe(1);
  const nextHours=new Set(['campaign-user-hour:20','campaign-user-hour:21']);
