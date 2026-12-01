@@ -22,7 +22,6 @@ test.describe('Startup, role selection and navigation behavior', () => {
       expect(await page.evaluate(() => window.selectedRole)).toBe(role);
       await expect(page.locator(`#authModal [data-role="${role}"]`)).toHaveClass(/active/);
       await expect(page.locator('#roleLauncher')).toBeHidden();
-      await expect(page.locator('#roleLauncher')).toBeHidden();
     });
   }
 
@@ -41,11 +40,13 @@ test.describe('Startup, role selection and navigation behavior', () => {
 
   test('closing auth modal returns to public home and role selection can be retried', async ({ page }) => {
     await page.goto('/');
-    await page.evaluate(() => window.enterRole('driver'));
+    await page.locator('#roleLauncher').evaluate(el => { el.classList.remove('hide'); el.classList.add('show'); });
+    await page.locator('#roleLauncher .fr-role-card.driver').click();
     await page.locator('#authModal .close').click();
     await expect(page.locator('#authModal')).toBeHidden();
     await expect(page.locator('#home')).toBeVisible();
-    await page.evaluate(() => window.enterRole('customer'));
+    await page.locator('#roleLauncher').evaluate(el => { el.classList.remove('hide'); el.classList.add('show'); });
+    await page.locator('#roleLauncher .fr-role-card.customer').click();
     await expect(page.locator('#authModal')).toHaveClass(/show/);
     expect(await page.evaluate(() => window.selectedRole)).toBe('customer');
   });
