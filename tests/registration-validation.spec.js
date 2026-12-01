@@ -10,7 +10,7 @@ test.describe('Registration validation without backend calls', () => {
     await page.locator('#regAddress').fill('');
     await page.locator('#terms').check();
     await page.getByRole('button', { name: 'Send Registration SMS OTP' }).click();
-    await expect(page.locator('#message')).toContainText(/Enter the customer's full name/i);
+    await expect(page.locator('#message')).toContainText(/Enter the customer's address/i);
   });
 
   test('Driver registration enforces required payment details and KYC before OTP', async ({ page }) => {
