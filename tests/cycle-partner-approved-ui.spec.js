@@ -49,6 +49,7 @@ test('Cycle Partner Dashboard preview has approved modules and no fake data', as
   await page.locator('#frCyclePartnerDashboardPreview').getByRole('button', { name: /Open Dashboard Preview/ }).click();
   const modal = page.locator('#frCyclePartnerModal');
   await expect(modal).toContainText('Cycle Delivery Partner Dashboard');
+  await expect(modal).toContainText('Demo / Pending backend activation');
   for (const moduleName of ['Available Orders', 'My Deliveries', 'My Earnings', 'Customer Chat', 'My Schedule', 'Help & Support']) {
     await expect(modal).toContainText(moduleName);
   }
