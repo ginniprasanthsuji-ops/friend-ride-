@@ -251,3 +251,12 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - No SQL migration required; no database changes applied.
 - CI is automatically triggered by Main commits. Final run status pending; tests were not locally executed in this session.
 - Static audit found duplicate function declarations for `verifyLoginOtp`, `sendRegistrationOtp`, and `verifyRegistrationOtpAndRegister`; they remain untouched pending careful refactor and regression coverage.
+
+
+## Continue session — Duplicate auth handler consolidation
+
+- Removed the earlier shadowed duplicate declarations of `verifyLoginOtp`, `sendRegistrationOtp`, and `verifyRegistrationOtpAndRegister` from `index.html`; retained the later active implementations and validation/upload helper functions.
+- Added `tests/auth-handler-uniqueness.spec.js` to assert each handler has exactly one declaration and to regression-check Login and Partner Registration modal role flows.
+- No SQL migration required; no database changes applied.
+- Main commits: `c0b5c20` (source consolidation), `4de7fee` (tests). CI triggered; final result pending.
+- Static code change is verified by source fetch; browser tests have not yet completed.
