@@ -440,3 +440,13 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Added `tests/cycle-partner-approved-ui.spec.js` to cover the onboarding sequence and dashboard modules. Playwright and CI are not verified yet; commit status/workflow endpoints returned no runs.
 - No SQL/migrations applied. Customer Cycle Delivery booking form, OTP/login, Book Ride, ERS/RRS and background push notification code not intentionally modified. Production untouched.
 - Remaining: browser execution/CI, UI polish validation, role-gated dashboard integration, backend registration/admin approval, orders/delivery lifecycle, customer chat, schedule and earnings APIs, secure Aadhaar upload/storage policy, notifications.
+
+
+## Cycle Delivery approved workflow — operational screen prototype progress (2026-12-01)
+
+- User confirmed the 12-screen flow as approved and requested continuation and a final full report after Cycle Delivery is complete.
+- Added dashboard tile screen previews in `index.html`: sample Available Orders list, sample Order Details, accept-preview, sequential Pickup Completed → On the Way → Delivered buttons, customer chat preview with local demo send, schedule preview, earnings/history sample, help/support preview.
+- All sample orders, chat, schedule, earnings are visibly marked demo/prototype. No real order is accepted, no chat message is sent, no real delivery status/earnings changes. Backend still pending.
+- Main commits: `668c4b1` operational screens; `aba31b1` syntax correction for order details; `05cdc97` sequential delivery status controls; `140fb33` Playwright test added for sample operational workflow.
+- Regression coverage now includes order list/accept preview, delivery statuses, customer chat local demo send, and earnings sample. Tests not executed in this environment; CI still needs verification.
+- SQL/migrations not applied. Production untouched. Main only.
