@@ -429,3 +429,14 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Main commits: `a5799aa` code fix; `a722e8b` regression test.
 - No SQL migration applied.
 - Playwright CI and deployment verification pending.
+
+
+## Continue session — Cycle Partner approved UI screens (2026-12-01)
+
+- Main-only implementation started from the user's confirmed 3-screen design: Basic Info → Aadhaar/KYC → Cycle & Work Details → Review; registration success draft; partner dashboard preview.
+- Added `index.html` +  UI prototype with required name/mobile/address/city/profile photo, Aadhaar number and front/back images, cycle type, radius, availability, cycle photo and locality. Client-side image compression attempts to keep each selected image under 1 MB. Aadhaar number/photos are not stored in localStorage; only non-sensitive application summary fields are saved as a local draft. 
+- Dashboard screen preview modules: Available Orders, My Deliveries, My Earnings, Customer Chat, My Schedule, Help & Support, online/offline control and summary. Live backend actions are explicitly marked not connected; no fake order/earning values are used.
+- Main commits: `e7e605dac28a6caab3c06e74d9dc6d441ac237e9` (UI addition); `b3dba3160c1e6b21bd19b8a91ba906651d3906bf` (compression callback syntax correction); `751756213233c6dfcbc269a18cc4bc093f4b75da` (Playwright source added).
+- Added `tests/cycle-partner-approved-ui.spec.js` to cover the onboarding sequence and dashboard modules. Playwright and CI are not verified yet; commit status/workflow endpoints returned no runs.
+- No SQL/migrations applied. Customer Cycle Delivery booking form, OTP/login, Book Ride, ERS/RRS and background push notification code not intentionally modified. Production untouched.
+- Remaining: browser execution/CI, UI polish validation, role-gated dashboard integration, backend registration/admin approval, orders/delivery lifecycle, customer chat, schedule and earnings APIs, secure Aadhaar upload/storage policy, notifications.
