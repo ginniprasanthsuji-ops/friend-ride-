@@ -39,4 +39,7 @@ test('Cycle Delivery 5-step wizard validates service, details, partner, schedule
   await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Pickup address test');
   await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Test Receiver');
   await expect(form.locator('#ufr21CycleReviewContent')).toContainText('2026-12-02T10:00');
+  await expect(form.locator('#ufr21CycleFinalSubmit')).toContainText('Save Cycle Delivery Request');
+  await form.locator('#ufr21CycleFinalSubmit').click();
+  await expect(modal.locator('#ufr21CycleStatus')).toContainText('Saved as local draft');
 });
