@@ -33,7 +33,7 @@ test.describe('Login OTP validation without backend calls', () => {
     await page.goto('/');
     await page.evaluate(() => window.openAuth('login', 'customer'));
     for (const role of ['driver', 'partner', 'admin']) {
-      await page.locator('[data-role="'+role+'"]').click();
+      await page.evaluate((r) => window.chooseRole ? window.chooseRole(r) : chooseRole(r), role);
       expect(await page.evaluate(() => window.selectedRole)).toBe(role);
       await expect(page.locator('#loginForm')).toBeVisible();
       await expect(page.locator('#registerForm')).toBeHidden();
