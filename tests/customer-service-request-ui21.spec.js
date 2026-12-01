@@ -13,7 +13,7 @@ test('Customer request form is removed and dashboard entry cards remain', async 
 test('Homepage Cycle Delivery launcher opens the customer booking workflow, not partner dashboard', async ({ page }) => {
   await page.goto('/');
   await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' }).click();
-  const modal = page.locator('#ufr21Modal');
+  const modal = page.locator('#ufr21WorkflowModal');
   await expect(modal).toBeVisible();
   await expect(modal).toContainText('Choose Delivery Service');
   await expect(modal).toContainText('Pickup & Delivery Locations');
