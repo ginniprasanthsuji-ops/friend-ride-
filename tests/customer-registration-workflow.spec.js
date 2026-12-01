@@ -10,8 +10,8 @@ test.describe('Customer registration workflow using isolated mocks', () => {
         if (action === 'verify') return { verified: true, session: { access_token: 'mock-access', refresh_token: 'mock-refresh' } };
         return { ok: true, message: 'Mock OTP sent' };
       };
-      window.sb.auth.setSession = async () => ({ data: { user: { id: 'mock-user-123', phone: '+919876543210' } }, error: null });
-      window.sb.auth.updateUser = async () => ({ data: {}, error: null });
+      sb.auth.setSession = async () => ({ data: { user: { id: 'mock-user-123', phone: '+919876543210' } }, error: null });
+      sb.auth.updateUser = async () => ({ data: {}, error: null });
       const profileChain = {
         select: () => profileChain,
         eq: () => profileChain,
@@ -19,7 +19,7 @@ test.describe('Customer registration workflow using isolated mocks', () => {
         insert: async (row) => { window.__insertedProfile = row; return { error: null }; },
         update: (row) => { window.__updatedProfile = row; return { eq: async () => ({ error: null }) }; }
       };
-      window.sb.from = () => profileChain;
+      sb.from = () => profileChain;
       window.acceptSession = async (user) => { window.__acceptedUser = user; };
     }, existingProfile);
     await page.locator('#regName').fill('Test Customer');
