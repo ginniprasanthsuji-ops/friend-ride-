@@ -49,4 +49,15 @@ test('My Requests view displays refresh control and handles anonymous backend ac
 });
 
 
-test('Unified dashboards expose module-specific workflow cards and clear backend limitation', async ({ page }) => {\n  await page.goto('/');\n  for (const [moduleName, expected] of [['Cycle Delivery', 'New Delivery Requests'], ['TASKO', 'New Tasks'], ['Vidyalaya', 'Homework & Assignments']]) {\n    await page.locator('#frUi21CustomerEntry button').click();\n    await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: moduleName }).click();\n    const content = page.locator('#frUi21Content');\n    await expect(content).toContainText(expected);\n    await expect(content).toContainText(/backend workflow integration/i);\n    await expect(content.locator('button').filter({ hasText: 'Create Request' })).toBeVisible();\n    await page.locator('#frUi21Modal button').filter({ hasText: 'Close' }).click();\n  }\n});\n
+test('Unified dashboards expose module-specific workflow cards and clear backend limitation', async ({ page }) => {
+  await page.goto('/');
+  for (const [moduleName, expected] of [['Cycle Delivery', 'New Delivery Requests'], ['TASKO', 'New Tasks'], ['Vidyalaya', 'Homework & Assignments']]) {
+    await page.locator('#frUi21CustomerEntry button').click();
+    await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: moduleName }).click();
+    const content = page.locator('#frUi21Content');
+    await expect(content).toContainText(expected);
+    await expect(content).toContainText(/backend workflow integration/i);
+    await expect(content.locator('button').filter({ hasText: 'Create Request' })).toBeVisible();
+    await page.locator('#frUi21Modal button').filter({ hasText: 'Close' }).click();
+  }
+});
