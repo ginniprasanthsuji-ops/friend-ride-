@@ -468,3 +468,11 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Updated Cycle Partner Playwright source to cover acceptance, My Deliveries visibility, initial Accepted status, rejecting out-of-order Delivered, correct sequential transitions, and status persistence in My Deliveries.
 - Main commits: `c13b9bd` order acceptance/delivery list improvement; `9e47398` status persistence; `306aec4` acceptance + deliveries regression; `7c994e6` status persistence regression.
 - Current commit combined status and workflow run endpoints returned no CI statuses/runs; tests remain unexecuted. No SQL migrations. Production unchanged.
+
+
+## Cycle Delivery continuation — Aadhaar privacy regression source added (2026-12-01)
+
+- Source inspection confirms Aadhaar number input is password-masked; prototype note says Aadhaar number/images are not saved to browser storage. Registration draft storage contains only non-sensitive fields (name, phone, city, cycle type, radius, availability, area, status, timestamp).
+- Added Playwright assertions to verify Aadhaar input masking and that the saved local draft does not contain the test Aadhaar number or the word Aadhaar. Commit `ca575c2`.
+- Also tracked current operational flow fixes: demo accepted-order list and delivery status persistence across navigation. Latest regression source is extended; tests have not been executed in this environment. CI endpoints still unverified/no run reported.
+- Main only, SQL/migrations not applied, Production unchanged.
