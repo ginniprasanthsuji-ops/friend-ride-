@@ -128,9 +128,19 @@ test('Book Ride page opens and booking controls are visible', async ({ page }) =
   await expect(page.locator('#fare')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Find Drivers' })).toBeVisible();
   const appSource = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
-  expect(appSource).toContain("currentProfile?.role!=='customer'");
-  expect(appSource).toContain('Enter pickup, drop-off, and a valid fare.');
-  expect(appSource).toContain("sb.from('rides').insert(row).select('id,status').single()");
+  const bookRideStart=appSource.indexOf('async function saveRideRequest');
+  expect(bookRideStart,'Book Ride submission function exists').toBeGreaterThan(-1);
+  const bookRideEnd=appSource.indexOf('function validateSchedule',bookRideStart);
+  expect(bookRideEnd,'Book Ride function boundary exists').toBeGreaterThan(bookRideStart);
+  const bookRideHandler=appSource.slice(bookRideStart,bookRideEnd);
+  expect(bookRideHandler).toContain("currentProfile?.role!=='customer'");
+  expect(bookRideHandler).toContain('Customer OTP login is required.');
+  expect(bookRideHandler).toContain('Enter pickup, drop-off, and a valid fare.');
+  expect(bookRideHandler).toContain("sb.from('rides').insert(row).select('id,status').single()");
+  expect(bookRideHandler).toContain("status:'requested'");
+  expect(bookRideHandler).toContain("frActiveRideId=data.id");
+  expect(bookRideHandler).toContain("showPage('tracking')");
+  expect(bookRideHandler).toContain("alert('Ride Booking Error: '+e.message)");
 });
 
 test('ERS/RRS Station tabs and views switch correctly', async ({ page }) => {
