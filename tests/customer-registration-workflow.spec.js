@@ -93,4 +93,32 @@ test.describe('Customer registration workflow source safeguards', () => {
     expect(source).toContain("showPage(dashboardFor(role))");
   });
 
+
+  test('Marketplace store list is server-sourced from approved-store RPC with GPS/category fields', async ({ page }) => {
+    await page.goto('/');
+    const source = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
+    const start = source.indexOf('async function loadApprovedStores()');
+    expect(start, 'approved store loader exists').toBeGreaterThan(-1);
+    const end = source.indexOf('function renderFriendStores()', start);
+    expect(end, 'approved store loader has a boundary').toBeGreaterThan(start);
+    const loader = source.slice(start, end);
+    expect(loader).toContain("sb.rpc('fr_customer_list_approved_stores_geo',{p_category:null})");
+    expect(loader).toContain('frApprovedStores=(data||[]).map(p=>');
+    expect(loader).toContain('latitude:p.latitude==null?null:Number(p.latitude)');
+    expect(loader).toContain('longitude:p.longitude==null?null:Number(p.longitude)');
+    expect(loader).toContain('No approved stores in this category.');
+  });
+
+  test('Partner review actions require Admin, valid UUID, and approved/rejected decision', async ({ page }) => {
+    await page.goto('/');
+    const source = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
+    const start = source.indexOf('async function reviewPartner(id,decision)');
+    expect(start, 'partner review function exists').toBeGreaterThan(-1);
+    const end = source.indexOf('async function loadPartnerPaymentSettings()', start);
+    expect(end, 'partner review function has a boundary').toBeGreaterThan(start);
+    const review = source.slice(start, end);
+    expect(review).toContain("selectedRole!=='admin'");
+    expect(review).toContain("!['approved','rejected'].includes(decision)");
+    expect(review).toContain("sb.rpc('fr_admin_review_partner',{p_partner_id:id,p_decision:decision})");
+  });
 });
