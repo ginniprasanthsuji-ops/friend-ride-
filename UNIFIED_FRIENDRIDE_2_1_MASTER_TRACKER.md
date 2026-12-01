@@ -374,3 +374,12 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Added request monitoring for OTP/SMS/auth URLs and asserts no request is sent when validation blocks registration. Admin self-registration test also verifies no OTP/auth request.
 - Main commit: `018208d058131eb572a226456b581f38f0d53687`.
 - CI and Playwright execution remain unverified; no passing claim. SQL/migrations not applied.
+
+
+## Accelerated continuation — Role launcher close/retry behavior (2026-12-01)
+
+- `tests/startup-registration-behavior.spec.js`: close-auth-and-retry scenario now uses actual launcher card clicks for Driver then Customer instead of direct `window.enterRole()` calls.
+- Removed a duplicate launcher-hidden assertion from the role-card cases.
+- Main commit: `b913596bf43013bc573f598e9bf66104faa3cfeb`.
+- Regression workflow configuration inspected: push to Main, PR, and manual dispatch; installs Chromium and runs `npm test`, uploads reports/traces. Current commit status and workflow run endpoints returned no entries; tests not executed here.
+- No runtime code or SQL/migration changed; push notifications and production behavior untouched.
