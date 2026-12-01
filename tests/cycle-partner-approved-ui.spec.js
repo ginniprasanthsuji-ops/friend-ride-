@@ -63,6 +63,12 @@ test('Cycle Partner approved operational workflow preview covers order acceptanc
   await expect(modal).toContainText('Demo data only');
   await modal.getByRole('button', { name: /Accept \(demo\)/ }).first().click();
   await expect(modal).toContainText('Order Details — #CD2456');
+  await expect(modal).toContainText('Accepted in demo only');
+  await modal.getByRole('button', { name: /My Deliveries \(demo\)/ }).click();
+  await expect(modal).toContainText('#CD2456');
+  await expect(modal).toContainText('Status: Accepted');
+  await modal.getByRole('button', { name: /Open Delivery \(demo\)/ }).first().click();
+  await expect(modal).toContainText('Order Details — #CD2456');
   await modal.getByRole('button', { name: /Mark Delivered/ }).click();
   await expect(modal).toContainText('requires the next step');
   await expect(modal).toContainText('Status: Accepted');
