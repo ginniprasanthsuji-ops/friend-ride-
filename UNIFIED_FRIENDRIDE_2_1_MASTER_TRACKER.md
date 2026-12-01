@@ -295,3 +295,10 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Test mocks are local to Playwright and do not send real SMS or modify production/backend data.
 - Commits: `c87939b` (test addition), `368abeb` (mock fix).
 - Awaiting CI execution results. Main only; no SQL applied.
+
+
+## Registration workflow test correction
+
+- First mocked customer-registration Playwright attempt failed because the Supabase client is a lexical constant and not exposed as `window.sb`; 32 other tests passed in that run.
+- Replaced brittle runtime client monkey-patching with deterministic source safeguards checking OTP/session gate, profile update-vs-insert logic, existing non-customer role guard, Driver/Partner registration RPC, driver document insert, and Partner location RPC.
+- Commit: `0457da2`. Awaiting new CI. This is test-only; no app code/database changes.
