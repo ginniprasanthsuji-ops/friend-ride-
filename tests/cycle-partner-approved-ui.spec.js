@@ -98,3 +98,19 @@ test('Cycle Partner approved operational workflow preview covers order acceptanc
   await modal.getByRole('button', { name: /My Earnings/ }).click();
   await expect(modal).toContainText('Sample figures only');
 });
+
+
+test('Cycle Partner UI matches mobile purple registration and dashboard design contract', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#frCyclePartnerImageMatchUI')).toHaveCount(1);
+  const css = await page.locator('#frCyclePartnerImageMatchUI').textContent();
+  expect(css).toContain('safe-area-inset-bottom');
+  expect(css).toContain('linear-gradient');
+  expect(css).toContain('fr-cp-progress');
+  expect(css).toContain('fr-cp-dashboard-hero');
+  await page.getByRole('button', { name: /Cycle Delivery Partner/i }).first().click();
+  const modal = page.locator('#frCyclePartnerModal');
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('.fr-cp-progress')).toBeVisible();
+  await expect(modal.locator('.fr-cp-nav button.primary')).toBeVisible();
+});
