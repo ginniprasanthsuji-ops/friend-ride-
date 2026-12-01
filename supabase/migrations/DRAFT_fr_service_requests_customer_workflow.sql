@@ -50,13 +50,6 @@ create policy "fr_service_requests_provider_select_assigned"
 on public.fr_service_requests for select to authenticated
 using (assigned_provider_user_id = auth.uid());
 
--- Provider can update only assigned requests; further status-transition validation
--- should be added in a reviewed RPC/trigger before production enablement.
-create policy "fr_service_requests_provider_update_assigned"
-on public.fr_service_requests for update to authenticated
-using (assigned_provider_user_id = auth.uid())
-with check (assigned_provider_user_id = auth.uid());
-
--- No anonymous insert/select policies are intentionally included.
+-- Intentionally no direct provider UPDATE policy in this draft.\n-- Assignment and status changes must be mediated by a trusted, role-checked RPC\n-- with explicit transition rules, after the app's admin/provider roles are verified.\n\n-- No anonymous insert/select policies are intentionally included.
 -- Admin access should be granted through the app's verified admin role mechanism,
 -- not a broad policy.
