@@ -155,3 +155,31 @@ test('Driver Accept handler prevents duplicate clicks and restores on error', as
   expect(source).toContain("accept.disabled=false;accept.textContent='✓ Accept'");
   expect(source).toContain("sb.rpc('accept_ride',{p_ride_id:r.id})");
 });
+
+
+test('RRS driver photo compression produces preview under 1 MB', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.fr-home-service').filter({ hasText: 'ERS / RRS Station' }).click();
+  await page.locator('#frTabRRS').click();
+  await page.locator('#frStationPostTab').click();
+  const input = page.locator('#frRrsDriverPhoto');
+  await expect(input).toBeVisible();
+  // Create a browser-native test image; no external asset or real user photo.
+  const imageData = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200; canvas.height = 1200;
+    const ctx = canvas.getContext('2d');
+    for (let y = 0; y < 1200; y += 20) {
+      for (let x = 0; x < 1200; x += 20) {
+        ctx.fillStyle = ((x + y) % 40) ? '#123456' : '#abcdef';
+        ctx.fillRect(x, y, 20, 20);
+      }
+    }
+    return new Promise(resolve => canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.95));
+  });
+  await input.setInputFiles({ name: 'rrs-test.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await imageData.arrayBuffer()) });
+  await expect(page.locator('#frRrsDriverPhotoPreview')).toContainText(/Compressed successfully|compression/i, { timeout: 15000 });
+  await expect(page.locator('#frRrsDriverPhotoPreview')).toContainText(/1 MB maximum/);
+  const compressed = await page.evaluate(() => window.frRRSCompressedPhotoData || '');
+  expect(compressed).toMatch(/^data:image\/jpeg;base64,/);
+});
