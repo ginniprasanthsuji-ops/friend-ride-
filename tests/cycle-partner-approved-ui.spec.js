@@ -164,3 +164,21 @@ test('Cycle Partner registration address auto-detect fills Address only and Aadh
   await expect(modal.locator('#frCPFront')).toBeVisible();
   await expect(modal.locator('#frCPBack')).toBeVisible();
 });
+
+
+test('Cycle Partner address detection handles denied location with manual address fallback', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: {
+      getCurrentPosition(_success, error) { error({ code: 1 }); }
+    }});
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Cycle Delivery Partner/i }).first().click();
+  const modal = page.locator('#frCyclePartnerModal');
+  await modal.getByRole('button', { name: /Auto Detect Address/i }).click();
+  await expect(modal.locator('#frCPAddressStatus')).toContainText(/permission denied/i);
+  await modal.locator('#frCPAddress').fill('Manually entered address, Tekkali');
+  await modal.locator('#frCPCity').fill('Srikakulam');
+  await expect(modal.locator('#frCPAddress')).toHaveValue('Manually entered address, Tekkali');
+  await expect(modal.locator('#frCPCity')).toHaveValue('Srikakulam');
+});
