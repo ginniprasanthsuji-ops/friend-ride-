@@ -318,3 +318,14 @@ Maintain one overall project percentage, based on checklist work and evidence. R
 - Driver/Partner validation safeguards added in test-only commit `1ae60c1`; CI on tracker commit `855b5da` succeeded, and Pages deployment succeeded.
 - New approval-gate coverage added: Admin-only driver/partner queues and review RPCs, UUID/decision validation, driver approval gate for online activation, partner approval state, approved-store visibility, role/profile validation, Admin membership checks.
 - New test commit: `3d28570`; pending CI. No application code or SQL changed.
+
+
+## Continue session — Approval gates & registration validation CI verification (2026-12-01)
+
+- Latest Main commit: `7dfe15d1637efbae6f907d0e36155849a2f11b2f` (approval-gate regression coverage tracker).
+- Playwright regression workflow run `46564443114` (run #151): **success**. Job steps passed: checkout, Node setup, dependencies, Chromium install, Playwright regression, artifact upload.
+- GitHub Pages build/deploy run `46564443648` (run #1163): **success** for the same commit.
+- Confirmed tests currently include source-contract safeguards for OTP/session, customer insert/update/role guards, Driver/Partner registration RPC/document/location, KYC/identity/UPI, Partner GPS/address/PhonePe, Admin self-registration denial/Terms, Admin-only review RPCs, approval gates for Driver online activation and approved-store visibility, and role/admin session routing.
+- Evidence is CI status and source-contract tests, **not** live SMS OTP, Supabase-backed registrations, actual admin review actions, real push delivery, or device/runtime end-to-end verification.
+- Next priority: inspect the actual registration/login UI flows and current test assertions for false-positive source-string coverage; add behavior-level Playwright checks using mocked network/auth states, then investigate startup/dashboard Continue dead-click incident under the locked stability checklist. Do not apply migrations.
+- Main only. No SQL/database changes in this verification step.
