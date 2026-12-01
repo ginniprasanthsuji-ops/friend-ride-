@@ -506,3 +506,10 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Added Playwright source regression in Main commit `b6f2a3a`: mocked geolocation/reverse-geocoding, verifies detected address populates Address without touching District/City, and checks Aadhaar guide/upload controls.
 - Source checks passed; latest Main HTML contains the UI changes and Aadhaar fields remain excluded from local draft storage. Existing wizard validation still requires profile, Aadhaar number/front/back and cycle details; draft stores only non-sensitive summary.
 - Playwright execution and CI/deployment status are not verified in this session; GitHub status/run endpoints currently report no status entries/runs for the UI commit. Do not mark tests passed. No SQL migration applied; Main only; Production untouched.
+
+
+## Cycle Partner Auto-Detect fallback regression continuation (2026-12-01)
+- Added another Playwright source test in Main commit `568b6a4`: simulate geolocation permission denied; verify status messaging and manual Address + District/City entry still work.
+- The earlier successful-location test and denied-permission fallback test are present in the cycle partner UI test file.
+- No actual Playwright execution or CI run could be confirmed from available GitHub status/workflow results for the UI commits; statuses/runs were empty. Do not report execution as passing.
+- Main-only; no SQL migrations; Production untouched.
