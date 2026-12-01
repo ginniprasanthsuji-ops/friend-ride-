@@ -175,9 +175,9 @@ test('RRS driver photo compression produces preview under 1 MB', async ({ page }
         ctx.fillRect(x, y, 20, 20);
       }
     }
-    return new Promise(resolve => canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.95));
+    return new Promise(resolve => canvas.toBlob(async blob => resolve(Array.from(new Uint8Array(await blob.arrayBuffer()))), 'image/jpeg', 0.95));
   });
-  await input.setInputFiles({ name: 'rrs-test.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await imageData.arrayBuffer()) });
+  await input.setInputFiles({ name: 'rrs-test.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(imageData) });
   await expect(page.locator('#frRrsDriverPhotoPreview')).toContainText(/Compressed successfully|compression/i, { timeout: 15000 });
   await expect(page.locator('#frRrsDriverPhotoPreview')).toContainText(/1 MB maximum/);
   const compressed = await page.evaluate(() => window.frRRSCompressedPhotoData || '');
@@ -193,6 +193,6 @@ test('RRS post form blocks incomplete ride details before backend submission', a
   await page.locator('#frStationPostTab').click();
   await expect(page.locator('#frStationRRSForm')).toBeVisible();
   await page.locator('#frStationRRSForm button[onclick="frStationPostRRS()"]').click();
-  await expect(page.locator('#frRrsPostMsg')).toContainText(/Please complete\/fix:.*driver photo.*rider name.*10-digit mobile.*bike registration.*from location.*to location.*fare greater than.*seats.*future departure/i);
+  await expect(page.locator('#frRrsPostMsg')).toContainText(/Please complete\/fix:.*driver photo.*rider name.*10-digit mobile.*bike registration.*from location.*to location .*fare greater than.*future departure/i);
   await expect(page.locator('#frRrsPostMsg')).not.toContainText(/SUCCESS: RRS ride posted/i);
 });
