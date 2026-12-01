@@ -153,11 +153,24 @@ test('ERS/RRS Station tabs and views switch correctly', async ({ page }) => {
 test('Driver Accept handler prevents duplicate clicks and restores on error', async ({ page }) => {
   await page.goto('/');
   const source = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
-  expect(source).toContain('if(accept.disabled)return');
-  expect(source).toContain("accept.textContent='Accepting…'");
-  expect(source).toContain("accept.textContent='Accepted ✓'");
-  expect(source).toContain("accept.disabled=false;accept.textContent='✓ Accept'");
-  expect(source).toContain("sb.rpc('accept_ride',{p_ride_id:r.id})");
+  const start = source.indexOf('accept.onclick=async()=>');
+  expect(start, 'Driver Accept click handler source exists').toBeGreaterThan(-1);
+  const end = source.indexOf('const counter=document.createElement', start);
+  expect(end, 'Driver Accept handler has a bounded source region').toBeGreaterThan(start);
+  const handler = source.slice(start, end);
+  // Contract checks for the handler state machine: lock -> RPC -> success,
+  // with error recovery, plus distinct post-accept refresh/tracking handling.
+  expect(handler).toContain('if(accept.disabled)return');
+  expect(handler).toContain("accept.disabled=true;accept.textContent='Accepting…'");
+  expect(handler).toContain("sb.rpc('accept_ride',{p_ride_id:r.id})");
+  expect(handler).toContain('if(a.error)throw a.error');
+  expect(handler).toContain("accept.textContent='Accepted ✓'");
+  expect(handler).toContain("accept.classList.add('accepted')");
+  expect(handler).toContain('await loadDriverRideRequests()');
+  expect(handler).toContain('await startDriverLiveTracking(r.id)');
+  expect(handler).toContain('Ride accepted, but follow-up refresh/tracking failed');
+  expect(handler).toContain('accept.disabled=false;accept.textContent=\'✓ Accept\'');
+  expect(handler).toContain('Ride Accept: '+ 'e.message');
 });
 
 
