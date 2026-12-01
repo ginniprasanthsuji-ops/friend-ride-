@@ -180,8 +180,10 @@ test('RRS driver photo compression produces preview under 1 MB', async ({ page }
   await input.setInputFiles({ name: 'rrs-test.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(imageData) });
   await expect(page.locator('#frRrsDriverPhotoPreview')).toContainText(/Compressed successfully|compression/i, { timeout: 15000 });
   await expect(page.locator('#frRrsDriverPhotoPreview')).toContainText(/1 MB maximum/);
-  const compressed = await page.evaluate(() => window.frRRSCompressedPhotoData || '');
+  const compressed = await page.locator('#frRrsDriverPhotoPreview img').getAttribute('src');
   expect(compressed).toMatch(/^data:image\/jpeg;base64,/);
+  const compressedBytes = Math.floor((compressed.length - compressed.indexOf(',') - 1) * 3 / 4);
+  expect(compressedBytes).toBeLessThanOrEqual(1024 * 1024);
 });
 
 
