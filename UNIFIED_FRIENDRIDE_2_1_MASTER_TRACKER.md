@@ -459,3 +459,12 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Playwright regression expanded to attempt Delivered prematurely and assert it is rejected, then verify the ordered progression, chat demo, and sample earnings screen. Test source commit `70e95f2`.
 - This is a code review/patch based on source inspection only. Playwright has not been executed; CI status/workflow endpoints returned no runs. Do not mark this verification as passed.
 - Backend/SQL still pending and no migration applied; Main only; Production unchanged.
+
+
+## Cycle Delivery continuation — demo accepted orders and status persistence (2026-12-01)
+
+- Improved the operational UI prototype so demo Accept adds the order to a session-only accepted list; My Deliveries now displays accepted demo orders and their latest demo status instead of always showing one hard-coded order.
+- Demo status values are retained during navigation between Order Details and My Deliveries: Accepted → Pickup Completed → On the Way → Delivered. This remains client-side preview state only; no backend order is accepted or changed.
+- Updated Cycle Partner Playwright source to cover acceptance, My Deliveries visibility, initial Accepted status, rejecting out-of-order Delivered, correct sequential transitions, and status persistence in My Deliveries.
+- Main commits: `c13b9bd` order acceptance/delivery list improvement; `9e47398` status persistence; `306aec4` acceptance + deliveries regression; `7c994e6` status persistence regression.
+- Current commit combined status and workflow run endpoints returned no CI statuses/runs; tests remain unexecuted. No SQL migrations. Production unchanged.
