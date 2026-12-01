@@ -53,6 +53,7 @@ begin
  select * into c from public.fr_marketing_campaigns where id=p_campaign_id;
  if not found then raise exception 'campaign not found'; end if;
  if c.status<>'active' then raise exception 'campaign is not active'; end if;
+ if c.scheduled_at is not null and c.scheduled_at>now() then raise exception 'campaign is not scheduled yet'; end if;
  if c.schedule_mode='once' and c.last_queued_at is not null then raise exception 'one-time campaign already queued'; end if;
  if c.schedule_mode='hourly' and c.last_queued_at is not null and now()-c.last_queued_at<interval '1 hour' then raise exception 'hourly campaign already queued this hour'; end if;
  v_bucket:=case when c.schedule_mode='hourly' then date_trunc('hour',now()) else coalesce(c.published_at,now()) end;
@@ -79,6 +80,7 @@ declare c public.fr_marketing_campaigns%rowtype; v_bucket timestamptz; v_users i
 begin
  select * into c from public.fr_marketing_campaigns where id=p_campaign_id;
  if not found or c.status<>'active' or c.schedule_mode<>'hourly' then return jsonb_build_object('skipped',true); end if;
+ if c.scheduled_at is not null and c.scheduled_at>now() then return jsonb_build_object('skipped',true,'reason','not_due'); end if;
  if c.last_queued_at is not null and now()-c.last_queued_at<interval '1 hour' then return jsonb_build_object('skipped',true); end if;
  v_bucket:=date_trunc('hour',now());
  insert into public.fr_marketing_campaign_delivery_log(campaign_id,user_id,delivery_bucket,status)
@@ -101,7 +103,7 @@ create or replace function public.fr_marketing_enqueue_due_campaigns()
 returns integer language plpgsql security definer set search_path='' as $$
 declare c record; n integer:=0;
 begin
- for c in select id from public.fr_marketing_campaigns where status='active' and schedule_mode='hourly' and (last_queued_at is null or now()-last_queued_at>=interval '1 hour')
+ for c in select id from public.fr_marketing_campaigns where status='active' and schedule_mode='hourly' and (scheduled_at is null or scheduled_at<=now()) and (last_queued_at is null or now()-last_queued_at>=interval '1 hour')
  loop perform public.fr_marketing_enqueue_campaign_internal(c.id); n:=n+1; end loop; return n;
 end $$;
 revoke all on function public.fr_marketing_enqueue_due_campaigns() from public,anon,authenticated;
