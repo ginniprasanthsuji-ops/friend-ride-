@@ -136,3 +136,31 @@ test('Cycle Delivery customer booking UI follows service, addresses, item, recei
   expect(draft).toContain('Tekkali Bus Stand');
   expect(draft).toContain('Grocery bag');
 });
+
+
+test('Cycle Partner registration address auto-detect fills Address only and Aadhaar guides are visible', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: {
+      getCurrentPosition(success) { success({ coords: { latitude: 18.3, longitude: 83.9 } }); }
+    }});
+  });
+  await page.route('https://nominatim.openstreetmap.org/reverse?**', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ address: { road: 'Test Road', village: 'Test Village', county: 'Test District' }, display_name: 'Test Road, Test Village, Test District' })
+  }));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Cycle Delivery Partner/i }).first().click();
+  const modal = page.locator('#frCyclePartnerModal');
+  await expect(modal.locator('#frCPEmail')).toBeVisible();
+  await expect(modal.getByRole('button', { name: /Auto Detect Address/i })).toBeVisible();
+  await modal.getByRole('button', { name: /Auto Detect Address/i }).click();
+  await expect(modal.locator('#frCPAddress')).toHaveValue(/Test Road.*Test Village/);
+  await expect(modal.locator('#frCPCity')).toHaveValue('');
+  await expect(modal.locator('#frCPAddressStatus')).toContainText(/Address detected/i);
+  await modal.getByRole('button', { name: /Next/i }).click();
+  await expect(modal).toContainText('Identify your Aadhaar card');
+  await expect(modal).toContainText('Aadhaar Back Side');
+  await expect(modal.locator('#frCPFront')).toBeVisible();
+  await expect(modal.locator('#frCPBack')).toBeVisible();
+});
