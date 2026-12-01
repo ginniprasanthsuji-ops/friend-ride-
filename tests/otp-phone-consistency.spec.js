@@ -25,6 +25,6 @@ test.describe('OTP phone consistency checks without backend calls', () => {
     await page.locator('#regOtp').fill('123456');
     await page.locator('#terms').check();
     await page.getByRole('button', { name: /Verify OTP & Complete Registration/i }).click();
-    await expect(page.locator('#message')).toContainText(/Use the same mobile number that requested the OTP/i);
+    await expect(page.locator('#message')).toContainText(/Verify the OTP sent to this mobile number/i);
   });
 });
