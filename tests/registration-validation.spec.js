@@ -58,4 +58,31 @@ test.describe('Registration validation without backend calls', () => {
     expect(await page.evaluate(() => window.selectedRole)).toBe('partner');
     await expect(page.locator('#authTitle')).toContainText('Login');
   });
+  test('Partner registration wizard exposes seven sequential steps and blocks incomplete steps', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.openAuth('register', 'partner'));
+    await expect(page.locator('#frPartnerWizard')).toBeVisible();
+    await expect(page.locator('#frPartnerWizardStepCount')).toHaveText('Step 1 / 7');
+    await page.locator('#frPartnerWizardNext').click();
+    await expect(page.locator('#frPartnerWizardError')).toContainText(/owner full name/i);
+    await page.locator('#regName').fill('Demo Partner');
+    await page.locator('#regPhone').fill('9876543210');
+    await page.locator('#frPartnerWizardNext').click();
+    await expect(page.locator('#frPartnerWizardStepCount')).toHaveText('Step 2 / 7');
+    await expect(page.locator('#frPartnerWizardError')).toContainText(/business category/i);
+    await expect(page.locator('#regBusinessName')).toBeVisible();
+    await expect(page.locator('#regPartnerPhoto')).toBeHidden();
+  });
+
+  test('Partner wizard includes services selection and final review/OTP stage', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.openAuth('register', 'partner'));
+    const source = await page.locator('body').evaluate(() => document.documentElement.innerHTML);
+    expect(source).toContain('Partner Registration Wizard');
+    expect(source).toContain('Services & Catalogue Setup');
+    expect(source).toContain('Review & Submit');
+    expect(source).toContain('fr_partner_registration_wizard_draft_v1');
+    expect(source).toContain('data-fr-partner-service');
+  });
+
 });
