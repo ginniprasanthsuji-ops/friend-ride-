@@ -38,5 +38,5 @@ test('Cycle Delivery 5-step wizard validates service, details, partner, schedule
   await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Test Customer');
   await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Pickup address test');
   await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Test Receiver');
-  await expect(form.locator('#ufr21CycleReviewContent')).toContainText('Schedule Later');
+  await expect(form.locator('#ufr21CycleReviewContent')).toContainText('2026-12-02T10:00');
 });
