@@ -47,3 +47,6 @@ test('My Requests view displays refresh control and handles anonymous backend ac
   await page.locator('#frUi21Refresh').click();
   await expect(page.locator('#frUi21ServerStatus')).toContainText(/Server records:|unavailable|login/i);
 });
+
+
+test('Unified dashboards expose module-specific workflow cards and clear backend limitation', async ({ page }) => {\n  await page.goto('/');\n  for (const [moduleName, expected] of [['Cycle Delivery', 'New Delivery Requests'], ['TASKO', 'New Tasks'], ['Vidyalaya', 'Homework & Assignments']]) {\n    await page.locator('#frUi21CustomerEntry button').click();\n    await page.locator('#frUi21Modal .fr-ui21-grid button').filter({ hasText: moduleName }).click();\n    const content = page.locator('#frUi21Content');\n    await expect(content).toContainText(expected);\n    await expect(content).toContainText(/backend workflow integration/i);\n    await expect(content.locator('button').filter({ hasText: 'Create Request' })).toBeVisible();\n    await page.locator('#frUi21Modal button').filter({ hasText: 'Close' }).click();\n  }\n});\n
