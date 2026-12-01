@@ -490,3 +490,11 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Replaced the inert Go Online / Offline preview button with a session-only interactive demo toggle; it changes its label and shows a clear demo message for Online/Offline state.
 - Added Playwright source assertions for both toggle directions and displayed state. Commits: `0050125` UI; `97c1a61` regression.
 - This toggle is prototype-only, not persisted and not connected to verified-partner eligibility or backend availability. Test execution/CI still unverified. Main only; SQL not applied; Production untouched.
+
+
+## Cycle Delivery homepage customer booking launcher restored (2026-12-01)
+
+- Corrected the Home page Cycle Delivery card so it opens the professional customer booking workflow (service selection, pickup/drop, item details, receiver, partner preference, schedule and review) instead of the Cycle Delivery Partner Dashboard.
+- Kept the partner dashboard module distinct; added Playwright source coverage for both customer booking via Home and the separate dashboard module, including its sections and backend-not-connected notice.
+- Main commits: `85a6079` homepage launcher; `187ae62` test split; `8e79bd3` modal selector correction.
+- This is a code/test-source update; Playwright not executed and CI status not verified. No SQL applied. Production untouched.
