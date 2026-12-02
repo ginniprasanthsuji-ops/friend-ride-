@@ -14,7 +14,9 @@ test('Cycle Delivery customer booking and Partner Dashboard have separate home e
   await expect(modal).toContainText('Cycle Delivery Dashboard');
   await expect(modal).toContainText('Backend activation pending');
   await expect(modal).toContainText('No demo orders, earnings, customer details or fake availability');
-  for (const section of ['Overview','Available Orders','My Deliveries','My Earnings','My Schedule','Customer Chat','Help & Support']) {
+  await expect(modal.locator('.fr-cycle-partner-map')).toContainText('Live route map');
+  await expect(modal.locator('.fr-cycle-partner-quick')).toBeVisible();
+  for (const section of ['Overview','Available Orders','Pending Pickup','In Transit','Completed Deliveries','Live Route Map','My Earnings','My Schedule','Customer Chat','Help & Support']) {
     await expect(modal.getByRole('button', { name: new RegExp(section) })).toBeVisible();
   }
 });
@@ -25,6 +27,12 @@ test('Cycle Partner dashboard sections clearly show pending live integration wit
   const modal = page.locator('#frUi21Modal');
   await modal.getByRole('button', { name: /Available Orders/ }).click();
   await expect(modal.locator('#frCyclePartnerWorkspace')).toContainText('Live service connection pending');
+  await modal.getByRole('button', { name: /Pending Pickup/ }).last().click();
+  await expect(modal.locator('#frCyclePartnerWorkspace')).toContainText('Accepted orders awaiting pickup');
+  await modal.getByRole('button', { name: /In Transit/ }).last().click();
+  await expect(modal.locator('#frCyclePartnerWorkspace')).toContainText('Collected orders and their delivery progress');
+  await modal.getByRole('button', { name: /Live Route Map/ }).click();
+  await expect(modal.locator('#frCyclePartnerWorkspace')).toContainText('A real pickup and delivery route will appear here');
   await modal.getByRole('button', { name: /My Deliveries/ }).click();
   await expect(modal.locator('#frCyclePartnerWorkspace')).toContainText('Live service connection pending');
   await modal.getByRole('button', { name: /My Earnings/ }).click();
