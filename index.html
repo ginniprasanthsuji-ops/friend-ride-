@@ -3528,7 +3528,7 @@ function attachWorkflowButtons(){
  const box=document.getElementById('frUnifiedAdditions');
  if(box){
   const btns=[...box.querySelectorAll('button')];
-  btns.forEach(b=>{const txt=b.textContent.toLowerCase();if(txt.includes('cycle delivery'))b.onclick=()=>openWorkflow('cycle');else if(txt.includes('tasko'))b.onclick=()=>openWorkflow('task');else if(txt.includes('vidyalaya'))b.onclick=()=>openWorkflow('school');});
+  btns.forEach(b=>{const txt=b.textContent.toLowerCase();if(txt.includes('cycle delivery'))b.onclick=()=>window.frOpenAddedService('Cycle Delivery');else if(txt.includes('tasko'))b.onclick=()=>openWorkflow('task');else if(txt.includes('vidyalaya'))b.onclick=()=>openWorkflow('school');});
  }
 }
 /* Smart Grocery EMI: additive local application draft; no fake CIBIL data or backend approval */
