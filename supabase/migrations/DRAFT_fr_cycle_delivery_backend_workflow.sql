@@ -73,17 +73,38 @@ on public.fr_cycle_delivery_orders for select to authenticated
 using (
   customer_user_id = auth.uid()
   or partner_user_id = auth.uid()
-  or (
-    status = 'Pending'
-    and partner_user_id is null
-    and exists (
-      select 1 from public.fr_cycle_delivery_partner_profiles p
-      where p.user_id = auth.uid()
-        and p.verification_status = 'Approved'
-        and p.availability = 'Online'
-    )
-  )
 );
+
+-- Available-order discovery returns only non-sensitive summary fields.
+-- Full addresses and receiver details become visible only after atomic acceptance.
+create or replace function public.fr_cycle_delivery_list_available_orders()
+returns table (
+  id uuid,
+  order_code text,
+  service_type text,
+  scheduled_at timestamptz,
+  created_at timestamptz
+)
+language plpgsql security definer set search_path = public
+as $
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not exists (
+    select 1 from public.fr_cycle_delivery_partner_profiles p
+    where p.user_id = auth.uid()
+      and p.verification_status = 'Approved'
+      and p.availability = 'Online'
+  ) then raise exception 'Approved online cycle partner required'; end if;
+
+  return query
+  select o.id, o.order_code, o.service_type, o.scheduled_at, o.created_at
+  from public.fr_cycle_delivery_orders o
+  where o.status = 'Pending'
+    and o.partner_user_id is null
+    and (o.preferred_partner_user_id is null or o.preferred_partner_user_id = auth.uid())
+  order by o.scheduled_at nulls last, o.created_at;
+end;
+$;
 
 drop policy if exists fr_cycle_order_insert_customer_pending on public.fr_cycle_delivery_orders;
 create policy fr_cycle_order_insert_customer_pending
@@ -111,6 +132,7 @@ begin
   update public.fr_cycle_delivery_orders
   set partner_user_id = auth.uid(), status = 'Accepted', accepted_at = now(), updated_at = now()
   where id = p_order_id and status = 'Pending' and partner_user_id is null
+    and (preferred_partner_user_id is null or preferred_partner_user_id = auth.uid())
   returning * into v_order;
   if v_order.id is null then raise exception 'Order unavailable or already accepted'; end if;
   return v_order;
@@ -146,9 +168,9 @@ begin
 end;
 $$;
 
-revoke all on function public.fr_cycle_delivery_accept_order(uuid) from public;
+revoke all on function public.fr_cycle_delivery_list_available_orders() from public;\nrevoke all on function public.fr_cycle_delivery_accept_order(uuid) from public;
 revoke all on function public.fr_cycle_delivery_update_status(uuid,text) from public;
-grant execute on function public.fr_cycle_delivery_accept_order(uuid) to authenticated;
+grant execute on function public.fr_cycle_delivery_list_available_orders() to authenticated;\ngrant execute on function public.fr_cycle_delivery_accept_order(uuid) to authenticated;
 grant execute on function public.fr_cycle_delivery_update_status(uuid,text) to authenticated;
 
 -- DRAFT: admin approval/update and cancellation RPCs must be added after
