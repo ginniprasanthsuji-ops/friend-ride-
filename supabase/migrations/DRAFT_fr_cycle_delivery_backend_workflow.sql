@@ -168,6 +168,27 @@ begin
 end;
 $$;
 
+create or replace function public.fr_cycle_delivery_cancel_order(p_order_id uuid)
+returns public.fr_cycle_delivery_orders
+language plpgsql security definer set search_path = public
+as $
+declare v_order public.fr_cycle_delivery_orders;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  update public.fr_cycle_delivery_orders
+  set status = 'Cancelled', updated_at = now()
+  where id = p_order_id
+    and customer_user_id = auth.uid()
+    and status = 'Pending'
+    and partner_user_id is null
+  returning * into v_order;
+  if v_order.id is null then
+    raise exception 'Only your unassigned pending order can be cancelled';
+  end if;
+  return v_order;
+end;
+$;
+
 create or replace function public.fr_cycle_delivery_update_status(p_order_id uuid, p_next_status text)
 returns public.fr_cycle_delivery_orders
 language plpgsql security definer set search_path = public
@@ -201,10 +222,12 @@ revoke all on function public.fr_cycle_delivery_set_availability(boolean) from p
 revoke all on function public.fr_cycle_delivery_list_available_orders() from public;
 revoke all on function public.fr_cycle_delivery_accept_order(uuid) from public;
 revoke all on function public.fr_cycle_delivery_update_status(uuid,text) from public;
+revoke all on function public.fr_cycle_delivery_cancel_order(uuid) from public;
 grant execute on function public.fr_cycle_delivery_set_availability(boolean) to authenticated;
 grant execute on function public.fr_cycle_delivery_list_available_orders() to authenticated;
 grant execute on function public.fr_cycle_delivery_accept_order(uuid) to authenticated;
 grant execute on function public.fr_cycle_delivery_update_status(uuid,text) to authenticated;
+grant execute on function public.fr_cycle_delivery_cancel_order(uuid) to authenticated;
 
 -- DRAFT: admin approval/update and cancellation RPCs must be added after
 -- the project's existing admin role mechanism is reviewed.
