@@ -286,7 +286,7 @@ begin
   if not found then raise exception 'Cycle Delivery partner application not found'; end if;
   return true;
 end;
-$;
+$$;
 
 revoke all on function public.fr_admin_review_cycle_delivery_partner(uuid,text) from public, anon;
 grant execute on function public.fr_admin_review_cycle_delivery_partner(uuid,text) to authenticated;
