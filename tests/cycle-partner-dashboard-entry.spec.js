@@ -18,7 +18,7 @@ test('Cycle Delivery customer booking stays on Home while Partner Dashboard open
   await expect(modal.locator('.fr-cycle-partner-map')).toContainText('Live route map');
   await expect(modal.locator('.fr-cycle-partner-quick')).toBeVisible();
   for (const section of ['Overview','Available Orders','Pending Pickup','In Transit','Completed Deliveries','Live Route Map','My Earnings','My Schedule','Customer Chat','Help & Support']) {
-    await expect(modal.getByRole('button', { name: new RegExp(section) })).toBeVisible();
+    await expect(modal.getByRole('button', { name: new RegExp(section) }).first()).toBeVisible();
   }
 });
 
