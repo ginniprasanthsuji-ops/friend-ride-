@@ -168,9 +168,11 @@ begin
 end;
 $$;
 
-revoke all on function public.fr_cycle_delivery_list_available_orders() from public;\nrevoke all on function public.fr_cycle_delivery_accept_order(uuid) from public;
+revoke all on function public.fr_cycle_delivery_list_available_orders() from public;
+revoke all on function public.fr_cycle_delivery_accept_order(uuid) from public;
 revoke all on function public.fr_cycle_delivery_update_status(uuid,text) from public;
-grant execute on function public.fr_cycle_delivery_list_available_orders() to authenticated;\ngrant execute on function public.fr_cycle_delivery_accept_order(uuid) to authenticated;
+grant execute on function public.fr_cycle_delivery_list_available_orders() to authenticated;
+grant execute on function public.fr_cycle_delivery_accept_order(uuid) to authenticated;
 grant execute on function public.fr_cycle_delivery_update_status(uuid,text) to authenticated;
 
 -- DRAFT: admin approval/update and cancellation RPCs must be added after
