@@ -35,7 +35,7 @@ test('Cycle Partner dashboard sections clearly show pending live integration wit
   await expect(modal.locator('#frCyclePartnerWorkspace')).toContainText('Collected orders and their delivery progress');
   await modal.getByRole('button', { name: /Live Route Map/ }).click();
   await expect(modal.locator('#frCyclePartnerWorkspace')).toContainText('A real pickup and delivery route will appear here');
-  await modal.getByRole('button', { name: /My Deliveries/ }).click();
+  await modal.getByRole('button', { name: /Completed Deliveries/ }).last().click();
   await expect(modal.locator('#frCyclePartnerWorkspace')).toContainText('Live service connection pending');
   await modal.getByRole('button', { name: /My Earnings/ }).click();
   await expect(modal.locator('#frCyclePartnerWorkspace')).toContainText('Live service connection pending');
