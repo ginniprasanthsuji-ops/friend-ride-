@@ -40,3 +40,21 @@ test('Cycle Partner dashboard sections clearly show pending live integration wit
   await expect(modal.locator('#frCyclePartnerWorkspace')).not.toContainText('₹480');
   await expect(modal.locator('#frCyclePartnerWorkspace')).not.toContainText('CD2456');
 });
+
+
+test('Cycle Partner dashboard announces section changes accessibly', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#frCyclePartnerDashboardEntry').click();
+  const modal = page.locator('#frUi21Modal');
+  const workspace = modal.locator('#frCyclePartnerWorkspace');
+  await expect(workspace).toHaveAttribute('aria-live', 'polite');
+  const pendingPickup = modal.locator('[data-cycle-section="2"]').first();
+  await pendingPickup.click();
+  await expect(pendingPickup).toHaveAttribute('aria-pressed', 'true');
+  await expect(workspace).toContainText('Accepted orders awaiting pickup');
+  const transit = modal.locator('[data-cycle-section="3"]').first();
+  await transit.click();
+  await expect(transit).toHaveAttribute('aria-pressed', 'true');
+  await expect(pendingPickup).toHaveAttribute('aria-pressed', 'false');
+  await expect(workspace).toContainText('Collected orders and their delivery progress');
+});
