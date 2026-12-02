@@ -102,6 +102,8 @@ begin
       and p.availability = 'Online'
       and exists (select 1 from public.profiles u where u.id = p.user_id and u.role = 'partner' and u.partner_approval_status = 'approved'
         and lower(trim(coalesce(u.partner_category,''))) in ('cycle delivery','cycle_delivery','cycle_delivery_partner'))
+      and exists (select 1 from public.profiles u where u.id = p.user_id and u.role = 'partner' and u.partner_approval_status = 'approved'
+        and lower(trim(coalesce(u.partner_category,''))) in ('cycle delivery','cycle_delivery','cycle_delivery_partner'))
   ) then raise exception 'Approved online cycle partner required'; end if;
 
   return query
@@ -173,6 +175,8 @@ begin
     where p.user_id = auth.uid()
       and p.verification_status = 'Approved'
       and p.availability = 'Online'
+      and exists (select 1 from public.profiles u where u.id = p.user_id and u.role = 'partner' and u.partner_approval_status = 'approved'
+        and lower(trim(coalesce(u.partner_category,''))) in ('cycle delivery','cycle_delivery','cycle_delivery_partner'))
   ) then raise exception 'Approved online cycle partner required'; end if;
 
   update public.fr_cycle_delivery_orders
@@ -279,6 +283,7 @@ begin
      availability = case when p_decision = 'approved' then availability else 'Offline' end,
      updated_at = now()
    where user_id = p_partner_user_id;
+  if not found then raise exception 'Cycle Delivery partner application not found'; end if;
   return true;
 end;
 $;
