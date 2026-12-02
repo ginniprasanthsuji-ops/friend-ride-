@@ -8,11 +8,14 @@ const checks=[
  ['orders table',sql.includes('fr_cycle_delivery_orders')],
  ['RLS enabled on tables',sql.includes('enable row level security')],
  ['approved online partner requirement',sql.includes("verification_status = 'Approved'") && sql.includes("availability = 'Online'")],
+ ['safe available-order RPC',sql.includes('fr_cycle_delivery_list_available_orders') && sql.includes('returns table (')],
+ ['available orders do not expose unassigned customer rows via RLS',sql.includes('customer_user_id = auth.uid()\n  or partner_user_id = auth.uid()') && !sql.includes("status = 'Pending'\n    and partner_user_id is null\n    and exists")],
+ ['preferred partner restriction',sql.includes('preferred_partner_user_id = auth.uid()')],
  ['accept-order RPC',sql.includes('fr_cycle_delivery_accept_order')],
  ['status transition RPC',sql.includes('fr_cycle_delivery_update_status')],
  ['atomic pending-order claim',sql.includes("status = 'Pending' and partner_user_id is null")],
  ['ordered transition rules',sql.includes("status = 'Accepted' and p_next_status = 'Pickup Completed'") && sql.includes("status = 'Pickup Completed' and p_next_status = 'On the Way'") && sql.includes("status = 'On the Way' and p_next_status = 'Delivered'")],
- ['authenticated RPC grants',sql.includes('grant execute on function') && sql.includes('revoke all on function')],
+ ['authenticated RPC grants',sql.includes('grant execute on function') && sql.includes('revoke all on function') && sql.includes('fr_cycle_delivery_list_available_orders')],
  ['pgTAP coverage',pgtap.includes('select plan(9)') && pgtap.includes('RLS enabled')]
 ];
 for (const [label,ok] of checks){assert.ok(ok, 'SQL regression failed: '+label);console.log('PASS '+label)}
