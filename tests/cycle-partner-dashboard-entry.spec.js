@@ -1,14 +1,15 @@
 import { test, expect } from '@playwright/test';
 
-test('Cycle Delivery customer booking and Partner Dashboard have separate home entry points', async ({ page }) => {
+test('Cycle Delivery customer booking stays on Home while Partner Dashboard opens only from Menu', async ({ page }) => {
   await page.goto('/');
   const services = page.locator('#frUnifiedAdditions');
   await expect(services).toBeVisible();
   await expect(services.locator('.fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' })).toBeVisible();
-  const partnerEntry = page.locator('#frCyclePartnerDashboardEntry');
-  await expect(partnerEntry).toBeVisible();
-  await expect(partnerEntry).toContainText('Partner orders, deliveries & earnings');
-  await partnerEntry.click();
+  await expect(page.locator('#frCyclePartnerDashboardEntry')).toHaveCount(0);
+  await page.locator('.menu-open').click();
+  const partnerMenuEntry = page.locator('#drawerBackdrop .menu-item').filter({ hasText: 'Cycle Delivery Partner Dashboard' });
+  await expect(partnerMenuEntry).toBeVisible();
+  await partnerMenuEntry.click();
   const modal = page.locator('#frUi21Modal');
   await expect(modal).toBeVisible();
   await expect(modal).toContainText('Cycle Delivery Dashboard');
@@ -23,7 +24,8 @@ test('Cycle Delivery customer booking and Partner Dashboard have separate home e
 
 test('Cycle Partner dashboard sections clearly show pending live integration without fake records', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#frCyclePartnerDashboardEntry').click();
+  await page.locator('.menu-open').click();
+  await page.locator('#drawerBackdrop .menu-item').filter({ hasText: 'Cycle Delivery Partner Dashboard' }).click();
   const modal = page.locator('#frUi21Modal');
   await modal.getByRole('button', { name: /Available Orders/ }).click();
   await expect(modal.locator('#frCyclePartnerWorkspace')).toContainText('Live service connection pending');
@@ -44,7 +46,8 @@ test('Cycle Partner dashboard sections clearly show pending live integration wit
 
 test('Cycle Partner dashboard announces section changes accessibly', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#frCyclePartnerDashboardEntry').click();
+  await page.locator('.menu-open').click();
+  await page.locator('#drawerBackdrop .menu-item').filter({ hasText: 'Cycle Delivery Partner Dashboard' }).click();
   const modal = page.locator('#frUi21Modal');
   const workspace = modal.locator('#frCyclePartnerWorkspace');
   await expect(workspace).toHaveAttribute('aria-live', 'polite');
