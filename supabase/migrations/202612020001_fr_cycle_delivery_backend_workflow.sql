@@ -259,7 +259,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if auth.uid() is null or not public.is_friend_ride_admin() then
     raise exception 'Admin access required';
