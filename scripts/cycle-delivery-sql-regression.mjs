@@ -6,6 +6,7 @@ const checks=[
  ['draft approval guard',sql.includes('DRAFT ONLY')],
  ['partner profile table',sql.includes('fr_cycle_delivery_partner_profiles')],
  ['orders table',sql.includes('fr_cycle_delivery_orders')],
+ ['customer insert blocks forged completion and actual charge fields',sql.includes('accepted_at is null') && sql.includes('pickup_completed_at is null') && sql.includes('on_the_way_at is null') && sql.includes('delivered_at is null') && sql.includes('actual_charge is null')],
  ['RLS enabled on tables',sql.includes('enable row level security')],
  ['approved online partner requirement',sql.includes("verification_status = 'Approved'") && sql.includes("availability = 'Online'")],
  ['approval-guarded availability RPC',sql.includes('fr_cycle_delivery_set_availability') && sql.includes('Partner approval required before going online')],
