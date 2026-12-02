@@ -3739,12 +3739,57 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function modal(){let m=document.getElementById('frUi21Modal');if(!m){m=document.createElement('div');m.id='frUi21Modal';m.className='fr-ui21-modal';document.body.appendChild(m)}return m}
  function open(name,view){if(!modules[name])return;const m=modal();m.innerHTML='<div class="fr-ui21-shell"><div class="fr-ui21-head"><h2>'+modules[name].emoji+' '+name+' Dashboard</h2><button type="button" class="btn light" onclick="frUi21Close()">✕ Close</button></div><p>'+modules[name].desc+'</p><div class="fr-ui21-grid">'+modules[name].groups.map((g,i)=>'<button type="button" class="fr-ui21-stat fr-ui21-action" data-dash-action="'+i+'"><strong>'+g[0]+'</strong><small>'+g[1]+'</small></button>').join('')+'</div><div id="frUi21Content" class="fr-ui21-stat"><strong>Dashboard workspace</strong><small>Select a dashboard tile above. Live order/task/student records will appear when their backend workflows are connected.</small></div></div>';m.classList.add('open');m.querySelectorAll('[data-dash-action]').forEach(btn=>btn.onclick=()=>{const g=modules[name].groups[Number(btn.dataset.dashAction)];const panel=m.querySelector('#frUi21Content');panel.innerHTML='<strong>'+g[0]+'</strong><small>'+g[1]+'</small><p>Backend data and actions are not connected in this dashboard yet. No sample records or fake status counts are shown.</p>'})}
  window.frUi21Module=open;window.frUi21Close=function(){modal().classList.remove('open')};
- function wire(){const home=document.getElementById('home');if(!home)return;const cards=document.getElementById('frUnifiedAdditions');if(cards)cards.querySelectorAll('.fr-unified-addition-btn').forEach(btn=>{const t=btn.textContent;if(t.includes('Cycle Delivery'))btn.setAttribute('onclick',"openWorkflow('cycle')");else if(t.includes('TASKO'))btn.setAttribute('onclick',"frUi21Module('TASKO','dashboard')");else if(t.includes('Vidyalaya'))btn.setAttribute('onclick',"frUi21Module('Vidyalaya','dashboard')")});const old=document.getElementById('frUi21CustomerEntry');if(old)old.remove()}
+ function openCyclePartnerDashboard(){
+  const m=modal();
+  const sections=[
+   ['Overview','Your partner workspace and account activation status.'],
+   ['Available Orders','Live orders assigned to eligible, approved cycle partners.'],
+   ['My Deliveries','Accepted pickups, active routes and completed deliveries.'],
+   ['My Earnings','Verified delivery earnings, settlements and payment history.'],
+   ['My Schedule','Availability and delivery working hours.'],
+   ['Customer Chat','Private, order-linked customer communication.'],
+   ['Help & Support','Partner account, delivery and safety assistance.']
+  ];
+  m.innerHTML='<div class="fr-ui21-shell fr-cycle-partner-shell"><div class="fr-ui21-head"><div><small>FRIEND RIDE · PARTNER</small><h2>🚲 Cycle Delivery Dashboard</h2></div><button type="button" class="btn light" onclick="frUi21Close()">✕ Close</button></div><div class="fr-cycle-partner-banner"><div><b>Partner workspace</b><p>Live operations dashboard</p><span class="fr-cycle-partner-pending">Backend activation pending</span></div><div class="fr-cycle-partner-bike">🚲</div></div><div class="fr-cycle-partner-stats"><div><small>Available orders</small><strong>—</strong></div><div><small>Active deliveries</small><strong>—</strong></div><div><small>Today earnings</small><strong>—</strong></div></div><div class="fr-cycle-partner-notice">Live partner data is not connected yet. No demo orders, earnings, customer details or fake availability are shown.</div><h3 class="fr-cycle-partner-section-title">Partner services</h3><div class="fr-cycle-partner-menu">'+sections.map((g,i)=>'<button type="button" data-cycle-section="'+i+'"><span>'+['🏠','📦','🚴','₹','🗓️','💬','🛟'][i]+'</span><b>'+g[0]+'</b><small>'+g[1]+'</small><i>›</i></button>').join('')+'</div><div id="frCyclePartnerWorkspace" class="fr-cycle-partner-workspace"><b>Welcome to your Cycle Partner workspace</b><p>Select a section to view its tools. Live actions will activate after secure backend integration and partner approval.</p></div></div>';
+  m.classList.add('open');
+  m.querySelectorAll('[data-cycle-section]').forEach(btn=>btn.addEventListener('click',()=>{
+   const item=sections[Number(btn.dataset.cycleSection)];
+   m.querySelectorAll('[data-cycle-section]').forEach(x=>x.classList.toggle('active',x===btn));
+   const p=m.querySelector('#frCyclePartnerWorkspace');
+   p.innerHTML='<b>'+item[0]+'</b><p>'+item[1]+'</p><div class="fr-cycle-partner-empty"><span>🔒</span><strong>Live service connection pending</strong><small>This section will show verified account data after the Cycle Delivery partner backend is connected. No action has been simulated or submitted.</small></div>';
+  }));
+ }
+ window.frUi21CyclePartnerDashboard=openCyclePartnerDashboard;
+ function wire(){const home=document.getElementById('home');if(!home)return;const cards=document.getElementById('frUnifiedAdditions');if(cards){cards.querySelectorAll('.fr-unified-addition-btn').forEach(btn=>{const t=btn.textContent;if(t.includes('Cycle Delivery'))btn.setAttribute('onclick',"openWorkflow('cycle')");else if(t.includes('TASKO'))btn.setAttribute('onclick',"frUi21Module('TASKO','dashboard')");else if(t.includes('Vidyalaya'))btn.setAttribute('onclick',"frUi21Module('Vidyalaya','dashboard')")});const grid=cards.querySelector('.fr-unified-additions-grid');if(grid&&!document.getElementById('frCyclePartnerDashboardEntry')){const b=document.createElement('button');b.type='button';b.id='frCyclePartnerDashboardEntry';b.className='fr-unified-addition-btn fr-cycle-partner-entry';b.innerHTML='<b>🚲 Cycle Partner Dashboard</b><small>Partner orders, deliveries & earnings</small>';b.addEventListener('click',openCyclePartnerDashboard);grid.appendChild(b)}}const old=document.getElementById('frUi21CustomerEntry');if(old)old.remove()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();
 </script>
 
 
+<style id="frCyclePartnerDashboardEntryStyles">
+.fr-cycle-partner-shell{max-width:760px!important}
+.fr-cycle-partner-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px;border-radius:18px;background:linear-gradient(120deg,#401080,#7926c9);color:#fff;margin:16px 0}
+.fr-cycle-partner-banner p{margin:5px 0 10px;color:#eee2ff}
+.fr-cycle-partner-pending{display:inline-block;background:#fff2cc;color:#704900;border-radius:30px;padding:6px 10px;font-size:11px;font-weight:800}
+.fr-cycle-partner-bike{font-size:54px}
+.fr-cycle-partner-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.fr-cycle-partner-stats div{padding:13px;border:1px solid #e7def3;border-radius:14px;background:#faf8ff}
+.fr-cycle-partner-stats small,.fr-cycle-partner-menu small{display:block;color:#6e6280;font-size:11px;line-height:1.4}
+.fr-cycle-partner-stats strong{display:block;font-size:23px;margin-top:5px}
+.fr-cycle-partner-notice{margin:13px 0;padding:12px;border-left:4px solid #8b5ac5;background:#f6f1fc;border-radius:9px;color:#4c3b62;font-size:12px}
+.fr-cycle-partner-section-title{margin:18px 0 10px}
+.fr-cycle-partner-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.fr-cycle-partner-menu button{position:relative;text-align:left;border:1px solid #e5dcef;border-radius:14px;background:#fff;padding:12px 34px 12px 12px;color:#2c1746;min-height:86px}
+.fr-cycle-partner-menu button.active{border:2px solid #6d2bb5;background:#f8f2ff}
+.fr-cycle-partner-menu button span{font-size:22px;display:block;margin-bottom:5px}
+.fr-cycle-partner-menu button b{display:block;font-size:13px;margin-bottom:4px}
+.fr-cycle-partner-menu button i{position:absolute;right:13px;top:30px;font-size:22px;font-style:normal;color:#7843ad}
+.fr-cycle-partner-workspace{margin-top:14px;border:1px solid #e6def0;border-radius:15px;padding:15px;background:#fff;min-height:110px}
+.fr-cycle-partner-workspace p{color:#6d607d;font-size:13px}
+.fr-cycle-partner-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 10px;background:#faf8fd;border-radius:12px;margin-top:10px}
+.fr-cycle-partner-empty span{font-size:26px}.fr-cycle-partner-empty small{max-width:420px;color:#746883;line-height:1.5}
+@media(max-width:480px){.fr-cycle-partner-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fr-cycle-partner-stats div{padding:9px 6px}.fr-cycle-partner-stats small{font-size:10px}.fr-cycle-partner-stats strong{font-size:19px}.fr-cycle-partner-menu{grid-template-columns:1fr}.fr-cycle-partner-banner{padding:14px}.fr-cycle-partner-bike{font-size:42px}}
+</style>
 <!-- FRIEND RIDE Cycle Partner approved UI flow v1 (front-end prototype; backend pending) -->
 <style id="frCyclePartnerApprovedUi">
 .fr-cp-modal{position:fixed;inset:0;z-index:100010;background:#170b2de8;display:none;overflow:auto;padding:10px}
