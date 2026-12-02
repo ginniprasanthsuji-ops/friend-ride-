@@ -13,7 +13,7 @@ const checks=[
  ['approved online partner requirement',sql.includes("verification_status = 'Approved'") && sql.includes("availability = 'Online'")],
  ['approval-guarded availability RPC',sql.includes('fr_cycle_delivery_set_availability') && sql.includes('Partner approval required before going online')],
  ['safe available-order RPC',sql.includes('fr_cycle_delivery_list_available_orders') && sql.includes('returns table (')],
- ['available-order RPC excludes private contact/address fields',(()=>{const start=sql.indexOf('create or replace function public.fr_cycle_delivery_list_available_orders');const end=sql.indexOf('$;',start);const body=sql.slice(start,end);return body.includes('order_code text') && !/receiver_phone|pickup_address|drop_address|receiver_name/.test(body)})()],
+ ['available-order RPC excludes private contact/address fields',(()=>{const start=sql.indexOf('create or replace function public.fr_cycle_delivery_list_available_orders');const end=sql.indexOf(String.fromCharCode(36,36)+';',start);const body=sql.slice(start,end);return body.includes('order_code text') && !/receiver_phone|pickup_address|drop_address|receiver_name/.test(body)})()],
  ['available orders do not expose unassigned customer rows via RLS',sql.includes('customer_user_id = auth.uid()\n  or partner_user_id = auth.uid()') && !sql.includes("status = 'Pending'\n    and partner_user_id is null\n    and exists")],
  ['preferred partner restriction',sql.includes('preferred_partner_user_id = auth.uid()')],
  ['accept-order RPC',sql.includes('fr_cycle_delivery_accept_order')],
