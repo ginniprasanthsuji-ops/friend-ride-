@@ -86,7 +86,7 @@ returns table (
   created_at timestamptz
 )
 language plpgsql security definer set search_path = public
-as $
+as $$
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   if not exists (
@@ -104,7 +104,7 @@ begin
     and (o.preferred_partner_user_id is null or o.preferred_partner_user_id = auth.uid())
   order by o.scheduled_at nulls last, o.created_at;
 end;
-$;
+$$;
 
 drop policy if exists fr_cycle_order_insert_customer_pending on public.fr_cycle_delivery_orders;
 create policy fr_cycle_order_insert_customer_pending
@@ -123,7 +123,7 @@ with check (
 create or replace function public.fr_cycle_delivery_set_availability(p_online boolean)
 returns public.fr_cycle_delivery_partner_profiles
 language plpgsql security definer set search_path = public
-as $
+as $$
 declare v_profile public.fr_cycle_delivery_partner_profiles;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
@@ -142,7 +142,7 @@ begin
   end if;
   return v_profile;
 end;
-$;
+$$;
 
 create or replace function public.fr_cycle_delivery_accept_order(p_order_id uuid)
 returns public.fr_cycle_delivery_orders
@@ -171,7 +171,7 @@ $$;
 create or replace function public.fr_cycle_delivery_cancel_order(p_order_id uuid)
 returns public.fr_cycle_delivery_orders
 language plpgsql security definer set search_path = public
-as $
+as $$
 declare v_order public.fr_cycle_delivery_orders;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
@@ -187,7 +187,7 @@ begin
   end if;
   return v_order;
 end;
-$;
+$$;
 
 create or replace function public.fr_cycle_delivery_update_status(p_order_id uuid, p_next_status text)
 returns public.fr_cycle_delivery_orders
