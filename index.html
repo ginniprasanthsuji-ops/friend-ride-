@@ -3742,21 +3742,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function openCyclePartnerDashboard(){
   const m=modal();
   const sections=[
-   ['Overview','Your partner workspace and account activation status.'],
-   ['Available Orders','Live orders assigned to eligible, approved cycle partners.'],
-   ['My Deliveries','Accepted pickups, active routes and completed deliveries.'],
+   ['Overview','Partner status, pickup queue and delivery summary.'],
+   ['Available Orders','New delivery requests waiting for an eligible partner.'],
+   ['Pending Pickup','Accepted orders waiting for collection at pickup locations.'],
+   ['In Transit','Collected parcels currently moving to delivery locations.'],
+   ['Completed Deliveries','Successfully delivered orders and delivery history.'],
+   ['Live Route Map','Pickup and drop route preview for an assigned delivery.'],
    ['My Earnings','Verified delivery earnings, settlements and payment history.'],
    ['My Schedule','Availability and delivery working hours.'],
    ['Customer Chat','Private, order-linked customer communication.'],
    ['Help & Support','Partner account, delivery and safety assistance.']
   ];
-  m.innerHTML='<div class="fr-ui21-shell fr-cycle-partner-shell"><div class="fr-ui21-head"><div><small>FRIEND RIDE · PARTNER</small><h2>🚲 Cycle Delivery Dashboard</h2></div><button type="button" class="btn light" onclick="frUi21Close()">✕ Close</button></div><div class="fr-cycle-partner-banner"><div><b>Partner workspace</b><p>Live operations dashboard</p><span class="fr-cycle-partner-pending">Backend activation pending</span></div><div class="fr-cycle-partner-bike">🚲</div></div><div class="fr-cycle-partner-stats"><div><small>Available orders</small><strong>—</strong></div><div><small>Active deliveries</small><strong>—</strong></div><div><small>Today earnings</small><strong>—</strong></div></div><div class="fr-cycle-partner-notice">Live partner data is not connected yet. No demo orders, earnings, customer details or fake availability are shown.</div><h3 class="fr-cycle-partner-section-title">Partner services</h3><div class="fr-cycle-partner-menu">'+sections.map((g,i)=>'<button type="button" data-cycle-section="'+i+'"><span>'+['🏠','📦','🚴','₹','🗓️','💬','🛟'][i]+'</span><b>'+g[0]+'</b><small>'+g[1]+'</small><i>›</i></button>').join('')+'</div><div id="frCyclePartnerWorkspace" class="fr-cycle-partner-workspace"><b>Welcome to your Cycle Partner workspace</b><p>Select a section to view its tools. Live actions will activate after secure backend integration and partner approval.</p></div></div>';
+  m.innerHTML='<div class="fr-ui21-shell fr-cycle-partner-shell"><div class="fr-ui21-head"><div><small>FRIEND RIDE · PARTNER</small><h2>🚲 Cycle Delivery Dashboard</h2></div><button type="button" class="btn light" onclick="frUi21Close()">✕ Close</button></div><div class="fr-cycle-partner-banner"><div><b>Partner workspace</b><p>Live operations dashboard</p><span class="fr-cycle-partner-pending">Backend activation pending</span></div><div class="fr-cycle-partner-bike">🚲</div></div><div class="fr-cycle-partner-stats"><div><small>Available orders</small><strong>—</strong></div><div><small>Active deliveries</small><strong>—</strong></div><div><small>Today earnings</small><strong>—</strong></div></div><div class="fr-cycle-partner-notice">Live partner data is not connected yet. No demo orders, earnings, customer details or fake availability are shown.</div><h3 class="fr-cycle-partner-section-title">Pickup & delivery operations</h3><div class="fr-cycle-partner-quick">'+[['📦','Pending Pickup'],['🚴','In Transit'],['✓','Completed Deliveries']].map((g,i)=>'<button type="button" data-cycle-section="'+(i+2)+'"><span>'+g[0]+'</span><b>'+g[1]+'</b><small>Open task list</small></button>').join('')+'</div><h3 class="fr-cycle-partner-section-title">Partner services</h3><div class="fr-cycle-partner-menu">'+sections.map((g,i)=>'<button type="button" data-cycle-section="'+i+'"><span>'+['🏠','📦','📍','🚴','✓','🗺️','₹','🗓️','💬','🛟'][i]+'</span><b>'+g[0]+'</b><small>'+g[1]+'</small><i>›</i></button>').join('')+'</div><div class="fr-cycle-partner-map"><div class="fr-cycle-map-road"></div><span class="fr-cycle-map-pin pickup">P</span><span class="fr-cycle-map-pin drop">D</span><div><b>Live route map</b><small>Route appears after a real delivery is assigned</small></div></div><div id="frCyclePartnerWorkspace" class="fr-cycle-partner-workspace"><b>Welcome to your Cycle Partner workspace</b><p>Select a section to view its tools. Live actions will activate after secure backend integration and partner approval.</p></div></div>';
   m.classList.add('open');
   m.querySelectorAll('[data-cycle-section]').forEach(btn=>btn.addEventListener('click',()=>{
    const item=sections[Number(btn.dataset.cycleSection)];
-   m.querySelectorAll('[data-cycle-section]').forEach(x=>x.classList.toggle('active',x===btn));
+   m.querySelectorAll('[data-cycle-section]').forEach(x=>x.classList.toggle('active',Number(x.dataset.cycleSection)===Number(btn.dataset.cycleSection)));
    const p=m.querySelector('#frCyclePartnerWorkspace');
-   p.innerHTML='<b>'+item[0]+'</b><p>'+item[1]+'</p><div class="fr-cycle-partner-empty"><span>🔒</span><strong>Live service connection pending</strong><small>This section will show verified account data after the Cycle Delivery partner backend is connected. No action has been simulated or submitted.</small></div>';
+   const detail=item[0]==='Live Route Map'?'A real pickup and delivery route will appear here after a delivery is assigned. Map location and navigation are not active in this UI-only stage.':item[0]==='Pending Pickup'?'Accepted orders awaiting pickup will appear here. Partner pickup confirmation will be connected to the secure order workflow.':item[0]==='In Transit'?'Collected orders and their delivery progress will appear here. Delivery status updates will be recorded by the backend.':item[0]==='Completed Deliveries'?'Verified completed deliveries and their history will appear here.':'This section will show verified account data after the Cycle Delivery partner backend is connected.';
+   p.innerHTML='<b>'+item[0]+'</b><p>'+item[1]+'</p><div class="fr-cycle-partner-empty"><span>🔒</span><strong>Live service connection pending</strong><small>'+detail+' No action has been simulated or submitted.</small></div>';
   }));
  }
  window.frUi21CyclePartnerDashboard=openCyclePartnerDashboard;
@@ -3778,6 +3782,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .fr-cycle-partner-stats strong{display:block;font-size:23px;margin-top:5px}
 .fr-cycle-partner-notice{margin:13px 0;padding:12px;border-left:4px solid #8b5ac5;background:#f6f1fc;border-radius:9px;color:#4c3b62;font-size:12px}
 .fr-cycle-partner-section-title{margin:18px 0 10px}
+.fr-cycle-partner-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.fr-cycle-partner-quick button{border:1px solid #e5dcef;border-radius:13px;background:#f8f4ff;padding:11px 7px;text-align:center;color:#35145b}
+.fr-cycle-partner-quick span{display:block;font-size:22px;margin-bottom:4px}.fr-cycle-partner-quick b{display:block;font-size:11px}.fr-cycle-partner-quick small{font-size:10px;color:#77698a}
+.fr-cycle-partner-map{position:relative;overflow:hidden;min-height:112px;border:1px solid #e3d9ef;border-radius:15px;margin-top:14px;padding:12px 14px;background:linear-gradient(135deg,#edf6ed,#f7f3ff 55%,#eaf2fb);display:flex;flex-direction:column;justify-content:flex-end}
+.fr-cycle-map-road{position:absolute;width:160%;height:3px;left:-20%;top:48%;background:#b8a5d1;transform:rotate(-13deg);box-shadow:0 12px 0 #d2c4e2,0 -12px 0 #d2c4e2}
+.fr-cycle-map-pin{position:absolute;top:22%;width:25px;height:25px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;color:white;font-size:11px;font-weight:800;z-index:1}
+.fr-cycle-map-pin.pickup{left:22%;background:#25834b}.fr-cycle-map-pin.drop{right:22%;background:#6d2bb5}
+.fr-cycle-partner-map div:last-child{position:relative;z-index:2;background:#ffffffdf;border-radius:8px;padding:5px 8px;align-self:flex-start}
+.fr-cycle-partner-map small{display:block;color:#6e6280;font-size:10px}
 .fr-cycle-partner-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .fr-cycle-partner-menu button{position:relative;text-align:left;border:1px solid #e5dcef;border-radius:14px;background:#fff;padding:12px 34px 12px 12px;color:#2c1746;min-height:86px}
 .fr-cycle-partner-menu button.active{border:2px solid #6d2bb5;background:#f8f2ff}
@@ -3788,7 +3801,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .fr-cycle-partner-workspace p{color:#6d607d;font-size:13px}
 .fr-cycle-partner-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 10px;background:#faf8fd;border-radius:12px;margin-top:10px}
 .fr-cycle-partner-empty span{font-size:26px}.fr-cycle-partner-empty small{max-width:420px;color:#746883;line-height:1.5}
-@media(max-width:480px){.fr-cycle-partner-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fr-cycle-partner-stats div{padding:9px 6px}.fr-cycle-partner-stats small{font-size:10px}.fr-cycle-partner-stats strong{font-size:19px}.fr-cycle-partner-menu{grid-template-columns:1fr}.fr-cycle-partner-banner{padding:14px}.fr-cycle-partner-bike{font-size:42px}}
+@media(max-width:480px){.fr-cycle-partner-quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.fr-cycle-partner-quick button{padding:9px 3px}.fr-cycle-partner-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fr-cycle-partner-stats div{padding:9px 6px}.fr-cycle-partner-stats small{font-size:10px}.fr-cycle-partner-stats strong{font-size:19px}.fr-cycle-partner-menu{grid-template-columns:1fr}.fr-cycle-partner-banner{padding:14px}.fr-cycle-partner-bike{font-size:42px}}
 </style>
 <!-- FRIEND RIDE Cycle Partner approved UI flow v1 (front-end prototype; backend pending) -->
 <style id="frCyclePartnerApprovedUi">
