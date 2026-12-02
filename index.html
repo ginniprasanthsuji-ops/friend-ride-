@@ -4016,3 +4016,34 @@ window.frOpenAddedService=function(name){if(name==='Cycle Delivery'){show();retu
 #frCyclePartnerModal .fr-cp-aadhaar-guide small{display:block!important;line-height:1.45!important;color:#5c4777!important;margin-top:5px!important}
 @media(max-width:480px){#frCyclePartnerModal .fr-cp-shell{width:100%!important}#frCyclePartnerModal .fr-cp-row{grid-template-columns:1fr 1fr!important}}
 </style>
+
+<style id="frCyclePartnerMobileHeaderFix">
+
+/* Cycle Partner Dashboard — mobile header layout polish */
+.fr-cycle-partner-shell .fr-ui21-head{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  column-gap:12px;
+  row-gap:8px;
+}
+.fr-cycle-partner-shell .fr-ui21-head>div{min-width:0}
+.fr-cycle-partner-shell .fr-ui21-head h2{
+  font-size:clamp(20px,4vw,25px);
+  line-height:1.2;
+  overflow-wrap:normal;
+}
+.fr-cycle-partner-shell .fr-ui21-head>.btn{
+  width:auto;
+  min-width:0;
+  white-space:nowrap;
+  margin-top:0;
+  padding:10px 15px;
+  align-self:center;
+}
+@media(max-width:380px){
+  .fr-cycle-partner-shell .fr-ui21-head{grid-template-columns:minmax(0,1fr)}
+  .fr-cycle-partner-shell .fr-ui21-head>.btn{justify-self:end}
+}
+
+</style>
