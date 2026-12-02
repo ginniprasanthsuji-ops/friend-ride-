@@ -113,6 +113,11 @@ with check (
   customer_user_id = auth.uid()
   and partner_user_id is null
   and status = 'Pending'
+  and accepted_at is null
+  and pickup_completed_at is null
+  and on_the_way_at is null
+  and delivered_at is null
+  and actual_charge is null
 );
 
 create or replace function public.fr_cycle_delivery_set_availability(p_online boolean)
