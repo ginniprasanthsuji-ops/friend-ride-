@@ -61,3 +61,23 @@ test('Cycle Partner dashboard announces section changes accessibly', async ({ pa
   await expect(pendingPickup).toHaveAttribute('aria-pressed', 'false');
   await expect(workspace).toContainText('Collected orders and their delivery progress');
 });
+
+test('Cycle Partner dashboard header keeps the title readable on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/');
+  await page.locator('.menu-open').click();
+  await page.locator('#drawerBackdrop .menu-item').filter({ hasText: 'Cycle Delivery Partner Dashboard' }).click();
+  const header = page.locator('#frUi21Modal .fr-cycle-partner-shell .fr-ui21-head');
+  const title = header.locator('h2');
+  const close = header.locator(':scope > .btn');
+  await expect(title).toBeVisible();
+  await expect(close).toBeVisible();
+  const dimensions = await page.evaluate(() => {
+    const h = document.querySelector('#frUi21Modal .fr-cycle-partner-shell .fr-ui21-head');
+    const t = h?.querySelector('h2');
+    const b = h?.querySelector(':scope > .btn');
+    return { header: h?.getBoundingClientRect().width, title: t?.getBoundingClientRect().width, close: b?.getBoundingClientRect().width };
+  });
+  expect(dimensions.title).toBeGreaterThan(dimensions.close);
+  expect(dimensions.close).toBeLessThan(dimensions.header * 0.45);
+});
