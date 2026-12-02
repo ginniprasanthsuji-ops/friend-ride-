@@ -118,6 +118,10 @@ with check (
   and on_the_way_at is null
   and delivered_at is null
   and actual_charge is null
+  and estimated_charge is null
+  and preferred_partner_user_id is null
+  and partner_selection = 'everyone'
+  and (scheduled_at is null or scheduled_at >= now())
 );
 
 create or replace function public.fr_cycle_delivery_set_availability(p_online boolean)
