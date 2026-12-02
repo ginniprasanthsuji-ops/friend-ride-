@@ -34,12 +34,22 @@ test('Cycle Delivery and TASKO service cards open their request forms', async ({
     const card = page.locator('#frUnifiedAdditions button').filter({ hasText: label }).first();
     await expect(card).toBeVisible();
     await card.click();
-    const modal = page.locator('#ufr21WorkflowModal');
-    await expect(modal).toHaveClass(/open/);
-    await expect(modal.locator('#ufr21WorkflowContent h2')).toContainText(label);
-    await expect(modal.locator('#ufr21Form')).toBeVisible();
-    await page.locator('#ufr21Close').click();
-    await expect(modal).not.toHaveClass(/open/);
+    if (label === 'Cycle Delivery') {
+      const modal = page.locator('#frCycleCustomerModal');
+      await expect(modal).toHaveClass(/open/);
+      await expect(modal).toContainText('Choose Delivery Service');
+      await expect(modal.locator('#frCyclePickup')).toBeVisible();
+      await expect(modal.locator('#frCycleDrop')).toBeVisible();
+      await page.locator('#frCycleCustomerModal .head button').click();
+      await expect(modal).not.toHaveClass(/open/);
+    } else {
+      const modal = page.locator('#ufr21WorkflowModal');
+      await expect(modal).toHaveClass(/open/);
+      await expect(modal.locator('#ufr21WorkflowContent h2')).toContainText(label);
+      await expect(modal.locator('#ufr21Form')).toBeVisible();
+      await page.locator('#ufr21Close').click();
+      await expect(modal).not.toHaveClass(/open/);
+    }
   }
 });
 
