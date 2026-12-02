@@ -4,6 +4,7 @@ const sql=fs.readFileSync('supabase/migrations/DRAFT_fr_cycle_delivery_backend_w
 const pgtap=fs.readFileSync('tests/sql/cycle-delivery-backend.pgtap.sql','utf8');
 const checks=[
  ['draft approval guard',sql.includes('DRAFT ONLY')],
+ ['all SQL function bodies use valid dollar delimiters',!(/as \\$(?:\\r?\\n)/.test(sql)) && !(/(?:^|\\r?\\n)\\$;/.test(sql))],
  ['valid cancellation RPC dollar quoting',sql.includes('as $\\ndeclare v_order public.fr_cycle_delivery_orders;') && sql.includes('end;\\n$;\\n\\ncreate or replace function public.fr_cycle_delivery_update_status')],
  ['partner profile table',sql.includes('fr_cycle_delivery_partner_profiles')],
  ['orders table',sql.includes('fr_cycle_delivery_orders')],
