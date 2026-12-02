@@ -115,6 +115,30 @@ with check (
   and status = 'Pending'
 );
 
+create or replace function public.fr_cycle_delivery_set_availability(p_online boolean)
+returns public.fr_cycle_delivery_partner_profiles
+language plpgsql security definer set search_path = public
+as $
+declare v_profile public.fr_cycle_delivery_partner_profiles;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  update public.fr_cycle_delivery_partner_profiles
+  set availability = case
+        when p_online and verification_status = 'Approved' then 'Online'
+        when not p_online then 'Offline'
+        else availability
+      end,
+      updated_at = now()
+  where user_id = auth.uid()
+  returning * into v_profile;
+  if v_profile.user_id is null then raise exception 'Cycle partner profile not found'; end if;
+  if p_online and v_profile.verification_status <> 'Approved' then
+    raise exception 'Partner approval required before going online';
+  end if;
+  return v_profile;
+end;
+$;
+
 create or replace function public.fr_cycle_delivery_accept_order(p_order_id uuid)
 returns public.fr_cycle_delivery_orders
 language plpgsql security definer set search_path = public
@@ -168,9 +192,11 @@ begin
 end;
 $$;
 
+revoke all on function public.fr_cycle_delivery_set_availability(boolean) from public;
 revoke all on function public.fr_cycle_delivery_list_available_orders() from public;
 revoke all on function public.fr_cycle_delivery_accept_order(uuid) from public;
 revoke all on function public.fr_cycle_delivery_update_status(uuid,text) from public;
+grant execute on function public.fr_cycle_delivery_set_availability(boolean) to authenticated;
 grant execute on function public.fr_cycle_delivery_list_available_orders() to authenticated;
 grant execute on function public.fr_cycle_delivery_accept_order(uuid) to authenticated;
 grant execute on function public.fr_cycle_delivery_update_status(uuid,text) to authenticated;
