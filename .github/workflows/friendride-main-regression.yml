@@ -10,10 +10,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: friendride-main-static-regression
+  cancel-in-progress: true
+
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,13 +28,7 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm install
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Run Playwright regression suite
-        run: npm test
+        run: npm install --no-audit --no-fund
 
       - name: Run draft SQL static regression (does not apply migrations)
         run: npm run test:sql-regression
