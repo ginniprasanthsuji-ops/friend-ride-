@@ -81,3 +81,18 @@ test('Cycle Partner dashboard header keeps the title readable on mobile', async 
   expect(dimensions.title).toBeGreaterThan(dimensions.close);
   expect(dimensions.close).toBeLessThan(dimensions.header * 0.45);
 });
+
+test('Cycle Delivery dashboard restores Supabase session and refreshes the matching partner profile', async ({ page }) => {
+  await page.goto('/');
+  const scripts = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
+  const start = scripts.indexOf('async function requireBackend(){');
+  expect(start, 'Cycle Delivery backend session guard exists').toBeGreaterThan(-1);
+  const end = scripts.indexOf('async function loadData(){', start);
+  expect(end, 'Cycle Delivery loadData boundary exists').toBeGreaterThan(start);
+  const guard = scripts.slice(start, end);
+  expect(guard).toContain('client.auth.getSession()');
+  expect(guard).toContain("client.from('profiles').select('*').eq('id',authUser.id).maybeSingle()");
+  expect(guard).toContain('currentUser=authUser');
+  expect(guard).toContain('currentProfile=profile');
+  expect(guard).not.toContain('!currentProfile?.id');
+});
