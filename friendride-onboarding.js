@@ -17,7 +17,7 @@
     const screen=make('div','frw-screen');
     const top=make('div','frw-top');const progress=make('div','frw-progress');top.appendChild(progress);
     const content=make('div','frw-content');
-    const footer=make('footer','frw-footer','FRIENDRIDE TECHNOLOGIES PVT LTD');
+    const footer=make('footer','frw-footer','FRIEND RIDE TECHNOLOGIES PVT LTD');
     const actions=make('div','frw-actions');
     const skip=make('button','frw-skip','Skip');skip.type='button';
     const next=make('button','frw-next','Continue →');next.type='button';
