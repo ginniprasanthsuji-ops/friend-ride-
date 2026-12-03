@@ -47,3 +47,5 @@
 #roleLauncher .fr-role-card .fr-role-arrow{color:#e86e20}
 #roleLauncher .fr-launcher-foot{color:#e0e7f0}
 .fr-home-logo,.fr-launcher-logo img,.logo img{object-fit:contain!important}
+
+#roleLauncher .fr-launcher-logo,.drawer-head .logo{background:#071126!important}
