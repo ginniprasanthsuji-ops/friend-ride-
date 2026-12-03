@@ -64,3 +64,21 @@ body{background:#f5f7fb;color:#14213a}
 .bottom button.active span{background:#eaf0f8}
 .fr-launcher-logo{background:transparent!important;border-radius:0!important;box-shadow:none!important}
 .fr-launcher-logo img{object-fit:contain!important}
+
+
+/* Header/logo corrections from device screenshots */
+.home-topbar{background:linear-gradient(110deg,#071126 0%,#10284d 100%)!important;color:#fff!important;box-shadow:0 5px 18px #07112624!important;border:0!important}
+.home-topbar .menu-open{background:#ffffff14!important;color:#ff9a4b!important;border:1px solid #ffffff30!important}
+.home-topbar .location-head b{color:#fff!important;font-weight:800}
+.home-topbar .location-head span{color:#d5dfed!important}
+.home-topbar .notify-btn{background:transparent!important;color:#fff!important;border:1px solid #ffffff2b!important;border-radius:13px!important;box-shadow:none!important}
+.home-topbar .fr-top-profile-btn{width:42px!important;height:42px!important;border-radius:50%!important;background:#ffffff12!important}
+.home-topbar .fr-notify-bell{width:42px!important;height:42px!important;border-radius:50%!important;font-size:23px!important}
+.home-topbar .fr-notify-bell i{border-color:#10284d!important}
+.home-topbar .fr-ride-unread-badge{border-color:#10284d!important}
+.fr-home-logo{background:transparent!important;padding:0!important;box-shadow:none!important;border-radius:0!important;object-fit:contain!important}
+.fr-home-brand{gap:11px}
+.fr-home-brand-row h1{letter-spacing:.7px}
+#frTopProfileAvatar,#frHomeProfileAvatar{background:transparent!important}
+#frTopProfileAvatar .fr-header-profile-avatar,#frHomeProfileAvatar .fr-header-profile-avatar{background:transparent!important}
+@media(max-width:380px){.home-topbar{padding:10px 9px!important;gap:8px!important}.home-topbar .menu-open{width:38px;height:38px}.home-topbar .notify-btn{width:38px!important;height:38px!important}.location-head b{font-size:13px!important}.location-head span{font-size:10px!important}}
