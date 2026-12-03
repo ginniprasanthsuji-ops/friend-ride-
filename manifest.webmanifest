@@ -11,13 +11,13 @@
   "theme_color": "#050b17",
   "icons": [
     {
-      "src": "./friendride-logo.svg",
+      "src": "./friendride-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./friendride-logo.svg",
+      "src": "./friendride-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
