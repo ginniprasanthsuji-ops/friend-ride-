@@ -52,13 +52,12 @@
       const desc=make('p','frw-description',item.desc);
       const chips=make('div','frw-service-row');item.chips.forEach(label=>chips.appendChild(make('span','frw-service-chip',label)));
       const dots=make('div','frw-dots');slides.forEach((_,i)=>{const dot=make('i',i===index?'active':'');dots.appendChild(dot);});
-      content.append(kicker,art,title,desc,chips);
+      content.append(kicker,art,title,desc,chips,dots);
       actions.replaceChildren();
       const skipBtn=make('button','frw-skip','Skip');skipBtn.type='button';skipBtn.addEventListener('click',finish);
       const nextBtn=make('button','frw-next',index===slides.length-1?'Get Started →':'Next →');nextBtn.type='button';
       nextBtn.addEventListener('click',()=>index===slides.length-1?finish():showSlide(index+1));
       actions.append(skipBtn,nextBtn);
-      footer.before(dots);
     }
     showSplash();
   }
