@@ -231,6 +231,20 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .fr-notify-marketing{background:#f7f2ff;border:1px solid #ddc9ff;border-radius:16px;padding:15px;margin-top:12px;color:#281846}
 .fr-notify-marketing h3{margin:0 0 8px;color:#281846}
 .fr-notify-marketing p,.fr-notify-marketing small{color:#5e4c79}
+
+/* FRIEND RIDE 24/7 customer support banner */
+.fr-home-support-wrap{margin:14px 0 18px;padding:0 2px}
+.fr-home-support-link{display:block;position:relative;overflow:hidden;text-decoration:none;color:#071b55;border:2px solid #8bd4ff;border-radius:24px;background:linear-gradient(115deg,#dff5ff 0%,#fff 48%,#d9f1ff 100%);box-shadow:0 8px 24px rgba(16,91,170,.14);padding:16px 18px;isolation:isolate}
+.fr-home-support-link:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 92% 18%,rgba(255,190,0,.22),transparent 22%),linear-gradient(135deg,transparent 55%,rgba(36,158,255,.12))}
+.fr-home-support-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fr-home-support-title{display:flex;align-items:center;gap:10px;background:linear-gradient(100deg,#0877ed,#142bb9);color:#fff;border-radius:999px;padding:10px 18px;font-weight:900;font-size:clamp(18px,3.5vw,25px);box-shadow:0 4px 12px rgba(18,55,185,.2)}
+.fr-home-support-hours{font-weight:900;color:#102b79;font-size:clamp(21px,4vw,30px);white-space:nowrap}
+.fr-home-support-sub{display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:center;margin:12px 0;color:#0a2869;font-weight:800;font-size:clamp(13px,2.5vw,16px)}
+.fr-home-support-phone{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;border:2px solid #1935b8;border-radius:18px;padding:10px 12px;color:#091f70;font-weight:950;font-size:clamp(25px,6vw,43px);letter-spacing:.4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)}
+.fr-home-support-phone-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:#f0202d;color:#fff;font-size:25px}
+.fr-home-support-foot{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;color:#0b713c;font-weight:900;font-size:clamp(13px,2.6vw,17px)}
+.fr-home-support-note{text-align:center;margin-top:8px;color:#0c286d;font-weight:850;font-size:clamp(13px,2.5vw,17px)}
+@media(max-width:480px){.fr-home-support-link{padding:13px 11px;border-radius:18px}.fr-home-support-phone{gap:8px;font-size:clamp(22px,6vw,31px)}.fr-home-support-phone-icon{flex-basis:40px;width:40px;height:40px;font-size:21px}}
 </style><style>
 /* FRIEND RIDE visual refresh: colourful marketplace-style home */
 body{background:#fffaf7;color:#171717;padding-bottom:calc(170px + env(safe-area-inset-bottom))}
@@ -394,6 +408,7 @@ header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
   <div class="fr-home-search"><span>⌕</span><input id="frHomeSearchInput" type="search" placeholder="Search rides, food, stores, services..." autocomplete="off" oninput="frHomeSearch(this.value)" onkeydown="if(event.key==='Enter')frHomeSearchGo()"><button onclick="frHomeSearchGo()">Search</button></div>
   <div id="frHomeSearchResults" class="fr-home-search-results" hidden></div>
  </div>
+ <div class="fr-home-support-wrap" id="fr-home-call-support"><a class="fr-home-support-link" href="tel:02269647121" aria-label="Call FRIEND RIDE customer and booking support at 02269647121, available 24 hours a day, 7 days a week"><div class="fr-home-support-top"><div class="fr-home-support-title"><span aria-hidden="true">🎧</span> Customer Support</div><div class="fr-home-support-hours">🔄 24/7 Support</div></div><div class="fr-home-support-sub"><span>▣ Booking Support</span><span>│</span><span>▰ Multi-Service Helpdesk</span></div><div class="fr-home-support-phone"><span class="fr-home-support-phone-icon" aria-hidden="true">☎</span><span>02269647121</span></div><div class="fr-home-support-foot"><span aria-hidden="true">✓</span> 24 Hours × 7 Days (Always Available)</div><div class="fr-home-support-note">Any Issue&nbsp; • &nbsp;Any Service&nbsp; • &nbsp;Any Help</div></a></div>
  <div class="card" id="frMarketingHomePosterWall"><h2>📣 Campaign Posters & Offers</h2><div id="frMarketingHomePosterItems">Loading campaigns…</div></div><div class="fr-home-section-head"><div><span class="fr-home-eyebrow dark">EXPLORE</span><h2>What do you need today?</h2></div><button onclick="showPage('explore')">All services ↗</button></div>
  <div class="fr-home-service-grid">
   <button class="fr-home-service fr-hs-green" onclick="requireLogin(()=>showPage('ride'))"><span>🚕</span><b>Ride</b><small>Bike • Auto • Car</small></button>
