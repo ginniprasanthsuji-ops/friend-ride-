@@ -1,7 +1,7 @@
 /* FRIEND RIDE first-run splash + four-step onboarding. No auth or service workflow changes. */
 (function(){
   'use strict';
-  const KEY='fr_onboarding_completed_v1';
+  const KEY='fr_onboarding_completed_v2';
   const LOGO='./friendride-logo.svg';
   const slides=[
     {kicker:'RIDE WITH CONFIDENCE',title:'Your journey starts here',desc:'Book Bike, Auto or Car rides. Discover shared rides and convenient local travel in one place.',art:'🚕',chips:['Bike','Auto','Car','Shared Ride']},
