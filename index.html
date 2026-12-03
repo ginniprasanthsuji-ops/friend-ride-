@@ -357,29 +357,43 @@ header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
  </div>
 </div>
 
-<!-- FR launcher safety fix: role-card clicks must reach authentication even if legacy scripts fail. -->
-<script id="fr-role-launcher-click-guard">
+<!-- FRIEND RIDE launcher navigation recovery: avoid blocking legacy handlers; provide explicit globals. -->
+<script id="fr-role-launcher-navigation-fix">
 (function(){
-  function handleRoleClick(event){
-    const card=event.target && event.target.closest && event.target.closest('#roleLauncher .fr-role-card');
-    if(!card) return;
-    event.preventDefault(); event.stopPropagation(); if(event.stopImmediatePropagation) event.stopImmediatePropagation();
-    const role=['customer','driver','partner','admin'].find(r=>card.classList.contains(r))||'customer';
-    try{window.selectedRole=role;}catch(_e){}
-    const modal=document.getElementById('authModal');
-    const launcher=document.getElementById('roleLauncher');
-    document.querySelectorAll('[data-role]').forEach(btn=>btn.classList.toggle('active',btn.dataset.role===role));
-    if(modal){
-      modal.classList.add('show','fr-role-locked');
-      modal.style.display='flex'; modal.style.visibility='visible'; modal.style.opacity='1';
-      modal.setAttribute('aria-hidden','false');
-    }
-    if(launcher && modal) launcher.classList.add('hide');
-    try{ if(typeof window.openAuth==='function') window.openAuth('login',role); }catch(_e){}
-    try{ if(typeof window.chooseRole==='function') window.chooseRole(role); }catch(_e){}
-    if(modal){ modal.classList.add('show','fr-role-locked'); modal.style.display='flex'; }
-  }
-  document.addEventListener('click',handleRoleClick,true);
+ const roles=['customer','driver','partner','admin'];
+ function setRole(role){
+  if(!roles.includes(role)) role='customer';
+  try{selectedRole=role;}catch(_e){}
+  try{window.selectedRole=role;}catch(_e){}
+  document.querySelectorAll('#authModal [data-role]').forEach(btn=>btn.classList.toggle('active',btn.dataset.role===role));
+  const title=document.getElementById('authTitle'); if(title) title.textContent='Login to FRIEND RIDE — '+role.charAt(0).toUpperCase()+role.slice(1);
+  return role;
+ }
+ window.chooseRole=function(role){setRole(role);};
+ window.openAuth=function(mode,role){
+  setRole(role||window.selectedRole||'customer');
+  const modal=document.getElementById('authModal'), launcher=document.getElementById('roleLauncher');
+  if(!modal) return false;
+  const login=document.getElementById('loginForm'), register=document.getElementById('registerForm');
+  if(mode==='register'){if(login)login.classList.add('hide');if(register)register.classList.remove('hide');}
+  else {if(register)register.classList.add('hide');if(login)login.classList.remove('hide');}
+  modal.classList.add('show');modal.style.display='flex';modal.style.visibility='visible';modal.style.opacity='1';modal.setAttribute('aria-hidden','false');
+  if(launcher)launcher.classList.add('hide');
+  return true;
+ };
+ window.enterRole=function(role){setRole(role);return window.openAuth('login',role);};
+ window.closeAuth=function(){
+  const modal=document.getElementById('authModal'),launcher=document.getElementById('roleLauncher');
+  if(modal){modal.classList.remove('show','fr-role-locked');modal.style.display='none';modal.setAttribute('aria-hidden','true');}
+  if(launcher)launcher.classList.remove('hide');
+ };
+ document.addEventListener('click',function(event){
+  const card=event.target&&event.target.closest&&event.target.closest('#roleLauncher .fr-role-card');
+  if(!card)return;
+  const role=roles.find(r=>card.classList.contains(r))||'customer';
+  event.preventDefault();
+  window.enterRole(role);
+ },false);
 })();
 </script>
 <header class="topbar home-topbar">
