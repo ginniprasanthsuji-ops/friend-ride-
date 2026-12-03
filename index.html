@@ -3788,9 +3788,21 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const workspace=root.querySelector('#frCyclePartnerWorkspace');
   let partner=null,available=[],assigned=[];
   const setNotice=(msg,bad=false)=>{notice.textContent=msg;notice.style.color=bad?'#a11':' ';};
-  const requireBackend=()=>{if(!window.frUnifiedSb||!currentUser?.id||!currentProfile?.id||currentProfile.id!==currentUser.id)throw new Error('Please sign in again to load your Cycle Delivery partner account.');};
+  async function requireBackend(){
+   const client=window.frUnifiedSb||sb;
+   if(!client?.auth?.getSession)throw new Error('FRIEND RIDE backend client is unavailable. Please refresh the app.');
+   const {data:sessionData,error:sessionError}=await client.auth.getSession();
+   if(sessionError)throw sessionError;
+   const authUser=sessionData?.session?.user;
+   if(!authUser?.id)throw new Error('Please sign in again to load your Cycle Delivery partner account.');
+   currentUser=authUser;
+   const {data:profile,error:profileError}=await client.from('profiles').select('*').eq('id',authUser.id).maybeSingle();
+   if(profileError)throw profileError;
+   if(!profile?.id||profile.id!==authUser.id)throw new Error('Your FRIEND RIDE profile could not be loaded. Please sign in again.');
+   currentProfile=profile;
+  }
   async function loadData(){
-   requireBackend();
+   await requireBackend();
    const {data:p,error:pe}=await sb.from('fr_cycle_delivery_partner_profiles').select('user_id,display_name,phone,cycle_type,service_radius_km,service_area,availability,verification_status').eq('user_id',currentUser.id).maybeSingle();
    if(pe)throw pe;
    partner=p;
