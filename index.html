@@ -3788,7 +3788,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const workspace=root.querySelector('#frCyclePartnerWorkspace');
   let partner=null,available=[],assigned=[];
   const setNotice=(msg,bad=false)=>{notice.textContent=msg;notice.style.color=bad?'#a11':' ';};
-  const requireBackend=()=>{if(!window.frUnifiedSb||!window.currentUser?.id)throw new Error('Please sign in again to load your Cycle Delivery partner account.');};
+  const requireBackend=()=>{if(!window.frUnifiedSb||!currentUser?.id||!currentProfile?.id||currentProfile.id!==currentUser.id)throw new Error('Please sign in again to load your Cycle Delivery partner account.');};
   async function loadData(){
    requireBackend();
    const {data:p,error:pe}=await sb.from('fr_cycle_delivery_partner_profiles').select('user_id,display_name,phone,cycle_type,service_radius_km,service_area,availability,verification_status').eq('user_id',currentUser.id).maybeSingle();
