@@ -322,6 +322,25 @@ input,select,textarea,button{max-width:100%;min-width:0}
 .fr-partner-wizard-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.fr-partner-wizard-nav button{margin:0}.fr-partner-wizard-summary{border:1px solid #e5d8f4;border-radius:12px;padding:10px;background:#fff;font-size:12px;line-height:1.6}
 </style>  <link rel="stylesheet" href="./friendride-onboarding.css?v=6">
 <link rel="icon" type="image/svg+xml" href="./friendride-app-icon.svg"><link rel="apple-touch-icon" href="./friendride-app-icon.svg">
+
+<style id="fr-brand-final-override">
+/* Brand assets: remove the old white logo tiles from launcher and home */
+.fr-launcher-logo{width:clamp(104px,30vw,132px)!important;height:clamp(104px,30vw,132px)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;padding:0!important}
+.fr-launcher-logo img{width:100%!important;height:100%!important;object-fit:contain!important;background:transparent!important;padding:0!important;border-radius:0!important}
+.fr-home-logo{width:60px!important;height:60px!important;max-width:60px!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}
+.fr-home-brand{background:transparent!important}
+.fr-home-profile{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:none!important}
+header.topbar.home-topbar{background:#071126!important;color:#fff!important;border:0!important;box-shadow:0 4px 14px rgba(0,0,0,.18)!important}
+header.topbar.home-topbar .menu-open{background:rgba(255,255,255,.10)!important;color:#ff9a4b!important;border:1px solid rgba(255,255,255,.22)!important}
+header.topbar.home-topbar .location-head{background:transparent!important;color:#fff!important;box-shadow:none!important;border:0!important}
+header.topbar.home-topbar .location-head b{color:#fff!important}
+header.topbar.home-topbar .location-head span{color:#d5deec!important}
+header.topbar.home-topbar #frTopProfileBtn,header.topbar.home-topbar .fr-notify-bell{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:50%!important;box-shadow:none!important}
+header.topbar.home-topbar #frTopProfileAvatar{background:transparent!important;color:#fff!important}
+header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
+@media(max-width:380px){.fr-home-logo{width:50px!important;height:50px!important;max-width:50px!important}.fr-launcher-logo{width:96px!important;height:96px!important}}
+</style>
+
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
