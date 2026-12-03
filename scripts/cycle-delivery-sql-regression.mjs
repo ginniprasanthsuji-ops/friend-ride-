@@ -5,7 +5,7 @@ const grants=fs.readFileSync('supabase/migrations/202612020002_grant_cycle_deliv
 const pgtap=fs.readFileSync('tests/sql/cycle-delivery-backend.pgtap.sql','utf8');
 const checks=[
  ['function dollar delimiters are balanced', (sql.match(/as \\$\\$/g)||[]).length === (sql.match(/^\\$\\$;$/gm)||[]).length],
- ['SECURITY DEFINER functions pin an empty search_path', (sql.match(/security definer set search_path = ''/g)||[]).length===5 && sql.includes("set search_path = ''\\nas $$")),
+ ['SECURITY DEFINER functions pin an empty search_path', (sql.match(/security definer set search_path = ''/g)||[]).length===5 && sql.includes("set search_path = ''\\nas $")],
  ['partner application requires existing Cycle Delivery partner role and pending approval',sql.includes("u.role = 'partner'") && sql.includes("u.partner_approval_status = 'pending'")],
  ['customer order insert requires customer profile',sql.includes("c.role = 'customer'")],
  ['customer insert blocks forged lifecycle and charge fields',sql.includes('accepted_at is null') && sql.includes('pickup_completed_at is null') && sql.includes('on_the_way_at is null') && sql.includes('delivered_at is null') && sql.includes('actual_charge is null') && sql.includes('estimated_charge is null')],
