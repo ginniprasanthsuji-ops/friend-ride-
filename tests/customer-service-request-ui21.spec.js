@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
 
+// These tests cover service/dashboard interactions, not first-run onboarding.
+// Mark onboarding complete before app scripts run so its modal cannot intercept clicks.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('fr_onboarding_completed_v2', '1');
+  });
+});
+
 test('Customer request form is removed and dashboard entry cards remain', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#frUi21CustomerEntry')).toHaveCount(0);
