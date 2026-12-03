@@ -82,3 +82,16 @@ body{background:#f5f7fb;color:#14213a}
 #frTopProfileAvatar,#frHomeProfileAvatar{background:transparent!important}
 #frTopProfileAvatar .fr-header-profile-avatar,#frHomeProfileAvatar .fr-header-profile-avatar{background:transparent!important}
 @media(max-width:380px){.home-topbar{padding:10px 9px!important;gap:8px!important}.home-topbar .menu-open{width:38px;height:38px}.home-topbar .notify-btn{width:38px!important;height:38px!important}.location-head b{font-size:13px!important}.location-head span{font-size:10px!important}}
+
+
+/* Screenshot-specific home header cleanup */
+header.topbar.home-topbar{display:flex;align-items:center;background:#071126!important;color:#fff!important;padding:12px 14px!important;gap:10px!important;border:0!important;border-radius:0!important;box-shadow:0 4px 14px rgba(0,0,0,.18)!important}
+header.topbar.home-topbar .location-head{flex:1;min-width:0;background:transparent!important;color:#fff!important;padding:0!important;border:0!important;box-shadow:none!important}
+header.topbar.home-topbar .location-head b{color:#fff!important;font-size:14px!important}
+header.topbar.home-topbar .location-head span{color:#d5deec!important;font-size:12px!important}
+header.topbar.home-topbar #frTopProfileBtn,header.topbar.home-topbar .fr-notify-bell{display:grid;place-items:center;flex:0 0 42px;width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:50%!important;box-shadow:none!important}
+header.topbar.home-topbar #frTopProfileAvatar{display:grid;place-items:center;width:100%;height:100%;background:transparent!important;color:#fff!important;border:0!important;box-shadow:none!important}
+header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
+header.topbar.home-topbar #frRideUnreadBadge{background:#ff6b1a!important;color:#fff!important;border:2px solid #071126!important}
+.fr-home-brand .fr-home-logo{display:block;width:54px;height:54px;max-width:54px;object-fit:contain;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+@media(max-width:380px){header.topbar.home-topbar{padding:9px 8px!important;gap:7px!important}header.topbar.home-topbar #frTopProfileBtn,header.topbar.home-topbar .fr-notify-bell{flex-basis:36px;width:36px!important;height:36px!important;min-width:36px!important}.fr-home-brand .fr-home-logo{width:46px;height:46px;max-width:46px}}
