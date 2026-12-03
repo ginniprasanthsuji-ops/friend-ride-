@@ -30,7 +30,7 @@
       if(launcher){launcher.classList.remove('hide');launcher.classList.add('show');}
     }
     function showSplash(){
-      index=-1;screen.className='frw-screen frw-splash';top.hidden=true;actions.hidden=true;footer.textContent='FRIENDRIDE TECHNOLOGIES PVT LTD';
+      index=-1;screen.className='frw-screen frw-splash';top.hidden=true;actions.hidden=true;footer.textContent='FRIEND RIDE TECHNOLOGIES PVT LTD';
       content.innerHTML='';
       const wrap=make('div','frw-logo-wrap');const logo=make('img','frw-logo');logo.src=LOGO;logo.alt='FRIEND RIDE logo';wrap.appendChild(logo);
       const kicker=make('div','frw-kicker','WELCOME TO');kicker.style.color='#f4a06b';
