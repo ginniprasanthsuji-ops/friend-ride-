@@ -49,3 +49,18 @@
 .fr-home-logo,.fr-launcher-logo img,.logo img{object-fit:contain!important}
 
 #roleLauncher .fr-launcher-logo,.drawer-head .logo{background:#071126!important}
+
+/* Approved brand polish for the existing app header and role launcher */
+:root{--purple:#0b1b3a;--purple2:#183765;--navy:#071126;--orange:#f47721;--bg:#f5f7fb;--ink:#14213a;--muted:#657187;--line:#e2e7ef}
+body{background:#f5f7fb;color:#14213a}
+.topbar{background:linear-gradient(110deg,#071126 0%,#10284d 100%);border-bottom:1px solid #ffffff18}
+.topbar .logo,.drawer-head .logo{width:56px;height:56px;min-width:56px;border-radius:0;background:transparent;overflow:visible}
+.topbar .logo img,.drawer-head .logo img{width:100%;height:100%;object-fit:contain;padding:0}
+.topbar .brand small{color:#d7e1f0}
+.top-action{color:#10284d}
+.btn.purple{background:linear-gradient(105deg,#10284d,#1b3b68);color:#fff}
+.btn.light{background:#edf2f8;color:#183765}
+.bottom button.active{color:#183765}
+.bottom button.active span{background:#eaf0f8}
+.fr-launcher-logo{background:transparent!important;border-radius:0!important;box-shadow:none!important}
+.fr-launcher-logo img{object-fit:contain!important}
