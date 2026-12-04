@@ -4059,7 +4059,7 @@ let body='';
 if(step===1)body='<div class="fr-cp-hero"><div class="art">🚴</div><div><h2>Join as Cycle Delivery Partner</h2><p>Deliver locally • Earn daily • Be a green partner 🌱</p></div></div><div class="fr-cp-section">👤 Basic Information</div><div class="fr-cp-form"><label>Full Name *</label><input id="frCPName" placeholder="Enter full name" required><label>Mobile Number *</label><input id="frCPPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" required><label>Email (optional)</label><input id="frCPEmail" type="email" placeholder="Email address"><label>Address *</label><textarea id="frCPAddress" rows="3" placeholder="Current full address (auto-detect or edit)" required></textarea><button type="button" class="fr-cp-location-detect" onclick="frCyclePartnerDetectAddress()">📍 Auto Detect Address</button><div id="frCPAddressStatus" class="fr-cp-location-status">Tap Auto Detect Address to fill your current address.</div><label>District / City *</label><input id="frCPCity" placeholder="Enter district / city manually" required>'+previewInput('frCPProfile','Profile Photo',true)+'</div>';
 if(step===2)body='<div class="fr-cp-section">🪪 Aadhaar Verification — Mandatory</div><div class="fr-cp-form"><label>Aadhaar Number *</label><input id="frCPAadhaar" type="password" inputmode="numeric" maxlength="12" placeholder="Enter 12-digit Aadhaar number" required><div class="fr-cp-note">For verification only. Avoid sharing Aadhaar details except through an approved secure verification process.</div><div class="fr-cp-aadhaar-guide"><div class="fr-cp-aadhaar-mini"><div class="fr-cycle-aadhaar-bar"></div><div class="mini-body"><div class="photo"></div><div class="lines"><i></i><i></i><i></i></div><div class="qr"></div></div></div><div><strong>📌 Identify your Aadhaar card</strong><small>Upload a clear photo of the FRONT side. This sample is only a visual guide—do not upload this sample.</small></div>'+previewInput('frCPFront','Aadhaar Front Side',true)+'<div class="fr-cp-aadhaar-guide"><div class="fr-cp-aadhaar-mini"><div class="fr-cycle-aadhaar-bar"></div><div class="mini-body"><div class="lines"><i></i><i></i><i></i></div><div class="qr"></div></div></div><div><strong>📌 Aadhaar Back Side</strong><small>Upload the BACK side showing the address, if required for your approved verification workflow.</small></div>'+previewInput('frCPBack','Aadhaar Back Side',true)+'</div>';
 if(step===3)body='<div class="fr-cp-section">🚲 Cycle & Work Details</div><div class="fr-cp-form"><label>Cycle Type *</label><select id="frCPCycleType"><option value="">Select cycle type</option><option>Pedal Cycle</option><option>Electric Cycle</option></select><label>Delivery Area / Radius *</label><select id="frCPRadius"><option value="">Choose delivery radius</option><option>0–5 km</option><option>5–10 km</option><option>10–15 km</option></select><label>Availability *</label><div class="fr-cp-row"><label><input type="radio" name="frCPAvail" value="Full Time"> Full Time</label><label><input type="radio" name="frCPAvail" value="Part Time"> Part Time</label></div>'+previewInput('frCPCyclePhoto','Cycle Photo',true)+'<label>Service Area / Locality *</label><input id="frCPArea" placeholder="Your preferred working area" required></div>';
-if(step===4)body='<div class="fr-cp-section">🔎 Review & Submit</div><div class="fr-cp-panel" id="frCPReview"></div><div class="fr-cp-note">Please review your details. Submission and admin approval are not connected to the server yet. This UI prototype will save a non-sensitive draft only.</div><label><input id="frCPConsent" type="checkbox"> I confirm the details provided are correct.</label>';
+if(step===4)body='<div class="fr-cp-section">🔎 Review & Submit</div><div class="fr-cp-panel" id="frCPReview"></div><div class="fr-cp-note">Your application will be securely submitted using your existing Cycle Delivery Partner login. Admin approval is required before going online. Aadhaar number itself is not stored.</div><label><input id="frCPConsent" type="checkbox"> I confirm the details provided are correct.</label>';
 const m=modal();m.innerHTML=header()+progress()+'<div class="fr-cp-body">'+body+'<div id="frCPError" class="fr-cp-error" role="alert"></div></div><div class="fr-cp-nav">'+(step>1?'<button type="button" onclick="frCyclePartnerBack()">← Back</button>':'<button type="button" onclick="frCyclePartnerClose()">Cancel</button>')+'<button type="button" class="primary" onclick="frCyclePartnerNext()">'+(step===4?'Submit Application':'Next →')+'</button></div>';
 ['frCPProfile','frCPFront','frCPBack','frCPCyclePhoto'].forEach(id=>{const el=$(id);if(el)el.onchange=async()=>{let f=el.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){showError('Please select an image file.');el.value='';return}f=await compressImage(f);if(!f){showError('Image could not be compressed below 1 MB. Please choose a smaller image.');el.value='';return}files[id]=f;let p=$(id+'Preview');if(p){let u=URL.createObjectURL(f);p.innerHTML='<img class="fr-cp-preview" src="'+u+'" alt="'+esc(el.labels?.[0]?.textContent||'Uploaded image')+'">'}showError('')}});
 if(step===4)fillReview();
@@ -4069,7 +4069,59 @@ function readStep1(){draft.name=$('frCPName').value.trim();draft.phone=$('frCPPh
 function readStep2(){draft.aadhaar=$('frCPAadhaar').value.trim();return /^\d{12}$/.test(draft.aadhaar)&&files.frCPFront&&files.frCPBack?true:'Enter valid 12-digit Aadhaar and upload both Aadhaar sides.'}
 function readStep3(){draft.cycleType=$('frCPCycleType').value;draft.radius=$('frCPRadius').value;draft.availability=document.querySelector('input[name="frCPAvail"]:checked')?.value||'';draft.area=$('frCPArea').value.trim();return draft.cycleType&&draft.radius&&draft.availability&&draft.area&&files.frCPCyclePhoto?true:'Complete cycle type, delivery area, availability and cycle photo.'}
 function fillReview(){const r=$('frCPReview');if(r)r.innerHTML='<b>Name:</b> '+esc(draft.name)+'<br><b>Mobile:</b> '+esc(draft.phone)+'<br><b>Address:</b> '+esc(draft.address)+'<br><b>District/City:</b> '+esc(draft.city)+'<br><b>Aadhaar:</b> XXXX XXXX '+esc(draft.aadhaar.slice(-4))+'<br><b>Cycle:</b> '+esc(draft.cycleType)+'<br><b>Area:</b> '+esc(draft.area)+' ('+esc(draft.radius)+')<br><b>Availability:</b> '+esc(draft.availability)+'<br><b>Photos:</b> Profile, Aadhaar Front/Back, Cycle photo uploaded'}
-function next(){let valid=true;if(step===1)valid=readStep1();if(step===2)valid=readStep2();if(step===3)valid=readStep3();if(!valid){showError(valid===true?'':valid);return}showError('');if(step<4){step++;renderReg();return}if(!$('frCPConsent').checked){showError('Please confirm your information.');return}try{localStorage.setItem('fr_cycle_partner_draft_v1',JSON.stringify({name:draft.name,phone:draft.phone,city:draft.city,cycleType:draft.cycleType,radius:draft.radius,availability:draft.availability,area:draft.area,submittedDraftAt:new Date().toISOString(),status:'Draft — server submission pending'}))}catch(e){}modal().innerHTML=header()+'<div class="fr-cp-body"><div class="fr-cp-success"><h2>✅ Application Draft Prepared</h2><p>Your form passed local validation. Real server submission, OTP, Aadhaar verification and admin approval are not connected in this prototype.</p><p><b>Next:</b> backend integration is required before a partner account can be activated.</p></div><button class="primary" style="width:100%;padding:13px;border:0;border-radius:12px;background:#5c19a9;color:white;font-weight:800;margin-top:12px" onclick="frCyclePartnerDashboard()">Preview Partner Dashboard</button></div><div class="fr-cp-nav"><button onclick="frCyclePartnerClose()">Close</button></div>'}
+async function next(){
+ let valid=true;
+ if(step===1)valid=readStep1();
+ if(step===2)valid=readStep2();
+ if(step===3)valid=readStep3();
+ if(!valid){showError(valid===true?'':valid);return}
+ showError('');
+ if(step<4){step++;renderReg();return}
+ if(!$('frCPConsent').checked){showError('Please confirm your information.');return}
+ const submitBtn=modal().querySelector('.fr-cp-nav .primary');
+ if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='Submitting securely…'}
+ const uploaded=[];
+ try{
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  const user=sessionData?.session?.user;
+  if(!user?.id)throw new Error('Please sign in with your existing Cycle Delivery Partner login first.');
+  const {data:profile,error:profileError}=await sb.from('profiles').select('id,role,partner_category,phone').eq('id',user.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(!profile||profile.id!==user.id)throw new Error('Existing FRIEND RIDE profile not found. Please sign in again.');
+  if(String(profile.role||'').toLowerCase()!=='partner'||!['cycle delivery','cycle_delivery','cycle_delivery_partner'].includes(String(profile.partner_category||'').trim().toLowerCase()))throw new Error('Use your existing Cycle Delivery Partner account. This form will not create a duplicate login or convert another account type.');
+  const loginPhone=String(profile.phone||'').replace(/\\D/g,'').slice(-10);
+  if(loginPhone&&loginPhone!==draft.phone)throw new Error('The mobile number must match your existing Partner Login.');
+  const upload=async(bucket,id,kind,file)=>{
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+   const path=user.id+'/'+kind+'_'+crypto.randomUUID()+'.'+ext;
+   const {error}=await sb.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});
+   if(error)throw error;
+   uploaded.push({bucket,path});
+   return path;
+  };
+  const profilePhoto=await upload('partner-profile-photos','frCPProfile','cycle_profile',files.frCPProfile);
+  const aadhaarFront=await upload('driver-kyc-documents','frCPFront','cycle_aadhaar_front',files.frCPFront);
+  const aadhaarBack=await upload('driver-kyc-documents','frCPBack','cycle_aadhaar_back',files.frCPBack);
+  const cyclePhoto=await upload('partner-profile-photos','frCPCyclePhoto','cycle_vehicle',files.frCPCyclePhoto);
+  const radius=Number(String(draft.radius).match(/\\d+/g)?.slice(-1)[0]||5);
+  const {data:application,error:applicationError}=await sb.rpc('fr_cycle_delivery_submit_partner_application',{
+   p_display_name:draft.name,p_phone:draft.phone,p_address:draft.address,p_city:draft.city,
+   p_cycle_type:draft.cycleType,p_service_radius_km:radius,p_service_area:draft.area,
+   p_profile_photo_path:profilePhoto,p_aadhaar_front_path:aadhaarFront,
+   p_aadhaar_back_path:aadhaarBack,p_cycle_photo_path:cyclePhoto
+  });
+  if(applicationError)throw applicationError;
+  if(!application?.user_id||application.user_id!==user.id)throw new Error('Server did not confirm the Cycle Delivery partner profile. Please refresh and check before retrying.');
+  uploaded.length=0;
+  const m=modal();
+  m.innerHTML=header()+'<div class="fr-cp-body"><div class="fr-cp-success"><h2>✅ Application Submitted</h2><p>Your Cycle Delivery application is linked to your existing FRIEND RIDE Partner Login.</p><p><b>Status:</b> Pending admin approval</p><p>Go Online and order acceptance remain disabled until an administrator approves your application.</p></div><button class="primary" style="width:100%;padding:13px;border:0;border-radius:12px;background:#5c19a9;color:white;font-weight:800;margin-top:12px" onclick="frCyclePartnerClose()">Close</button></div>';
+ }catch(e){
+  if(uploaded.length){try{await Promise.all(uploaded.map(x=>sb.storage.from(x.bucket).remove([x.path])))}catch(cleanupError){console.warn('Cycle partner upload cleanup failed',cleanupError)}}
+  showError('Submission failed: '+(e.message||e));
+  if(submitBtn){submitBtn.disabled=false;submitBtn.textContent='Submit Application'}
+ }
+}
 function back(){if(step>1){step--;renderReg()}}
 function dashboard(){const m=modal();m.innerHTML=header()+'<div class="fr-cp-body"><div class="fr-cp-dashboard-hero"><h2>🚲 Cycle Delivery Partner Dashboard</h2><p>Partner status: <b>Demo / Pending backend activation</b></p><div class="fr-cp-summary"><div>📦<strong>—</strong>Orders Today</div><div>₹<strong>—</strong>Earnings</div><div>🛣️<strong>—</strong>Distance</div></div></div><button id="frCPDemoOnlineToggle" class="fr-cp-online" onclick="frCyclePartnerDemoToggleOnline()">🟢 Go Online (demo only)</button><div class="fr-cp-tiles">'+[['📦','Available Orders'],['🚴','My Deliveries'],['💰','My Earnings'],['💬','Customer Chat'],['📅','My Schedule'],['🆘','Help & Support']].map((a,i)=>'<button class="fr-cp-tile" onclick="frCyclePartnerAction('+JSON.stringify(a[1])+')"><span>'+a[0]+'</span>'+a[1]+'</button>').join('')+'</div><div class="fr-cp-panel" id="frCPDashContent"><b>Dashboard Preview</b><p>Live orders, customer chat, status updates and earnings require backend integration. No fake records are shown.</p></div></div><div class="fr-cp-bottom">🏠 Home　 📦 Orders　 💰 Earnings　 💬 Chat　 👤 Profile</div>'}
 function action(name){const panel=$('frCPDashContent');if(!panel)return;panel.innerHTML='<b>'+esc(name)+'</b><p>UI screen preview. Live records, order acceptance, customer messaging, schedule management and earnings ledger are not connected yet.</p>'}
