@@ -3586,7 +3586,7 @@ function attachWorkflowButtons(){
  const box=document.getElementById('frUnifiedAdditions');
  if(box){
   const btns=[...box.querySelectorAll('button')];
-  btns.forEach(b=>{const txt=b.textContent.toLowerCase();if(txt.includes('cycle delivery'))b.onclick=()=>window.frOpenAddedService('Cycle Delivery');else if(txt.includes('tasko'))b.onclick=()=>openWorkflow('task');else if(txt.includes('vidyalaya'))b.onclick=()=>openWorkflow('school');});
+  btns.forEach(b=>{const txt=b.textContent.toLowerCase();if(txt.includes('cycle delivery'))b.onclick=()=>window.frOpenAddedService('Cycle Delivery');else if(txt.includes('tasko'))b.onclick=()=>openWorkflow('task');else if(txt.includes('vidyalaya'))b.onclick=()=>window.frOpenVidyalaya();});
  }
 }
 /* Smart Grocery EMI: additive local application draft; no fake CIBIL data or backend approval */
@@ -3954,7 +3954,7 @@ async function frAdminUpdateSupportTicket(id,status){
  }
 
  window.frUi21CyclePartnerDashboard=openCyclePartnerDashboard;
- function wire(){const cards=document.getElementById('frUnifiedAdditions');if(cards){cards.querySelectorAll('.fr-unified-addition-btn').forEach(btn=>{const t=btn.textContent;if(t.includes('Cycle Delivery'))btn.setAttribute('onclick',"frOpenAddedService('Cycle Delivery')");else if(t.includes('TASKO'))btn.setAttribute('onclick',"frUi21Module('TASKO','dashboard')");else if(t.includes('Vidyalaya'))btn.setAttribute('onclick',"frUi21Module('Vidyalaya','dashboard')")});const homeDashboardEntry=document.getElementById('frCyclePartnerDashboardEntry');if(homeDashboardEntry)homeDashboardEntry.remove()}const old=document.getElementById('frUi21CustomerEntry');if(old)old.remove()}
+ function wire(){const cards=document.getElementById('frUnifiedAdditions');if(cards){cards.querySelectorAll('.fr-unified-addition-btn').forEach(btn=>{const t=btn.textContent;if(t.includes('Cycle Delivery'))btn.setAttribute('onclick',"frOpenAddedService('Cycle Delivery')");else if(t.includes('TASKO'))btn.setAttribute('onclick',"frUi21Module('TASKO','dashboard')");else if(t.includes('Vidyalaya'))btn.setAttribute('onclick',"frOpenVidyalaya()")});const homeDashboardEntry=document.getElementById('frCyclePartnerDashboardEntry');if(homeDashboardEntry)homeDashboardEntry.remove()}const old=document.getElementById('frUi21CustomerEntry');if(old)old.remove()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();
 </script>
