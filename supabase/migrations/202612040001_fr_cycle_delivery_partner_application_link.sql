@@ -1,5 +1,5 @@
--- FRIEND RIDE Cycle Delivery partner application: bind an existing approved partner login.
--- This migration is additive. Apply only after reviewing the target Supabase project.
+-- FRIEND RIDE Cycle Delivery application profile extension and authenticated submit RPC.
+-- Additive migration; review and apply to the intended Supabase project before production use.
 alter table public.fr_cycle_delivery_partner_profiles
   add column if not exists address text,
   add column if not exists city text,
@@ -41,17 +41,18 @@ begin
   if p_service_radius_km not between 1 and 50 then raise exception 'Select a valid service radius'; end if;
   if length(trim(coalesce(p_service_area,''))) not between 2 and 160 then raise exception 'Enter a valid service area'; end if;
   if length(trim(coalesce(p_upi_id,''))) > 120 or position('@' in coalesce(p_upi_id,'')) < 2 then raise exception 'Enter a valid UPI ID'; end if;
-  if coalesce(p_phonepe_number,'') !~ '^[6-9][0-9]{9}
+  if coalesce(p_phonepe_number,'') !~ '^[6-9][0-9]{9}$' then raise exception 'Enter a valid 10-digit PhonePe number'; end if;
+
   if coalesce(p_profile_photo_path,'') not like v_user_id::text || '/%' then raise exception 'Invalid profile photo path'; end if;
   if coalesce(p_aadhaar_front_path,'') not like v_user_id::text || '/%' then raise exception 'Invalid Aadhaar front path'; end if;
   if coalesce(p_aadhaar_back_path,'') not like v_user_id::text || '/%' then raise exception 'Invalid Aadhaar back path'; end if;
   if coalesce(p_cycle_photo_path,'') not like v_user_id::text || '/%' then raise exception 'Invalid cycle photo path'; end if;
 
   select * into v_profile from public.profiles where id = v_user_id for update;
-  if not found then raise exception 'Existing FRIEND RIDE partner profile not found. Please use your registered Partner Login'; end if;
+  if not found then raise exception 'Existing FRIEND RIDE profile not found'; end if;
+
   if lower(coalesce(v_profile.role,'')) = 'customer' then
-    -- Reuse the existing Auth user. The established registration RPC performs the guarded
-    -- customer-to-partner role transition and approval initialization; no second login is made.
+    -- Reuse the authenticated user through the existing registration RPC.
     perform public.fr_register_driver_partner('partner', jsonb_build_object(
       'full_name', trim(p_display_name),
       'phone', p_phone,
@@ -67,6 +68,11 @@ begin
     null;
   else
     raise exception 'Use your existing customer or Cycle Delivery Partner login. Driver and other partner accounts cannot be converted here.';
+  end if;
+
+  if lower(coalesce(v_profile.role,'')) <> 'partner'
+     or lower(trim(coalesce(v_profile.partner_category,''))) not in ('cycle delivery','cycle_delivery','cycle_delivery_partner') then
+    raise exception 'Existing login could not be registered as a Cycle Delivery Partner';
   end if;
 
   insert into public.fr_cycle_delivery_partner_profiles(
@@ -111,56 +117,4 @@ end;
 $$;
 
 revoke all on function public.fr_cycle_delivery_submit_partner_application(text,text,text,text,text,integer,text,text,text,text,text,text,text) from public, anon;
-grant execute on function public.fr_cycle_delivery_submit_partner_application(text,text,text,text,text,integer,text,text,text,text,text) to authenticated;
- then raise exception 'Enter a valid 10-digit PhonePe number'; end if;
-  if coalesce(p_profile_photo_path,'') not like v_user_id::text || '/%' then raise exception 'Invalid profile photo path'; end if;
-  if coalesce(p_aadhaar_front_path,'') not like v_user_id::text || '/%' then raise exception 'Invalid Aadhaar front path'; end if;
-  if coalesce(p_aadhaar_back_path,'') not like v_user_id::text || '/%' then raise exception 'Invalid Aadhaar back path'; end if;
-  if coalesce(p_cycle_photo_path,'') not like v_user_id::text || '/%' then raise exception 'Invalid cycle photo path'; end if;
-
-  select * into v_profile from public.profiles where id = v_user_id for update;
-  if not found then raise exception 'Existing FRIEND RIDE partner profile not found. Please use your registered Partner Login'; end if;
-  if lower(coalesce(v_profile.role,'')) <> 'partner'
-     or lower(trim(coalesce(v_profile.partner_category,''))) not in ('cycle delivery','cycle_delivery','cycle_delivery_partner') then
-    raise exception 'Sign in with the existing Cycle Delivery Partner account. A different account type cannot be converted here.';
-  end if;
-
-  insert into public.fr_cycle_delivery_partner_profiles(
-    user_id, display_name, phone, cycle_type, service_radius_km, service_area,
-    availability, verification_status, address, city, profile_photo_path,
-    aadhaar_front_path, aadhaar_back_path, cycle_photo_path, updated_at
-  ) values (
-    v_user_id, trim(p_display_name), p_phone, p_cycle_type, p_service_radius_km,
-    trim(p_service_area), 'Offline', 'Pending', trim(p_address), trim(p_city),
-    p_profile_photo_path, p_aadhaar_front_path, p_aadhaar_back_path, p_cycle_photo_path, now()
-  )
-  on conflict (user_id) do update set
-    display_name = excluded.display_name,
-    phone = excluded.phone,
-    cycle_type = excluded.cycle_type,
-    service_radius_km = excluded.service_radius_km,
-    service_area = excluded.service_area,
-    availability = 'Offline',
-    verification_status = 'Pending',
-    address = excluded.address,
-    city = excluded.city,
-    profile_photo_path = excluded.profile_photo_path,
-    aadhaar_front_path = excluded.aadhaar_front_path,
-    aadhaar_back_path = excluded.aadhaar_back_path,
-    cycle_photo_path = excluded.cycle_photo_path,
-    updated_at = now()
-  returning * into v_partner;
-
-  update public.profiles
-     set full_name = trim(p_display_name),
-         phone = '+91' || p_phone,
-         address = trim(p_address),
-         partner_approval_status = 'pending'
-   where id = v_user_id;
-
-  return v_partner;
-end;
-$$;
-
-revoke all on function public.fr_cycle_delivery_submit_partner_application(text,text,text,text,text,integer,text,text,text,text,text) from public, anon;
-grant execute on function public.fr_cycle_delivery_submit_partner_application(text,text,text,text,text,integer,text,text,text,text,text) to authenticated;
+grant execute on function public.fr_cycle_delivery_submit_partner_application(text,text,text,text,text,integer,text,text,text,text,text,text,text) to authenticated;
