@@ -96,3 +96,34 @@ test('Cycle Delivery dashboard restores Supabase session and refreshes the match
   expect(guard).toContain('currentProfile=profile');
   expect(guard).not.toContain('!currentProfile?.id');
 });
+
+
+test('Cycle Delivery application uses existing partner login and submits a server-side pending profile', async ({ page }) => {
+  await page.goto('/');
+  const scripts = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
+  const source = scripts.join('\\n');
+  expect(source).toContain("sb.auth.getSession()");
+  expect(source).toContain("profile.role||'').toLowerCase()!=='partner'");
+  expect(source).toContain("profile.partner_category||'').trim().toLowerCase()");
+  expect(source).toContain("sb.rpc('fr_cycle_delivery_submit_partner_application'");
+  expect(source).toContain("p_aadhaar_front_path:aadhaarFront");
+  expect(source).toContain("p_aadhaar_back_path:aadhaarBack");
+  expect(source).toContain("Pending admin approval");
+  expect(source).not.toContain("localStorage.setItem('fr_cycle_partner_draft_v1'");
+  expect(source).not.toContain("Application Draft Prepared");
+});
+
+test('Cycle Delivery application migration stores only document paths and enforces the current auth user', async ({ page }) => {
+  await page.goto('/');
+  const response = await page.request.get('/supabase/migrations/202612040001_fr_cycle_delivery_partner_application_link.sql');
+  expect(response.ok()).toBeTruthy();
+  const sql = await response.text();
+  expect(sql).toContain('auth.uid()');
+  expect(sql).toContain('v_profile.role');
+  expect(sql).toContain("partner_category");
+  expect(sql).toContain("verification_status = 'Pending'");
+  expect(sql).toContain('aadhaar_front_path text');
+  expect(sql).toContain('aadhaar_back_path text');
+  expect(sql).not.toMatch(/aadhaar_number\\s+text/i);
+  expect(sql).toContain('grant execute on function public.fr_cycle_delivery_submit_partner_application');
+});
