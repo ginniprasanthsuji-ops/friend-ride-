@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';
 const sql=fs.readFileSync('supabase/migrations/202612020001_fr_cycle_delivery_backend_workflow.sql','utf8');
 const grants=fs.readFileSync('supabase/migrations/202612020002_grant_cycle_delivery_authenticated_table_access.sql','utf8');
 const pgtap=fs.readFileSync('tests/sql/cycle-delivery-backend.pgtap.sql','utf8');
+const application=fs.readFileSync('supabase/migrations/202612040001_fr_cycle_delivery_partner_application_link.sql','utf8');
 const checks=[
+ ['application RPC binds only the authenticated user',application.includes('v_user_id uuid := auth.uid()') && application.includes('where id = v_user_id')],
+ ['application RPC requires the existing Cycle Delivery partner account',application.includes("v_profile.role,'')) <> 'partner'") && application.includes('v_profile.partner_category')],
+ ['application submission starts offline and pending',application.includes("'Offline', 'Pending'") && application.includes("verification_status = 'Pending'")],
+ ['application upsert is unique by existing user ID',application.includes('on conflict (user_id) do update')],
+ ['application stores only private KYC object paths, not Aadhaar numbers',application.includes('aadhaar_front_path text') && application.includes('aadhaar_back_path text') && !/aadhaar_number\\s+text/i.test(application)],
+ ['application RPC is not executable by anonymous users',application.includes('from public, anon') && application.includes('to authenticated')],
+
  ['function dollar delimiters are balanced', (sql.match(/as \\$\\$/g)||[]).length === (sql.match(/^\\$\\$;$/gm)||[]).length],
  ['SECURITY DEFINER functions pin an empty search_path', (sql.match(/security definer set search_path = ''/g)||[]).length===5 && sql.includes("set search_path = ''\nas $$")],
  ['partner application requires existing Cycle Delivery partner role and pending approval',sql.includes("u.role = 'partner'") && sql.includes("u.partner_approval_status = 'pending'")],
