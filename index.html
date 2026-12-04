@@ -3387,14 +3387,14 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
    const completion=assigned?Math.round((studentView?visibleSubs.filter(s=>s.checklist_done||s.status==='submitted'||s.status==='checked').length:d.subs.filter(s=>s.checklist_done||s.status==='submitted'||s.status==='checked').length)/(studentView?assigned:assigned* Math.max(1,students.length))*100):0;
    const stat=(label,n,icon)=>'<div class="fr-vschool-stat">'+icon+' '+label+'<span><b>'+n+'</b></span></div>';
    const stats='<div class="fr-vschool-grid">'+stat('Students',students.length,'👨‍🎓')+stat('Teachers',teachers.length,'👩‍🏫')+stat('Homework',visibleHw.length,'📝')+stat('Unread',d.notifications.filter(n=>!n.read_at).length,'🔔')+stat('Academic Year',esc(school.academic_year),'📅')+'</div>';
-   const nav=['dashboard','homework','notifications','progress'];if(member.school_role==='admin')nav.push('members');
+   const nav=['dashboard','homework','notifications','progress'];if(member.school_role==='teacher')nav.push('payment');if(member.school_role==='admin')nav.push('members');
    const navHtml='<div class="fr-vschool-nav">'+nav.map(x=>'<button class="'+(tab===x?'active':'')+'" onclick="frVSchoolTab(\''+x+'\')">'+({dashboard:'Dashboard',homework:'Homework & Checklist',notifications:'Notifications',progress:'Progress Report',members:'Members'}[x])+'</button>').join('')+'</div>';
    root().innerHTML='<div class="fr-vschool-card"><b>'+esc(school.name)+'</b> · '+esc(member.display_name)+' <span class="fr-vschool-chip">'+esc(member.school_role.toUpperCase())+'</span> '+(member.class_name?'<span class="fr-vschool-chip">Class '+esc(member.class_name)+' '+esc(member.section||'')+'</span>':'')+'<button class="fr-vschool-btn secondary" style="float:right" onclick="frVSchoolReload()">Refresh</button></div>'+stats+navHtml+'<div id="frVSchoolTabPanel"></div>';
    const panel=document.getElementById('frVSchoolTabPanel');
    if(tab==='notifications')renderNotifications(d.notifications);
    else if(tab==='homework')renderHomework(visibleHw,d.subs,d.members);
    else if(tab==='progress')renderProgress(visibleHw,d.subs,d.members);
-   else if(tab==='members')renderMembers(d.members);
+   else if(tab==='members')renderMembers(d.members);else if(tab==='payment')renderTeacherPayment();
    else renderOverview(d,visibleHw,students,teachers,pending,submitted,checked,revision,completion);
   }catch(e){root().innerHTML='<div class="fr-vschool-card"><h3>Dashboard error</h3>'+msg(e.message||e)+'<button class="fr-vschool-btn" onclick="frVSchoolReload()">Retry</button></div>';}
  }
@@ -3407,7 +3407,29 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
   const quick='<div class="fr-vschool-card"><h3>Quick Actions</h3><button class="fr-vschool-btn" onclick="frVSchoolTab(\'homework\')">📝 Homework & Checklist</button> <button class="fr-vschool-btn secondary" onclick="frVSchoolTab(\'notifications\')">🔔 Notifications ('+unread+')</button> <button class="fr-vschool-btn secondary" onclick="frVSchoolTab(\'progress\')">📊 Reports</button>'+(member.school_role==='admin'?'<button class="fr-vschool-btn secondary" onclick="frVSchoolTab(\'members\')">👥 Manage Members</button>':'')+'</div>';
   document.getElementById('frVSchoolTabPanel').innerHTML=workflow+stats2+'<div class="fr-vschool-card"><h3>Recent Notifications</h3>'+recent+'</div>'+quick;
  }
- function renderMembers(members){
+ async function renderTeacherPayment(){
+   const panel=document.getElementById('frVSchoolTabPanel');
+   panel.innerHTML='<div class="fr-vschool-card"><h3>💳 Teacher Payment Details</h3><p>Parents/students can use your verified UPI ID and QR code for payment.</p><div>Loading payment profile…</div></div>';
+   try{
+    const {data,error}=await sb.from('fr_vschool_teacher_payment_profiles').select('upi_id,qr_path,updated_at').eq('teacher_id',currentUser.id).maybeSingle();if(error)throw error;
+    let preview='';if(data?.qr_path){const signed=await sb.storage.from('provider-payment-qr').createSignedUrl(data.qr_path,300);if(!signed.error&&signed.data?.signedUrl)preview='<img src="'+esc(signed.data.signedUrl)+'" alt="Your UPI QR" style="display:block;max-width:190px;max-height:190px;object-fit:contain;border:1px solid #dbe3ef;border-radius:12px;margin:10px 0">';}
+    panel.innerHTML='<div class="fr-vschool-card"><h3>💳 UPI ID & QR Code</h3><p>Enter your UPI ID and upload the QR code saved on your phone.</p><label>UPI ID<input id="frVTeacherUpi" value="'+esc(data?.upi_id||'')+'" placeholder="name@upi" autocomplete="off"></label><label>UPI QR Code<input id="frVTeacherQr" type="file" accept="image/png,image/jpeg,image/webp"></label>'+preview+'<small>PNG / JPG / WEBP · maximum 2 MB</small><button class="fr-vschool-btn" type="button" onclick="frVSchoolSaveTeacherPayment()">Save Payment Details</button><div id="frVTeacherPaymentMsg"></div></div>';
+   }catch(e){panel.innerHTML='<div class="fr-vschool-card"><h3>Payment profile unavailable</h3>'+msg(e.message||e)+'</div>';}
+  }
+  window.frVSchoolSaveTeacherPayment=async function(){
+   const status=document.getElementById('frVTeacherPaymentMsg');let uploadedPath=null;
+   try{
+    const upi=document.getElementById('frVTeacherUpi')?.value.trim()||'',file=document.getElementById('frVTeacherQr')?.files?.[0];
+    if(!/^[A-Za-z0-9._-]{2,}@[A-Za-z0-9.-]{2,}$/.test(upi))throw Error('Enter a valid UPI ID (example: name@upi).');
+    if(file&&(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size<=0||file.size>2*1024*1024))throw Error('QR must be PNG/JPG/WEBP and no larger than 2 MB.');
+    const {data:existing,error:readError}=await sb.from('fr_vschool_teacher_payment_profiles').select('qr_path').eq('teacher_id',currentUser.id).maybeSingle();if(readError)throw readError;
+    let qrPath=existing?.qr_path||null;if(file){uploadedPath=await frUploadRegistrationFile('provider-payment-qr',currentUser.id,'vidyalaya_upi_qr',file);qrPath=uploadedPath;}
+    if(!qrPath)throw Error('Upload your UPI QR code before saving.');
+    const {error}=await sb.from('fr_vschool_teacher_payment_profiles').upsert({teacher_id:currentUser.id,upi_id:upi,qr_path:qrPath,updated_at:new Date().toISOString()},{onConflict:'teacher_id'});if(error)throw error;
+    status.innerHTML=msg('UPI ID and QR Code saved securely.');await renderTeacherPayment();
+   }catch(e){if(uploadedPath)await sb.storage.from('provider-payment-qr').remove([uploadedPath]);if(status)status.innerHTML=msg(e.message||e);}
+  };
+  function renderMembers(members){
   const rows=members.map(m=>'<div class="fr-vschool-item"><div><b>'+esc(m.display_name)+'</b><div>'+esc(m.school_role)+' · '+esc(m.class_name||'')+' '+esc(m.section||'')+'</div><small>Account UUID: '+esc(m.user_id)+'</small></div></div>').join('');
   document.getElementById('frVSchoolTabPanel').innerHTML='<div class="fr-vschool-card"><h3>School Members</h3>'+rows+'</div><div class="fr-vschool-card"><h3>Add Teacher / Student</h3><div class="fr-vschool-row"><div><label>FRIEND RIDE User UUID</label><input id="frVMemberUid" placeholder="User UUID"></div><div><label>Role</label><select id="frVMemberRole"><option value="teacher">Teacher</option><option value="student">Student</option></select></div><div><label>Display name</label><input id="frVMemberName"></div><div><label>Class</label><input id="frVMemberClass" placeholder="8"></div><div><label>Section</label><input id="frVMemberSection" placeholder="A"></div><div><label>Subjects (comma-separated)</label><input id="frVMemberSubjects"></div></div><button class="fr-vschool-btn" onclick="frVSchoolAddMember()">Add Member</button><div id="frVSchoolMemberMsg"></div></div>';
  }
