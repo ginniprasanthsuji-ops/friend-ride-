@@ -4100,10 +4100,10 @@ async function next(){
    uploaded.push({bucket,path});
    return path;
   };
-  const profilePhoto=await upload('partner-profile-photos','frCPProfile','cycle_profile',files.frCPProfile);
+  const profilePhoto=await upload('driver-profile-photos','frCPProfile','cycle_profile',files.frCPProfile);
   const aadhaarFront=await upload('driver-kyc-documents','frCPFront','cycle_aadhaar_front',files.frCPFront);
   const aadhaarBack=await upload('driver-kyc-documents','frCPBack','cycle_aadhaar_back',files.frCPBack);
-  const cyclePhoto=await upload('partner-profile-photos','frCPCyclePhoto','cycle_vehicle',files.frCPCyclePhoto);
+  const cyclePhoto=await upload('driver-profile-photos','frCPCyclePhoto','cycle_vehicle',files.frCPCyclePhoto);
   const radius=Number(String(draft.radius).match(/\d+/g)?.slice(-1)[0]||5);
   const {data:application,error:applicationError}=await sb.rpc('fr_cycle_delivery_submit_partner_application',{
    p_display_name:draft.name,p_phone:draft.phone,p_address:draft.address,p_city:draft.city,
