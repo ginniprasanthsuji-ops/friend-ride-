@@ -103,7 +103,10 @@ test('Cycle Delivery application uses existing partner login and submits a serve
   const scripts = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
   const source = scripts.join('\\n');
   expect(source).toContain("sb.auth.getSession()");
-  expect(source).toContain("profile.role||'').toLowerCase()!=='partner'");
+  expect(source).toContain("loginRole!=='customer'");
+  expect(source).toContain("frCPUpi");
+  expect(source).toContain("frCPPhonePe");
+  expect(source).toContain("fr_register_driver_partner");
   expect(source).toContain("profile.partner_category||'').trim().toLowerCase()");
   expect(source).toContain("sb.rpc('fr_cycle_delivery_submit_partner_application'");
   expect(source).toContain("p_aadhaar_front_path:aadhaarFront");
