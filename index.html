@@ -4509,6 +4509,56 @@ async function frAdminUpdateSupportTicket(id,status){
 @media(max-width:380px){#home .home-pro-services>.home-pro-service{height:120px!important;min-height:120px!important;max-height:120px!important}#home .home-pro-services>.home-pro-service>.home-pro-art{height:74px!important;min-height:74px!important;max-height:74px!important;flex-basis:74px!important}}
 </style>
 
+
+<!-- FRIEND RIDE home image rendering correction v7: visual-only, bottom navigation untouched -->
+<style id="fr-home-image-render-v7">
+/* Correctly fill the visual slot in the compact native-style cards. */
+#home .fr-feature-launch-card{min-width:0!important;overflow:hidden!important}
+#home .fr-feature-launch-art{
+ display:block!important;position:relative!important;flex:0 0 78px!important;
+ width:100%!important;height:78px!important;min-height:78px!important;max-height:78px!important;
+ border-radius:11px!important;background-color:#edf3f8!important;
+ background-repeat:no-repeat!important;background-position:center!important;background-size:cover!important;
+ overflow:hidden!important
+}
+#home .fr-art-cycle{background-image:url("https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=900&q=90")!important}
+#home .fr-art-tasko{background-image:url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=90")!important}
+#home .fr-art-vidyalaya{background-image:url("https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=90")!important}
+#home .fr-art-emi{background-image:url("https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=90")!important}
+#home .fr-feature-launch-card:has(.fr-art-emi) .fr-feature-launch-art:after{
+ content:"🧮";position:absolute;right:8px;bottom:5px;font-size:27px;line-height:1;
+ padding:5px 7px;border-radius:9px;background:#fffF;box-shadow:0 2px 8px #172b4526
+}
+/* Home-service photos/illustrations must occupy the whole card width, not a narrow icon strip. */
+#home .home-pro-service{min-width:0!important;overflow:hidden!important}
+#home .home-pro-service .home-pro-art{
+ display:block!important;position:relative!important;flex:0 0 88px!important;
+ width:100%!important;min-width:0!important;height:88px!important;min-height:88px!important;
+ max-height:88px!important;margin:0 0 6px!important;border-radius:12px 12px 8px 8px!important;
+ background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+ font-size:0!important
+}
+#home .home-pro-service>b{display:block!important;position:relative!important;padding:0 4px 4px!important;font-size:11px!important;line-height:1.2!important}
+@media(max-width:390px){
+ #home .fr-feature-launch-art{flex-basis:68px!important;height:68px!important;min-height:68px!important;max-height:68px!important}
+ #home .home-pro-service .home-pro-art{flex-basis:78px!important;height:78px!important;min-height:78px!important;max-height:78px!important}
+}
+</style>
+<script id="fr-home-image-render-v7">
+(function(){
+ function apply(){
+  document.querySelectorAll('#home .fr-feature-launch-card').forEach(function(card){
+   var art=card.querySelector('.fr-feature-launch-art');if(!art)return;
+   var label=(card.querySelector('b')?.textContent||'').toLowerCase();
+   var cls=label.includes('cycle')?'fr-art-cycle':label.includes('tasko')?'fr-art-tasko':label.includes('vidyalaya')?'fr-art-vidyalaya':label.includes('grocery')||label.includes('emi')?'fr-art-emi':'';
+   if(cls){art.classList.remove('fr-art-cycle','fr-art-tasko','fr-art-vidyalaya','fr-art-emi');art.classList.add(cls)}
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});
+ else apply();
+})();
+</script>
+
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
