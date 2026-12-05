@@ -6496,6 +6496,36 @@ body:has(#home.active) .top-action{background:#f58232!important;color:#fff!impor
 </style>
 
 
+<style id="fr-redesign-reference-home-hero-fix-20261205">
+/* Reference match: restore the strong blue FRIEND RIDE brand panel without adding overlays. */
+#home .fr-home-welcome{
+ background:linear-gradient(125deg,#073b78 0%,#0866a5 58%,#1285b6 100%)!important;
+ border:1px solid #0b5a91!important;border-radius:22px!important;
+ padding:16px 13px 13px!important;box-shadow:0 9px 24px rgba(5,48,91,.18)!important;
+ overflow:hidden!important
+}
+#home .fr-home-brand-row{align-items:center!important;gap:10px!important;margin-bottom:13px!important}
+#home .fr-home-brand{align-items:center!important;gap:10px!important;min-width:0!important}
+#home .fr-home-logo{
+ width:66px!important;height:66px!important;flex:0 0 66px!important;
+ object-fit:contain!important;padding:6px!important;border-radius:16px!important;
+ background:#fff!important;border:1px solid #d8eafa!important;
+ box-shadow:0 4px 12px rgba(0,20,50,.2)!important
+}
+#home .fr-home-brand h1{color:#fff!important;font-size:clamp(20px,5vw,27px)!important;font-weight:950!important;letter-spacing:.2px!important;text-shadow:0 2px 8px #00264a55!important}
+#home .fr-home-brand p{color:#eaf6ff!important;font-size:12px!important;line-height:1.35!important}
+#home .fr-home-eyebrow{color:#bdeaff!important;font-size:10px!important;letter-spacing:1.5px!important}
+#home .fr-home-profile{background:#fff!important;color:#07518a!important;border:2px solid #d9edff!important;box-shadow:0 4px 12px #002b5140!important}
+#home .fr-home-search{background:#fff!important;border:1px solid #d6e5f2!important;border-radius:16px!important;box-shadow:0 5px 14px #00294a35!important}
+#home .fr-home-search input{color:#17395e!important}
+#home .fr-home-search button{background:linear-gradient(110deg,#0876b5,#159bd0)!important;color:#fff!important}
+@media(max-width:380px){
+ #home .fr-home-welcome{padding:13px 10px 11px!important}
+ #home .fr-home-logo{width:56px!important;height:56px!important;flex-basis:56px!important}
+ #home .fr-home-brand h1{font-size:19px!important}
+ #home .fr-home-brand p{font-size:10px!important}
+}
+</style>
 <style id="fr-redesign-reference-image-fixes-20261205">
 /* Exact screenshot corrections: keep the location value/handler untouched. */
 header.topbar.home-topbar,header.topbar{
