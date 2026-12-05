@@ -45,7 +45,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 </div>
 <div class="notice"><b>Integration status:</b> Portal shell created. Live assignments, slot reservations, partner permissions and earnings will be connected only after verifying the existing production tables, RLS policies and event flows. No sample jobs or fake earnings are shown.</div>
 </section>
-<section class="panel" id="slots" hidden><h2>Choose your working slots</h2><p class="muted">Select up to 10 available slots. Slots are saved to the approved partner account for the selected work date.</p><div class="slot-grid" id="slotChoices"></div><div class="actions"><button class="btn" id="saveSlots" disabled>Save slots</button><button class="btn secondary" id="clearSlots">Clear</button></div><div class="notice">A slot is a working time window. A delivery/ride assignment is a separate job. The final system will prevent double-booking and apply area, vehicle and capacity eligibility.</div></section>
+<section class="panel" id="slots" hidden><h2>Choose your working slots</h2><p class="muted">Select up to 10 non-overlapping working slots. Saved slots reload when you revisit this date.</p><label style="display:block;font-size:12px;font-weight:750;margin:10px 0 8px">Work date <input id="workDate" type="date" style="display:block;margin-top:6px;padding:10px;border:1px solid #dce6ef;border-radius:10px;color:#18324b"></label><div class="slot-grid" id="slotChoices"></div><div class="actions"><button class="btn" id="saveSlots" disabled>Save slots</button><button class="btn secondary" id="clearSlots">Clear</button></div><div class="notice">A slot is a working time window. A delivery/ride assignment is a separate job. The final system will prevent double-booking and apply area, vehicle and capacity eligibility.</div></section>
 <section class="panel" id="assignments" hidden><h2>My assignments</h2><div class="empty"><div class="symbol">🧾</div><b>Loading assigned work</b><p>Assigned work will appear here after the production assignment source and access policies are verified.</p></div></section>
 <section class="panel" id="rides" hidden><h2>Ride work</h2><div class="empty"><div class="symbol">🏍️</div><b>Ride workflow remains independent</b><p>Bike, Auto, Car and Engage Ride will be displayed here without changing their existing booking, OTP or trip logic.</p></div></section>
 <section class="panel" id="earnings" hidden><h2>Earnings & settlements</h2><div class="empty"><div class="symbol">₹</div><b>Earnings are not yet connected</b><p>Only verified completed jobs and existing settlement records will be shown.</p></div></section>
@@ -60,18 +60,24 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  const tabs=[...document.querySelectorAll('[data-tab]')];
  tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main > .panel').forEach(p=>p.hidden=p.id!==b.dataset.tab)}));
  const choices=document.getElementById('slotChoices');
- const slots=Array.from({length:10},(_,i)=>({id:i+1,label:['06:00–08:00','08:00–10:00','10:00–12:00','12:00–14:00','14:00–16:00','16:00–18:00','18:00–20:00','20:00–22:00','Flexible – Morning','Flexible – Evening'][i]}));
+ const slots=Array.from({length:8},(_,i)=>({id:i+1,label:['06:00–08:00','08:00–10:00','10:00–12:00','12:00–14:00','14:00–16:00','16:00–18:00','18:00–20:00','20:00–22:00'][i]}));
  slots.forEach(s=>{const el=document.createElement('div');el.className='slot';el.innerHTML='<label><input type="checkbox" value="'+s.id+'"> '+s.label+'</label><small>Preview option · availability not verified</small>';choices.appendChild(el)});
- const update=()=>{const selected=[...choices.querySelectorAll('input:checked')];if(selected.length>10)selected[selected.length-1].checked=false;document.getElementById('slotCount').textContent=choices.querySelectorAll('input:checked').length+' / 10'};
+ const dateInput=document.getElementById('workDate');
+ const indiaToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ dateInput.value=indiaToday();dateInput.min=indiaToday();
+ const maxDate=new Date(Date.now()+30*86400000);dateInput.max=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(maxDate);
+ const update=()=>{const n=choices.querySelectorAll('input:checked').length;document.getElementById('slotCount').textContent=n+' / 10';document.getElementById('saveSlots').disabled=n>10};
+ async function loadSavedSlots(){choices.querySelectorAll('input').forEach(x=>x.checked=false);const {data,error}=await client.rpc('fr_delivery_partner_portal_list_slots',{p_work_date:dateInput.value});if(error){document.getElementById('profileState').textContent='Slot readback: '+error.message;update();return} (data||[]).forEach(row=>{const match=row.slot_key.match(/^slot_(\d+)$/);if(match){const el=choices.querySelector('input[value="'+match[1]+'"]');if(el)el.checked=true}});update()}
+ dateInput.addEventListener('change',loadSavedSlots);
  choices.addEventListener('change',update);
  document.getElementById('clearSlots').addEventListener('click',()=>{choices.querySelectorAll('input').forEach(x=>x.checked=false);update()});
  document.getElementById('saveSlots').addEventListener('click',async()=>{
-   const date=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+   const date=dateInput.value;
    const selected=[...choices.querySelectorAll('input:checked')];
-   const payload=selected.map(el=>{const i=Number(el.value)-1;const starts=['06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','06:00','18:00'][i];const ends=['08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00','12:00','22:00'][i];return {slot_key:'slot_'+el.value,starts_at:new Date(date+'T'+starts+':00+05:30').toISOString(),ends_at:new Date(date+'T'+ends+':00+05:30').toISOString()}});
+   const payload=selected.map(el=>{const i=Number(el.value)-1;const starts=['06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00'][i];const ends=['08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'][i];return {slot_key:'slot_'+el.value,starts_at:new Date(date+'T'+starts+':00+05:30').toISOString(),ends_at:new Date(date+'T'+ends+':00+05:30').toISOString()}});
    const {data,error}=await client.rpc('fr_delivery_partner_portal_save_slots',{p_work_date:date,p_slots:payload});
    document.getElementById('slotCount').textContent=(data??0)+' / 10';
-   alert(error?'Slot save failed: '+error.message:'Saved '+data+' slots for '+date);
+   alert(error?'Slot save failed: '+error.message:'Saved '+data+' slots for '+date);if(!error)await loadSavedSlots();
  });
  async function loadJobs(){
    const {data,error}=await client.rpc('fr_delivery_partner_portal_list_jobs');
