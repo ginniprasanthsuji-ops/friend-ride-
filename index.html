@@ -1309,11 +1309,14 @@ async function saveRideRequest(){
     const fareEstimate=await frGetPricingEstimate('ride');
     if(fare<fareEstimate.price)throw Error('Minimum permitted fare is ₹'+fareEstimate.price+' for '+fareEstimate.billableKm+' billable KM (both-side ride). Please increase your fare offer.');
     const coords=frParsePickupCoords();
-    const row={customer_id:currentUser.id,vehicle_type:rideVehicle,pickup,drop,fare_offer:fare,notes:$('rideNotes')?.value.trim()||'',status:'requested'};
+    const row={customer_id:currentUser.id,vehicle_type:rideVehicle,pickup,drop,fare_offer:fare,notes:$('rideNotes')?.value.trim()||'',status:'requested',
+      route_distance_km:Number(fareEstimate.routeKm.toFixed(3)),
+      billable_distance_km:Number(fareEstimate.billableKm.toFixed(3)),
+      minimum_rate_per_km:12,minimum_fare:fareEstimate.price};
     if(coords){row.pickup_lat=coords[0];row.pickup_lng=coords[1];}
     if(dropCoords&&Number.isFinite(Number(dropCoords.lat))&&Number.isFinite(Number(dropCoords.lon))){row.drop_lat=Number(dropCoords.lat);row.drop_lng=Number(dropCoords.lon);}
-    const {data,error}=await sb.from('rides').insert(row).select('id,status').single();if(error)throw error;
-    frActiveRideId=data.id;frShow('trackingStatus','Ride request submitted. Waiting for nearby drivers…');frShow('liveRideStatus','Active Ride ID: '+data.id+' • Driver responses will appear here.');
+    const {data,error}=await sb.from('rides').insert(row).select('id,status,route_distance_km,billable_distance_km,minimum_fare').single();if(error)throw error;
+    frActiveRideId=data.id;frShow('trackingStatus','Ride request submitted. Finding '+rideVehicle+' drivers nearby…');frShow('liveRideStatus','Active Ride ID: '+data.id+' • Waiting for matching nearby drivers.');
     showPage('tracking');frEnsureTrackingMap(coords);await refreshNearbyDrivers();
     if(frNearbyTimer)clearInterval(frNearbyTimer);
     frNearbyTimer=setInterval(()=>{if(!document.hidden&&currentUser?.id)refreshNearbyDrivers();},10000);
@@ -2277,12 +2280,12 @@ async function saveRideRequest(){
 }
 async function refreshNearbyDrivers(){
   try{
-    const coords=frParsePickupCoords();if(!coords){frShow('trackingStatus','GPS pickup location detected. Online drivers within 15 km may be shown.');return;}
-    const {data,error}=await sb.rpc('fr_customer_list_nearby_drivers',{p_lat:coords[0],p_lng:coords[1],p_radius_km:15});if(error)throw error;
-    const now=Date.now(),rows=(data||[]).filter(d=>d.latitude!=null&&d.longitude!=null&&d.is_online===true&&(!d.updated_at||now-new Date(d.updated_at).getTime()<300000)).map(d=>({...d,distance:frDistanceKm(coords,[Number(d.latitude),Number(d.longitude)])})).filter(d=>d.distance<=15);
+    const coords=frParsePickupCoords();if(!coords){frShow('trackingStatus','Please select a verified pickup point to find nearby drivers.');return;}
+    const {data,error}=await sb.rpc('fr_customer_list_nearby_drivers_v2',{p_lat:coords[0],p_lng:coords[1],p_radius_km:15,p_vehicle_type:rideVehicle});if(error)throw error;
+    const now=Date.now(),rows=(data||[]).filter(d=>d.latitude!=null&&d.longitude!=null&&(!d.updated_at||now-new Date(d.updated_at).getTime()<300000)).map(d=>({...d,distance:Number(d.distance_km??frDistanceKm(coords,[Number(d.latitude),Number(d.longitude)]))})).filter(d=>d.distance<=15);
     frNearbyMarkers.forEach(m=>trackingMap?.removeLayer(m));frNearbyMarkers=[];
-    if(trackingMap){rows.forEach(d=>{const vehicle=String(d.vehicle_type||d.vehicle||'Bike').toLowerCase();const vehicleIcon=vehicle.includes('auto')?'🛺':vehicle.includes('car')?'🚘':'🏍️';const icon=L.divIcon({className:'fr-driver-map-icon',html:'<span aria-label="'+vehicle+' driver">'+vehicleIcon+'</span>',iconSize:[38,38],iconAnchor:[19,19]});const m=L.marker([Number(d.latitude),Number(d.longitude)],{icon}).addTo(trackingMap).bindPopup(vehicleIcon+' '+(d.vehicle_type||'Driver')+' • '+d.distance.toFixed(1)+' km away');frNearbyMarkers.push(m);});}
-    frShow('trackingStatus',rows.length?rows.length+' Online drivers are shown within 15 km. Live tracking starts after a Driver accepts.':'No online drivers within 15 km right now.');
+    if(trackingMap){rows.forEach(d=>{const vehicle=String(d.vehicle_type||rideVehicle).toLowerCase();const vehicleIcon=vehicle.includes('auto')?'🛺':vehicle.includes('car')?'🚘':'🏍️';const icon=L.divIcon({className:'fr-driver-map-icon',html:'<span aria-label="'+vehicle+' driver">'+vehicleIcon+'</span>',iconSize:[38,38],iconAnchor:[19,19]});const m=L.marker([Number(d.latitude),Number(d.longitude)],{icon}).addTo(trackingMap).bindPopup(vehicleIcon+' '+(d.vehicle_type||rideVehicle)+' • '+d.distance.toFixed(1)+' km away');frNearbyMarkers.push(m);});}
+    frShow('trackingStatus',rows.length?rows.length+' nearby '+rideVehicle+' drivers found within 15 km. Live tracking starts after a Driver accepts.':'No online '+rideVehicle+' drivers within 15 km right now.');
   }catch(e){frShow('trackingStatus','Nearby Drivers failed to load: '+e.message);}
 }
 async function loadMyRideTracking(){
@@ -2339,8 +2342,7 @@ async function loadDriverRideRequests(){
   if(!currentUser||currentProfile?.role!=='driver')return;
   const box=$('driverRequestsList');if(!box)return;box.textContent='Loading ride requests…';
   try{
-    let data=null;const rpc=await sb.rpc('get_driver_requests');if(!rpc.error)data=rpc.data||[];
-    if(data===null){const q=await sb.from('rides').select('*').is('driver_id',null).eq('status','requested').order('created_at',{ascending:false}).limit(40);if(q.error)throw q.error;data=q.data||[];}
+    const rpc=await sb.rpc('fr_driver_list_ride_requests_v2');if(rpc.error)throw rpc.error;const data=(rpc.data||[]).map(r=>({...r,id:r.ride_id,pickup:r.pickup,drop:r.drop}));
     box.replaceChildren();if(!data.length){box.textContent='No pending ride requests right now.';return;}
     data.forEach(r=>{const card=document.createElement('div');card.className='live-driver-card';const h=document.createElement('b');h.textContent=(r.vehicle_type||'Ride')+' • Customer Offer ₹'+(r.fare_offer??'—');const p=document.createElement('p');p.textContent=(r.pickup||'—')+' → '+(r.drop||'—');const accept=document.createElement('button');accept.className='btn';accept.textContent='✓ Accept';accept.onclick=async()=>{if(accept.disabled)return;accept.disabled=true;accept.textContent='Accepting…';try{const a=await sb.rpc('accept_ride',{p_ride_id:r.id});if(a.error)throw a.error;frActiveRideId=r.id;accept.textContent='Accepted ✓';accept.classList.add('accepted');try{await loadDriverRideRequests();await startDriverLiveTracking(r.id);}catch(postAcceptError){alert('Ride accepted, but follow-up refresh/tracking failed: '+postAcceptError.message);}}catch(e){accept.disabled=false;accept.textContent='✓ Accept';alert('Ride Accept: '+e.message);}};const counter=document.createElement('button');counter.className='btn light';counter.textContent='₹ Counter Offer';counter.onclick=async()=>{const f=Number(prompt("Enter your Counter Offer fare (₹)."));if(!Number.isFinite(f)||f<=0)return;try{const a=await sb.rpc('counter_offer_ride',{p_ride_id:r.id,p_counter_fare:f});if(a.error)throw a.error;alert("Counter offer submitted ✓");}catch(e){alert('Counter Offer: '+e.message);}};card.append(h,p,accept,counter);box.append(card);});
   }catch(e){box.textContent='Ride Requests Error: '+e.message;}
