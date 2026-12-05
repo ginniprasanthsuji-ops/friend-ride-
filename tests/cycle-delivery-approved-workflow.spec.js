@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('fr_onboarding_completed_v2', '1'));
+});
+
 test('Cycle Delivery customer booking validates form and saves local booking draft', async ({ page }) => {
   await page.goto('/');
   await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' }).click();
