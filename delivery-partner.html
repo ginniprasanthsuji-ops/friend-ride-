@@ -92,14 +92,33 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 
  async function loadAvailableJobs(){
    const target=document.getElementById('availableJobs');target.replaceChildren();
-   const [parcelResult,cycleResult]=await Promise.all([
+   const [parcelResult,cycleResult,shopResult]=await Promise.all([
      client.rpc('fr_delivery_partner_portal_list_available_parcels'),
-     client.rpc('fr_cycle_delivery_list_available_orders')
+     client.rpc('fr_cycle_delivery_list_available_orders'),
+     client.rpc('fr_delivery_partner_portal_list_shop_offers')
    ]);
    const jobs=[];
    if(!parcelResult.error)(parcelResult.data||[]).forEach(x=>jobs.push({kind:'PARCEL',id:x.id,ref:x.tracking_id||'Parcel',detail:x.weight_kg?('Weight: '+x.weight_kg+' kg'):'Ready for pickup'}));
    if(!cycleResult.error)(cycleResult.data||[]).forEach(x=>jobs.push({kind:'CYCLE',id:x.id,ref:x.order_code||'Cycle order',detail:(x.service_type||'Cycle delivery')+(x.scheduled_at?' · '+new Date(x.scheduled_at).toLocaleString():'')}));
-   if(!jobs.length){const p=document.createElement('p');p.className='muted';p.textContent='No available jobs for this account, or your account is not eligible for these dispatch sources.';target.appendChild(p);return}
+   const offers=shopResult.error?[]:(shopResult.data||[]);
+   if(offers.length){
+     const heading=document.createElement('h3');heading.textContent='Shop / Friend Mart offers';target.appendChild(heading);
+     offers.forEach(offer=>{
+       const card=document.createElement('div');card.className='slot';
+       const title=document.createElement('b');title.textContent='SHOP · '+(offer.order_number||'Order offer');
+       const deadline=document.createElement('p');deadline.className='muted';deadline.textContent='Respond before '+new Date(offer.offer_deadline).toLocaleString();
+       const accept=document.createElement('button');accept.className='btn';accept.textContent='Accept offer';
+       accept.addEventListener('click',async()=>{
+         accept.disabled=true;accept.textContent='Accepting…';
+         const result=await client.rpc('fr_accept_partner_order',{p_order_id:offer.order_id});
+         if(result.error){alert('Offer acceptance failed: '+result.error.message);accept.disabled=false;accept.textContent='Accept offer';return}
+         if(!result.data?.ok){alert('Offer unavailable: '+(result.data?.code||'Please refresh'));await loadAvailableJobs();return}
+         alert('Shop offer accepted successfully.');await loadJobs();
+       });
+       card.append(title,deadline,accept);target.appendChild(card);
+     });
+   }
+   if(!jobs.length && !offers.length){const p=document.createElement('p');p.className='muted';p.textContent='No available jobs for this account, or your account is not eligible for these dispatch sources.';target.appendChild(p);return}
    jobs.forEach(job=>{
      const card=document.createElement('div');card.className='slot';
      const title=document.createElement('b');title.textContent=job.kind+' · '+job.ref;
