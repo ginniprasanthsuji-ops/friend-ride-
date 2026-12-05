@@ -47,7 +47,7 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 - [x] Home Services inner booking screen visual refresh (form layout, service hero, fields and CTA styling; existing booking form IDs and submit handler preserved).
 - [x] Cycle Delivery, TASKO, Vidyalaya and Smart Grocery EMI screen styling (including functional EMI amount keypad; workflow logic preserved).
 - [x] Goods Delivery, Parcel Delivery and Laundry detail-screen visual refresh (existing IDs and handlers preserved).
-- [ ] ERS/RRS and Schedule screens.
+- [x] ERS/RRS and Schedule screens (responsive visual styling added; existing IDs, tabs and handlers preserved).
 - [ ] Dashboard and menu surfaces touched by the global icon system.
 - [ ] Preserve existing booking workflows and all existing actions.
 
@@ -95,3 +95,6 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 - 2026-12-05: Added responsive, UI-only styling for the Cycle Delivery Partner Dashboard workspace: operational banner, live summary tiles, refresh/availability controls, order-status shortcuts, navigation sections, active workspace and order cards. Refined the shared TASKO/Vidyalaya request modal form surfaces without changing modal content, IDs or handlers. Existing backend authentication, RPC calls, refresh behavior and order actions were not changed. No SQL, Book Ride, OTP or push-notification changes. Browser/Playwright/live deployment verification remains pending. Commit: `c3ea693a8aaac1b3a4ca9f7b885b3f3982ce768c`.
 
 - 2026-12-05: Added UI-only responsive styling for the TASKO request workflow and Vidyalaya School Connect workspace. TASKO form labels, fields, submit/status surfaces and the existing EMI calculator presentation were refined; Vidyalaya overlay, header, responsive stats, cards, role navigation, fields and notices were refreshed. Existing workflow functions, school membership queries, RPC calls, form behavior and IDs were preserved. No SQL, Book Ride, OTP or push-notification changes. Browser/Playwright/live deployment verification remains pending. Commit: `e89a1dabfbc992734a94423f0dd66deb46f81a99`.
+
+
+- 2026-12-05: Added a responsive light-navy visual refresh for Scheduled Booking and FRIEND RIDE Station ERS/RRS screens. Updated spacing, section hierarchy, tabs, form fields, focus states and live-ride cards using CSS-only overrides. Existing element IDs, inline navigation/tab handlers, validation and backend workflows were not changed. No SQL, images, Book Ride, OTP or push-notification code changed. Commit: `8128ecdba022eff2b5638cca1927a06f17f03c2f`. Browser/Playwright and live deployment verification remain pending.
