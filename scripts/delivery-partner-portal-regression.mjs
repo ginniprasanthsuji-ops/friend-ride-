@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const migration=fs.readFileSync('supabase/migrations/20261205100000_delivery_partner_identity_and_earnings.sql','utf8');
+const html=fs.readFileSync('delivery-partner.html','utf8');
+const tests=[
+ ['FR partner code sequence exists',migration.includes('fr_delivery_partner_code_seq')],
+ ['unique FR partner code index exists',migration.includes('profiles_delivery_partner_code_uidx')],
+ ['code trigger runs for delivery partner categories',migration.includes('before insert or update of role,partner_category')],
+ ['earnings ledger has idempotent source key',migration.includes('unique(partner_user_id,source_type,source_id)')],
+ ['earnings ledger has pending/settled/cancelled states',migration.includes("('pending','settled','cancelled')")],
+ ['earnings ledger RLS is enabled',migration.includes('enable row level security')],
+ ['earnings RPC is authenticated-only',migration.includes('grant execute on function public.fr_delivery_partner_portal_my_earnings() to authenticated')],
+ ['portal displays FR code in profile',html.includes('id="profileCodeValue"')],
+ ['portal loads earnings from secured RPC',html.includes("client.rpc('fr_delivery_partner_portal_my_earnings')")],
+ ['portal shows pending and settled payout lists',html.includes('id="pendingSettlementList"')&&html.includes('id="settlementHistoryList"')],
+ ['portal has ten working slot options',html.includes('Array.from({length:10}')],
+ ['tenth slot handles midnight rollover',html.includes('const endDate=i===9?')]
+];
+for(const [name,ok] of tests){assert.ok(ok,'Delivery partner regression failed: '+name);console.log('PASS '+name)}
+console.log('Delivery Partner Portal static regression: '+tests.length+'/'+tests.length+' PASS');
