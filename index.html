@@ -3810,6 +3810,28 @@ async function frAdminUpdateSupportTicket(id,status){
 }
 </script>
 </body>
+
+<script id="frVSchoolLaunchVisibilityFix">
+(function(){
+  // Always open the school workspace first so a logged-out user can see the login prompt.
+  // Previously frVSchoolStart() returned from login() before showing the overlay.
+  window.frOpenVidyalaya = function(){
+    const overlay = document.getElementById('frVSchoolOverlay');
+    if (!overlay) {
+      alert('Vidyalaya School Connect could not load. Please refresh and retry.');
+      return;
+    }
+    overlay.classList.add('open');
+    const content = document.getElementById('frVSchoolContent');
+    if (!window.currentUser?.id || !window.sb) {
+      if (content) content.innerHTML = '<div class="fr-vschool-card"><h3>Login required</h3><p>Please log in to FRIEND RIDE, then reopen Vidyalaya.</p><button type="button" class="fr-vschool-btn" onclick="openAuth(\'login\')">Login</button></div>';
+      return;
+    }
+    if (typeof window.frVSchoolStart === 'function') window.frVSchoolStart();
+    else if (content) content.innerHTML = '<div class="fr-vschool-card"><h3>Vidyalaya is loading</h3><p>Please wait a moment and try again.</p></div>';
+  };
+})();
+</script>
 </html>
 <!-- Unified 2.1 UI-first dashboard modules: Vidyalaya, TASKO, Cycle Delivery, Customer Request -->
 <style id="frUnifiedUi21">
