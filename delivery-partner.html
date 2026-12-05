@@ -31,7 +31,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <section class="welcome"><div><div class="eyebrow">PARTNER WORKSPACE</div><h1>Delivery Partner Portal</h1><p>One place for every eligible ride, courier and delivery assignment.</p></div><span class="pill" id="connectionState">Checking secure session…</span></section>
 <section class="grid" aria-label="Partner summary">
 <div class="stat"><small>Selected slots</small><strong id="slotCount">0 / 10</strong><span>Current booking window</span></div>
-<div class="stat"><small>Active assignments</small><strong>—</strong><span>Live data connection pending</span></div>
+<div class="stat"><small>Active assignments</small><strong>—</strong><span>Connected source feed</span></div>
 <div class="stat"><small>Completed today</small><strong>—</strong><span>Live data connection pending</span></div>
 <div class="stat"><small>Today's earnings</small><strong>—</strong><span>Live data connection pending</span></div>
 </section>
@@ -45,8 +45,8 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 </div>
 <div class="notice"><b>Integration status:</b> Portal shell created. Live assignments, slot reservations, partner permissions and earnings will be connected only after verifying the existing production tables, RLS policies and event flows. No sample jobs or fake earnings are shown.</div>
 </section>
-<section class="panel" id="slots" hidden><h2>Choose your working slots</h2><p class="muted">Select up to 10 available slots. This preview does not reserve slots on the server yet.</p><div class="slot-grid" id="slotChoices"></div><div class="actions"><button class="btn" id="saveSlots" disabled>Save selection (backend pending)</button><button class="btn secondary" id="clearSlots">Clear</button></div><div class="notice">A slot is a working time window. A delivery/ride assignment is a separate job. The final system will prevent double-booking and apply area, vehicle and capacity eligibility.</div></section>
-<section class="panel" id="assignments" hidden><h2>My assignments</h2><div class="empty"><div class="symbol">🧾</div><b>Secure assignment feed not connected yet</b><p>Assigned work will appear here after the production assignment source and access policies are verified.</p></div></section>
+<section class="panel" id="slots" hidden><h2>Choose your working slots</h2><p class="muted">Select up to 10 available slots. Slots are saved to the approved partner account for the selected work date.</p><div class="slot-grid" id="slotChoices"></div><div class="actions"><button class="btn" id="saveSlots" disabled>Save slots</button><button class="btn secondary" id="clearSlots">Clear</button></div><div class="notice">A slot is a working time window. A delivery/ride assignment is a separate job. The final system will prevent double-booking and apply area, vehicle and capacity eligibility.</div></section>
+<section class="panel" id="assignments" hidden><h2>My assignments</h2><div class="empty"><div class="symbol">🧾</div><b>Loading assigned work</b><p>Assigned work will appear here after the production assignment source and access policies are verified.</p></div></section>
 <section class="panel" id="rides" hidden><h2>Ride work</h2><div class="empty"><div class="symbol">🏍️</div><b>Ride workflow remains independent</b><p>Bike, Auto, Car and Engage Ride will be displayed here without changing their existing booking, OTP or trip logic.</p></div></section>
 <section class="panel" id="earnings" hidden><h2>Earnings & settlements</h2><div class="empty"><div class="symbol">₹</div><b>Earnings are not yet connected</b><p>Only verified completed jobs and existing settlement records will be shown.</p></div></section>
 <section class="panel" id="profile" hidden><h2>Partner profile</h2><p class="muted" id="profileState">Checking sign-in…</p><div class="actions"><a class="btn secondary" href="./index.html">Open Main App to sign in</a></div></section>
@@ -62,15 +62,33 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  const choices=document.getElementById('slotChoices');
  const slots=Array.from({length:10},(_,i)=>({id:i+1,label:['06:00–08:00','08:00–10:00','10:00–12:00','12:00–14:00','14:00–16:00','16:00–18:00','18:00–20:00','20:00–22:00','Flexible – Morning','Flexible – Evening'][i]}));
  slots.forEach(s=>{const el=document.createElement('div');el.className='slot';el.innerHTML='<label><input type="checkbox" value="'+s.id+'"> '+s.label+'</label><small>Preview option · availability not verified</small>';choices.appendChild(el)});
- const update=()=>{const checked=[...choices.querySelectorAll('input:checked')];if(checked.length>10)checked[checked.length-1].checked=false;document.getElementById('slotCount').textContent=choices.querySelectorAll('input:checked').length+' / 10'};
+ const update=()=>{const selected=[...choices.querySelectorAll('input:checked')];if(selected.length>10)selected[selected.length-1].checked=false;document.getElementById('slotCount').textContent=choices.querySelectorAll('input:checked').length+' / 10'};
  choices.addEventListener('change',update);
  document.getElementById('clearSlots').addEventListener('click',()=>{choices.querySelectorAll('input').forEach(x=>x.checked=false);update()});
- document.getElementById('saveSlots').addEventListener('click',()=>{});
- client.auth.getSession().then(({data,error})=>{
+ document.getElementById('saveSlots').addEventListener('click',async()=>{
+   const date=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+   const selected=[...choices.querySelectorAll('input:checked')];
+   const payload=selected.map(el=>{const i=Number(el.value)-1;const starts=['06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','06:00','18:00'][i];const ends=['08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00','12:00','22:00'][i];return {slot_key:'slot_'+el.value,starts_at:new Date(date+'T'+starts+':00+05:30').toISOString(),ends_at:new Date(date+'T'+ends+':00+05:30').toISOString()}});
+   const {data,error}=await client.rpc('fr_delivery_partner_portal_save_slots',{p_work_date:date,p_slots:payload});
+   document.getElementById('slotCount').textContent=(data??0)+' / 10';
+   alert(error?'Slot save failed: '+error.message:'Saved '+data+' slots for '+date);
+ });
+ async function loadJobs(){
+   const {data,error}=await client.rpc('fr_delivery_partner_portal_list_jobs');
+   const delivery=document.getElementById('assignments'),rides=document.getElementById('rides');
+   if(error){delivery.querySelector('.empty b').textContent='Partner authorization required';delivery.querySelector('.empty p').textContent=error.message;return false}
+   const jobs=data||[];
+   const render=(container,rows,empty)=>{container.replaceChildren();if(!rows.length){const p=document.createElement('p');p.className='muted';p.textContent=empty;container.appendChild(p);return}rows.forEach(j=>{const card=document.createElement('div');card.className='slot';const title=document.createElement('b');title.textContent=j.source_type+' · '+(j.reference_code||j.source_id);const status=document.createElement('span');status.textContent=' '+(j.status||'Assigned');const route=document.createElement('p');route.className='muted';route.textContent=(j.pickup_label||'Pickup')+' → '+(j.drop_label||'Drop');card.append(title,status,route);container.appendChild(card)})};
+   const deliveries=jobs.filter(j=>!['RIDE','ERS_RRS'].includes(j.source_type)),trips=jobs.filter(j=>['RIDE','ERS_RRS'].includes(j.source_type));
+   render(delivery,deliveries,'No assigned delivery jobs yet.');render(rides,trips,'No assigned rides yet.');
+   return true;
+ }
+ client.auth.getSession().then(async({data,error})=>{
    const state=document.getElementById('connectionState'),profile=document.getElementById('profileState');
    if(error){state.textContent='Session check unavailable';profile.textContent='Could not verify session.';return}
-   if(data.session){state.textContent='Signed in';profile.textContent='Signed in account: '+(data.session.user.email||'Verified FRIEND RIDE account')+'. Partner-role authorization still needs server-side verification.'}
-   else{state.textContent='Sign-in required';profile.textContent='Please sign in through the FRIEND RIDE Main App first. Then reopen this portal.'}
+   if(!data.session){state.textContent='Sign-in required';profile.textContent='Please sign in through the FRIEND RIDE Main App first. Then reopen this portal.';return}
+   profile.textContent='Signed in account: '+(data.session.user.email||'FRIEND RIDE account');
+   state.textContent=await loadJobs()?'Partner feed connected':'Partner approval required';
  });
 })();
 </script>
