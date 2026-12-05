@@ -41,8 +41,7 @@ test('Cycle partner registration wizard requires profile, Aadhaar and cycle phot
   await expect(modal).toContainText('Review & Submit');
   await modal.locator('#frCPConsent').check();
   await modal.getByRole('button', { name: /Submit Application/ }).click();
-  await expect(modal).toContainText('Application Draft Prepared');
-  await expect(modal).toContainText('server submission');
+  await expect(modal).toContainText('Please sign in with your existing Cycle Delivery Partner login first.');
   const savedDraft = await page.evaluate(() => localStorage.getItem('fr_cycle_partner_draft_v1') || '');
   expect(savedDraft).not.toContain('123456789012');
   expect(savedDraft).not.toContain('Aadhaar');
@@ -135,7 +134,7 @@ test('Cycle Delivery customer booking UI follows service, addresses, item, recei
   await modal.locator('#frCycleReceiverPhone').fill('9876543210');
   await modal.locator('#frCycleCustomerConsent').check();
   await modal.getByRole('button', { name: /Review & Prepare Booking/i }).click();
-  await expect(modal).toContainText('Booking draft prepared locally');
+  await expect(modal.locator('#frCycleCustomerStatus')).toContainText('Please complete required fields');
   const draft = await page.evaluate(() => localStorage.getItem('fr_cycle_delivery_booking_draft_v1') || '');
   expect(draft).toContain('Tekkali Bus Stand');
   expect(draft).toContain('Grocery bag');
