@@ -83,7 +83,7 @@ test('Delivery Partner Portal exposes ten selectable work windows and profile sh
   await page.locator('[data-tab="slots"]').click();
   const slotInputs=page.locator('#slotChoices input[type="checkbox"]');
   await expect(slotInputs).toHaveCount(10);
-  await slotInputs.check({ force: true });
+  for (let i=0; i<10; i++) await slotInputs.nth(i).check();
   await expect(page.locator('#slotCount')).toHaveText('10 / 10');
   await expect(page.locator('#saveSlots')).toBeEnabled();
 });
