@@ -4612,6 +4612,28 @@ async function frAdminUpdateSupportTicket(id,status){
 #homeServices>.card:nth-child(2){border:1px solid #e3eaf2;border-radius:18px;background:linear-gradient(145deg,#fff,#f6f9ff)}
 @media(max-width:380px){#homeServices>.card:first-child:before{height:112px}#homeServices>.card:first-child h2{font-size:19px}}
 </style>
+
+<style id="fr-redesign-phase5-market-screens-v1">
+/* Market and food catalogue visual refresh. DOM IDs, dynamic render targets, search handlers, GPS and checkout actions are intentionally unchanged. */
+#storeBrowse>.card,#customerCatalogue>.card,#food>.card,#restaurantCatalogue>.card{border:1px solid #e1e9f2;border-radius:20px;background:linear-gradient(155deg,#fff 0%,#f9fbff 100%);box-shadow:0 7px 22px #1835520b;overflow:hidden}
+#storeBrowse .market-heading,#customerCatalogue .market-heading,#food .market-heading,#restaurantCatalogue .market-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;margin:-1px -1px 13px;border-radius:16px;background:linear-gradient(110deg,#eaf4ff,#f4f8ff)}
+#storeBrowse .market-heading h2,#customerCatalogue .market-heading h2,#food .market-heading h2,#restaurantCatalogue .market-heading h2{margin:0;color:#183b66;font-size:19px;font-weight:850}
+#storeBrowse .pill,#customerCatalogue .pill,#food .pill,#restaurantCatalogue .pill{border-radius:999px;background:#fff;color:#356a9d;border:1px solid #d9e8f7;padding:6px 10px;font-size:10px;font-weight:800;white-space:nowrap}
+#storeBrowse .field,#customerCatalogue .field,#food .field{margin:13px 0}
+#storeBrowse .field label,#customerCatalogue .field label,#food .field label{display:block;margin-bottom:7px;color:#344d6b;font-size:12px;font-weight:750}
+#storeBrowse select,#storeBrowse input,#customerCatalogue select,#customerCatalogue input,#customerCatalogue textarea,#food input,#food textarea,#restaurantCatalogue input{width:100%;border:1px solid #dbe5f0!important;border-radius:12px!important;background:#fff!important;padding:12px!important;box-shadow:0 2px 7px #1c3d5c08}
+#storeBrowse .market-search,#customerCatalogue .market-search,#food .market-search{margin:12px 0}
+#storeBrowse .market-map{min-height:150px;border-radius:15px;overflow:hidden;border:1px solid #dce7f1;background:#f1f6fb}
+#storeBrowse .market-store-grid,#food .market-store-grid,#customerCatalogue .market-product-grid,#restaurantCatalogue .market-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#storeBrowse .market-store-grid>* ,#food .market-store-grid>* ,#customerCatalogue .market-product-grid>* ,#restaurantCatalogue .market-product-grid>*{min-width:0;border:1px solid #e1e8f0;border-radius:15px;background:#fff;box-shadow:0 3px 11px #193b5909;overflow:hidden}
+#customerCatalogue .fr-catalogue-visual-head{margin:12px 0;border-radius:14px;background:#eff7ff;color:#315a82}
+#customerCatalogue .fr-catalogue-category-tiles,#restaurantCatalogue .market-category-row{display:flex;gap:8px;overflow-x:auto;padding:5px 1px 10px;scrollbar-width:thin}
+#customerCatalogue .fr-catalogue-category-tiles>* ,#restaurantCatalogue .market-category-row>*{flex:0 0 auto;border:1px solid #dce7f2;border-radius:12px;background:#fff;padding:9px 12px}
+#customerCatalogue .prescription-panel{border:1px solid #ead9a9;border-radius:14px;background:#fff9e8;padding:13px}
+#storeBrowse .notice,#customerCatalogue .notice,#food .notice,#restaurantCatalogue .notice{border:1px solid #dce8f5;border-radius:13px;background:#f3f8fe;color:#405d7b;padding:12px}
+#storeBrowse .btn,#customerCatalogue .btn,#food .btn,#restaurantCatalogue .btn{border-radius:12px;font-weight:750}
+@media(max-width:380px){#storeBrowse .market-heading h2,#customerCatalogue .market-heading h2,#food .market-heading h2,#restaurantCatalogue .market-heading h2{font-size:17px}#storeBrowse .market-store-grid,#food .market-store-grid,#customerCatalogue .market-product-grid,#restaurantCatalogue .market-product-grid{gap:8px}}
+</style>
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
