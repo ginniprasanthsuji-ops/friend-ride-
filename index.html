@@ -5702,3 +5702,130 @@ else requestAnimationFrame(run);
  .fr-vschool-body{padding:9px!important}
 }
 </style>
+
+
+<style id="fr-redesign-reference-match-batch1">
+/* Reference-match visual batch: presentation only. Existing DOM IDs, handlers, auth,
+   Book Ride (#ride), ERS/RRS (#rideStation), OTP and push-notification logic stay untouched. */
+#home .fr-home-welcome{
+  border:1px solid #d8e8f7!important;border-radius:24px!important;
+  background:linear-gradient(135deg,#f7fcff 0%,#eaf6ff 55%,#fff5ec 100%)!important;
+  box-shadow:0 12px 28px #173e6415!important;padding:16px!important
+}
+#home .fr-home-brand h1{color:#153d69!important;letter-spacing:-.7px!important}
+#home .fr-home-brand p{color:#60768b!important}
+#home .fr-home-eyebrow{color:#2680b7!important;font-weight:900!important;letter-spacing:1px!important}
+#home .fr-home-search{border:1px solid #d6e5f2!important;border-radius:16px!important;background:#fff!important;box-shadow:0 5px 15px #1a456b12!important}
+#home .fr-home-search input{background:transparent!important;border:0!important}
+#home .fr-home-search button{background:linear-gradient(110deg,#147ab8,#2698c9)!important;color:#fff!important;border-radius:12px!important}
+#home .fr-home-section-head{align-items:end!important;margin:20px 2px 12px!important}
+#home .fr-home-section-head h2{color:#17395e!important;font-size:21px!important;letter-spacing:-.4px!important}
+#home .fr-home-section-head button{color:#ed7625!important;font-weight:900!important}
+#home .fr-home-service-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+#home .fr-home-service{
+  min-width:0!important;min-height:118px!important;padding:12px 7px!important;
+  border:1px solid #dce8f3!important;border-radius:19px!important;
+  background:linear-gradient(150deg,#fff 0%,#f4faff 100%)!important;
+  color:#193b60!important;box-shadow:0 7px 17px #193d5d12,inset 0 1px 0 #fff!important;
+  text-align:center!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;flex-direction:column!important;gap:5px!important
+}
+#home .fr-home-service>span{width:54px!important;height:54px!important;display:grid!important;place-items:center!important;
+  border-radius:17px!important;background:linear-gradient(145deg,#e7f5ff,#fff0e4)!important;
+  font-size:31px!important;filter:drop-shadow(0 4px 3px #1b416022)!important}
+#home .fr-home-service b{font-size:13px!important;line-height:1.15!important;color:#183b61!important}
+#home .fr-home-service small{font-size:10px!important;line-height:1.25!important;color:#71849a!important}
+#home .fr-home-service:active{transform:translateY(2px)!important}
+#home .fr-home-support-wrap .fr-home-support-link{border-radius:18px!important;box-shadow:0 8px 20px #173e6415!important}
+#home #frMarketingHomePosterWall{border:1px solid #dce8f3!important;border-radius:21px!important;background:#fff!important}
+#explore .card,#eventServices .card,#goods .card,#parcel .card,#food .card,#restaurantCatalogue .card,
+#shops .card,#shopping .card,#homeServices .card,#storeBrowse .card,#customerCatalogue .card,
+#marketCart .card,#laundryService .card,#scheduled .card,#billPayments .card,#bankingServices .card,
+#orders .card,#tracking .card,#wallet .card,#offers .card,#profile .card,#notifications .card,
+#support .card,#customerDashboard .card,#driverDashboard .card,#partnerDashboard .card,
+#partnerOrders .card,#products .card,#inventory .card,#gst .card,#catalogue .card,
+#subscription .card,#referrals .card,#partnerReports .card,#adminDashboard .card,
+#adminServiceRequests .card,#crmDashboard .card,#users .card,#adminOrders .card,
+#reports .card,#settings .card{
+  border:1px solid #dfe9f2!important;border-radius:21px!important;
+  background:linear-gradient(155deg,#fff 0%,#f8fbff 100%)!important;
+  box-shadow:0 8px 23px #183c5e0c!important
+}
+#explore h2,#goods h2,#parcel h2,#food h2,#restaurantCatalogue h2,#shops h2,#shopping h2,
+#homeServices h2,#storeBrowse h2,#customerCatalogue h2,#orders h2,#tracking h2,
+#partnerDashboard h2,#driverDashboard h2,#adminDashboard h2{color:#183d63!important;letter-spacing:-.35px!important}
+#explore .grid{gap:11px!important}
+#explore .grid .tile{
+  min-height:122px!important;padding:14px 11px!important;border:1px solid #dce8f3!important;
+  border-radius:18px!important;background:linear-gradient(145deg,#fff,#f2f8ff)!important;
+  color:#1b4b75!important;box-shadow:0 6px 16px #173e6410!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:7px!important
+}
+#explore .grid .tile b{font-size:14px!important;color:#193d62!important}
+#explore .grid .tile small{font-size:11px!important;color:#71859a!important}
+#explore .fr-feature-explore-card{background:linear-gradient(145deg,#f4faff,#fff)!important}
+#explore .fr-feature-launch-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+#explore .fr-feature-launch-card{
+  min-width:0!important;border:1px solid #dce8f3!important;border-radius:19px!important;
+  background:#fff!important;box-shadow:0 7px 18px #173e6412!important;color:#193d62!important;overflow:hidden!important
+}
+#explore .fr-feature-launch-card b{color:#183d63!important;font-size:14px!important}
+#explore .fr-feature-launch-card small{color:#70849a!important}
+#explore .fr-feature-launch-art{min-height:112px!important;border-radius:15px!important}
+#explore .fr-art-emi{background-color:#e9f8ed!important}
+#storeBrowse .market-heading,#customerCatalogue .market-heading{align-items:center!important}
+#storeBrowse .market-store-grid,#customerCatalogue .market-product-grid,#food .market-store-grid{gap:12px!important}
+#storeBrowse .market-store,#customerCatalogue .market-product,#food .market-store{
+  border:1px solid #dce7f1!important;border-radius:18px!important;background:#fff!important;
+  box-shadow:0 7px 17px #183d5e12!important;overflow:hidden!important
+}
+#storeBrowse .market-store-art,#customerCatalogue .market-product-art-3d,
+#customerCatalogue .market-product-art{background:linear-gradient(145deg,#eff8ff,#fff2e6)!important}
+#customerCatalogue .market-product-art-3d{min-height:142px!important}
+#storeBrowse .market-store-info,#customerCatalogue .market-product-info{padding:11px!important}
+#storeBrowse .market-store-info b,#customerCatalogue .market-product-info b{color:#193e63!important}
+#storeBrowse .market-store-info small,#customerCatalogue .market-product-info small{color:#71849a!important}
+#storeBrowse .market-category-row button,#customerCatalogue .market-category-row button,
+#customerCatalogue .catalogue-category-pills button{
+  border:1px solid #d7e6f2!important;background:#fff!important;color:#276d9d!important;border-radius:22px!important
+}
+#storeBrowse .market-category-row button.active,#customerCatalogue .market-category-row button.active,
+#customerCatalogue .catalogue-category-pills button.active{background:#197fb7!important;color:#fff!important;border-color:#197fb7!important}
+#storeBrowse .market-map,#friendMartMap{border:1px solid #d5e4f0!important;border-radius:17px!important}
+#goods .field input,#goods .field textarea,#parcel .field input,#parcel .field textarea,
+#food .field input,#food .field textarea,#homeServices .field input,#homeServices .field textarea,
+#homeServices .field select,#scheduled .field input,#scheduled .field select,
+#storeBrowse .field input,#storeBrowse .field select,#customerCatalogue .field input,
+#customerCatalogue .field textarea,#customerCatalogue .field select{
+  border:1px solid #d7e3ee!important;border-radius:13px!important;background:#fff!important;color:#1b3856!important;min-height:45px!important
+}
+#goods .btn.purple,#parcel .btn.purple,#food .btn.purple,#homeServices .btn.purple,
+#customerCatalogue .btn.purple,#marketCart .btn.purple{
+  background:linear-gradient(110deg,#177db7,#238fbd)!important;color:#fff!important;
+  border-radius:14px!important;box-shadow:0 7px 16px #197bb52b!important
+}
+#goods .btn.light,#parcel .btn.light,#homeServices .btn.light,#storeBrowse .btn.light{
+  background:#eaf5fc!important;color:#226b9b!important;border:1px solid #d2e6f4!important;box-shadow:none!important
+}
+#home .fr-home-brand-row{align-items:center!important}
+#home .fr-home-profile{border:1px solid #dce8f3!important;background:#fff!important;box-shadow:0 4px 12px #173e6410!important}
+#frSuperHub .fr-premium-hero{background:linear-gradient(120deg,#123d69,#1683a7)!important}
+#frSuperHub .fr-service-card{border:1px solid #dce8f3!important;border-radius:20px!important;box-shadow:0 8px 20px #173e6412!important}
+#frSuperHub .fr-service-card b{color:#1b6592!important}
+#frSuperHub .fr-section-head h2{color:#193e63!important}
+#partnerDashboard .kpi,#driverDashboard .kpi,#adminDashboard .kpi{
+  border:1px solid #dce8f2!important;border-radius:17px!important;background:#fff!important;box-shadow:0 5px 15px #173e640d!important
+}
+#partnerDashboard .kpi strong,#driverDashboard .kpi strong,#adminDashboard .kpi strong{color:#1979ad!important}
+#partnerDashboard .feature-grid .tile,#driverDashboard .feature-grid .tile,#adminDashboard .feature-grid .tile{
+  border:1px solid #dce8f2!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#f4f9ff)!important
+}
+@media(min-width:650px){
+ #home .fr-home-service-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #explore .fr-feature-launch-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+ #home .fr-home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #home .fr-home-service{min-height:108px!important}
+}
+</style>
