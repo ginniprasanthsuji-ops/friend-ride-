@@ -98,3 +98,5 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 
 
 - 2026-12-05: Added a responsive light-navy visual refresh for Scheduled Booking and FRIEND RIDE Station ERS/RRS screens. Updated spacing, section hierarchy, tabs, form fields, focus states and live-ride cards using CSS-only overrides. Existing element IDs, inline navigation/tab handlers, validation and backend workflows were not changed. No SQL, images, Book Ride, OTP or push-notification code changed. Commit: `8128ecdba022eff2b5638cca1927a06f17f03c2f`. Browser/Playwright and live deployment verification remain pending.
+
+- 2026-12-05: Replaced the Smart Grocery EMI numeric keypad with a six-place interactive abacus (Lakhs, Ten-thousands, Thousands, Hundreds, Tens, Ones). Bead selection updates the displayed amount; Use Amount transfers it into the existing requested-limit field; manual field edits update the beads. Existing application submit/catalogue draft workflow is preserved. Added responsive light-navy styling. Commit: `5aa92e341cf1119f0647136f4fdd407750661bde`. Automated verification pending.
