@@ -1411,26 +1411,37 @@ function useMyLocation(){if(!navigator.geolocation){alert("GPS is not supported 
 async function findDropOnMap(){const q=$('drop').value.trim();if(!q){alert("Enter the drop-off address.");return;}$('dropCoords').textContent='Saving destination…';try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));const a=await r.json();if(!a.length)throw new Error("Location not found. Enter the full address.");const lat=Number(a[0].lat),lon=Number(a[0].lon);$('dropCoords').textContent='Latitude: '+lat.toFixed(6)+' | Longitude: '+lon.toFixed(6);setMapPoint('drop',lat,lon,a[0].display_name);}catch(e){$('dropCoords').textContent=e.message;alert(e.message);}}
 function initTrackingMap(){if(!window.L||!$('trackingMap')||trackingMap)return;trackingMap=L.map('trackingMap').setView([17.6868,83.2185],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(trackingMap);setTimeout(()=>trackingMap.invalidateSize(),150);}
 async function frFetchRoadRoute(from,to,options={}){
- const query=options.geometry===true?'overview=full&geometries=geojson':'overview=false&alternatives=false&steps=false';
- const coordinates=from[1]+','+from[0]+';'+to[1]+','+to[0];
+ // Routing services require [latitude, longitude] input but OSRM URLs use longitude,latitude.
+ const point=(value,label)=>{
+  const lat=Number(Array.isArray(value)?value[0]:value?.lat);
+  const lon=Number(Array.isArray(value)?value[1]:(value?.lon??value?.lng));
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180)throw new Error(label+' coordinates are invalid. Select the location again on the map.');
+  return [lat,lon];
+ };
+ const a=point(from,'Pickup'),b=point(to,'Destination');
+ if(a[0]===b[0]&&a[1]===b[1])throw new Error('Pickup and destination are the same location.');
+ const coordinates=[a[1],a[0],b[1],b[0]].map(n=>Number(n).toFixed(6));
+ const path=coordinates[0]+','+coordinates[1]+';'+coordinates[2]+','+coordinates[3];
+ const params=new URLSearchParams(options.geometry===true?{overview:'full',geometries:'geojson',steps:'false'}:{overview:'false',alternatives:'false',steps:'false'});
  const endpoints=[
   'https://router.project-osrm.org/route/v1/driving/',
   'https://routing.openstreetmap.de/routed-car/route/v1/driving/'
  ];
- let lastError=null;
+ const failures=[];
  for(const endpoint of endpoints){
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),12000);
+  const timeout=setTimeout(()=>controller.abort(),15000);
   try{
-   const response=await fetch(endpoint+coordinates+'?'+query,{signal:controller.signal,headers:{'Accept':'application/json'}});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const data=await response.json();
-   if(data.code!=='Ok'||!Array.isArray(data.routes)||!data.routes.length||!Number.isFinite(data.routes[0].distance))throw new Error(data.code||'No road route returned');
+   const response=await fetch(endpoint+path+'?'+params.toString(),{method:'GET',signal:controller.signal,headers:{'Accept':'application/json'}});
+   const body=await response.text();
+   let data={};try{data=body?JSON.parse(body):{};}catch(_){}
+   if(!response.ok)throw new Error('HTTP '+response.status+(data.message?': '+data.message:(data.code?': '+data.code:'')));
+   if(data.code!=='Ok'||!Array.isArray(data.routes)||!data.routes.length||!Number.isFinite(Number(data.routes[0].distance)))throw new Error(data.message||data.code||'No valid road route returned');
    return data.routes[0];
-  }catch(error){lastError=error;}
+  }catch(error){failures.push(error?.name==='AbortError'?'Request timed out':(error?.message||'Network error'));}
   finally{clearTimeout(timeout);}
  }
- throw new Error('Road route providers are unavailable. Please retry in a moment.'+(lastError?.message?' ('+lastError.message+')':''));
+ throw new Error('Road route providers could not calculate this route. '+failures.join(' | '));
 }
 async function frGeocodeAddress(address){const q=String(address||'').trim();if(!q)throw Error("Pickup or drop-off address was not found on the map.");const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));if(!r.ok)throw Error("Map location service is unavailable.");const a=await r.json();if(!a.length)throw Error('Address not found on the map: '+q);return [Number(a[0].lat),Number(a[0].lon)];}
 async function frDrawRideRoute(){initTrackingMap();if(!trackingMap)throw Error("Map failed to load. Check your internet connection.");const ride=frTrackingRideData||{};let from=null,to=null;if(ride.pickup_lat!=null&&ride.pickup_lng!=null)from=[Number(ride.pickup_lat),Number(ride.pickup_lng)];else if(pickupCoords)from=[Number(pickupCoords.lat),Number(pickupCoords.lon)];else from=await frGeocodeAddress(ride.pickup||ride.pickup_text||$('pickup')?.value);if(ride.drop_lat!=null&&ride.drop_lng!=null)to=[Number(ride.drop_lat),Number(ride.drop_lng)];else if(dropCoords)to=[Number(dropCoords.lat),Number(dropCoords.lon)];else to=await frGeocodeAddress(ride.drop||ride.drop_text||$('drop')?.value);const route=await frFetchRoadRoute(from,to,{geometry:true});const latlngs=route.geometry.coordinates.map(p=>[p[1],p[0]]);if(frRouteLayer)trackingMap.removeLayer(frRouteLayer);frRouteLayer=L.polyline(latlngs,{color:'#e8792d',weight:6,opacity:.9}).addTo(trackingMap);if(window.frRouteMarkers)window.frRouteMarkers.forEach(m=>trackingMap.removeLayer(m));window.frRouteMarkers=[L.marker(from).addTo(trackingMap).bindPopup('Pickup'),L.marker(to).addTo(trackingMap).bindPopup('Drop')];trackingMap.fitBounds(frRouteLayer.getBounds().pad(.15));$('trackingStatus').textContent='Calculating route… • '+(route.distance/1000).toFixed(1)+' km • Approx. '+Math.round(route.duration/60)+' minutes (estimated)';}
