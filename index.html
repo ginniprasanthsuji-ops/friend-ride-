@@ -4710,6 +4710,87 @@ async function frAdminUpdateSupportTicket(id,status){
 @media(max-width:480px){#frCycleCustomerModal{padding:0;align-items:flex-end}#frCycleCustomerModal .panel{width:100%;max-height:96dvh;border-radius:22px 22px 0 0}#frCycleCustomerModal .formbody{padding:12px;gap:8px}#frCycleCustomerModal .head{padding:14px}#frCycleCustomerModal .head strong{font-size:15px}#frCycleCustomerModal .grid{gap:7px}}
 @media(max-width:350px){#frCycleCustomerModal .grid{grid-template-columns:1fr}}
 </style>
+
+<style id="fr-redesign-visual-contrast-batch5">
+/* Batch 5 — fix low-contrast location bar, missing Explore art glyphs and dashboard headings.
+   CSS only: preserve location source, handlers, navigation, auth, OTP, push and backend behavior. */
+.topbar{
+ background:#071326!important;color:#fff!important;
+ border-bottom:1px solid #1b3554!important;
+ box-shadow:0 5px 18px #07132620!important
+}
+.topbar .brand,.topbar .brand b,.topbar .brand small,
+.topbar .location,.topbar .location-label,.topbar .location-text,
+.topbar .topbar-location,.topbar .topbar-location *,
+.topbar .address,.topbar .address *{color:#fff!important;opacity:1!important}
+.topbar .iconbtn{background:#172b45!important;color:#fff!important;border:1px solid #38506b!important}
+.topbar .top-action{background:#f18436!important;color:#fff!important}
+body:has(#home.active) .topbar{background:#071326!important;color:#fff!important;border-bottom:1px solid #1b3554!important}
+body:has(#home.active) .brand b,body:has(#home.active) .brand small{color:#fff!important}
+body:has(#home.active) .iconbtn{background:#172b45!important;color:#fff!important}
+#customerDashboard .hero,#driverDashboard .hero,#partnerDashboard .hero,#adminDashboard .hero{
+ background:linear-gradient(120deg,#eaf5fc 0%,#fff 72%,#fff2e8 100%)!important;
+ border:1px solid #dce8f2!important;border-radius:22px!important;
+ box-shadow:0 8px 22px #173e640c!important
+}
+#customerDashboard .hero .eyebrow,#driverDashboard .hero .eyebrow,
+#partnerDashboard .hero .eyebrow,#adminDashboard .hero .eyebrow{color:#287eaa!important;opacity:1!important}
+#customerDashboard .hero h1,#driverDashboard .hero h1,
+#partnerDashboard .hero h1,#adminDashboard .hero h1{color:#183b5d!important;opacity:1!important}
+#customerDashboard .hero p,#driverDashboard .hero p,
+#partnerDashboard .hero p,#adminDashboard .hero p{color:#526d84!important;opacity:1!important}
+#customerDashboard .stats .stat,#driverDashboard .stats .stat,
+#partnerDashboard .stats .stat,#adminDashboard .stats .stat{
+ background:#fff!important;border:1px solid #dce8f2!important;border-radius:18px!important;
+ box-shadow:0 5px 16px #173e6409!important
+}
+#customerDashboard .stats .stat small,#driverDashboard .stats .stat small,
+#partnerDashboard .stats .stat small,#adminDashboard .stats .stat small{color:#687f94!important;opacity:1!important}
+#customerDashboard .stats .stat b,#driverDashboard .stats .stat b,
+#partnerDashboard .stats .stat b,#adminDashboard .stats .stat b{color:#172f49!important;opacity:1!important}
+#customerDashboard .tile,#driverDashboard .tile,#partnerDashboard .tile,#adminDashboard .tile{
+ background:linear-gradient(145deg,#fff 0%,#f8fbff 100%)!important;
+ border:1px solid #dce8f2!important;border-radius:20px!important;
+ box-shadow:0 7px 18px #173e640c!important
+}
+#customerDashboard .tile b,#driverDashboard .tile b,#partnerDashboard .tile b,#adminDashboard .tile b{color:#183b5d!important;opacity:1!important}
+#explore .fr-explore-service-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important}
+#explore .fr-explore-service{
+ min-width:0!important;min-height:154px!important;height:auto!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;gap:7px!important;padding:9px!important;
+ background:linear-gradient(160deg,#fff 0%,#f6fbff 100%)!important;
+ border:1px solid #dce8f2!important;border-radius:19px!important;
+ box-shadow:0 6px 17px #173e640c!important;overflow:hidden!important
+}
+#explore .fr-explore-art{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:92px!important;min-height:92px!important;
+ background-image:none!important;background-color:#eaf5fc!important;
+ border-radius:13px!important;font-size:46px!important;line-height:1!important;
+ color:#173e63!important;text-shadow:none!important;opacity:1!important;
+ -webkit-text-fill-color:initial!important;visibility:visible!important
+}
+#explore .art-ride{background:linear-gradient(145deg,#dff1ff,#b8ddf7)!important}
+#explore .art-food{background:linear-gradient(145deg,#fff0db,#ffd6a5)!important}
+#explore .art-mart{background:linear-gradient(145deg,#e4f8eb,#c3ebd2)!important}
+#explore .art-parcel{background:linear-gradient(145deg,#e8edff,#cbd8ff)!important}
+#explore .art-goods{background:linear-gradient(145deg,#e1f4f8,#bfe5ec)!important}
+#explore .art-home{background:linear-gradient(145deg,#fff0ed,#ffd7ce)!important}
+#explore .art-schedule{background:linear-gradient(145deg,#f2edff,#ddd2ff)!important}
+#explore .art-station{background:linear-gradient(145deg,#e3f7f3,#bcebe0)!important}
+#explore .art-laundry{background:linear-gradient(145deg,#e8f6ff,#c8e8fa)!important}
+#explore .art-banking,#explore .art-bills{background:linear-gradient(145deg,#fff3df,#ffe0ad)!important}
+#explore .fr-explore-service b{display:block!important;color:#173e63!important;font-size:13px!important;line-height:1.25!important;white-space:normal!important;opacity:1!important}
+#explore .fr-explore-service small{display:block!important;color:#647b90!important;font-size:10px!important;line-height:1.25!important;opacity:1!important}
+@media(max-width:390px){
+ #explore .fr-explore-service-grid{gap:8px!important}
+ #explore .fr-explore-service{min-height:145px!important;padding:7px!important}
+ #explore .fr-explore-art{height:80px!important;min-height:80px!important;font-size:40px!important}
+ #explore .fr-explore-service b{font-size:12px!important}
+}
+</style>
+
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
