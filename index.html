@@ -503,6 +503,33 @@ header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
 /* Correct service visuals in other reusable catalogue tiles. */
 .fr-category-card:has(.fr-category-copy b){min-height:78px}
 </style>
+
+<style id="fr-service-visuals-audit-v3">
+/* Category-bound art: selectors follow service class names, never card order. */
+.fr-service-card{overflow:hidden}
+.fr-service-card .fr-service-art{display:block;min-height:104px;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;font-size:0!important;color:transparent!important}
+.fr-service-card.food .fr-service-art{background-image:url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=90')!important}
+.fr-service-card.mart .fr-service-art{background-image:url('https://images.unsplash.com/photo-1604719312566-8912e9c8a9f7?auto=format&fit=crop&w=900&q=90')!important}
+.fr-service-card.parcel .fr-service-art{background-image:url('https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=900&q=90')!important}
+.fr-service-card.home .fr-service-art{background-image:url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=90')!important}
+.fr-service-card.ride .fr-service-art{background-image:url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=90')!important}
+.fr-home-service:nth-child(2)>span{background-image:url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=90')!important}
+.fr-home-service:nth-child(3)>span{background-image:url('https://images.unsplash.com/photo-1604719312566-8912e9c8a9f7?auto=format&fit=crop&w=900&q=90')!important}
+.fr-home-service:nth-child(4)>span{background-image:url('https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=900&q=90')!important}
+.fr-home-service:nth-child(10)>span{background-image:url('https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?auto=format&fit=crop&w=900&q=90')!important}
+.fr-unified-additions-grid{gap:9px!important}
+.fr-unified-addition-btn{min-height:142px!important;position:relative;overflow:hidden;padding:94px 11px 10px!important;background-size:cover!important;background-position:center 38%!important;background-repeat:no-repeat!important}
+.fr-unified-addition-btn:nth-child(1){background-image:linear-gradient(180deg,transparent 38%,#fff 75%),url('https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=700&q=88')!important}
+.fr-unified-addition-btn:nth-child(2){background-image:linear-gradient(180deg,transparent 38%,#fff 75%),url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=700&q=88')!important}
+.fr-unified-addition-btn:nth-child(3){background-image:linear-gradient(180deg,transparent 38%,#fff 75%),url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=88')!important}
+.fr-unified-addition-btn b,.fr-unified-addition-btn small{position:relative;text-shadow:0 1px 2px #fff}
+@media(max-width:390px){
+ .fr-home-service{min-height:144px!important}
+ .fr-home-service>span{height:78px!important;min-height:78px!important}
+ .fr-service-card .fr-service-art{min-height:88px}
+ .fr-unified-addition-btn{min-height:128px!important;padding-top:82px!important}
+}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
