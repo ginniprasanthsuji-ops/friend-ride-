@@ -4991,6 +4991,44 @@ body:has(#home.active) .iconbtn{background:#172b45!important;color:#fff!importan
 }
 </style>
 
+
+<style id="fr-redesign-batch-next-v1">
+/* Main-only visual polish: Scheduled Booking + ERS/RRS. Keep all existing IDs, handlers and data flow. */
+#scheduled.page{padding:14px 12px 92px;background:linear-gradient(180deg,#f3f7ff 0%,#fff 62%)}
+#scheduled>.card{max-width:720px;margin:8px auto;padding:20px;border:1px solid #e3eaf5;border-radius:24px;background:#fff;box-shadow:0 12px 32px rgba(20,48,87,.09)}
+#scheduled>.card:before{content:"PLAN AHEAD";display:inline-flex;align-items:center;padding:6px 11px;border-radius:30px;background:#eaf1ff;color:#28518b;font-size:10px;font-weight:900;letter-spacing:1.1px}
+#scheduled>.card>h2{margin:10px 0 18px;color:#142d50;font-size:24px;font-weight:900;letter-spacing:-.5px}
+#scheduled .field{margin:14px 0}
+#scheduled .field label{display:block;margin:0 0 7px;color:#405675;font-size:12px;font-weight:800}
+#scheduled input,#scheduled select,#scheduled textarea{width:100%;min-height:48px;border:1px solid #dce5f1;border-radius:13px;background:#f9fbff;padding:12px 13px;color:#172b48;font:inherit;outline:none}
+#scheduled textarea{min-height:92px;resize:vertical}
+#scheduled input:focus,#scheduled select:focus,#scheduled textarea:focus{border-color:#5688d6;box-shadow:0 0 0 3px rgba(86,136,214,.13);background:#fff}
+#scheduled>.card>.btn{width:100%;min-height:50px;margin-top:8px;border-radius:14px;font-weight:900;box-shadow:0 7px 16px rgba(37,77,137,.15)}
+#rideStation.page{padding:14px 12px 96px;background:linear-gradient(180deg,#f2f6fc 0%,#fff 70%)}
+#rideStation .fr-station-shell{max-width:760px;margin:8px auto;padding:18px;border:1px solid #dce6f3;border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f5f8fd 100%);color:#183252;box-shadow:0 12px 30px rgba(20,48,87,.09)}
+#rideStation .fr-station-shell>h2{margin:0 0 5px;color:#183252;font-size:23px;font-weight:900}
+#rideStation .fr-station-shell>.muted{color:#647995!important;font-size:12px}
+#rideStation .fr-station-tabs{gap:10px;margin:16px 0 12px}
+#rideStation .fr-station-tabs button{min-height:66px;border:1px solid #d8e3f1;border-radius:16px;background:#fff;color:#244363;box-shadow:0 3px 10px rgba(24,50,82,.05)}
+#rideStation .fr-station-tabs button.active{border-color:#8fb1e4;background:linear-gradient(135deg,#e9f1ff,#d9e8ff);color:#173e70}
+#rideStation .fr-station-subtabs{gap:7px;margin:12px 0 15px}
+#rideStation .fr-station-subtabs button{min-height:44px;border:1px solid #dce5f0;border-radius:12px;background:#f7f9fd;color:#526984;font-size:11px}
+#rideStation .fr-station-subtabs button.active{border-color:#f0bd55;background:#fff1cf;color:#65440b}
+#rideStation #frStationLiveView>.btn,#rideStation #frStationBookingsView>.btn{min-height:44px;border:1px solid #dce6f2;border-radius:12px;background:#edf4ff;color:#244b7b;font-weight:850}
+#rideStation .fr-station-form{margin-top:12px;padding:17px;border:1px solid #e0e8f2;border-radius:18px;background:#fff;color:#1d3554;box-shadow:0 5px 16px rgba(22,48,80,.05)}
+#rideStation .fr-station-form h3{color:#19385f;font-size:18px;font-weight:900}
+#rideStation .fr-station-form p{color:#637791;font-size:12px;line-height:1.55}
+#rideStation .fr-station-form label{display:block;margin:12px 0 6px;color:#455d7a;font-size:12px;font-weight:800}
+#rideStation .fr-station-form input{width:100%;min-height:45px;border:1px solid #dce5f0;border-radius:11px;background:#f9fbfe;color:#1a304e;padding:10px 12px}
+#rideStation .fr-station-form input:focus{outline:none;border-color:#6d98d5;box-shadow:0 0 0 3px rgba(83,133,200,.12)}
+#rideStation .fr-station-form>.btn{width:100%;min-height:48px;margin-top:15px;border-radius:13px;font-weight:900}
+#rideStation .fr-station-live-card{border:1px solid #e0e8f2;border-radius:17px;box-shadow:0 5px 16px rgba(22,48,80,.06)}
+#rideStation .fr-station-route{color:#19385f}
+#rideStation .fr-station-shell>.notice{border-radius:13px}
+@media(min-width:700px){#scheduled>.card{padding:26px 30px}#rideStation .fr-station-shell{padding:24px}}
+@media(max-width:380px){#rideStation .fr-station-subtabs button{font-size:10px;padding:8px 3px}#scheduled>.card>h2{font-size:21px}}
+</style>
+
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
