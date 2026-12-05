@@ -816,8 +816,14 @@ async function frSuperServiceNotice(service){
   return words.length>0&&words.some(w=>source.includes(w));
  }
  window.frBookRideJoin=async function(id){
-  await frStationBook(id);
-  await window.frBookRideLoadShared();
+  if(!currentUser){openAuth('login');return;}
+  if(!confirm('Join this '+mode.toUpperCase()+' ride for 1 seat? Payment is CASH ONLY.'))return;
+  try{
+   const {error}=await sb.rpc('fr_station_book_ride',{p_ride_id:id});
+   if(error)throw error;
+   alert('1 seat booked successfully. CASH ONLY.');
+   await window.frBookRideLoadShared();
+  }catch(error){alert('Ride booking failed: '+(error?.message||'Please refresh and try again.'));}
  };
  window.frBookRideLoadShared=async function(){
   const box=$id('frSharedRideResults'),title=$id('frSharedRideTitle'),route=$id('frSharedRideRoute');
@@ -846,6 +852,10 @@ async function frSuperServiceNotice(service){
  document.addEventListener('change',event=>{
   if(!['pickup','drop'].includes(event.target?.id)||mode==='private')return;
   window.frBookRideLoadShared();
+ });
+ document.addEventListener('click',event=>{
+  if(mode==='private'||!event.target?.closest('#pickupSuggestions .fr-address-suggestion, #dropSuggestions .fr-address-suggestion'))return;
+  setTimeout(()=>window.frBookRideLoadShared(),80);
  });
  const originalSelect=window.frAddressSelect;
  if(typeof originalSelect==='function'){
