@@ -5822,3 +5822,114 @@ body:has(#home.active) .brand small{color:#647d94!important}
 body:has(#home.active) .iconbtn{background:#eaf5fc!important;color:#176fa8!important}
 body:has(#home.active) .top-action{background:#f58232!important;color:#fff!important}
 </style>
+
+
+<style id="fr-redesign-reference-match-batch2">
+/* Batch 2 — reference-aligned ride, role dashboards and operational screens.
+   Visual-only overrides; keep every existing action, ID, state and API binding. */
+:root{--fr-ink:#183b5d;--fr-muted:#71859a;--fr-blue:#197eb7;--fr-blue-soft:#eaf5fc;--fr-orange:#f18436;--fr-border:#dce8f2}
+#ride .fr-ride-head{background:linear-gradient(120deg,#eaf6ff 0%,#fff 68%,#fff2e8 100%)!important;border:1px solid #d7e8f5!important;border-radius:23px!important;box-shadow:0 9px 22px #173e6410!important}
+#ride .fr-ride-head h2{color:#183e64!important;font-size:25px!important;letter-spacing:-.6px!important}
+#ride .fr-ride-kicker{color:#2682b6!important}
+#ride .fr-live-badge{background:#e6f7ed!important;color:#16734a!important}
+#ride .fr-book-mode{border:1.5px solid #d8e5ef!important;border-radius:17px!important;box-shadow:0 6px 16px #173e6410!important}
+#ride .fr-book-mode.active{border:2px solid #197eb7!important;background:#edf7fd!important;box-shadow:0 0 0 2px #197eb71b,0 8px 18px #173e6415!important}
+#ride .fr-book-mode b{color:#1b456b!important}
+#ride .fr-book-mode em{background:#e84b4b!important}
+#ride .fr-vehicle-choice{border:1.5px solid #d9e6f0!important;border-radius:19px!important;box-shadow:0 7px 18px #173e6412!important}
+#ride .fr-vehicle-choice.active{border:2.5px solid #197eb7!important;background:#eff8fe!important;box-shadow:0 0 0 2px #197eb71c,0 9px 22px #173e6417!important}
+#ride .fr-vehicle-choice b,#ride .fr-ride-map-title{color:#1a4266!important}
+#ride .fr-vehicle-choice-copy small{color:#71859a!important}
+#ride .fr-ride-form-card,#ride .fr-ride-map-card,#ride .fr-shared-ride-panel{
+  border:1px solid #dce8f2!important;border-radius:20px!important;background:#fff!important;
+  box-shadow:0 7px 20px #173e640d!important
+}
+#ride .fr-ride-v2 .field label{color:#294d6b!important}
+#ride .fr-ride-v2 textarea,#ride .fr-ride-v2 input,#ride .fr-ride-v2 select{
+  border:1px solid #d6e4ef!important;border-radius:13px!important;background:#fbfdff!important
+}
+#ride .fr-ride-fare-estimate{background:linear-gradient(120deg,#eaf8ef,#f7fcf8)!important;border:1px solid #cfe9d7!important;border-radius:16px!important;color:#245e40!important}
+#ride .fr-calc-btn,#ride .btn.purple{background:linear-gradient(110deg,#197db5,#2699c7)!important;color:#fff!important;border-radius:14px!important;box-shadow:0 6px 15px #197db52b!important}
+#ride .fr-shared-ride-card{border:1px solid #dce8f2!important;border-radius:17px!important;background:#fff!important;box-shadow:0 5px 14px #173e640c!important}
+#ride .fr-shared-ride-price{color:#197eb7!important}
+#rideStation .fr-station-shell{
+  background:linear-gradient(145deg,#f0f8fd,#fff)!important;color:#183b5d!important;
+  border:1px solid #d9e8f2!important;border-radius:23px!important;box-shadow:0 9px 23px #173e6410!important
+}
+#rideStation .fr-station-shell .muted{color:#6e8297!important}
+#rideStation .fr-station-tabs button{background:#edf5fb!important;color:#285273!important;border:1px solid #d6e5f0!important;border-radius:14px!important}
+#rideStation .fr-station-tabs button.active{background:linear-gradient(110deg,#197db5,#258fbe)!important;color:#fff!important;border-color:#197db5!important}
+#rideStation .fr-station-subtabs button{background:#fff!important;color:#285273!important;border:1px solid #d6e5f0!important;border-radius:12px!important}
+#rideStation .fr-station-subtabs button.active{background:#fff0df!important;color:#a95117!important;border-color:#f2c18e!important}
+#rideStation .fr-station-form,#rideStation .fr-station-live-card{border:1px solid #dce8f2!important;border-radius:17px!important;box-shadow:0 5px 14px #173e640c!important}
+#rideStation .fr-station-form input,#rideStation .fr-station-form select,#rideStation .fr-station-form textarea{
+  border:1px solid #d7e4ee!important;border-radius:12px!important;background:#fff!important
+}
+#rideStation .fr-station-live-card .cash{background:#fff5f2!important;color:#a63c2c!important;border-color:#f1c8bd!important}
+#customerDashboard .hero,#driverDashboard .hero,#partnerDashboard .hero,#adminDashboard>.hero{
+  background:linear-gradient(120deg,#eaf6ff 0%,#fff 72%,#fff1e5 100%)!important;
+  border:1px solid #d9e8f3!important;border-radius:22px!important;box-shadow:0 8px 20px #173e6410!important;color:#183b5d!important
+}
+#customerDashboard .hero h1,#driverDashboard .hero h1,#partnerDashboard .hero h1,#adminDashboard>.hero h1{color:#183e64!important;letter-spacing:-.5px!important}
+#customerDashboard .eyebrow,#driverDashboard .eyebrow,#partnerDashboard .eyebrow,#adminDashboard>.hero .eyebrow{color:#237eaf!important;font-weight:900!important;letter-spacing:1px!important}
+#customerDashboard .stats,#driverDashboard .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#customerDashboard .stat,#driverDashboard .stat{
+  min-width:0!important;padding:14px 12px!important;border:1px solid #dce8f2!important;border-radius:17px!important;
+  background:linear-gradient(145deg,#fff,#f5faff)!important;box-shadow:0 6px 16px #173e640d!important
+}
+#customerDashboard .stat small,#driverDashboard .stat small{color:#71859a!important;font-weight:700!important}
+#customerDashboard .stat b,#driverDashboard .stat b{color:#197eb7!important;font-size:21px!important}
+#customerDashboard .grid,#driverDashboard .grid,#partnerDashboard .feature-grid,#adminDashboard .feature-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important
+}
+#customerDashboard .tile,#driverDashboard .tile,#partnerDashboard .feature-grid .tile,#adminDashboard .feature-grid .tile{
+  min-width:0!important;min-height:92px!important;padding:13px 10px!important;border:1px solid #dce8f2!important;
+  border-radius:17px!important;background:linear-gradient(145deg,#fff,#f3f9fe)!important;
+  color:#1b4569!important;box-shadow:0 6px 15px #173e640c!important
+}
+#customerDashboard .tile span,#driverDashboard .tile span{font-size:25px!important}
+#customerDashboard .tile b,#driverDashboard .tile b,#partnerDashboard .feature-grid .tile b,#adminDashboard .feature-grid .tile b{color:#1b4569!important}
+#partnerDashboard .kpi-grid,#adminDashboard .kpi-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#partnerDashboard .kpi,#adminDashboard .kpi{
+  min-width:0!important;padding:14px 12px!important;border:1px solid #dce8f2!important;border-radius:17px!important;
+  background:linear-gradient(145deg,#fff,#f4f9fe)!important;box-shadow:0 6px 16px #173e640d!important
+}
+#partnerDashboard .kpi strong,#adminDashboard .kpi strong{font-size:21px!important;color:#197eb7!important}
+#partnerDashboard .kpi span,#adminDashboard .kpi span{color:#71859a!important;font-size:11px!important}
+#partnerDashboard .card,#driverDashboard .card,#adminDashboard .card,#customerDashboard .card{
+  border:1px solid #dce8f2!important;border-radius:20px!important;background:#fff!important;
+  box-shadow:0 7px 19px #173e640b!important
+}
+#partnerDashboard h3,#driverDashboard h3,#adminDashboard h2,#adminDashboard h3{color:#1b4569!important}
+#partnerDashboard .status,#driverDashboard .status{border-radius:20px!important}
+#partnerDashboard .btn,#driverDashboard .btn,#adminDashboard .btn{border-radius:13px!important}
+#partnerOrders .card,#products .card,#inventory .card,#catalogue .card,#subscription .card,#referrals .card,#partnerReports .card{
+  border:1px solid #dce8f2!important;border-radius:20px!important;background:#fff!important;box-shadow:0 7px 19px #173e640b!important
+}
+#partnerOrders h2,#products h2,#inventory h2,#catalogue h2,#subscription h2,#referrals h2,#partnerReports h2{color:#1b4569!important}
+#partnerOrders .row{gap:8px!important;flex-wrap:wrap!important}
+#partnerOrders .row .btn{flex:1 1 90px!important;border-radius:12px!important}
+#products input,#inventory input,#catalogue input,#catalogue select,#subscription input{
+  min-height:44px!important;border:1px solid #d7e4ee!important;border-radius:12px!important;background:#fbfdff!important
+}
+#products .btn.purple,#catalogue .btn.purple,#subscription .btn.purple,#referrals .btn.purple{
+  background:linear-gradient(110deg,#197db5,#2699c7)!important;border-radius:13px!important
+}
+#adminDashboard #frAdminAppHealth,#adminDashboard #frAdminRideFareSettings{
+  border:1px solid #dce8f2!important;border-radius:19px!important;background:linear-gradient(145deg,#fff,#f7fbff)!important
+}
+#adminDashboard #frAdminHealthOverall,#adminDashboard #frAdminHealthChecks .stat{
+  border-radius:13px!important;border:1px solid #dce8f2!important;background:#f6fbff!important
+}
+#rideStation .fr-station-form button,#rideStation .fr-station-live-card button{border-radius:12px!important}
+@media(min-width:600px){
+ #customerDashboard .stats,#driverDashboard .stats,#partnerDashboard .kpi-grid,#adminDashboard .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #customerDashboard .grid,#driverDashboard .grid,#partnerDashboard .feature-grid,#adminDashboard .feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+ #ride .fr-book-mode-grid{gap:6px!important}
+ #ride .fr-book-mode span{padding:7px 5px!important}
+ #ride .fr-book-mode small{font-size:9px!important}
+ #customerDashboard .stat,#driverDashboard .stat{padding:11px 9px!important}
+}
+</style>
