@@ -6479,4 +6479,29 @@ header.topbar.home-topbar #frTopProfileBtn,header.topbar.home-topbar .fr-notify-
  .fr-explore-art{height:80px!important;min-height:80px!important;font-size:38px!important}
  .fr-explore-service b{font-size:12px!important}
 }
+
+/* 2026-12-05: Final home header contrast fix — retain existing layout and handlers. */
+body:has(#home.active) header.topbar.home-topbar{
+ background:#071326!important;color:#fff!important;border:0!important;
+ border-bottom:1px solid #263b56!important;box-shadow:0 5px 18px rgba(0,0,0,.24)!important
+}
+body:has(#home.active) header.topbar.home-topbar .location-head,
+body:has(#home.active) header.topbar.home-topbar .location-head b,
+body:has(#home.active) header.topbar.home-topbar .location-head span{
+ color:#fff!important;opacity:1!important;text-shadow:none!important
+}
+body:has(#home.active) header.topbar.home-topbar .location-head span{color:#e6edf7!important}
+body:has(#home.active) header.topbar.home-topbar .menu-open{
+ background:#17243a!important;color:#fff!important;border:1px solid #40516a!important;
+ box-shadow:none!important
+}
+body:has(#home.active) header.topbar.home-topbar .menu-open svg,
+body:has(#home.active) header.topbar.home-topbar .menu-open span,
+body:has(#home.active) header.topbar.home-topbar .menu-open i{color:#fff!important;stroke:#fff!important}
+body:has(#home.active) header.topbar.home-topbar #frTopProfileBtn,
+body:has(#home.active) header.topbar.home-topbar .fr-notify-bell{
+ background:#17243a!important;color:#fff!important;border:1px solid #40516a!important;
+ box-shadow:none!important
+}
+body:has(#home.active) header.topbar.home-topbar #frTopProfileAvatar{color:#fff!important}
 </style>
