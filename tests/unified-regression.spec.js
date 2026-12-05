@@ -124,6 +124,8 @@ test('Vidyalaya attendance and parent dashboard workflow hooks are present', asy
   expect(source).toContain('frVSchoolLinkParent');
   expect(source).toContain('renderAttendance');
   expect(source).toContain('renderParent');
+  expect(source).toContain('renderStudentAttendance');
+  expect(source).toContain('myattendance');
   expect(source).toContain('fr_vschool_parent_links');
   expect(source).toContain('fr_vschool_attendance');
   expect(source).toContain('attendance');
