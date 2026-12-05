@@ -2026,7 +2026,7 @@ async function addCatalogueItem(){
    p_price_paise:price===null?null:Math.round(price*100),
    p_offer_price_paise:offer===null?null:Math.round(offer*100),
    p_image_url:imageUrl,p_available:$('catalogueAvailable').value==='true',
-   p_prescription_required:!!selectedMaster?.prescriptionCheck
+   p_prescription_required:false
   });
   if(error)throw error;
   partnerCatalogueLoadedFor=null;await loadPartnerCatalogue(true);
@@ -2044,7 +2044,6 @@ function renderCatalogue(){
    <div class="grow"><b>${safe(x.name)}</b><br><small class="muted">${safe(x.sku||'CUSTOM')} • ${safe(x.cat)} • ${safe(x.unit||'Unit not set')}</small><br><small>${safe(x.description||'')}</small></div>
    <span class="stock-mark ${x.available?'yes':'no'}">${x.available?'✓ Available':'✕ Not Available'}</span>
   </div>
-  ${x.prescriptionCheck?'<div class="notice">🩺 Prescription required — valid prescription verification before dispensing.</div>':''}
   <div class="partner-price-editor">
    <div><label>Your Price ₹</label><input id="partnerPrice_${i}" type="number" min="0" step="0.01" value="${x.price===null?'':x.price}" placeholder="Enter price"></div>
    <div><label>Offer Price ₹</label><input id="partnerOffer_${i}" type="number" min="0" step="0.01" value="${x.offer||''}" placeholder="Optional"></div>
@@ -2063,7 +2062,7 @@ async function saveCatalogueRecord(item){
   p_price_paise:item.price===null?null:Math.round(Number(item.price)*100),
   p_offer_price_paise:item.offer?Math.round(Number(item.offer)*100):null,
   p_image_url:item.imageUrl||null,p_available:!!item.available,
-  p_prescription_required:!!item.prescriptionCheck
+  p_prescription_required:false
  });if(error)throw error;return data;
 }
 async function loadPartnerCatalogue(force=false){
@@ -2074,7 +2073,7 @@ async function loadPartnerCatalogue(force=false){
  if(el)el.textContent='Loading saved products…';
  partnerCatalogueLoadPromise=(async()=>{
   const {data,error}=await sb.rpc('fr_partner_list_catalogue');if(error)throw error;
-  localCatalogue=(data||[]).map(x=>({id:x.id,sku:x.master_sku,name:x.item_name,cat:x.category,unit:x.unit||'',description:x.description||'',price:x.price_paise===null?null:Number(x.price_paise)/100,offer:x.offer_price_paise===null?0:Number(x.offer_price_paise)/100,available:x.available,pricing:x.price_paise===null?'request':'fixed',imageUrl:x.image_url,prescriptionCheck:x.prescription_required}));
+  localCatalogue=(data||[]).map(x=>({id:x.id,sku:x.master_sku,name:x.item_name,cat:x.category,unit:x.unit||'',description:x.description||'',price:x.price_paise===null?null:Number(x.price_paise)/100,offer:x.offer_price_paise===null?0:Number(x.offer_price_paise)/100,available:x.available,pricing:x.price_paise===null?'request':'fixed',imageUrl:x.image_url}));
   partnerCatalogueLoadedFor=currentUser.id;renderCatalogue();
  })();
  try{await partnerCatalogueLoadPromise;}catch(e){if(el)el.textContent='Catalogue load error: '+(e.message||e);throw e;}
@@ -2113,11 +2112,9 @@ function submitPartnerPriceRequest(label,addressId,itemsId,partnerId,askId){
   const found=(frApprovedStores||[]).find(x=>String(x.id)===String(partnerIdValue));
   frActiveStore=found||{id:partnerIdValue,name:partnerName.replace(/\s*[—–-].*$/,'').trim()||'Selected Store',type:'local_store',category:'Store',area:'',art:'🏪'};
   const storeName=frActiveStore.name||partnerName;
-  const prescriptionRequired=/prescription medicine/i.test(items);
-  if(prescriptionRequired&&!$('customerPrescriptionFile')?.files?.[0]){alert("Upload a doctor's prescription for prescription medicines.");return;}
   const existing=frMarketCart.find(x=>x.name===items&&String(x.storeId)===String(partnerIdValue));
   if(existing)existing.qty+=1;
-  else frMarketCart.push({name:items,partner:storeName,storeId:partnerIdValue,qty:1,price:null,pricing:'request',prescriptionRequired});
+  else frMarketCart.push({name:items,partner:storeName,storeId:partnerIdValue,qty:1,price:null,pricing:'request'});
   if($('marketCartAddress'))$('marketCartAddress').value=address;
   renderMarketCart();
   showPage('marketCart');
@@ -2342,7 +2339,7 @@ function frProductArt(item){
  if(/vegetable|tomato|potato|onion|carrot|chilli|spinach/.test(s))return '🥦';
  if(/milk|dairy|curd|paneer|cheese|butter/.test(s))return '🥛';
  if(/bread|cake|biscuit|cookie|bakery|sweet|chocolate/.test(s))return '🧁';
- if(/medicine|tablet|capsule|syrup|medical|pharma|ors|bandage|thermometer/.test(s))return '💊';
+
  if(/soap|shampoo|toothpaste|sanitizer|personal care|cosmetic/.test(s))return '🧴';
  if(/pen|pencil|notebook|paper|book|stationery|geometry/.test(s))return '📚';
  if(/clean|detergent|dishwash|brush|home care/.test(s))return '🧹';
@@ -2371,14 +2368,14 @@ function renderCustomerCatalogue(){
  if(!frActiveStore)return;
  const q=($('customerCatalogueSearch')?.value||'').toLowerCase();
  const items=(frCustomerStoreCatalogue||[]).filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.name+' '+x.category+' '+(x.sku||'')).toLowerCase().includes(q)));
- const panel=$('medicalPrescriptionPanel');if(panel)panel.style.display=frActiveStore.type==='medical'?'block':'none';
+
  const grid=$('customerCatalogueGrid');if(!grid)return;
  grid.innerHTML=items.map(x=>{
   const art=frProductArt(x),name=safe(x.name),cat=safe(x.category||'Products'),unit=safe(x.unit||''),photo=String(x.imageUrl||'').trim();
   const visual=photo?'<div class="market-product-photo"><img src="'+safe(photo)+'" alt="'+name+'" loading="lazy"><small>SHOP PRODUCT PHOTO</small></div>':'<div class="market-product-photo"><span class="market-product-photo-fallback" style="display:grid">'+art+'</span><small>PRODUCT IMAGE NOT ADDED</small></div>';
   const price=x.price===null?'<div class="market-price">Ask Price • Shop quotation needed</div>':'<div class="market-price">'+(x.offer!==null&&x.offer<x.price?'Offer ₹'+x.offer.toFixed(2)+' • MRP ₹'+x.price.toFixed(2):'₹'+x.price.toFixed(2))+' / '+safe(x.unit||'item')+'</div>';
   const action=x.price===null?'request':'fixed',shownPrice=x.price===null?'':String(x.offer!==null&&x.offer<x.price?x.offer:x.price);
-  return `<article class="market-product market-product-3d">${visual}<div class="market-product-info"><b>${name}</b><small class="muted">${cat}${unit?' • '+unit:''}</small>${price}<span class="stock-mark yes">✓ Available</span></div><button class="btn purple" onclick="addMarketCart('${safe(x.name).replace(/'/g,"&#39;")}','${safe(frActiveStore.name).replace(/'/g,"&#39;")}','${action}','${x.id}','${shownPrice}','${safe(x.imageUrl||'').replace(/'/g,"&#39;")}','${x.prescriptionCheck?'true':'false'}')">${x.price===null?'＋ Ask Price':'＋ Add to Cart'}</button></article>`;
+  return `<article class="market-product market-product-3d">${visual}<div class="market-product-info"><b>${name}</b><small class="muted">${cat}${unit?' • '+unit:''}</small>${price}<span class="stock-mark yes">✓ Available</span></div><button class="btn purple" onclick="addMarketCart('${safe(x.name).replace(/'/g,"&#39;")}','${safe(frActiveStore.name).replace(/'/g,"&#39;")}','${action}','${x.id}','${shownPrice}','${safe(x.imageUrl||'').replace(/'/g,"&#39;")}')">${x.price===null?'＋ Ask Price':'＋ Add to Cart'}</button></article>`;
  }).join('')||'<div class="market-empty">No products are published in this catalogue yet.</div>';
 }
 async function frLoadApprovedFoodStores(){
@@ -2424,12 +2421,10 @@ function frCartUpdateBadges(){
  const a=$('frCartTopCount'),b=$('frCartTopMeta'),c=$('frCartHeadingCount');
  if(a)a.textContent=count;if(c)c.textContent=count;if(b)b.textContent=count+' items • '+stores+' stores';
 }
-function addMarketCart(name,partner,pricing,catalogueItemId,price,imageUrl,prescriptionFlag){
- const isPrescription=prescriptionFlag==='true'||/prescription medicine/i.test(name);
- if(isPrescription){const file=$('customerPrescriptionFile')?.files?.[0];if(!file){alert("Upload a prescription for this medicine.");return;}if(file.size>5*1024*1024){alert("Prescription file must be no larger than 5 MB.");return;}}
+function addMarketCart(name,partner,pricing,catalogueItemId,price,imageUrl){
  const storeId=frActiveStore?.id||null,storeName=frActiveStore?.name||partner,unitPrice=price===''?null:Number(price);
  const found=frMarketCart.find(x=>x.catalogueItemId===catalogueItemId&&x.storeId===storeId);
- if(found)found.qty++;else frMarketCart.push({name,partner:storeName,storeId,qty:1,price:unitPrice,pricing:pricing==='fixed'?'fixed':'request',catalogueItemId:catalogueItemId||null,imageUrl:imageUrl||null,prescriptionRequired:isPrescription});
+ if(found)found.qty++;else frMarketCart.push({name,partner:storeName,storeId,qty:1,price:unitPrice,pricing:pricing==='fixed'?'fixed':'request',catalogueItemId:catalogueItemId||null,imageUrl:imageUrl||null});
  renderMarketCart();showMessage(pricing==='fixed'?'Item added to cart at the listed price.':'Ask-Price item added to cart. Shop quotation will be requested.','good');
 }
 const FR_PLATFORM_PAYMENT_LINK='https://rzp.io/rzp/VDAnsnXS';
@@ -2462,14 +2457,13 @@ async function marketCheckout(){
  try{
   if(!currentUser||currentProfile?.role!=='customer')throw Error("Please log in as a Customer.");
   if(!frMarketCart.length)throw Error("Add items to your cart.");
-  if(frMarketCart.some(x=>x.prescriptionRequired)&&!$('customerPrescriptionFile')?.files?.[0])throw Error("Upload a doctor's prescription for prescription medicines.");
   const addr=($('marketCartAddress')?.value||$('customerMarketAddress')?.value||$('foodAddress')?.value||'').trim();
   if(!addr)throw Error("Enter the delivery address.");
   const ids=[...new Set(frMarketCart.map(x=>x.storeId).filter(Boolean))];
   if(ids.length!==1)throw Error("Choose a store with items before checkout.");
   if(frMarketCart.some(x=>!Number.isInteger(Number(x.qty))||Number(x.qty)<1||Number(x.qty)>99))throw Error("Each cart item quantity must be between 1 and 99.");
   if(frMarketCart.some(x=>x.price!=null&&(!Number.isFinite(Number(x.price))||Number(x.price)<0)))throw Error("Cart contains an invalid item price. Remove the item and try again.");
-  const items=frMarketCart.map(x=>({name:String(x.name||'').trim(),quantity:Number(x.qty),prescription_required:!!x.prescriptionRequired,catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
+  const items=frMarketCart.map(x=>({name:String(x.name||'').trim(),quantity:Number(x.qty),catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
   if(items.some(x=>!x.name))throw Error("Cart item details are unavailable.");
   const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=true;btn.textContent='Submitting order…';}
   const requestSignature=JSON.stringify({store:ids[0],address:addr,items});
@@ -2503,7 +2497,7 @@ const FR_ITEM_ART={
  'rice':'🍚','atta':'🌾','dal':'🫘','oil':'🫗','masala':'🌶️','spice':'🌿','soap':'🧼','clean':'🧴',
  'idli':'🥘','dosa':'🥞','vada':'🍩','biryani':'🍛','chicken':'🍗','mutton':'🍖','pizza':'🍕','burger':'🍔',
  'noodles':'🍜','pakoda':'🟠','pani':'🥙','ice':'🍨','chocolate':'🍫','cake':'🍰','juice':'🧃',
- 'tomato':'🍅','potato':'🥔','onion':'🧅','fruit':'🍎','medical':'🩺','default':'🛍️'
+ 'tomato':'🍅','potato':'🥔','onion':'🧅','fruit':'🍎','default':'🛍️'
 };
 function frArtFor(name){
  const n=(name||'').toLowerCase();
@@ -3250,7 +3244,7 @@ async function frSavePartnerCatalogueRecord(x,photoFile=null){
  if(!currentUser||currentProfile?.role!=='partner')throw Error("Partner login required.");
  let imageUrl=x.image_url||'';
  if(photoFile)imageUrl=await frUploadCataloguePhoto(photoFile,x.sku);
- const {data,error}=await sb.rpc('fr_partner_save_catalogue_item',{p_master_sku:String(x.sku),p_item_name:String(x.name),p_category:String(x.cat),p_unit:x.unit||'',p_description:x.description||'',p_price_paise:x.price==null?null:frRupeesToPaise(x.price),p_offer_price_paise:x.offer?frRupeesToPaise(x.offer):null,p_image_url:imageUrl||null,p_available:!!x.available,p_prescription_required:!!x.prescriptionCheck});
+ const {data,error}=await sb.rpc('fr_partner_save_catalogue_item',{p_master_sku:String(x.sku),p_item_name:String(x.name),p_category:String(x.cat),p_unit:x.unit||'',p_description:x.description||'',p_price_paise:x.price==null?null:frRupeesToPaise(x.price),p_offer_price_paise:x.offer?frRupeesToPaise(x.offer):null,p_image_url:imageUrl||null,p_available:!!x.available,p_prescription_required:false});
  if(error)throw error;
  x.image_url=imageUrl; x.saved=true; return data;
 }
@@ -3306,7 +3300,7 @@ async function frAddPartnerCatalogueItem(id){
  const x=(data||[]).find(z=>z.id===id);if(!x)return;
  const price=x.offer_price_paise??x.price_paise;
  const found=frMarketCart.find(z=>z.catalogueItemId===id&&String(z.storeId)===String(frActiveStore.id));
- if(found)found.qty++;else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty:1,price:price==null?null:Number(price)/100,pricing:price==null?'request':'fixed',prescriptionRequired:!!x.prescription_required,catalogueItemId:x.id,imageUrl:x.image_url||''});
+ if(found)found.qty++;else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty:1,price:price==null?null:Number(price)/100,pricing:price==null?'request':'fixed',catalogueItemId:x.id,imageUrl:x.image_url||''});
  renderMarketCart();frCartUpdateBadges();showMessage('Catalogue item added to cart.','good');
 }
 
@@ -3632,7 +3626,7 @@ async function openFriendStore(id){
  $('customerCatalogueSearch').value='';
  const grid=$('customerCatalogueGrid');
  if(grid)grid.innerHTML='<div class="market-empty">Digital catalogue loading…</div>';
- const panel=$('medicalPrescriptionPanel');if(panel)panel.style.display=store.type==='medical'?'block':'none';
+
  showPage('customerCatalogue');
  try{
   const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:store.id});
@@ -3676,12 +3670,10 @@ function renderCustomerCatalogue(){
 function frAddPartnerCatalogueItem(index){
  const x=frCustomerCatalogueRows[index];if(!x||!frActiveStore)return;
  if(!x.available){alert("This item is currently unavailable.");return;}
- const rx=!!x.prescription_required;
- if(rx&&!$('customerPrescriptionFile')?.files?.[0]){alert("Upload a doctor's prescription for this medicine.");return;}
  const unitPaise=x.pricePaise===null?null:(x.offerPaise!==null&&x.offerPaise>0?x.offerPaise:x.pricePaise);
  const existing=frMarketCart.find(c=>c.catalogueItemId===x.id&&String(c.storeId)===String(frActiveStore.id));
  if(existing)existing.qty++;
- else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty:1,price:unitPaise===null?null:unitPaise/100,pricing:unitPaise===null?'request':'fixed',catalogueItemId:x.id,imageUrl:x.image_url||null,prescriptionRequired:rx});
+ else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty:1,price:unitPaise===null?null:unitPaise/100,pricing:unitPaise===null?'request':'fixed',catalogueItemId:x.id,imageUrl:x.image_url||null});
  renderMarketCart();
  showMessage(unitPaise===null?'Ask-price request added to cart. Shop Owner will provide a quotation.':'Item added to cart at the shop price. The shop confirms the final quotation.','good');
 }
@@ -4188,7 +4180,7 @@ function openSmartGroceryEMI(){
  calculator.addEventListener('click',e=>{const key=e.target.closest('[data-emi-key]');if(key){const k=key.dataset.emiKey;if(k==='C')calcValue='';else if(k==='⌫')calcValue=calcValue.slice(0,-1);else if(calcValue.length<9)calcValue+=k;calcDisplay.textContent=calcValue||'0';return;}if(e.target.closest('[data-emi-use]')){if(calcValue&&Number(calcValue)>0){limitField.value=String(Number(calcValue));limitField.dispatchEvent(new Event('input',{bubbles:true}));limitField.dispatchEvent(new Event('change',{bubbles:true}));limitField.focus();}}});
  limitField.addEventListener('input',()=>{if(document.activeElement===limitField){calcValue=limitField.value.replace(/\\D/g,'').slice(0,9);calcDisplay.textContent=calcValue||'0';}});
 
- const items=Array.isArray(FRIEND_MASTER_ITEMS)?FRIEND_MASTER_ITEMS.filter(x=>x.businessType==='local_store'&&!x.prescriptionCheck):[];
+ const items=Array.isArray(FRIEND_MASTER_ITEMS)?FRIEND_MASTER_ITEMS.filter(x=>x.businessType==='local_store'):[];
  function renderCatalog(){const q=(search.value||'').toLowerCase();const list=items.filter(x=>(x.name+' '+x.category+' '+x.baseName).toLowerCase().includes(q)).slice(0,60);catalogList.innerHTML=list.map(x=>'<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-emi-item="'+x.id+'"><span>'+x.name+' <small>('+x.category+') · price on request</small></span><input type="number" min="1" max="99" value="1" data-emi-qty="'+x.id+'" style="width:62px;margin-left:auto"></label>').join('')||'<small>No catalogue items matched.</small>';}
  renderCatalog();search.addEventListener('input',renderCatalog);
  form.addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());data.catalogItems=[...catalogList.querySelectorAll('[data-emi-item]:checked')].map(c=>{const it=items.find(x=>x.id===c.dataset.emiItem);const qty=catalogList.querySelector('[data-emi-qty="'+c.dataset.emiItem+'"]')?.value||1;return {catalogId:it?.id,name:it?.name,category:it?.category,unit:it?.unit,quantity:Number(qty),pricingStatus:'STORE_QUOTE_REQUIRED'};});if(!data.catalogItems.length){content.querySelector('#ufr21EmiStatus').textContent='Please select at least one existing grocery catalogue item.';return;}const all=safeGet();const item={id:'UFR21-EMI-'+Date.now(),type:'SMART_GROCERY_EMI',status:'ADMIN_REVIEW_PENDING',createdAt:new Date().toISOString(),data};all.unshift(item);safeSave(all);const status=content.querySelector('#ufr21EmiStatus');status.textContent='Application and selected catalogue items saved as local draft: '+item.id+'. Store prices, CIBIL verification, admin approval, and backend order checkout are not connected yet.';let next=content.querySelector('#ufr21EmiNextStep');if(!next){next=document.createElement('button');next.id='ufr21EmiNextStep';next.type='button';next.className='btn purple';next.style.marginTop='10px';next.textContent='Browse Existing Stores & Catalogue';next.addEventListener('click',()=>{modal.classList.remove('open');showPage('shops');});status.insertAdjacentElement('afterend',next);}});
