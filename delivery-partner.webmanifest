@@ -1,0 +1,10 @@
+{
+  "name": "FRIEND RIDE Delivery Partner",
+  "short_name": "FR Partner",
+  "start_url": "./delivery-partner.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#12365b",
+  "icons": []
+}
