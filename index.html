@@ -364,11 +364,24 @@ header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
 .fr-ride-head p{font-size:13px;color:#64788d;margin:0}
 .fr-live-badge{white-space:nowrap;background:#e9f8ef;color:#167247;border-radius:20px;padding:7px 10px;font-size:10px;font-weight:900}
 .fr-live-badge i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22a66a;margin-right:5px}
-.fr-ride-vehicle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
-.fr-vehicle-choice{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:13px 6px;border:1px solid #dce6f0;border-radius:17px;background:#fff;color:#25415e;box-shadow:0 3px 12px #183b5b0b}
-.fr-vehicle-choice.active{border:2px solid #397fc0;background:#eff7ff;box-shadow:0 5px 15px #397fc01c}
-.fr-vehicle-emoji{font-size:26px;line-height:1.2}
-.fr-vehicle-choice b{font-size:14px}.fr-vehicle-choice small{font-size:10px;color:#718399}
+.fr-ride-vehicle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.fr-vehicle-choice{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;overflow:hidden;padding:0;border:2px solid #dbe5f0;border-radius:20px;background:#fff;color:#152f50;box-shadow:0 8px 22px #17345116;text-align:left;transition:border-color .18s,transform .18s,box-shadow .18s}
+.fr-vehicle-choice:active{transform:scale(.985)}
+.fr-vehicle-choice.active{border:3px solid #7025cf;background:#f8f2ff;box-shadow:0 10px 25px #6825bf2b}
+.fr-vehicle-photo{display:block;width:100%;height:clamp(104px,25vw,166px);object-fit:cover;object-position:center;background:linear-gradient(135deg,#e8eef7,#f9fbff)}
+.fr-vehicle-choice[data-vehicle="Bike"] .fr-vehicle-photo{object-position:center 52%}
+.fr-vehicle-choice[data-vehicle="Auto"] .fr-vehicle-photo{object-position:center 58%}
+.fr-vehicle-choice[data-vehicle="Car"] .fr-vehicle-photo{object-position:center 56%}
+.fr-vehicle-choice-copy{display:flex;flex-direction:column;gap:3px;padding:10px 11px 12px}
+.fr-vehicle-choice b{font-size:clamp(13px,3.4vw,17px);font-weight:900}
+.fr-vehicle-choice small{font-size:11px;color:#64748b}
+.fr-vehicle-rate{font-size:clamp(13px,3.3vw,17px);font-weight:900;color:#5420a8;margin-top:2px}
+.fr-vehicle-selected{position:absolute;right:9px;top:9px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#6c20c8;color:#fff;font-weight:900;box-shadow:0 3px 10px #0003;opacity:0;transform:scale(.8);transition:.18s}
+.fr-vehicle-choice.active .fr-vehicle-selected{opacity:1;transform:scale(1)}
+.fr-ride-head{position:relative;overflow:hidden}
+.fr-ride-head:after{content:"";position:absolute;right:0;bottom:0;width:42%;height:100%;background:linear-gradient(90deg,#f2f8ff 0%,#f2f8ff00 35%),url("https://images.unsplash.com/photo-1780324269955-65898a3ef498?auto=format&fit=crop&w=1000&q=82") center 56%/cover no-repeat;opacity:.22;pointer-events:none}
+.fr-ride-head>div,.fr-ride-head>.fr-live-badge{position:relative;z-index:1}
+@media(max-width:380px){.fr-ride-vehicle-grid{gap:7px}.fr-vehicle-choice-copy{padding:8px 7px 10px}.fr-vehicle-photo{height:100px}}
 .fr-ride-form-card,.fr-ride-map-card{background:#fff;border:1px solid #e0e9f1;border-radius:20px;padding:14px;margin:11px 0;box-shadow:0 5px 18px #1734510a}
 .fr-ride-v2 .field{margin:7px 0 12px}.fr-ride-v2 .field label{font-weight:800;color:#294965}
 .fr-ride-v2 textarea,.fr-ride-v2 input,.fr-ride-v2 select{border:1px solid #d7e3ed;border-radius:13px;background:#fbfdff;color:#18334d}
@@ -754,11 +767,20 @@ async function frSuperServiceNotice(service){
 </style>
 
 <section id="ride" class="page fr-ride-v2">
- <div class="fr-ride-head"><div><span class="fr-ride-kicker">FRIEND RIDE • LIVE BOOKING</span><h2>Where would you like to go?</h2><p>Choose your vehicle, set pickup and destination, and find nearby drivers.</p></div><span class="fr-live-badge"><i></i> LIVE MAP</span></div>
+ <div class="fr-ride-head"><div><span class="fr-ride-kicker">FRIEND RIDE • BOOK RIDE</span><h2>Book your ride</h2><p>Choose Bike, Auto or Car. Set your pickup and destination to see the road route and fare.</p></div><span class="fr-live-badge"><i></i> LIVE MAP</span></div>
  <div class="fr-ride-vehicle-grid" role="group" aria-label="Choose ride vehicle">
-  <button type="button" class="fr-vehicle-choice active" data-vehicle="Bike" onclick="setRideType('Bike')"><span class="fr-vehicle-emoji">🏍️</span><b>Bike</b><small>Quick ride</small></button>
-  <button type="button" class="fr-vehicle-choice" data-vehicle="Auto" onclick="setRideType('Auto')"><span class="fr-vehicle-emoji">🛺</span><b>Auto</b><small>Everyday travel</small></button>
-  <button type="button" class="fr-vehicle-choice" data-vehicle="Car" onclick="setRideType('Car')"><span class="fr-vehicle-emoji">🚘</span><b>Car</b><small>Comfort ride</small></button>
+  <button type="button" class="fr-vehicle-choice active" data-vehicle="Bike" aria-pressed="true" onclick="setRideType('Bike')">
+   <img class="fr-vehicle-photo" src="https://images.unsplash.com/photo-1597338588792-cd962740519d?auto=format&fit=crop&w=900&q=85" alt="Motorcycle for private bike ride" loading="eager" fetchpriority="high">
+   <span class="fr-vehicle-selected" aria-hidden="true">✓</span><span class="fr-vehicle-choice-copy"><b>Bike</b><small>Quick • 1 passenger</small><span class="fr-vehicle-rate">₹7.50 / km</span></span>
+  </button>
+  <button type="button" class="fr-vehicle-choice" data-vehicle="Auto" aria-pressed="false" onclick="setRideType('Auto')">
+   <img class="fr-vehicle-photo" src="https://images.unsplash.com/photo-1780324269955-65898a3ef498?auto=format&fit=crop&w=900&q=85" alt="Indian auto rickshaw for private ride" loading="lazy">
+   <span class="fr-vehicle-selected" aria-hidden="true">✓</span><span class="fr-vehicle-choice-copy"><b>Auto</b><small>Everyday • up to 3 passengers</small><span class="fr-vehicle-rate">₹12.00 / km</span></span>
+  </button>
+  <button type="button" class="fr-vehicle-choice" data-vehicle="Car" aria-pressed="false" onclick="setRideType('Car')">
+   <img class="fr-vehicle-photo" src="https://images.unsplash.com/photo-1722352190040-be66a6517535?auto=format&fit=crop&w=900&q=85" alt="White SUV for private car ride" loading="lazy">
+   <span class="fr-vehicle-selected" aria-hidden="true">✓</span><span class="fr-vehicle-choice-copy"><b>Car</b><small>Comfort • up to 4 passengers</small><span class="fr-vehicle-rate">₹15.00 / km</span></span>
+  </button>
  </div>
  <div class="fr-ride-form-card">
   <div class="field"><label for="pickup">📍 Pickup Location</label><textarea id="pickup" placeholder="Enter pickup location" oninput="frAddressSuggest(this, &quot;pickup&quot;)"></textarea><div id="pickupSuggestions" class="fr-address-suggestions"></div><div class="fr-ride-location-action"><button type="button" class="btn light" onclick="useMyLocation()">◎ Use my current location</button><span id="pickupCoords" class="muted"></span></div></div>
