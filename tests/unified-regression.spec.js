@@ -117,6 +117,19 @@ test('Vidyalaya school workspace does not silently fail while signed out', async
 });
 
 
+test('Vidyalaya attendance and parent dashboard workflow hooks are present', async ({ page }) => {
+  await page.goto('/');
+  const source = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
+  expect(source).toContain('frVSchoolSaveAttendance');
+  expect(source).toContain('frVSchoolLinkParent');
+  expect(source).toContain('renderAttendance');
+  expect(source).toContain('renderParent');
+  expect(source).toContain('fr_vschool_parent_links');
+  expect(source).toContain('fr_vschool_attendance');
+  expect(source).toContain('attendance');
+  expect(source).toContain('Child Dashboard');
+});
+
 test('Book Ride page opens and booking controls are visible', async ({ page }) => {
   await page.goto('/');
   // Use the visible public Explore path; hidden dashboard tiles can duplicate labels.
