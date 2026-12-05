@@ -5521,3 +5521,85 @@ else requestAnimationFrame(run);
  #partnerDashboard .feature-grid .tile{min-height:102px!important;padding:10px 8px!important}
 }
 </style>
+
+
+<style id="fr-redesign-phase8-cycle-partner-module-v1">
+/* Cycle Delivery partner workspace: responsive presentation only */
+.fr-cycle-partner-shell{
+ --frc-ink:#18314c;--frc-muted:#718196;--frc-line:#e1e9f1;
+ max-width:900px!important;margin:12px auto!important;padding:16px!important;
+ border:1px solid var(--frc-line)!important;border-radius:25px!important;
+ background:#f5f9fd!important;box-shadow:0 18px 55px #142b451f!important;color:var(--frc-ink)!important
+}
+.fr-cycle-partner-shell .fr-ui21-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+ padding:4px 2px 15px!important;border-bottom:1px solid var(--frc-line)!important
+}
+.fr-cycle-partner-shell .fr-ui21-head small{color:#3278a7!important;font-weight:800!important;letter-spacing:1px!important}
+.fr-cycle-partner-shell .fr-ui21-head h2{font-size:clamp(19px,4vw,25px)!important;line-height:1.2!important;color:var(--frc-ink)!important;margin:5px 0!important}
+.fr-cycle-partner-shell .fr-cycle-partner-banner{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+ margin:14px 0!important;padding:18px!important;border-radius:20px!important;
+ background:linear-gradient(115deg,#17466d,#248b91)!important;color:#fff!important;overflow:hidden!important
+}
+.fr-cycle-partner-shell .fr-cycle-partner-banner b{font-size:18px!important}
+.fr-cycle-partner-shell .fr-cycle-partner-banner p{margin:4px 0 9px!important;color:#e2f4f7!important;font-size:12px!important}
+.fr-cycle-partner-shell .fr-cycle-partner-pending{display:inline-flex!important;padding:6px 10px!important;border-radius:99px!important;background:#ffffff20!important;border:1px solid #ffffff55!important;color:#fff!important;font-size:11px!important}
+.fr-cycle-partner-shell .fr-cycle-partner-bike{display:grid!important;place-items:center!important;flex:0 0 72px!important;width:72px!important;height:72px!important;border-radius:20px!important;background:#ffffff20!important;font-size:43px!important}
+.fr-cycle-partner-shell .fr-cycle-partner-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;margin:12px 0!important}
+.fr-cycle-partner-shell .fr-cycle-partner-stats>div{
+ min-width:0!important;padding:13px 10px!important;border:1px solid var(--frc-line)!important;
+ border-radius:16px!important;background:#fff!important;box-shadow:0 4px 12px #17334f0b!important
+}
+.fr-cycle-partner-shell .fr-cycle-partner-stats small{display:block!important;color:var(--frc-muted)!important;font-size:10px!important;line-height:1.25!important}
+.fr-cycle-partner-shell .fr-cycle-partner-stats strong{display:block!important;margin-top:7px!important;color:#1e7093!important;font-size:clamp(15px,3vw,21px)!important;overflow-wrap:anywhere!important}
+.fr-cycle-partner-shell .fr-cycle-partner-notice{padding:13px!important;border:1px solid #dce8f2!important;border-radius:15px!important;background:#fff!important;font-size:12px!important;line-height:1.5!important}
+.fr-cycle-partner-shell .fr-cycle-partner-controls{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important;margin:12px 0 18px!important}
+.fr-cycle-partner-shell .fr-cycle-partner-controls button{min-height:44px!important;border-radius:13px!important;font-weight:750!important}
+.fr-cycle-partner-shell .fr-cycle-partner-section-title{margin:18px 0 10px!important;color:var(--frc-ink)!important;font-size:15px!important}
+.fr-cycle-partner-shell .fr-cycle-partner-quick{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+.fr-cycle-partner-shell .fr-cycle-partner-quick button,.fr-cycle-partner-shell .fr-cycle-partner-menu button{
+ min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ gap:6px!important;padding:12px!important;text-align:left!important;border:1px solid var(--frc-line)!important;
+ border-radius:15px!important;background:#fff!important;color:var(--frc-ink)!important;box-shadow:0 3px 10px #17334f09!important
+}
+.fr-cycle-partner-shell .fr-cycle-partner-quick button>span,.fr-cycle-partner-shell .fr-cycle-partner-menu button>span{font-size:22px!important}
+.fr-cycle-partner-shell .fr-cycle-partner-quick button b,.fr-cycle-partner-shell .fr-cycle-partner-menu button b{font-size:12px!important;line-height:1.25!important}
+.fr-cycle-partner-shell .fr-cycle-partner-quick button small,.fr-cycle-partner-shell .fr-cycle-partner-menu button small{font-size:10px!important;line-height:1.35!important;color:var(--frc-muted)!important}
+.fr-cycle-partner-shell .fr-cycle-partner-menu{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.fr-cycle-partner-shell .fr-cycle-partner-menu button[aria-pressed="true"],.fr-cycle-partner-shell .fr-cycle-partner-quick button[aria-pressed="true"]{
+ border-color:#3984b3!important;background:#edf7ff!important;box-shadow:inset 0 0 0 1px #3984b3!important
+}
+.fr-cycle-partner-shell .fr-cycle-partner-workspace{
+ margin-top:14px!important;padding:16px!important;border:1px solid var(--frc-line)!important;
+ border-radius:18px!important;background:#fff!important;line-height:1.55!important;overflow-wrap:anywhere!important
+}
+.fr-cycle-partner-shell .fr-cycle-partner-workspace> b{font-size:17px!important;color:var(--frc-ink)!important}
+.fr-cycle-partner-shell .fr-cycle-order-card{border:1px solid var(--frc-line)!important;border-radius:15px!important;padding:14px!important;margin:10px 0!important;background:#fbfdff!important;box-shadow:0 4px 12px #17334f0a!important}
+.fr-cycle-partner-shell .fr-cycle-order-card button{min-height:40px!important;border-radius:11px!important}
+.fr-cycle-partner-shell button:focus-visible{outline:3px solid #65b7e9!important;outline-offset:2px!important}
+.fr-vidyalaya-modal .fr-vidyalaya-panel{
+ max-width:560px!important;margin:clamp(12px,5vh,34px) auto!important;padding:20px!important;
+ border:1px solid #e2e9f2!important;border-radius:23px!important;background:#f9fbff!important;
+ box-shadow:0 20px 65px #101f3c35!important;color:#20324b!important
+}
+.fr-vidyalaya-modal .fr-vidyalaya-panel h2{font-size:21px!important;color:#203d64!important;letter-spacing:-.3px!important}
+.fr-vidyalaya-modal .fr-vidyalaya-panel label{margin:13px 0 5px!important;color:#43556c!important;font-weight:700!important}
+.fr-vidyalaya-modal .fr-vidyalaya-panel input,.fr-vidyalaya-modal .fr-vidyalaya-panel select,.fr-vidyalaya-modal .fr-vidyalaya-panel textarea{
+ min-height:44px!important;padding:11px 12px!important;border:1px solid #d9e3ee!important;border-radius:12px!important;background:#fff!important;color:#20324b!important
+}
+.fr-vidyalaya-modal .fr-vidyalaya-panel button.btn{min-height:43px!important;border-radius:12px!important}
+.fr-vidyalaya-modal .fr-vidyalaya-role{border:1px solid #dce5f0!important;border-radius:16px!important;background:linear-gradient(145deg,#fff,#f0f6ff)!important;color:#254a70!important;box-shadow:0 4px 12px #1936570c!important}
+@media(max-width:430px){
+ .fr-cycle-partner-shell{padding:11px!important;border-radius:19px!important}
+ .fr-cycle-partner-shell .fr-cycle-partner-stats{gap:6px!important}
+ .fr-cycle-partner-shell .fr-cycle-partner-stats>div{padding:10px 7px!important}
+ .fr-cycle-partner-shell .fr-cycle-partner-quick{gap:6px!important}
+ .fr-cycle-partner-shell .fr-cycle-partner-quick button{padding:9px 7px!important}
+ .fr-cycle-partner-shell .fr-cycle-partner-menu{gap:7px!important}
+ .fr-cycle-partner-shell .fr-cycle-partner-menu button{padding:10px!important}
+ .fr-cycle-partner-shell .fr-cycle-partner-banner{padding:14px!important}
+ .fr-cycle-partner-shell .fr-cycle-partner-bike{flex-basis:58px!important;width:58px!important;height:58px!important;font-size:34px!important}
+}
+@media(max-width:340px){.fr-cycle-partner-shell .fr-cycle-partner-stats{grid-template-columns:1fr!important}.fr-cycle-partner-shell .fr-cycle-partner-quick{grid-template-columns:1fr!important}}
+</style>
