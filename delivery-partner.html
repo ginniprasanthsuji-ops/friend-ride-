@@ -143,7 +143,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  tabs.forEach(b=>b.addEventListener('click',()=>openPartnerTab(b.dataset.tab)));
  document.querySelectorAll('[data-open-tab]').forEach(b=>b.addEventListener('click',()=>openPartnerTab(b.dataset.openTab)));
  const choices=document.getElementById('slotChoices');
- const slots=Array.from({length:8},(_,i)=>({id:i+1,label:['06:00–08:00','08:00–10:00','10:00–12:00','12:00–14:00','14:00–16:00','16:00–18:00','18:00–20:00','20:00–22:00'][i]}));
+ const slots=Array.from({length:10},(_,i)=>({id:i+1,label:['04:00–06:00','06:00–08:00','08:00–10:00','10:00–12:00','12:00–14:00','14:00–16:00','16:00–18:00','18:00–20:00','20:00–22:00','22:00–00:00'][i]}));
  slots.forEach(s=>{const el=document.createElement('div');el.className='slot';el.innerHTML='<label><input type="checkbox" value="'+s.id+'"> '+s.label+'</label><small>Two-hour working window · subject to approval</small>';choices.appendChild(el)});
  const dateInput=document.getElementById('workDate');
  const indiaToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -157,7 +157,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  document.getElementById('saveSlots').addEventListener('click',async()=>{
    const date=dateInput.value;
    const selected=[...choices.querySelectorAll('input:checked')];
-   const payload=selected.map(el=>{const i=Number(el.value)-1;const starts=['06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00'][i];const ends=['08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'][i];return {slot_key:'slot_'+el.value,starts_at:new Date(date+'T'+starts+':00+05:30').toISOString(),ends_at:new Date(date+'T'+ends+':00+05:30').toISOString()}});
+   const payload=selected.map(el=>{const i=Number(el.value)-1;const starts=['04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'][i];const ends=['06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00','00:00'][i];return {slot_key:'slot_'+el.value,starts_at:new Date(date+'T'+starts+':00+05:30').toISOString(),ends_at:new Date(date+'T'+ends+':00+05:30').toISOString()}});
    const {data,error}=await client.rpc('fr_delivery_partner_portal_save_slots',{p_work_date:date,p_slots:payload});
    document.getElementById('slotCount').textContent=(data??0)+' / 10';
    alert(error?'Slot save failed: '+error.message:'Saved '+data+' slots for '+date);if(!error)await loadSavedSlots();
