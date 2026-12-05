@@ -766,7 +766,7 @@ async function frSuperServiceNotice(service){
   <div class="field"><label for="drop">🏁 Drop Location</label><textarea id="drop" placeholder="Where to?" oninput="frAddressSuggest(this, &quot;drop&quot;)"></textarea><div id="dropSuggestions" class="fr-address-suggestions"></div><div class="fr-ride-location-action"><button type="button" class="btn light" onclick="findDropOnMap()">⌖ Locate destination</button><span id="dropCoords" class="muted"></span></div></div>
  </div>
  <div class="fr-ride-map-card"><div class="fr-ride-map-title"><b>🗺️ Route preview</b><small>Map updates when locations are selected</small></div><div id="rideMap" role="img" aria-label="Ride route map"></div></div>
- <div id="frRidePricingEstimate" class="fr-ride-fare-estimate" aria-live="polite"><b>Ride fare estimate: ₹12 per KM</b><br>Ride billing includes both sides (outbound + return journey).</div>
+ <div id="frRidePricingEstimate" class="fr-ride-fare-estimate" aria-live="polite"><b>Ride fare estimate: vehicle-wise rate</b><br>Bike ₹7.50/km • Auto ₹12/km • Car ₹15/km. Billing includes both sides (outbound + return journey).</div>
  <button class="btn light fr-calc-btn" type="button" onclick="frUpdatePricingEstimate('ride')">🧮 Calculate minimum fare</button>
  <div class="fr-ride-form-card">
   <div class="field"><label for="fare">Your Fare Offer (₹)</label><div class="row"><button class="btn light" type="button" onclick="adjustFare(-10)">−</button><input id="fare" type="number" min="1" value="100"><button class="btn light" type="button" onclick="adjustFare(10)">+</button></div><small class="muted">You can offer more than the calculated minimum fare.</small></div>
@@ -3925,6 +3925,39 @@ async function frAdminUpdateSupportTicket(id,status){
  }catch(e){alert('Ticket update failed: '+(e?.message||e));}
 }
 </script>
+
+<script id="frAdminRideFareSettingsRuntime">
+(function(){
+ const ids={Bike:"frAdminBikeRate",Auto:"frAdminAutoRate",Car:"frAdminCarRate"};
+ const ranges={Bike:[7,8.5],Auto:[12,14],Car:[15,20]};
+ const status=()=>document.getElementById("frAdminRideFareStatus");
+ window.frAdminLoadRideFareRates=async function(){
+  const box=status();if(box)box.textContent="Loading server fare rates…";
+  try{
+   const {data,error}=await sb.rpc("fr_get_ride_fare_rates");if(error)throw error;
+   (data||[]).forEach(x=>{const el=document.getElementById(ids[x.vehicle_type]);if(el)el.value=Number(x.rate_per_km).toFixed(2).replace(/0+$/,"").replace(/\\.$/,"");});
+   if(box)box.textContent="Current rates loaded from secure server settings.";
+  }catch(e){if(box)box.textContent="Could not load fare settings: "+(e.message||e);}
+ };
+ window.frAdminSaveRideFareRates=async function(){
+  const box=status();if(box)box.textContent="Saving rates…";
+  try{
+   if(!currentUser||currentProfile?.role!=="admin")throw Error("Authorised Admin login required.");
+   const updates=[];
+   for(const v of ["Bike","Auto","Car"]){
+    const rate=Number(document.getElementById(ids[v])?.value);
+    if(!Number.isFinite(rate)||rate<ranges[v][0]||rate>ranges[v][1])throw Error(v+" rate must be between ₹"+ranges[v][0]+" and ₹"+ranges[v][1]+"/KM.");
+    updates.push([v,rate]);
+   }
+   for(const [vehicle,rate] of updates){const {error}=await sb.rpc("fr_admin_update_ride_fare_rate",{p_vehicle_type:vehicle,p_rate:rate});if(error)throw error;}
+   if(box)box.textContent="All three vehicle rates saved successfully.";
+   if(window.frUpdatePricingEstimate)window.frUpdatePricingEstimate("ride");
+  }catch(e){if(box)box.textContent="Save failed: "+(e.message||e);}
+ };
+ document.addEventListener("DOMContentLoaded",()=>{if(document.getElementById("frAdminRideFareSettings"))window.frAdminLoadRideFareRates();});
+})();
+</script>
+
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
