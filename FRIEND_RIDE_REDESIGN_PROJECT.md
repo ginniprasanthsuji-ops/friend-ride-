@@ -44,7 +44,7 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 
 ### Phase 4 — Nested screen redesign
 - [ ] Featured Store/category detail screens.
-- [ ] Home service detail screens.
+- [x] Home Services inner booking screen visual refresh (form layout, service hero, fields and CTA styling; existing booking form IDs and submit handler preserved).
 - [ ] Cycle Delivery, TASKO, Vidyalaya and Smart Grocery EMI screens.
 - [ ] Goods, Parcel, Laundry, ERS/RRS and Schedule screens.
 - [ ] Dashboard and menu surfaces touched by the global icon system.
@@ -70,13 +70,14 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 - Phase 1: 10% (initial home/source audit only; full inventory pending)
 - Phase 2: 25% (Featured Stores and Home Services card artwork/layout updated; other home sections pending)
 - Phase 3: 0%
-- Phase 4: 0%
+- Phase 4: 5% (Home Services inner screen visual refresh only; remaining inner screens pending)
 - Phase 5: 0%
 - Phase 6: 0%
-- Overall: 4% implementation verified (initial home audit plus two home card groups updated; nested screens, global icon replacement, testing, and deployment remain pending).
+- Overall: 6% implementation verified (Featured Stores, Home Services cards and Home Services inner screen visual refresh; global icon replacement, remaining inner screens, tests and deployment remain pending).
 
 ## Change log
 - 2026-12-05: Project scope created from the seven reference screenshots and user's global icon/image replacement requirements.
 - 2026-12-05: Confirmed Main-only workflow and UI-only scope; booking logic and protected workflows must remain unchanged.
 - 2026-12-05: Main `index.html` updated with a visual-only redesign for Featured Stores (Fresh Grocery, Popular Food, Medical Store) and Home Services (Electrician, Plumber, AC Service, Appliance Repair, House Cleaning, Painting). Existing click handlers and Book Ride markup were not edited. Commit: `1d468d7836935f1f9136ef0f524228b179efe2ea`.
-- Verification note: source-level checks confirm the redesign style block exists and the ride navigation marker remains. Browser/Playwright and live deployment verification have not yet been run.
+- 2026-12-05: Main `index.html` received a visual-only Home Services inner-screen refresh. Existing form IDs, profession options, validation, and `submitServiceRequest()` handler were preserved. Commit: `7571e8dc2eb114cb874e25a4d55133ec377e0c04`.
+- Verification note: source-level checks only. Browser/Playwright and live deployment verification have not yet been run.
