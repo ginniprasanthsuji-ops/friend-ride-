@@ -4189,13 +4189,15 @@ function openSmartGroceryEMI(){
  const form=content.querySelector('#ufr21EmiForm'), catalogList=content.querySelector('#ufr21EmiCatalogList'), search=content.querySelector('#ufr21EmiCatalogSearch');
  const limitField=form.querySelector('[name="requestedLimit"]');
  const calculator=document.createElement('section');
- calculator.className='ufr21-emi-calculator';
- calculator.setAttribute('aria-label','Digital grocery EMI calculator');
- calculator.innerHTML='<div class="ufr21-emi-calc-head"><span>GROCERY EMI LIMIT</span><strong>₹ <output id="ufr21EmiCalcDisplay">0</output></strong><small>Digital calculator · Enter requested limit</small></div><div class="ufr21-emi-keypad">'+['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>'<button type="button" data-emi-key="'+k+'">'+k+'</button>').join('')+'<button type="button" class="ufr21-emi-use" data-emi-use>Use Amount</button></div>';
+ calculator.className='ufr21-emi-calculator ufr21-emi-abacus';
+ calculator.setAttribute('aria-label','Interactive grocery EMI abacus');
+ calculator.innerHTML='<div class="ufr21-emi-calc-head"><span>SMART GROCERY • ABACUS</span><strong>₹ <output id="ufr21EmiCalcDisplay">0</output></strong><small>Tap beads on each rod to set your requested limit</small></div><div class="ufr21-abacus-rods">'+[{k:'L',p:100000},{k:'TTh',p:10000},{k:'Th',p:1000},{k:'H',p:100},{k:'T',p:10},{k:'O',p:1}].map((r)=>'<div class="ufr21-abacus-rod" data-place="'+r.p+'"><b>'+r.k+'</b><button type="button" class="ufr21-abacus-zero" data-bead="0" aria-label="Set '+r.k+' to zero">0</button><div class="ufr21-abacus-beads">'+Array.from({length:9},(_,i)=>'<button type="button" data-bead="'+(i+1)+'" aria-label="'+r.k+' '+(i+1)+'" class="ufr21-abacus-bead"></button>').join('')+'</div></div>').join('')+'</div><button type="button" class="ufr21-emi-use" data-emi-use>Use Amount</button>';
  limitField.closest('label').insertAdjacentElement('beforebegin',calculator);
  const calcDisplay=calculator.querySelector('#ufr21EmiCalcDisplay');let calcValue='';
- calculator.addEventListener('click',e=>{const key=e.target.closest('[data-emi-key]');if(key){const k=key.dataset.emiKey;if(k==='C')calcValue='';else if(k==='⌫')calcValue=calcValue.slice(0,-1);else if(calcValue.length<9)calcValue+=k;calcDisplay.textContent=calcValue||'0';return;}if(e.target.closest('[data-emi-use]')){if(calcValue&&Number(calcValue)>0){limitField.value=String(Number(calcValue));limitField.dispatchEvent(new Event('input',{bubbles:true}));limitField.dispatchEvent(new Event('change',{bubbles:true}));limitField.focus();}}});
- limitField.addEventListener('input',()=>{if(document.activeElement===limitField){calcValue=limitField.value.replace(/\\D/g,'').slice(0,9);calcDisplay.textContent=calcValue||'0';}});
+ function paintAbacus(value){calcValue=String(Math.max(0,Math.min(999999,Number(value)||0)));calcDisplay.textContent=Number(calcValue).toLocaleString('en-IN');calculator.querySelectorAll('.ufr21-abacus-rod').forEach(rod=>{const digit=Math.floor(Number(calcValue)/Number(rod.dataset.place))%10;rod.querySelectorAll('[data-bead]').forEach(bead=>{const n=Number(bead.dataset.bead);bead.classList.toggle('active',n>0&&n<=digit);});});}
+ calculator.addEventListener('click',e=>{const bead=e.target.closest('[data-bead]');if(bead){const rod=bead.closest('.ufr21-abacus-rod');const place=Number(rod.dataset.place);const digit=Number(bead.dataset.bead);let next=Number(calcValue)||0;next=next-(Math.floor(next/place)%10)*place+digit*place;paintAbacus(next);return;}if(e.target.closest('[data-emi-use]')){if(Number(calcValue)>0){limitField.value=String(Number(calcValue));limitField.dispatchEvent(new Event('input',{bubbles:true}));limitField.dispatchEvent(new Event('change',{bubbles:true}));limitField.focus();}}});
+ limitField.addEventListener('input',()=>{if(document.activeElement===limitField)paintAbacus(limitField.value.replace(/\\D/g,'').slice(0,6));});
+ paintAbacus(limitField.value);
 
  const items=Array.isArray(FRIEND_MASTER_ITEMS)?FRIEND_MASTER_ITEMS.filter(x=>x.businessType==='local_store'&&!x.prescriptionCheck):[];
  function renderCatalog(){const q=(search.value||'').toLowerCase();const list=items.filter(x=>(x.name+' '+x.category+' '+x.baseName).toLowerCase().includes(q)).slice(0,60);catalogList.innerHTML=list.map(x=>'<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-emi-item="'+x.id+'"><span>'+x.name+' <small>('+x.category+') · price on request</small></span><input type="number" min="1" max="99" value="1" data-emi-qty="'+x.id+'" style="width:62px;margin-left:auto"></label>').join('')||'<small>No catalogue items matched.</small>';}
@@ -5027,6 +5029,24 @@ body:has(#home.active) .iconbtn{background:#172b45!important;color:#fff!importan
 #rideStation .fr-station-shell>.notice{border-radius:13px}
 @media(min-width:700px){#scheduled>.card{padding:26px 30px}#rideStation .fr-station-shell{padding:24px}}
 @media(max-width:380px){#rideStation .fr-station-subtabs button{font-size:10px;padding:8px 3px}#scheduled>.card>h2{font-size:21px}}
+</style>
+
+
+<style id="fr-smart-grocery-abacus-style-v1">
+.ufr21-emi-abacus{margin:12px 0 16px;padding:14px;border:1px solid #dbe7f4;border-radius:18px;background:linear-gradient(145deg,#f8fbff,#edf4ff);box-shadow:0 8px 22px #183b6410}
+.ufr21-emi-abacus .ufr21-emi-calc-head{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:13px;background:linear-gradient(120deg,#173d68,#28659a);color:#fff}
+.ufr21-emi-abacus .ufr21-emi-calc-head>span{font-size:10px;font-weight:900;letter-spacing:1.1px;color:#d8eaff}
+.ufr21-emi-abacus .ufr21-emi-calc-head strong{font-size:27px;font-weight:900;font-variant-numeric:tabular-nums}
+.ufr21-emi-abacus .ufr21-emi-calc-head small{font-size:11px;color:#e1edfa}
+.ufr21-abacus-rods{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0;padding:10px 7px;border-radius:13px;background:linear-gradient(90deg,#e8cda5,#f9e8ca 50%,#e8cda5);border:1px solid #d3b58b}
+.ufr21-abacus-rod{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 2px;border-radius:9px;background:#fff8}
+.ufr21-abacus-rod>b{font-size:10px;color:#604522;font-weight:900}
+.ufr21-abacus-zero{width:22px;height:19px;padding:0;border:1px solid #d2b58d;border-radius:6px;background:#fff;color:#79572f;font-size:10px}
+.ufr21-abacus-beads{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;min-height:112px;justify-content:flex-start}
+.ufr21-abacus-bead{width:17px;height:10px;min-height:10px;padding:0;border:1px solid #a96b31;border-radius:8px;background:linear-gradient(90deg,#e4a35e,#ffd28b 50%,#c9823f);box-shadow:0 1px 2px #70451c35}
+.ufr21-abacus-bead.active{background:linear-gradient(90deg,#28649b,#78b7e8 50%,#245580);border-color:#17466e;box-shadow:0 0 0 1px #fff8}
+.ufr21-emi-abacus .ufr21-emi-use{width:100%;min-height:44px;border:0;border-radius:12px;background:#1e5d91;color:#fff;font-weight:900}
+@media(max-width:360px){.ufr21-abacus-rods{gap:3px;padding:8px 4px}.ufr21-abacus-bead{width:14px;height:9px;min-height:9px}.ufr21-abacus-beads{min-height:102px}}
 </style>
 
 </body>
