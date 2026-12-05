@@ -15,6 +15,26 @@
 .panel{box-shadow:0 8px 24px #173a5b0d}
 .tabs button.active{background:linear-gradient(110deg,#174c79,#168b91);border-color:#168b91;box-shadow:0 4px 12px #168b9128}
 .profile-hero{display:flex;align-items:center;gap:16px;padding:18px;border-radius:18px;background:linear-gradient(120deg,#e8f3ff,#e8fbf6 58%,#f7efff);border:1px solid #d9e9f2;margin:12px 0 16px}
+.account-rail{display:grid;grid-template-columns:minmax(190px,1fr) minmax(190px,1fr);gap:12px;margin:0 0 16px auto;max-width:560px}
+.account-profile,.account-earnings{width:100%;text-align:left;border:1px solid #dce8f0;border-radius:17px;padding:13px;background:#fff;box-shadow:0 7px 20px #173a5b0d;color:#173f62;cursor:pointer}
+.account-profile{display:flex;align-items:center;gap:11px;background:linear-gradient(120deg,#f1f7ff,#f0fffb)}
+.account-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#2675c7,#22a89a,#a47bd6)}
+.account-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #fff}
+.account-profile-copy{display:grid;gap:4px;min-width:0}.account-profile-copy strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-profile-copy small,.account-earnings small{font-size:10px;color:#6b8193}
+.account-chevron{margin-left:auto;font-size:24px;color:#168b91}
+.account-earnings{background:linear-gradient(120deg,#fff8e9,#fff1e5);border-color:#f1dfc7}
+.account-earnings-top{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:800;color:#89551c}
+.account-earnings-top span+span{font-size:9px;color:#a36b2e}
+.account-earnings>strong{display:block;font-size:26px;color:#174c79;margin:8px 0 3px;font-variant-numeric:tabular-nums}
+.earning-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.earning-tile{border:1px solid #e2eaf2;border-radius:14px;padding:13px;background:#fbfdff}
+.earning-tile small{display:block;color:#71869a;font-size:10px;margin-bottom:7px}
+.earning-tile strong{font-size:19px;color:#244866}
+.settlement-list{display:grid;gap:9px;margin-top:12px}
+.settlement-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e3ebf2;border-radius:12px;padding:12px;background:#fff}
+.settlement-row strong{display:block;font-size:12px;color:#244866}.settlement-row small{font-size:10px;color:#778a9a}
+@media(max-width:520px){.account-rail{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.account-profile,.account-earnings{padding:10px}.account-avatar{width:42px;height:42px;flex-basis:42px}.account-profile-copy strong{font-size:11px}.account-profile-copy small{font-size:9px}.account-earnings>strong{font-size:22px}.earning-summary-grid{grid-template-columns:1fr}}
+
 .avatar-wrap{width:104px;height:104px;flex:0 0 104px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#2675c7,#22a89a,#a47bd6);box-shadow:0 7px 20px #174c7925}
 .avatar-wrap img{width:100%;height:100%;object-fit:cover;border-radius:50%;background:#fff;border:3px solid #fff}
 .profile-copy h3{margin:0 0 5px;font-size:19px;color:#173f62}.profile-copy p{margin:0;color:#627b8e;font-size:12px;line-height:1.5}
@@ -47,6 +67,18 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <header class="top"><div class="brand"><div class="logo">FR</div><div><b>FRIEND RIDE</b><small>DELIVERY & MOBILITY PARTNER</small></div></div><a href="./index.html">← Main App</a></header>
 <main>
 <section class="welcome"><div><div class="eyebrow">PARTNER WORKSPACE</div><h1>Delivery Partner Portal</h1><p>One place for every eligible ride, courier and delivery assignment.</p></div><span class="pill" id="connectionState">Checking secure session…</span></section>
+<section class="account-rail" aria-label="Partner account and earnings">
+<button class="account-profile" type="button" data-open-tab="profile">
+  <span class="account-avatar"><img id="cornerPartnerAvatar" alt="Partner profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23e7f1fa'/%3E%3Ccircle cx='60' cy='43' r='22' fill='%237b9bb8'/%3E%3Cpath d='M19 112c3-26 19-39 41-39s38 13 41 39' fill='%237b9bb8'/%3E%3C/svg%3E"></span>
+  <span class="account-profile-copy"><strong id="cornerPartnerName">My Profile</strong><small>View profile & photo</small></span>
+  <span class="account-chevron">›</span>
+</button>
+<button class="account-earnings" type="button" data-open-tab="earnings">
+  <span class="account-earnings-top"><span>💰 My Earnings</span><span>View details ›</span></span>
+  <strong id="cornerTotalEarnings">₹—</strong>
+  <small id="cornerEarningsCaption">Waiting for verified earnings ledger</small>
+</button>
+</section>
 <section class="grid" aria-label="Partner summary">
 <div class="stat"><small>Selected slots</small><strong id="slotCount">0 / 10</strong><span>Current booking window</span></div>
 <div class="stat"><small>Active assignments</small><strong id="activeAssignmentCount">—</strong><span id="activeAssignmentNote">Waiting for partner authorization</span></div>
@@ -66,7 +98,17 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <section class="panel" id="slots" hidden><h2>Choose your working slots</h2><p class="muted">Select up to 10 non-overlapping working slots. Saved slots reload when you revisit this date.</p><label style="display:block;font-size:12px;font-weight:750;margin:10px 0 8px">Work date <input id="workDate" type="date" style="display:block;margin-top:6px;padding:10px;border:1px solid #dce6ef;border-radius:10px;color:#18324b"></label><div class="slot-grid" id="slotChoices"></div><div class="actions"><button class="btn" id="saveSlots" disabled>Save slots</button><button class="btn secondary" id="clearSlots">Clear</button></div><div class="notice">A slot is a working time window. A delivery/ride assignment is a separate job. The final system will prevent double-booking and apply area, vehicle and capacity eligibility.</div></section>
 <section class="panel" id="assignments" hidden><h2>My assignments</h2><div id="assignedJobs" class="empty"><div class="symbol">🧾</div><b>Loading assigned work</b><p>Assigned jobs from verified source workflows appear here.</p></div><div class="notice"><b>Available dispatch</b><p class="muted" style="margin:5px 0 0">Only eligible unassigned jobs are listed. Customer phone numbers and pickup/drop addresses stay hidden until the source workflow authorizes assignment.</p></div><div id="availableJobs" style="display:grid;gap:9px;margin-top:12px"><p class="muted">Loading available jobs…</p></div></section>
 <section class="panel" id="rides" hidden><h2>Ride work</h2><div id="assignedRides" class="empty"><div class="symbol">🏍️</div><b>Loading assigned rides</b><p>Bike, Auto, Car and Engage Ride remain on their original ride workflows.</p></div></section>
-<section class="panel" id="earnings" hidden><h2>Earnings & settlements</h2><div class="empty"><div class="symbol">₹</div><b>Earnings are not yet connected</b><p>Only verified completed jobs and existing settlement records will be shown.</p></div></section>
+<section class="panel" id="earnings" hidden>
+<h2>💰 My Earnings & Settlements</h2><p class="muted">Your delivery income, pending settlements and completed payouts in one place.</p>
+<div class="earning-summary-grid">
+ <div class="earning-tile"><small>Total earnings</small><strong id="earningsTotalValue">₹—</strong></div>
+ <div class="earning-tile"><small>Settlement pending</small><strong id="earningsPendingValue">₹—</strong></div>
+ <div class="earning-tile"><small>Already settled</small><strong id="earningsSettledValue">₹—</strong></div>
+</div>
+<div class="notice" id="earningsConnectionNotice"><b>Settlement ledger connection pending</b><p class="muted" style="margin:5px 0 0">Amounts will appear here only after verified partner payout records are connected. Order/customer charges are not treated as partner earnings.</p></div>
+<h3 style="margin:18px 0 8px">Pending settlements</h3><div id="pendingSettlementList" class="settlement-list"><div class="empty"><b>No verified settlement data yet</b><p>Pending payout details will appear here once the settlement ledger is connected.</p></div></div>
+<h3 style="margin:18px 0 8px">Settlement history</h3><div id="settlementHistoryList" class="settlement-list"><div class="empty"><b>Settlement history unavailable</b><p>Completed payout dates, references and amounts will appear here.</p></div></div>
+</section>
 <section class="panel" id="profile" hidden>
 <h2>👤 My Partner Profile</h2><p class="muted">Your profile photo and account details shown in the FRIEND RIDE partner workspace.</p>
 <div class="profile-hero">
@@ -96,7 +138,9 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  const SUPABASE_ANON_KEY='sb_publishable_P55B8imGKyE4_8HwLRiaQA_EE81kwVz';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'friend-ride-auth-v1'}});
  const tabs=[...document.querySelectorAll('[data-tab]')];
- tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main > .panel').forEach(p=>p.hidden=p.id!==b.dataset.tab)}));
+ function openPartnerTab(tab){tabs.forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.querySelectorAll('main > .panel').forEach(p=>p.hidden=p.id!==tab);if(tab==='earnings')document.getElementById('earnings').scrollIntoView({behavior:'smooth',block:'start'});else if(tab==='profile')document.getElementById('profile').scrollIntoView({behavior:'smooth',block:'start'});}
+ tabs.forEach(b=>b.addEventListener('click',()=>openPartnerTab(b.dataset.tab)));
+ document.querySelectorAll('[data-open-tab]').forEach(b=>b.addEventListener('click',()=>openPartnerTab(b.dataset.openTab)));
  const choices=document.getElementById('slotChoices');
  const slots=Array.from({length:8},(_,i)=>({id:i+1,label:['06:00–08:00','08:00–10:00','10:00–12:00','12:00–14:00','14:00–16:00','16:00–18:00','18:00–20:00','20:00–22:00'][i]}));
  slots.forEach(s=>{const el=document.createElement('div');el.className='slot';el.innerHTML='<label><input type="checkbox" value="'+s.id+'"> '+s.label+'</label><small>Two-hour working window · subject to approval</small>';choices.appendChild(el)});
@@ -130,6 +174,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    const path=isDriver?profile.driver_profile_photo_path:profile.partner_profile_photo_path;
    const photoColumn=isDriver?'driver_profile_photo_path':'partner_profile_photo_path';
    document.getElementById('profileDisplayName').textContent=profile.full_name||'FRIEND RIDE Partner';
+   document.getElementById('cornerPartnerName').textContent=profile.full_name||'My Profile';
    document.getElementById('profileSubtitle').textContent=user.email||profile.phone||'FRIEND RIDE account';
    document.getElementById('profileNameValue').textContent=profile.full_name||'Not added';
    document.getElementById('profilePhoneValue').textContent=profile.phone||'Not added';
@@ -140,6 +185,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    if(path){
      const {data:signed,error:signedError}=await client.storage.from(bucket).createSignedUrl(path,3600);
      if(!signedError&&signed?.signedUrl)document.getElementById('partnerAvatar').src=signed.signedUrl;
+     if(!signedError&&signed?.signedUrl)document.getElementById('cornerPartnerAvatar').src=signed.signedUrl;
      else status.textContent='Profile loaded. Existing photo could not be displayed: '+signedError.message;
    }
    status.textContent='Signed in securely. You can add or update your profile photo here.';
@@ -173,6 +219,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    if(update.error){status.textContent='Photo uploaded, but profile update failed: '+update.error.message;button.disabled=false;button.textContent='Save profile photo';return}
    const signed=await client.storage.from(bucket).createSignedUrl(path,3600);
    if(signed.data?.signedUrl)document.getElementById('partnerAvatar').src=signed.data.signedUrl;
+   if(signed.data?.signedUrl)document.getElementById('cornerPartnerAvatar').src=signed.data.signedUrl;
    currentProfile[column]=path;profilePhotoFile=null;photoInput.value='';
    if(profilePhotoPreviewUrl){URL.revokeObjectURL(profilePhotoPreviewUrl);profilePhotoPreviewUrl=null}
    status.textContent='Profile photo saved successfully.';
