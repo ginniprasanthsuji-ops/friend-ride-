@@ -1771,7 +1771,7 @@ async function validateGoods(){if(!$('goodsPickup').value.trim()||!$('goodsDrop'
 async function submitParcelRequest(){
  const ids=['parcelSender','parcelSenderPhone','parcelPickup','parcelReceiver','parcelReceiverPhone','parcelDrop','parcelDescription'];
  if(ids.some(id=>!$(id).value.trim())||Number($('parcelWeight').value)<=0){alert("Enter parcel details.");return;}
- const d=v=>v.replace(/\\D/g,'');
+ const d=v=>v.replace(/\D/g,'');
  if(d($('parcelSenderPhone').value).length!==10||d($('parcelReceiverPhone').value).length!==10){alert("Enter valid 10-digit mobile numbers.");return;}
  if(!currentUser||currentProfile?.role!=='customer'){alert("Customer login is required to request a parcel.");return;}
  const weight=Number($('parcelWeight').value);if(!Number.isFinite(weight)||weight<0.1||weight>100){alert("Parcel weight must be between 0.1 and 100 kg.");return;}
