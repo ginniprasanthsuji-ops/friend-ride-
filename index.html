@@ -4856,6 +4856,141 @@ body:has(#home.active) .iconbtn{background:#172b45!important;color:#fff!importan
 }
 </style>
 
+
+<style id="fr-redesign-multi-screen-batch7">
+/* Batch 7 — consistent light navy/white/orange visual system across remaining service,
+   commerce, customer and admin screens. Presentation only; no workflow or data changes. */
+:root{
+ --fr7-ink:#183b5d;--fr7-muted:#667e93;--fr7-line:#dce8f2;
+ --fr7-blue:#167eae;--fr7-orange:#f18436;--fr7-soft:#f4f9fd
+}
+#eventServices,#serviceProviderRegister,#laundryService,#billPayments,#bankingServices,
+#goods,#parcel,#food,#restaurantCatalogue,#shops,#shopping,#homeServices,#storeBrowse,
+#customerCatalogue,#marketCart,#technicianRegister,#parcelRelease,#orders,#tracking,
+#wallet,#offers,#profile,#notifications,#support,#frSuperHub,#adminShopCampaigns,
+#frMarketingCampaigns{
+ color:var(--fr7-ink)!important
+}
+#eventServices .card,#serviceProviderRegister .card,#laundryService .card,
+#billPayments .card,#bankingServices .card,#goods .card,#parcel .card,#food .card,
+#restaurantCatalogue .card,#shops .card,#shopping .card,#homeServices .card,
+#storeBrowse .card,#customerCatalogue .card,#marketCart .card,#technicianRegister .card,
+#parcelRelease .card,#orders .card,#tracking .card,#wallet .card,#offers .card,
+#profile .card,#notifications .card,#support .card,#frSuperHub .card,
+#adminShopCampaigns .card,#frMarketingCampaigns .card{
+ background:linear-gradient(150deg,#fff 0%,#f9fcff 100%)!important;
+ color:var(--fr7-ink)!important;border:1px solid var(--fr7-line)!important;
+ border-radius:19px!important;box-shadow:0 7px 20px #173e640b!important
+}
+#eventServices h1,#eventServices h2,#serviceProviderRegister h1,#serviceProviderRegister h2,
+#laundryService h1,#laundryService h2,#billPayments h1,#billPayments h2,
+#bankingServices h1,#bankingServices h2,#goods h1,#goods h2,#parcel h1,#parcel h2,
+#food h1,#food h2,#restaurantCatalogue h1,#restaurantCatalogue h2,#shops h1,#shops h2,
+#shopping h1,#shopping h2,#homeServices h1,#homeServices h2,#storeBrowse h1,#storeBrowse h2,
+#customerCatalogue h1,#customerCatalogue h2,#marketCart h1,#marketCart h2,
+#technicianRegister h1,#technicianRegister h2,#parcelRelease h1,#parcelRelease h2,
+#orders h1,#orders h2,#tracking h1,#tracking h2,#wallet h1,#wallet h2,#offers h1,#offers h2,
+#profile h1,#profile h2,#notifications h1,#notifications h2,#support h1,#support h2{
+ color:var(--fr7-ink)!important;opacity:1!important;letter-spacing:-.25px!important
+}
+#eventServices p,#serviceProviderRegister p,#laundryService p,#billPayments p,
+#bankingServices p,#goods p,#parcel p,#food p,#restaurantCatalogue p,#shops p,
+#shopping p,#homeServices p,#storeBrowse p,#customerCatalogue p,#marketCart p,
+#technicianRegister p,#parcelRelease p,#orders p,#tracking p,#wallet p,#offers p,
+#profile p,#notifications p,#support p{color:var(--fr7-muted)!important}
+#eventServices label,#serviceProviderRegister label,#laundryService label,
+#billPayments label,#bankingServices label,#goods label,#parcel label,#food label,
+#restaurantCatalogue label,#shops label,#shopping label,#homeServices label,
+#storeBrowse label,#customerCatalogue label,#marketCart label,#technicianRegister label,
+#parcelRelease label,#orders label,#tracking label,#wallet label,#offers label,
+#profile label,#notifications label,#support label{color:#294d6b!important;font-weight:650!important}
+#eventServices input,#eventServices select,#eventServices textarea,
+#serviceProviderRegister input,#serviceProviderRegister select,#serviceProviderRegister textarea,
+#laundryService input,#laundryService select,#laundryService textarea,
+#billPayments input,#billPayments select,#billPayments textarea,
+#bankingServices input,#bankingServices select,#bankingServices textarea,
+#goods input,#goods select,#goods textarea,#parcel input,#parcel select,#parcel textarea,
+#food input,#food select,#food textarea,#restaurantCatalogue input,#restaurantCatalogue select,
+#shops input,#shops select,#shopping input,#shopping select,#homeServices input,
+#homeServices select,#homeServices textarea,#storeBrowse input,#storeBrowse select,
+#customerCatalogue input,#customerCatalogue select,#marketCart input,#marketCart select,
+#technicianRegister input,#technicianRegister select,#technicianRegister textarea,
+#parcelRelease input,#parcelRelease select,#orders input,#orders select,#tracking input,
+#tracking select,#wallet input,#wallet select,#offers input,#offers select,
+#profile input,#profile select,#profile textarea,#support input,#support textarea{
+ min-height:42px!important;border:1px solid #d5e3ee!important;border-radius:12px!important;
+ background:#fbfdff!important;color:#183b5d!important;box-shadow:none!important
+}
+#eventServices button,#serviceProviderRegister button,#laundryService button,
+#billPayments button,#bankingServices button,#goods button,#parcel button,#food button,
+#restaurantCatalogue button,#shops button,#shopping button,#homeServices button,
+#storeBrowse button,#customerCatalogue button,#marketCart button,#technicianRegister button,
+#parcelRelease button,#orders button,#tracking button,#wallet button,#offers button,
+#profile button,#notifications button,#support button{
+ border-radius:12px!important
+}
+#eventServices .btn-primary,#serviceProviderRegister .btn-primary,#laundryService .btn-primary,
+#billPayments .btn-primary,#bankingServices .btn-primary,#goods .btn-primary,
+#parcel .btn-primary,#food .btn-primary,#restaurantCatalogue .btn-primary,
+#shops .btn-primary,#shopping .btn-primary,#homeServices .btn-primary,
+#storeBrowse .btn-primary,#customerCatalogue .btn-primary,#marketCart .btn-primary,
+#technicianRegister .btn-primary,#parcelRelease .btn-primary,#orders .btn-primary,
+#tracking .btn-primary,#wallet .btn-primary,#offers .btn-primary,
+#profile .btn-primary,#notifications .btn-primary,#support .btn-primary{
+ background:linear-gradient(100deg,#147eae,#2055b8)!important;color:#fff!important;
+ border:0!important;box-shadow:0 5px 13px #176fae22!important
+}
+#storeBrowse .product-card,#customerCatalogue .product-card,#restaurantCatalogue .product-card,
+#shops .shop-card,#shopping .product-card,#food .food-card,#marketCart .cart-item,
+#orders .order-card,#tracking .tracking-card{
+ border:1px solid var(--fr7-line)!important;border-radius:16px!important;
+ background:#fff!important;box-shadow:0 5px 15px #173e6409!important;overflow:hidden!important
+}
+#storeBrowse img,#customerCatalogue img,#restaurantCatalogue img,#shops img,
+#shopping img,#food img{object-fit:cover!important}
+#customerDashboard,#driverDashboard,#partnerDashboard,#adminDashboard{
+ color:var(--fr7-ink)!important
+}
+#customerDashboard .card,#driverDashboard .card,#partnerDashboard .card,#adminDashboard .card{
+ background:linear-gradient(150deg,#fff,#f7fbff)!important;
+ border:1px solid var(--fr7-line)!important;border-radius:19px!important;
+ color:var(--fr7-ink)!important;box-shadow:0 7px 20px #173e640b!important
+}
+#customerDashboard h1,#customerDashboard h2,#driverDashboard h1,#driverDashboard h2,
+#partnerDashboard h1,#partnerDashboard h2,#adminDashboard h1,#adminDashboard h2{
+ color:var(--fr7-ink)!important;opacity:1!important
+}
+#customerDashboard .card p,#driverDashboard .card p,#partnerDashboard .card p,
+#adminDashboard .card p{color:var(--fr7-muted)!important}
+#customerDashboard .card strong,#driverDashboard .card strong,
+#partnerDashboard .card strong,#adminDashboard .card strong{color:#173d60!important}
+#customerDashboard .card small,#driverDashboard .card small,
+#partnerDashboard .card small,#adminDashboard .card small{color:#6b8094!important}
+#adminDashboard .card{border-top:3px solid #dcecf7!important}
+#adminServiceRequests .card,#crmDashboard .card,#users .card,#referralApprovals .card,
+#cashRewardApprovals .card,#paymentApprovals .card,#partnerPaymentSettings .card,
+#platformBusinessSettings .card,#driverApprovals .card,#driverDocumentReviews .card,
+#partnerApprovals .card,#adminOrders .card,#reports .card,#settings .card{
+ background:#fff!important;color:var(--fr7-ink)!important;border:1px solid var(--fr7-line)!important;
+ border-radius:17px!important;box-shadow:0 6px 17px #173e640a!important
+}
+#adminServiceRequests h1,#adminServiceRequests h2,#crmDashboard h1,#crmDashboard h2,
+#users h1,#users h2,#referralApprovals h1,#cashRewardApprovals h1,
+#paymentApprovals h1,#partnerPaymentSettings h1,#platformBusinessSettings h1,
+#driverApprovals h1,#driverDocumentReviews h1,#partnerApprovals h1,#adminOrders h1,
+#reports h1,#settings h1{color:var(--fr7-ink)!important}
+@media(max-width:480px){
+ #eventServices .card,#serviceProviderRegister .card,#laundryService .card,
+ #billPayments .card,#bankingServices .card,#goods .card,#parcel .card,#food .card,
+ #restaurantCatalogue .card,#shops .card,#shopping .card,#homeServices .card,
+ #storeBrowse .card,#customerCatalogue .card,#marketCart .card,#technicianRegister .card,
+ #parcelRelease .card,#orders .card,#tracking .card,#wallet .card,#offers .card,
+ #profile .card,#notifications .card,#support .card{padding:13px!important}
+ #storeBrowse .product-card,#customerCatalogue .product-card,#restaurantCatalogue .product-card,
+ #shops .shop-card,#shopping .product-card,#food .food-card{border-radius:14px!important}
+}
+</style>
+
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
