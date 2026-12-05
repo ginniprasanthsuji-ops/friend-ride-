@@ -2,8 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('FRIEND RIDE keeps Supabase session persistent across page refresh', async ({ page }) => {
   await page.goto('/');
-  const scripts = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\n'));
-  const source = scripts.join('\n');
+  const source = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\n'));
 
   expect(source).toContain('persistSession:true');
   expect(source).toContain('autoRefreshToken:true');
@@ -40,8 +39,7 @@ test('FRIEND RIDE keeps Supabase session persistent across page refresh', async 
 
 test('profile restore failure does not clear the authenticated Supabase user', async ({ page }) => {
   await page.goto('/');
-  const scripts = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\n'));
-  const source = scripts.join('\n');
+  const source = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\n'));
   const start = source.indexOf('function frRestoreAuthSession(');
   const end = source.indexOf("sb.auth.getSession().then", start);
   const restore = source.slice(start, end);
