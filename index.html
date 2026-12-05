@@ -5014,7 +5014,8 @@ document.querySelectorAll('.fr-service-card').forEach(card=>{const n=(card.query
 document.querySelectorAll('.fr-unified-addition-btn').forEach(card=>{const b=card.querySelector('b');if(!b)return;const n=b.textContent.toLowerCase();const k=n.includes('cycle')?'cycle':n.includes('tasko')?'tasko':n.includes('vidyalaya')?'vidyalaya':n.includes('grocery')?'emi':'';if(k){let v=card.querySelector('.fr-v6-art');if(!v){v=document.createElement('span');v.className='fr-v6-art';card.prepend(v)}setArt(v,k);tidy(b)}});
 document.querySelectorAll('.home-pro-service b,.fr-service-card .fr-service-title').forEach(tidy);
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-const mo=new MutationObserver(run);mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),30000);
+// Run once only: observing the whole document caused repeated full-page rescans and UI jank.
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});
+else requestAnimationFrame(run);
 })();
 </script>
