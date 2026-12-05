@@ -71,10 +71,10 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 - Phase 1: 10% (initial home/source audit only; full inventory pending)
 - Phase 2: 30% (Featured Stores, Home Services cards, Friend Mart Browse/Catalogue and Food/Restaurant Catalogue visual refreshes; remaining home sections pending)
 - Phase 3: 0%
-- Phase 4: 25% (Home Services, Friend Mart Catalogue, Food/Restaurant Catalogue, Cycle Delivery, TASKO, Vidyalaya, Smart Grocery EMI, Goods Delivery, Parcel Delivery and Laundry UI refresh; ERS/RRS and Schedule screens pending)
+- Phase 4: 28% (Home Services, Friend Mart Catalogue, Food/Restaurant Catalogue, Cycle Delivery, TASKO, Vidyalaya, Smart Grocery EMI, Goods Delivery, Parcel Delivery and Laundry UI refresh; ERS/RRS and Schedule screens pending)
 - Phase 5: 0%
 - Phase 6: 0%
-- Overall: 12% implementation verified (Featured Stores, Home Services cards/booking screen, Friend Mart Browse/Catalogue, Food/Restaurant Catalogue, Cycle Delivery, TASKO, Vidyalaya, Smart Grocery EMI, Goods Delivery, Parcel Delivery and Laundry UI refresh; global icon replacement, remaining inner screens, tests and deployment remain pending).
+- Overall: 13% implementation verified (Featured Stores, Home Services cards/booking screen, Friend Mart Browse/Catalogue, Food/Restaurant Catalogue, Cycle Delivery, TASKO, Vidyalaya, Smart Grocery EMI, Goods Delivery, Parcel Delivery and Laundry UI refresh; global icon replacement, remaining inner screens, tests and deployment remain pending).
 
 ## Change log
 - 2026-12-05: Project scope created from the seven reference screenshots and user's global icon/image replacement requirements.
@@ -93,3 +93,5 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 - 2026-12-05: Added a responsive visual refresh for the Partner Dashboard workspace and its related Partner Orders, Products, Inventory, GST and Catalogue surfaces. Updated dashboard hero, KPI tiles, quick-action cards, form controls and order-filter layout. Existing inline actions, page IDs, fields and backend workflow calls were left intact. UI-only; no SQL, Book Ride, OTP or push-notification changes. Browser/Playwright/live deployment verification remains pending. Commit: `7d648542598d6fe9035c6defc0d1a3fcfe4da170`.
 
 - 2026-12-05: Added responsive, UI-only styling for the Cycle Delivery Partner Dashboard workspace: operational banner, live summary tiles, refresh/availability controls, order-status shortcuts, navigation sections, active workspace and order cards. Refined the shared TASKO/Vidyalaya request modal form surfaces without changing modal content, IDs or handlers. Existing backend authentication, RPC calls, refresh behavior and order actions were not changed. No SQL, Book Ride, OTP or push-notification changes. Browser/Playwright/live deployment verification remains pending. Commit: `c3ea693a8aaac1b3a4ca9f7b885b3f3982ce768c`.
+
+- 2026-12-05: Added UI-only responsive styling for the TASKO request workflow and Vidyalaya School Connect workspace. TASKO form labels, fields, submit/status surfaces and the existing EMI calculator presentation were refined; Vidyalaya overlay, header, responsive stats, cards, role navigation, fields and notices were refreshed. Existing workflow functions, school membership queries, RPC calls, form behavior and IDs were preserved. No SQL, Book Ride, OTP or push-notification changes. Browser/Playwright/live deployment verification remains pending. Commit: `e89a1dabfbc992734a94423f0dd66deb46f81a99`.
