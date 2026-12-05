@@ -5,11 +5,22 @@ window.supabase = {
   createClient: () => ({
     auth: {
       getSession: async () => ({
-        data: { session: { user: { email: 'approved-partner@example.test' } } },
+        data: { session: { user: { id: 'partner-1', email: 'approved-partner@example.test' } } },
         error: null
-      })
+      }),
+      getUser: async () => ({ data: { user: { id: 'partner-1', email: 'approved-partner@example.test' } }, error: null })
     },
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
+      id: 'partner-1', full_name: 'Test Partner', phone: '9000000001', role: 'partner',
+      delivery_partner_code: 'FR001', partner_category: 'delivery', partner_approval_status: 'approved'
+    }, error: null }) }) }) }),
     rpc: async (name) => {
+      if (name === 'fr_delivery_partner_portal_my_earnings') return { data: [{
+        total_earnings_paise: 12500, pending_earnings_paise: 5000, settled_earnings_paise: 7500,
+        settlement_status: 'pending', source_type: 'PARCEL', source_id: 'parcel-1',
+        reference_code: 'FRP-1001', earning_amount_paise: 5000, created_at: '2026-12-05T08:00:00Z'
+      }], error: null };
+      if (name === 'fr_delivery_partner_portal_list_slots') return { data: [], error: null };
       if (name === 'fr_delivery_partner_portal_list_jobs') return {
         data: [
           { source_type: 'SHOP', source_id: 'shop-1', reference_code: 'SHOP-1001', status: 'accepted', pickup_label: 'Store', drop_label: 'Customer' },
@@ -31,6 +42,13 @@ test('Delivery Partner Portal keeps assigned and available dispatch sections mou
   await page.goto('/delivery-partner.html');
   await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
   await expect(page.locator('#activeAssignmentCount')).toHaveText('2');
+  await expect(page.locator('#profileCodeValue')).toHaveText('FR001');
+  await expect(page.locator('#cornerPartnerName')).toHaveText('Test Partner');
+  await expect(page.locator('#cornerTotalEarnings')).toHaveText('₹125.00');
+  await page.locator('[data-open-tab="earnings"]').click();
+  await expect(page.locator('#earnings')).toBeVisible();
+  await expect(page.locator('#earningsPendingValue')).toHaveText('₹50.00');
+  await expect(page.locator('#settlementHistoryList')).toContainText('No completed settlements yet');
 
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#assignments')).toBeVisible();
@@ -48,7 +66,7 @@ test('Delivery Partner Portal explains sign-in when no shared session exists', a
     route.fulfill({
       status: 200,
       contentType: 'application/javascript',
-      body: `window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null},error:null})}})};`
+      body: `window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null},error:null}),getUser:async()=>({data:{user:null},error:null})}})};`
     })
   );
   await page.goto('/delivery-partner.html');
