@@ -53,18 +53,17 @@ test('Cycle Delivery and TASKO service cards open their request forms', async ({
   }
 });
 
-test('Vidyalaya direct entry is present and opens without partner registration modal', async ({ page }) => {
+test('Vidyalaya direct entry opens the school workspace and shows login prompt when signed out', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#frUnifiedAdditions')).toBeVisible({ timeout: 15000 });
   const card = page.locator('#frUnifiedAdditions button').filter({ hasText: 'Vidyalaya' }).first();
   await expect(card).toBeVisible();
   await card.click();
-  // The school workflow is a direct module entry; partner registration is not the target.
+  const overlay = page.locator('#frVSchoolOverlay');
+  await expect(overlay).toHaveClass(/open/);
+  await expect(overlay.locator('#frVSchoolContent')).toContainText('Login required');
+  await expect(overlay.locator('#frVSchoolContent')).toContainText('Please log in to FRIEND RIDE');
   await expect(page.locator('#frMainPartnerRegModal')).not.toBeVisible();
-  const modal = page.locator('#ufr21WorkflowModal');
-  await expect(modal).toHaveClass(/open/);
-  await expect(modal.locator('#ufr21WorkflowContent h2')).toContainText('Vidhyalaya');
-  await expect(modal.locator('form#ufr21Form')).toBeVisible();
 });
 
 
@@ -98,30 +97,23 @@ test('Protected existing-feature baseline markers remain present', async ({ page
 });
 
 
-test('Vidhyalaya workflow clearly identifies local draft and validates submission', async ({ page }) => {
+test('Vidyalaya launcher remains visible when authentication is required', async ({ page }) => {
   await page.goto('/');
   await page.locator('#frUnifiedAdditions button').filter({ hasText: 'Vidyalaya' }).first().click();
-  const modal=page.locator('#ufr21WorkflowModal');
-  await expect(modal).toHaveClass(/open/);
-  const content=modal.locator('#ufr21WorkflowContent');
-  await expect(content).toContainText('saved on this device as a draft');
-  const form=content.locator('#ufr21Form');
-  await form.locator('button[type="submit"]').click();
-  await expect(content.locator('#ufr21SavedStatus')).toContainText('Please complete the request fields');
-  await expect(content.locator('#ufr21SavedStatus')).not.toContainText('confirmed booking');
+  const overlay = page.locator('#frVSchoolOverlay');
+  await expect(overlay).toHaveClass(/open/);
+  await expect(overlay.locator('#frVSchoolContent')).toContainText('Login required');
+  await expect(overlay.locator('#frVSchoolContent button')).toContainText('Login');
 });
 
 
-test('Vidhyalaya school registration form is present and auth-gated', async ({ page }) => {
+test('Vidyalaya school workspace does not silently fail while signed out', async ({ page }) => {
   await page.goto('/');
   await page.locator('#frUnifiedAdditions button').filter({ hasText: 'Vidyalaya' }).first().click();
-  const modal=page.locator('#ufr21WorkflowModal');
-  await expect(modal).toHaveClass(/open/);
-  const reg=modal.locator('#ufr21SchoolRegisterForm');
-  await expect(reg).toBeVisible();
-  await reg.locator('input[name="schoolName"]').fill('Playwright Demo School');
-  await reg.locator('button[type="submit"]').click();
-  await expect(modal.locator('#ufr21SchoolRegisterStatus')).toContainText(/log in first|Registering school|Registration failed|registered successfully/i);
+  const overlay = page.locator('#frVSchoolOverlay');
+  await expect(overlay).toHaveClass(/open/);
+  await expect(overlay.locator('h3')).toContainText('Login required');
+  await expect(overlay.locator('button')).toContainText('Login');
 });
 
 
