@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('fr_onboarding_completed_v2', '1'));
+});
+
 const tinyPng = {
   name: 'test.png',
   mimeType: 'image/png',
