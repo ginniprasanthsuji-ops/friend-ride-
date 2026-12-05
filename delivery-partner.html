@@ -116,6 +116,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
   <div class="profile-copy"><h3 id="profileDisplayName">FRIEND RIDE Partner</h3><p id="profileSubtitle">Your profile photo will appear here</p><span class="profile-badge" id="profileApproval">Checking account status…</span></div>
 </div>
 <div class="profile-fields">
+  <div class="profile-field"><small>FR Partner Code</small><strong id="profileCodeValue">Assigning…</strong></div>
   <div class="profile-field"><small>Full name</small><strong id="profileNameValue">—</strong></div>
   <div class="profile-field"><small>Phone</small><strong id="profilePhoneValue">—</strong></div>
   <div class="profile-field"><small>Partner type</small><strong id="profileRoleValue">—</strong></div>
@@ -162,11 +163,28 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    alert(error?'Slot save failed: '+error.message:'Saved '+data+' slots for '+date);if(!error)await loadSavedSlots();
  });
  let currentProfile=null,profilePhotoFile=null,profilePhotoPreviewUrl=null;
- async function loadPartnerProfile(){
+ async function loadPartnerEarnings(){
+ const {data,error}=await client.rpc('fr_delivery_partner_portal_my_earnings');
+ const money=(p)=>'₹'+(Number(p||0)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ if(error){
+  document.getElementById('earningsConnectionNotice').textContent='Earnings ledger unavailable: '+error.message;
+  document.getElementById('cornerEarningsCaption').textContent='Ledger connection unavailable'; return;
+ }
+ const rows=data||[],v=rows[0]||{},total=Number(v.total_earnings_paise||0);
+ document.getElementById('earningsTotalValue').textContent=money(total);
+ document.getElementById('earningsPendingValue').textContent=money(v.pending_earnings_paise);
+ document.getElementById('earningsSettledValue').textContent=money(v.settled_earnings_paise);
+ document.getElementById('cornerTotalEarnings').textContent=money(total);
+ document.getElementById('cornerEarningsCaption').textContent='Verified total earnings';
+ const render=(list,label)=>list.length?list.map(x=>'<div class="settlement-row"><div><strong>'+String(x.reference_code||x.source_type||'Delivery earning').replace(/[<>&]/g,'')+'</strong><small>'+new Date(x.created_at).toLocaleString('en-IN')+'</small></div><div><strong>'+money(x.earning_amount_paise)+'</strong><small>'+x.settlement_status+'</small></div></div>').join(''):'<div class="empty"><b>'+label+'</b><p>Verified settlement entries will appear here.</p></div>';
+ document.getElementById('pendingSettlementList').innerHTML=render(rows.filter(x=>x.settlement_status==='pending'),'No pending settlements');
+ document.getElementById('settlementHistoryList').innerHTML=render(rows.filter(x=>x.settlement_status==='settled'),'No completed settlements yet');
+}
+async function loadPartnerProfile(){
    const status=document.getElementById('profileState');
    const {data:{user},error:authError}=await client.auth.getUser();
    if(authError||!user){status.textContent='Please sign in through the FRIEND RIDE Main App to view your profile.';return}
-   const {data:profile,error}=await client.from('profiles').select('id,full_name,phone,role,vehicle_type,vehicle_company,vehicle_model,partner_category,partner_approval_status,driver_approval_status,partner_profile_photo_path,driver_profile_photo_path').eq('id',user.id).maybeSingle();
+   const {data:profile,error}=await client.from('profiles').select('id,full_name,phone,role,delivery_partner_code,vehicle_type,vehicle_company,vehicle_model,partner_category,partner_approval_status,driver_approval_status,partner_profile_photo_path,driver_profile_photo_path').eq('id',user.id).maybeSingle();
    if(error||!profile){status.textContent='Could not load your profile details: '+(error?.message||'Profile not found');return}
    currentProfile=profile;
    const isDriver=String(profile.role||'').toLowerCase()==='driver';
@@ -175,6 +193,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    const photoColumn=isDriver?'driver_profile_photo_path':'partner_profile_photo_path';
    document.getElementById('profileDisplayName').textContent=profile.full_name||'FRIEND RIDE Partner';
    document.getElementById('cornerPartnerName').textContent=profile.full_name||'My Profile';
+   document.getElementById('profileCodeValue').textContent=profile.delivery_partner_code||'Not assigned';
    document.getElementById('profileSubtitle').textContent=user.email||profile.phone||'FRIEND RIDE account';
    document.getElementById('profileNameValue').textContent=profile.full_name||'Not added';
    document.getElementById('profilePhoneValue').textContent=profile.phone||'Not added';
@@ -319,6 +338,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    if(!data.session){state.textContent='Sign-in required';profile.textContent='Please sign in through the FRIEND RIDE Main App first. Then reopen this portal.';return}
    profile.textContent='Signed in account: '+(data.session.user.email||'FRIEND RIDE account');
    await loadPartnerProfile();
+   await loadPartnerEarnings();
    const connected=await loadJobs();
    if(connected){await loadSavedSlots();state.textContent='Partner feed connected';}
    else{state.textContent='Partner approval required';}
