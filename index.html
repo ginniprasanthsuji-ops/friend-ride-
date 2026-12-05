@@ -423,6 +423,62 @@ header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
 #tracking #trackingMap{height:310px!important;border-radius:17px;overflow:hidden}
 @media(max-width:380px){.fr-ride-head{padding:14px}.fr-ride-head h2{font-size:21px}.fr-live-badge{font-size:9px;padding:6px 7px}}
 </style>
+
+<style id="fr-hd-card-ui-only">
+/* FRIEND RIDE — HD card presentation layer only. No workflow or data logic. */
+:root{--fr-ui-purple:#6425c7;--fr-ui-ink:#172b45;--fr-ui-line:#e2e9f2}
+.fr-home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.fr-home-service{position:relative;overflow:hidden;min-height:174px;justify-content:flex-end;align-items:stretch;padding:0 0 12px;border:1px solid #e4e8f1;border-radius:19px;background:#fff;box-shadow:0 8px 20px #172b4512;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.fr-home-service>span{position:relative;display:block;width:100%;height:116px;margin:0 0 10px;border-radius:17px 17px 0 0;background-size:cover;background-position:center;font-size:0;line-height:0;filter:none}
+.fr-home-service>span:after,.home-pro-art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#07112638);pointer-events:none}
+.fr-home-service b{padding:0 9px;font-size:13px;color:#1b2d46}
+.fr-home-service small{padding:0 9px;font-size:10px;color:#65758a}
+.fr-home-service:after,.home-pro-service:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#ffffff55 48%,transparent 70%);transform:translateX(-130%);pointer-events:none}
+.fr-home-service:active,.home-pro-service:active{transform:scale(.975);border-color:#8a55db;box-shadow:0 0 0 3px #7b35df20,0 10px 22px #5420b825}
+.fr-home-service:nth-child(1)>span{background-image:url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=85')}
+.fr-home-service:nth-child(2)>span{background-image:url('https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=900&q=85')}
+.fr-home-service:nth-child(3)>span{background-image:url('https://images.unsplash.com/photo-1604719312566-8912e9c8a9f7?auto=format&fit=crop&w=900&q=85')}
+.fr-home-service:nth-child(4)>span{background-image:url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=85')}
+.fr-home-service:nth-child(5)>span{background-image:url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=900&q=85')}
+.fr-home-service:nth-child(6)>span{background-image:url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85')}
+.fr-home-service:nth-child(7)>span{background-image:url('https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=900&q=85')}
+.fr-home-service:nth-child(8)>span{background-image:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85')}
+.fr-home-service:nth-child(9)>span{background-image:url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=900&q=85')}
+.fr-home-service:nth-child(10)>span{background-image:url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=85')}
+.fr-home-service:nth-child(11)>span{background-image:url('https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=85')}
+.home-pro-services{gap:11px}
+.home-pro-service{position:relative;overflow:hidden;padding:0 0 12px;border:1px solid #e3e8f0;border-radius:18px;background:#fff;box-shadow:0 7px 18px #172b4510;transition:transform .22s ease,box-shadow .22s ease}
+.home-pro-service .home-pro-art{position:relative;display:block;width:100%;height:105px;margin:0 0 9px;border-radius:17px 17px 0 0;background-size:cover;background-position:center;font-size:0;filter:none;box-shadow:none}
+.home-pro-service b{padding:0 5px;color:#20334b;font-size:12px}
+.home-pro-services:first-of-type .home-pro-service:nth-child(1) .home-pro-art{background-image:url('https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=700&q=85')}
+.home-pro-services:first-of-type .home-pro-service:nth-child(2) .home-pro-art{background-image:url('https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?auto=format&fit=crop&w=700&q=85')}
+.home-pro-services:first-of-type .home-pro-service:nth-child(3) .home-pro-art{background-image:url('https://images.unsplash.com/photo-1631545806609-6d7c6b7d6e2a?auto=format&fit=crop&w=700&q=85')}
+.home-pro-services:first-of-type .home-pro-service:nth-child(4) .home-pro-art{background-image:url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=700&q=85')}
+.home-pro-services:first-of-type .home-pro-service:nth-child(5) .home-pro-art{background-image:url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=700&q=85')}
+.home-pro-services:first-of-type .home-pro-service:nth-child(6) .home-pro-art{background-image:url('https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=700&q=85')}
+.home-pro-services:not(:first-of-type) .home-pro-service:nth-child(1) .home-pro-art{background-image:url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=85')}
+.home-pro-services:not(:first-of-type) .home-pro-service:nth-child(2) .home-pro-art{background-image:url('https://images.unsplash.com/photo-1571266028243-d220c9c3b2e9?auto=format&fit=crop&w=700&q=85')}
+.home-pro-services:not(:first-of-type) .home-pro-service:nth-child(3) .home-pro-art{background-image:url('https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=700&q=85')}
+.fr-home-service-grid,.home-pro-services,.fr-book-mode-grid,.fr-ride-vehicle-grid{isolation:isolate}
+.fr-book-mode,.fr-vehicle-choice{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.fr-book-mode:active,.fr-vehicle-choice:active{transform:scale(.975)}
+.fr-book-mode.active,.fr-vehicle-choice.active{border-color:var(--fr-ui-purple);box-shadow:0 0 0 3px #6425c725,0 10px 24px #6425c725}
+.fr-home-section-head,.home-section-title{margin-top:20px}
+.fr-home-section-head h2,.home-section-title h2{color:var(--fr-ui-ink);letter-spacing:-.35px}
+.fr-home-quick-actions button,.store-card,.home-more-grid button{overflow:hidden;border-radius:16px;box-shadow:0 5px 15px #172b450d;transition:transform .2s ease,border-color .2s ease}
+.fr-home-quick-actions button:active,.store-card:active,.home-more-grid button:active{transform:scale(.97)}
+.fr-home-welcome{background:linear-gradient(125deg,#071b3b 0%,#183d72 58%,#6b35b5 130%);box-shadow:0 12px 28px #0c23412b}
+.fr-home-search{box-shadow:0 7px 20px #061a332c}
+.fr-ride-head{box-shadow:0 8px 22px #1734510d}
+.fr-live-badge i{animation:frLivePulse 1.7s ease-in-out infinite}
+@keyframes frLivePulse{0%,100%{box-shadow:0 0 0 0 #22a66a55}50%{box-shadow:0 0 0 7px #22a66a00}}
+@keyframes frCardShine{to{transform:translateX(130%)}}
+.fr-home-service:focus-visible,.home-pro-service:focus-visible,.fr-book-mode:focus-visible,.fr-vehicle-choice:focus-visible{outline:3px solid #8b52dc;outline-offset:3px}
+@media(hover:hover){.fr-home-service:hover:after,.home-pro-service:hover:after{animation:frCardShine .8s ease}.fr-home-service:hover,.home-pro-service:hover{transform:translateY(-3px);box-shadow:0 13px 25px #172b4520}}
+@media(min-width:600px){.fr-home-service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fr-home-service{min-height:190px}.fr-home-service>span{height:132px}.home-pro-service .home-pro-art{height:118px}}
+@media(prefers-reduced-motion:reduce){.fr-live-badge i,.fr-home-service,.home-pro-service,.fr-book-mode,.fr-vehicle-choice{animation:none!important;transition:none!important}}
+</style>
+
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
