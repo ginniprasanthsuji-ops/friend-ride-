@@ -1,10 +1,16 @@
 {
+  "id": "./delivery-partner.html",
   "name": "FRIEND RIDE Delivery Partner",
   "short_name": "FR Partner",
+  "description": "FRIEND RIDE partner workspace for rides, courier and delivery assignments.",
   "start_url": "./delivery-partner.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f4f7fb",
   "theme_color": "#12365b",
-  "icons": []
+  "icons": [
+    {"src":"./friendride-app-icon.svg?v=4","sizes":"any","type":"image/svg+xml","purpose":"any"},
+    {"src":"./friendride-app-icon.svg?v=4","sizes":"any","type":"image/svg+xml","purpose":"maskable"}
+  ]
 }
