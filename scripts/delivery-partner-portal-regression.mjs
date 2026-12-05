@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+
 const migration=fs.readFileSync('supabase/migrations/20261205100000_delivery_partner_identity_and_earnings.sql','utf8');
+const batchMigration=fs.readFileSync('supabase/migrations/20261205143000_delivery_partner_batch_enforcement.sql','utf8');
 const html=fs.readFileSync('delivery-partner.html','utf8');
+
 const tests=[
  ['FR partner code sequence exists',migration.includes('fr_delivery_partner_code_seq')],
  ['unique FR partner code index exists',migration.includes('profiles_delivery_partner_code_uidx')],
@@ -17,19 +20,13 @@ const tests=[
  ['tenth slot handles midnight rollover',html.includes('const endDate=i===9?')],
  ['portal links login and registration to existing Main App auth',html.includes('Login / Register in Main App')],
  ['portal exposes authenticated logout using shared Supabase session',html.includes("client.auth.signOut()")&&html.includes('id="partnerLogout"')],
- ['portal documents completed-only ten-order batches separately from slots',html.includes('Complete 10 delivery orders successfully')&&html.includes('Work slots are separate from order batches')]
+ ['portal documents completed-only ten-order batches separately from slots',html.includes('Complete 10 delivery orders successfully')&&html.includes('Work slots are separate from order batches')],
+ ['batch guard serializes partner acceptances',batchMigration.includes('pg_advisory_xact_lock')],
+ ['batch counts Shop, Food, Parcel, Cycle and Market deliveries',['shop_delivery_assignments','fr_food_deliveries','fr_parcel_orders','fr_cycle_delivery_orders','fr_partner_order_routes'].every(name=>batchMigration.includes(name))],
+ ['cancelled, rejected and failed orders are excluded from active count',batchMigration.includes("'cancelled','canceled','rejected','failed'")],
+ ['batch progress RPC is authenticated-only',batchMigration.includes('fr_delivery_partner_portal_my_batch')&&batchMigration.includes('to authenticated')],
+ ['acceptance RPCs enforce batch capacity',['fr_accept_partner_order','fr_delivery_partner_accept_food','fr_driver_accept_parcel','fr_cycle_delivery_accept_order'].every(name=>batchMigration.includes(name)&&batchMigration.includes('fr_delivery_partner_assert_batch_capacity'))],
+ ['portal renders live 10-order batch progress',html.includes('fr_delivery_partner_portal_my_batch')&&html.includes('partnerBatchStatus')]
 ];
-for(const [name,ok] of tests){assert.ok(ok,'Delivery partner regression failed: '+name);
-
-const batchMigration = await readFile(new URL('../supabase/migrations/20261205143000_delivery_partner_batch_enforcement.sql', import.meta.url), 'utf8');
-checks.push(
-  ['batch guard serializes partner acceptances', batchMigration.includes('pg_advisory_xact_lock')],
-  ['batch counts completed Shop, Food, Parcel, Cycle and Market deliveries', ['shop_delivery_assignments','fr_food_deliveries','fr_parcel_orders','fr_cycle_delivery_orders','fr_partner_order_routes'].every(name => batchMigration.includes(name))],
-  ['batch excludes cancelled, rejected and failed orders from active count', batchMigration.includes("'cancelled','canceled','rejected','failed'")],
-  ['batch exposes authenticated progress RPC', batchMigration.includes('fr_delivery_partner_portal_my_batch') && batchMigration.includes('to authenticated')],
-  ['acceptance RPCs enforce batch capacity', ['fr_accept_partner_order','fr_delivery_partner_accept_food','fr_driver_accept_parcel','fr_cycle_delivery_accept_order'].every(name => batchMigration.includes(name) && batchMigration.includes('fr_delivery_partner_assert_batch_capacity'))],
-  ['portal renders live 10-order batch progress', html.includes('fr_delivery_partner_portal_my_batch') && html.includes('partnerBatchStatus')]
-);
-
-console.log('PASS '+name)}
+for(const [name,ok] of tests){assert.ok(ok,'Delivery partner regression failed: '+name);console.log('PASS '+name)}
 console.log('Delivery Partner Portal static regression: '+tests.length+'/'+tests.length+' PASS');
