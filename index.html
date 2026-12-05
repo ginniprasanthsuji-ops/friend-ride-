@@ -1749,7 +1749,7 @@ function frRestoreAuthSession(session,source='auth'){
    currentUser=user;
    console.warn('FRIEND RIDE session profile restore pending ('+source+'):',e?.message||e);
    const status=$('authMessage');
-   if(status)showMessage('Your login is محفوظ and active. We could not load your profile yet. Check your connection and refresh once the network is available.','error');
+   if(status)showMessage('Your login session is saved and active. We could not load your profile yet. Check your connection and refresh once the network is available.','error');
    return false;
   }finally{
    window.frRestoringSession=false;
