@@ -43,7 +43,7 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 - [ ] Ensure Smart Grocery EMI uses cart + digital calculator, no abacus.
 
 ### Phase 4 — Nested screen redesign
-- [ ] Featured Store/category detail screens.
+- [x] Friend Mart Store Browse and Customer Catalogue visual refresh (existing dynamic grids, category selectors, search and GPS controls retained).
 - [x] Home Services inner booking screen visual refresh (form layout, service hero, fields and CTA styling; existing booking form IDs and submit handler preserved).
 - [ ] Cycle Delivery, TASKO, Vidyalaya and Smart Grocery EMI screens.
 - [ ] Goods, Parcel, Laundry, ERS/RRS and Schedule screens.
@@ -68,16 +68,17 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 ## Progress accounting
 - Overall completion is calculated from verified work only; planned or generated mockups do not count as implementation.
 - Phase 1: 10% (initial home/source audit only; full inventory pending)
-- Phase 2: 25% (Featured Stores and Home Services card artwork/layout updated; other home sections pending)
+- Phase 2: 30% (Featured Stores, Home Services cards, Friend Mart Browse/Catalogue and Food/Restaurant Catalogue visual refreshes; remaining home sections pending)
 - Phase 3: 0%
-- Phase 4: 5% (Home Services inner screen visual refresh only; remaining inner screens pending)
+- Phase 4: 10% (Home Services, Friend Mart Catalogue and Food/Restaurant Catalogue visual refresh; remaining inner screens pending)
 - Phase 5: 0%
 - Phase 6: 0%
-- Overall: 6% implementation verified (Featured Stores, Home Services cards and Home Services inner screen visual refresh; global icon replacement, remaining inner screens, tests and deployment remain pending).
+- Overall: 8% implementation verified (Featured Stores, Home Services cards/booking screen, Friend Mart Browse/Catalogue and Food/Restaurant Catalogue visual refresh; global icon replacement, remaining inner screens, tests and deployment remain pending).
 
 ## Change log
 - 2026-12-05: Project scope created from the seven reference screenshots and user's global icon/image replacement requirements.
 - 2026-12-05: Confirmed Main-only workflow and UI-only scope; booking logic and protected workflows must remain unchanged.
 - 2026-12-05: Main `index.html` updated with a visual-only redesign for Featured Stores (Fresh Grocery, Popular Food, Medical Store) and Home Services (Electrician, Plumber, AC Service, Appliance Repair, House Cleaning, Painting). Existing click handlers and Book Ride markup were not edited. Commit: `1d468d7836935f1f9136ef0f524228b179efe2ea`.
 - 2026-12-05: Main `index.html` received a visual-only Home Services inner-screen refresh. Existing form IDs, profession options, validation, and `submitServiceRequest()` handler were preserved. Commit: `7571e8dc2eb114cb874e25a4d55133ec377e0c04`.
-- Verification note: source-level checks only. Browser/Playwright and live deployment verification have not yet been run.
+- 2026-12-05: Main `index.html` received visual-only Friend Mart Store Browse, Customer Catalogue, Food Delivery and Restaurant Catalogue styling. Dynamic grid targets, search/GPS handlers, category selectors and checkout actions were preserved. Commit: `ad479068dd88fad6fc38247fa0b554230c38786e`.
+- Verification note: source-level implementation only. Browser/Playwright and live deployment verification have not yet been run.
