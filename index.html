@@ -1309,13 +1309,18 @@ async function saveRideRequest(){
     const fareEstimate=await frGetPricingEstimate('ride');
     if(fare<fareEstimate.price)throw Error('Minimum permitted fare is ₹'+fareEstimate.price+' for '+fareEstimate.billableKm+' billable KM (both-side ride). Please increase your fare offer.');
     const coords=frParsePickupCoords();
-    const row={customer_id:currentUser.id,vehicle_type:rideVehicle,pickup,drop,fare_offer:fare,notes:$('rideNotes')?.value.trim()||'',status:'requested',
-      route_distance_km:Number(fareEstimate.routeKm.toFixed(3)),
-      billable_distance_km:Number(fareEstimate.billableKm.toFixed(3)),
-      minimum_rate_per_km:12,minimum_fare:fareEstimate.price};
-    if(coords){row.pickup_lat=coords[0];row.pickup_lng=coords[1];}
-    if(dropCoords&&Number.isFinite(Number(dropCoords.lat))&&Number.isFinite(Number(dropCoords.lon))){row.drop_lat=Number(dropCoords.lat);row.drop_lng=Number(dropCoords.lon);}
-    const {data,error}=await sb.from('rides').insert(row).select('id,status,route_distance_km,billable_distance_km,minimum_fare').single();if(error)throw error;
+    const {data,error}=await sb.rpc('fr_customer_create_ride_v2',{
+      p_vehicle_type:rideVehicle,
+      p_pickup_text:pickup,
+      p_drop_text:drop,
+      p_pickup_lat:coords?Number(coords[0]):null,
+      p_pickup_lng:coords?Number(coords[1]):null,
+      p_drop_lat:dropCoords&&Number.isFinite(Number(dropCoords.lat))?Number(dropCoords.lat):null,
+      p_drop_lng:dropCoords&&Number.isFinite(Number(dropCoords.lon))?Number(dropCoords.lon):null,
+      p_fare_offer:fare,
+      p_route_distance_km:Number(fareEstimate.routeKm.toFixed(3)),
+      p_notes:$('rideNotes')?.value.trim()||null
+    });if(error)throw error;
     frActiveRideId=data.id;frShow('trackingStatus','Ride request submitted. Finding '+rideVehicle+' drivers nearby…');frShow('liveRideStatus','Active Ride ID: '+data.id+' • Waiting for matching nearby drivers.');
     showPage('tracking');frEnsureTrackingMap(coords);await refreshNearbyDrivers();
     if(frNearbyTimer)clearInterval(frNearbyTimer);
