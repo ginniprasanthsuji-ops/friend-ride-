@@ -67,14 +67,16 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 
 ## Progress accounting
 - Overall completion is calculated from verified work only; planned or generated mockups do not count as implementation.
-- Phase 1: 0%
-- Phase 2: 0%
+- Phase 1: 10% (initial home/source audit only; full inventory pending)
+- Phase 2: 25% (Featured Stores and Home Services card artwork/layout updated; other home sections pending)
 - Phase 3: 0%
 - Phase 4: 0%
 - Phase 5: 0%
 - Phase 6: 0%
-- Overall: 0% implementation verified (project initialized; code audit and changes pending).
+- Overall: 4% implementation verified (initial home audit plus two home card groups updated; nested screens, global icon replacement, testing, and deployment remain pending).
 
 ## Change log
 - 2026-12-05: Project scope created from the seven reference screenshots and user's global icon/image replacement requirements.
 - 2026-12-05: Confirmed Main-only workflow and UI-only scope; booking logic and protected workflows must remain unchanged.
+- 2026-12-05: Main `index.html` updated with a visual-only redesign for Featured Stores (Fresh Grocery, Popular Food, Medical Store) and Home Services (Electrician, Plumber, AC Service, Appliance Repair, House Cleaning, Painting). Existing click handlers and Book Ride markup were not edited. Commit: `1d468d7836935f1f9136ef0f524228b179efe2ea`.
+- Verification note: source-level checks confirm the redesign style block exists and the ride navigation marker remains. Browser/Playwright and live deployment verification have not yet been run.
