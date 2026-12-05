@@ -720,6 +720,15 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <button class="fr-home-service fr-hs-pink" onclick="requireLogin(()=>showPage('laundryService'))"><span>👕</span><b>Laundry</b><small>Wash • Iron • Dry Clean</small></button>
   <button class="fr-home-service fr-hs-blue" onclick="requireLogin(()=>showPage('billPayments'))"><span>💳</span><b>Recharges & Bills</b><small>Mobile • Gas • Credit Card</small></button>
  </div>
+ <section id="frFeatureLaunchCards" class="fr-feature-launch" aria-label="More FRIEND RIDE services">
+  <div class="fr-feature-launch-head"><div><span>MORE SERVICES</span><h2>More FRIEND RIDE Services</h2><p>Quick access to your additional service modules</p></div></div>
+  <div class="fr-feature-launch-grid">
+   <button type="button" class="fr-feature-launch-card" onclick="window.frOpenCycleDeliveryFeature()"><span class="fr-feature-launch-art fr-art-cycle"></span><b>Cycle Delivery</b><small>Local eco delivery</small></button>
+   <button type="button" class="fr-feature-launch-card" onclick="window.frOpenTaskoFeature()"><span class="fr-feature-launch-art fr-art-tasko"></span><b>TASKO</b><small>On-demand daily helpers</small></button>
+   <button type="button" class="fr-feature-launch-card" onclick="window.frOpenVidyalayaFeature()"><span class="fr-feature-launch-art fr-art-vidyalaya"></span><b>Vidyalaya</b><small>Teacher • Student • Parent</small></button>
+   <button type="button" class="fr-feature-launch-card" onclick="window.ufr21OpenSmartGroceryEMI()"><span class="fr-feature-launch-art fr-art-emi"></span><b>Smart Grocery EMI</b><small>Grocery limit • Admin review</small></button>
+  </div>
+ </section>
  <div class="fr-home-quick-actions">
   <button onclick="requireLogin(()=>showPage('orders'))"><span>🧾</span><b>My Orders</b><small>Bookings & orders</small></button>
   <button onclick="requireLogin(()=>showPage('tracking'))"><span>📍</span><b>Track</b><small>Live status</small></button>
@@ -802,7 +811,13 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
 <button class="tile" onclick="openEventService('DJ – Sound & Lights')">🎧<b>DJ – Sound & Lights</b><small>Events & celebrations</small></button>
 <button class="tile" onclick="openEventService('Beauty Makeover')">💄<b>Beauty Makeover</b><small>Makeup & styling</small></button>
 </div></div>
-<div class="card"><h3>💳 Service & Delivery Charges</h3><div class="notice"><b>Platform Charge: 2.5% (maximum ₹25 per transaction)</b><br>A 2.5% platform charge applies to eligible order or service value.</div><p class="muted">Delivery charges depend on location, distance, service type, and the delivery partner's quote. The final delivery charge and total amount are shown after booking or checkout confirmation.</p></div></section>
+<div class="card fr-feature-explore-card"><h3>More FRIEND RIDE Services</h3><div class="fr-feature-launch-grid">
+<button type="button" class="fr-feature-launch-card" onclick="window.frOpenCycleDeliveryFeature()"><span class="fr-feature-launch-art fr-art-cycle"></span><b>Cycle Delivery</b><small>Local eco delivery</small></button>
+<button type="button" class="fr-feature-launch-card" onclick="window.frOpenTaskoFeature()"><span class="fr-feature-launch-art fr-art-tasko"></span><b>TASKO</b><small>On-demand daily helpers</small></button>
+<button type="button" class="fr-feature-launch-card" onclick="window.frOpenVidyalayaFeature()"><span class="fr-feature-launch-art fr-art-vidyalaya"></span><b>Vidyalaya</b><small>Teacher • Student • Parent</small></button>
+<button type="button" class="fr-feature-launch-card" onclick="window.ufr21OpenSmartGroceryEMI()"><span class="fr-feature-launch-art fr-art-emi"></span><b>Smart Grocery EMI</b><small>Grocery limit • Admin review</small></button>
+</div></div>
+<div class="card"><h3>💳 Service &amp; Delivery Charges</h3><div class="notice"><b>Platform Charge: 2.5% (maximum ₹25 per transaction)</b><br>A 2.5% platform charge applies to eligible order or service value.</div><p class="muted">Delivery charges depend on location, distance, service type, and the delivery partner's quote. The final delivery charge and total amount are shown after booking or checkout confirmation.</p></div></section>
 
 <section id="eventServices" class="page">
  <div class="card">
@@ -3773,7 +3788,7 @@ async function frErsSOS(){const name=document.getElementById('frErsContactName')
 <script id="fr-unified-inventory-additions-script">
 (function(){
 function ensureFeatureCards(){
- const home=document.getElementById('home'); if(!home||document.getElementById('frUnifiedAdditions'))return;
+ const home=document.getElementById('home'); if(!home||document.getElementById('frUnifiedAdditions')||document.getElementById('frFeatureLaunchCards'))return;
  const box=document.createElement('section');box.id='frUnifiedAdditions';box.className='fr-unified-additions';
  box.innerHTML='<h2>🌟 More FRIEND RIDE Services</h2><p>New unified features — separate modules, no duplicate services.</p><div class="fr-unified-additions-grid">'+
  '<button class="fr-unified-addition-btn" onclick="frOpenAddedService(\'Cycle Delivery\')"><b>🚲 Cycle Delivery</b><small>Local eco delivery</small></button>'+
@@ -4153,7 +4168,7 @@ function attachSmartGroceryCard(){
  b.addEventListener('click',openSmartGroceryEMI);grid.appendChild(b);
 }
 
-function init(){startPersistentGPS();addGPSButtons();attachWorkflowButtons();attachSmartGroceryCard();setInterval(addGPSButtons,3000);setInterval(()=>{attachWorkflowButtons();attachSmartGroceryCard()},3000)}
+function init(){startPersistentGPS();addGPSButtons();attachWorkflowButtons();attachSmartGroceryCard();window.frOpenCycleDeliveryFeature=()=>openCycleDeliveryProfessional();window.frOpenTaskoFeature=()=>openWorkflow('task');window.frOpenVidyalayaFeature=()=>openWorkflow('school');}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -4387,6 +4402,22 @@ async function frAdminUpdateSupportTicket(id,status){
 })();
 </script>
 
+<style id="fr-feature-launch-recovery-v1">
+.fr-feature-launch{margin:16px 14px;padding:14px;border:1px solid #dce6f2;border-radius:18px;background:#f7faff}
+.fr-feature-launch-head span{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#27836b}
+.fr-feature-launch-head h2{font-size:18px;margin:3px 0;color:#172b45}
+.fr-feature-launch-head p{font-size:12px;margin:0 0 12px;color:#66758a}
+.fr-feature-launch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.fr-feature-launch-card{min-width:0;min-height:132px;padding:8px 7px 10px;border:1px solid #e0e7ef;border-radius:15px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;color:#1d3048;box-shadow:0 2px 7px #18324c0b}
+.fr-feature-launch-art{display:block;width:100%;height:76px;border-radius:10px;background-size:cover;background-position:center;background-repeat:no-repeat}
+.fr-art-cycle{background-image:linear-gradient(135deg,#dff6eb,#a5dfc3),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cg fill='none' stroke='%231b8062' stroke-width='6'%3E%3Ccircle cx='42' cy='69' r='23'/%3E%3Ccircle cx='158' cy='69' r='23'/%3E%3Cpath d='M42 69 75 25l36 44H42l33-44h37l26 44M66 25h-20'/%3E%3C/g%3E%3C/svg%3E")}
+.fr-art-tasko{background-image:linear-gradient(135deg,#fff0d8,#f5c987),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Crect x='58' y='15' width='84' height='72' rx='12' fill='%23fff' stroke='%23b77a2b' stroke-width='5'/%3E%3Cpath d='m78 52 14 14 31-35' fill='none' stroke='%232a9b70' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.fr-art-vidyalaya{background-image:linear-gradient(135deg,#fff4d9,#f1d18f),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='m30 39 70-29 70 29' fill='%23e3ad4e' stroke='%23895d25' stroke-width='5'/%3E%3Crect x='42' y='40' width='116' height='48' fill='%23fff' stroke='%23895d25' stroke-width='5'/%3E%3Cpath d='M82 88V57h36v31' fill='%239dc9e7' stroke='%23895d25' stroke-width='4'/%3E%3C/svg%3E")}
+.fr-art-emi{background-image:linear-gradient(135deg,#e5f8e9,#a9dfb6),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Crect x='48' y='14' width='104' height='72' rx='10' fill='%23fff' stroke='%232b8958' stroke-width='5'/%3E%3Cpath d='M68 38h64M68 52h37' stroke='%232b8958' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='132' cy='68' r='13' fill='%23f0bd4f'/%3E%3C/svg%3E")}
+.fr-feature-launch-card b{font-size:13px;line-height:1.25;text-align:center}.fr-feature-launch-card small{font-size:10px;color:#69788c;text-align:center}
+.fr-feature-explore-card{margin-top:14px}.fr-feature-explore-card .fr-feature-launch-card{min-height:122px}
+@media(min-width:600px){.fr-feature-launch-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
