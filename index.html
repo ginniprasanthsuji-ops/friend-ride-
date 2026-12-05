@@ -4204,6 +4204,16 @@ function openSmartGroceryEMI(){
  const modal=createModal(), content=modal.querySelector('#ufr21WorkflowContent');
  content.innerHTML='<h2>🛒 Smart Grocery EMI</h2><p>Apply for a grocery EMI limit. CIBIL score is optional; if unavailable, Admin can manually review. Choose items from the existing FRIEND RIDE master grocery catalogue; pricing must be confirmed by the store.</p><form class="ufr21-form" id="ufr21EmiForm"><label>Customer name<input name="name" required></label><label>Phone<input name="phone" type="tel" required></label><label>Address<textarea name="address" required rows="2"></textarea></label><label>Requested EMI limit (₹)<input name="requestedLimit" type="number" min="1" required></label><label>CIBIL score (if available)<input name="cibilScore" type="number" min="300" max="900" placeholder="Leave blank if unavailable"></label><label>CIBIL status<select name="cibilStatus"><option value="AVAILABLE">Score available</option><option value="UNAVAILABLE">Unavailable / no score</option><option value="NOT_CHECKED">Not checked yet</option></select></label><label>Search existing grocery catalogue<input id="ufr21EmiCatalogSearch" type="search" placeholder="Search rice, dal, oil, etc."></label><div id="ufr21EmiCatalogList" style="max-height:220px;overflow:auto;border:1px solid #ddd;border-radius:10px;padding:8px"></div><label>Additional quotation notes<textarea name="quotation" rows="2" placeholder="Store quotation, estimated amount, notes"></textarea></label><button class="btn purple" type="submit">Submit application & grocery list draft</button></form><div id="ufr21EmiStatus" class="notice" style="margin-top:10px"></div>';
  const form=content.querySelector('#ufr21EmiForm'), catalogList=content.querySelector('#ufr21EmiCatalogList'), search=content.querySelector('#ufr21EmiCatalogSearch');
+ const limitField=form.querySelector('[name="requestedLimit"]');
+ const calculator=document.createElement('section');
+ calculator.className='ufr21-emi-calculator';
+ calculator.setAttribute('aria-label','Digital grocery EMI calculator');
+ calculator.innerHTML='<div class="ufr21-emi-calc-head"><span>GROCERY EMI LIMIT</span><strong>₹ <output id="ufr21EmiCalcDisplay">0</output></strong><small>Digital calculator · Enter requested limit</small></div><div class="ufr21-emi-keypad">'+['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>'<button type="button" data-emi-key="'+k+'">'+k+'</button>').join('')+'<button type="button" class="ufr21-emi-use" data-emi-use>Use Amount</button></div>';
+ limitField.closest('label').insertAdjacentElement('beforebegin',calculator);
+ const calcDisplay=calculator.querySelector('#ufr21EmiCalcDisplay');let calcValue='';
+ calculator.addEventListener('click',e=>{const key=e.target.closest('[data-emi-key]');if(key){const k=key.dataset.emiKey;if(k==='C')calcValue='';else if(k==='⌫')calcValue=calcValue.slice(0,-1);else if(calcValue.length<9)calcValue+=k;calcDisplay.textContent=calcValue||'0';return;}if(e.target.closest('[data-emi-use]')){if(calcValue&&Number(calcValue)>0){limitField.value=String(Number(calcValue));limitField.dispatchEvent(new Event('input',{bubbles:true}));limitField.dispatchEvent(new Event('change',{bubbles:true}));limitField.focus();}}});
+ limitField.addEventListener('input',()=>{if(document.activeElement===limitField){calcValue=limitField.value.replace(/\\D/g,'').slice(0,9);calcDisplay.textContent=calcValue||'0';}});
+
  const items=Array.isArray(FRIEND_MASTER_ITEMS)?FRIEND_MASTER_ITEMS.filter(x=>x.businessType==='local_store'&&!x.prescriptionCheck):[];
  function renderCatalog(){const q=(search.value||'').toLowerCase();const list=items.filter(x=>(x.name+' '+x.category+' '+x.baseName).toLowerCase().includes(q)).slice(0,60);catalogList.innerHTML=list.map(x=>'<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-emi-item="'+x.id+'"><span>'+x.name+' <small>('+x.category+') · price on request</small></span><input type="number" min="1" max="99" value="1" data-emi-qty="'+x.id+'" style="width:62px;margin-left:auto"></label>').join('')||'<small>No catalogue items matched.</small>';}
  renderCatalog();search.addEventListener('input',renderCatalog);
@@ -4633,6 +4643,39 @@ async function frAdminUpdateSupportTicket(id,status){
 #storeBrowse .notice,#customerCatalogue .notice,#food .notice,#restaurantCatalogue .notice{border:1px solid #dce8f5;border-radius:13px;background:#f3f8fe;color:#405d7b;padding:12px}
 #storeBrowse .btn,#customerCatalogue .btn,#food .btn,#restaurantCatalogue .btn{border-radius:12px;font-weight:750}
 @media(max-width:380px){#storeBrowse .market-heading h2,#customerCatalogue .market-heading h2,#food .market-heading h2,#restaurantCatalogue .market-heading h2{font-size:17px}#storeBrowse .market-store-grid,#food .market-store-grid,#customerCatalogue .market-product-grid,#restaurantCatalogue .market-product-grid{gap:8px}}
+</style>
+
+<style id="fr-redesign-phase4-workflows-v1">
+/* UI-only polish for dynamically rendered TASKO, Vidyalaya, Cycle and EMI workflow panels */
+#ufr21WorkflowModal .ufr21-workflow-panel{width:min(680px,calc(100vw - 24px));max-height:92vh;overflow:auto;padding:18px;border-radius:24px;background:#f7f9ff;box-shadow:0 22px 70px rgba(24,39,75,.22)}
+#ufr21WorkflowModal #ufr21WorkflowContent>h2{margin:12px 0 6px;color:#17366f;font-size:22px;letter-spacing:-.3px}
+#ufr21WorkflowModal #ufr21WorkflowContent>.muted{margin:0 0 16px;color:#65728a;line-height:1.5}
+#ufr21WorkflowModal .ufr21-form{display:grid;gap:13px;padding:15px;border:1px solid #e1e8f5;border-radius:19px;background:#fff}
+#ufr21WorkflowModal .ufr21-form label,#ufr21WorkflowModal .ufr21-school-register label{display:grid;gap:7px;color:#263d66;font-size:13px;font-weight:700}
+#ufr21WorkflowModal .ufr21-form input,#ufr21WorkflowModal .ufr21-form select,#ufr21WorkflowModal .ufr21-form textarea,#ufr21WorkflowModal .ufr21-school-register input{width:100%;min-height:45px;padding:11px 12px;border:1px solid #d7e0ef;border-radius:12px;background:#fbfdff;color:#1d2d49;font:inherit;font-weight:400;box-sizing:border-box}
+#ufr21WorkflowModal .ufr21-form input:focus,#ufr21WorkflowModal .ufr21-form select:focus,#ufr21WorkflowModal .ufr21-form textarea:focus{outline:3px solid #dce8ff;border-color:#4778c9}
+#ufr21WorkflowModal .ufr21-form button[type=submit],#ufr21WorkflowModal .ufr21-school-register button{width:100%;min-height:48px;border-radius:13px;font-weight:800}
+#ufr21WorkflowModal .ufr21-school-register{display:grid;gap:12px;margin:12px 0;padding:15px;border:1px solid #dce8f5;border-radius:18px;background:linear-gradient(135deg,#fff,#f0f6ff)}
+#ufr21WorkflowModal .ufr21-school-register h3{margin:0;color:#174b75}
+#ufr21WorkflowModal .ufr21-cycle-section{border-color:#dce6f5;background:#fff;box-shadow:0 5px 18px rgba(34,64,112,.045)}
+#ufr21WorkflowModal .ufr21-cycle-section h3{color:#173d75}
+#ufr21WorkflowModal .ufr21-cycle-option{min-height:48px;border-color:#d8e2f2;background:#f8fbff;color:#25436f}
+#ufr21WorkflowModal .ufr21-cycle-option.selected{border-color:#3978cb;background:#eaf3ff;color:#174f91}
+#ufr21WorkflowModal .ufr21-cycle-submit{background:linear-gradient(100deg,#174b91,#287bc4)}
+#ufr21WorkflowModal #ufr21EmiCatalogList{border-color:#dce5f2!important;background:#fbfdff}
+#ufr21WorkflowModal #ufr21EmiCatalogList label{display:flex!important;gap:9px!important;align-items:center!important;padding:8px;border-bottom:1px solid #edf1f7;font-weight:500!important}
+#ufr21WorkflowModal #ufr21EmiCatalogList input[type=checkbox]{width:18px;min-height:18px;accent-color:#2373bd}
+#ufr21WorkflowModal #ufr21EmiCatalogList input[type=number]{width:64px;min-height:36px;padding:5px}
+.ufr21-emi-calculator{overflow:hidden;border:1px solid #cbdced;border-radius:18px;background:#f1f7fc}
+.ufr21-emi-calc-head{display:grid;gap:5px;padding:15px;background:linear-gradient(120deg,#173b69,#276a9e);color:#fff}
+.ufr21-emi-calc-head span{font-size:10px;font-weight:800;letter-spacing:1.3px;opacity:.85}
+.ufr21-emi-calc-head strong{font-size:27px;font-variant-numeric:tabular-nums}
+.ufr21-emi-calc-head small{font-size:11px;opacity:.85}
+.ufr21-emi-keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:10px}
+.ufr21-emi-keypad button{min-height:42px;border:1px solid #d6e1ef;border-radius:10px;background:#fff;color:#1d426e;font-size:17px;font-weight:800}
+.ufr21-emi-keypad button:active{background:#e5f1ff}
+.ufr21-emi-keypad .ufr21-emi-use{grid-column:1/-1;background:#dceeff;color:#174f83;font-size:13px}
+@media(max-width:420px){#ufr21WorkflowModal .ufr21-workflow-panel{padding:12px}.ufr21-emi-keypad button{min-height:40px}}
 </style>
 </body>
 
