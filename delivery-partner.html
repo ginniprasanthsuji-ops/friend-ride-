@@ -79,7 +79,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
   <small id="cornerEarningsCaption">Waiting for verified earnings ledger</small>
 </button>
 </section>
-<section class="panel" id="partnerAccessPanel"><h2>Partner account access</h2><p class="muted" id="partnerAccessMessage">Sign in through the FRIEND RIDE Main App. Only an approved delivery-partner account can access assignments.</p><div class="actions"><a class="btn" href="./index.html">Login / Register in Main App</a><button class="btn secondary" id="partnerRefreshSession" type="button">Refresh session</button></div></section>
+<section class="panel" id="partnerAccessPanel"><p class="notice" id="partnerBatchStatus">Loading your 10-order batch…</p><h2>Partner account access</h2><p class="muted" id="partnerAccessMessage">Sign in through the FRIEND RIDE Main App. Only an approved delivery-partner account can access assignments.</p><div class="actions"><a class="btn" href="./index.html">Login / Register in Main App</a><button class="btn secondary" id="partnerRefreshSession" type="button">Refresh session</button></div></section>
 <section class="grid" aria-label="Partner summary">
 <div class="stat"><small>Selected slots</small><strong id="slotCount">0 / 10</strong><span>Current booking window</span></div>
 <div class="stat"><small>Active assignments</small><strong id="activeAssignmentCount">—</strong><span id="activeAssignmentNote">Waiting for partner authorization</span></div>
@@ -262,6 +262,14 @@ async function loadPartnerProfile(){
    status.textContent='Profile photo saved successfully.';
    button.textContent='Saved ✓';setTimeout(()=>{button.textContent='Save profile photo';button.disabled=true},1800);
  });
+ async function loadPartnerBatch(){
+   const target=document.getElementById('partnerBatchStatus');
+   if(!target)return;
+   const result=await client.rpc('fr_delivery_partner_portal_my_batch');
+   if(result.error){target.textContent='Order batch status unavailable';return}
+   const b=result.data||{};
+   target.textContent='Batch '+(b.batch_number||1)+' · Completed '+(b.completed_in_batch||0)+'/10 · Active '+(b.active_orders||0)+' · New orders available: '+(b.remaining_acceptances||0);
+ }
  async function loadJobs(){
    const {data,error}=await client.rpc('fr_delivery_partner_portal_list_jobs');
    const delivery=document.getElementById('assignedJobs'),rides=document.getElementById('assignedRides');
@@ -272,6 +280,7 @@ async function loadPartnerProfile(){
      document.getElementById('activeAssignmentNote').textContent='Partner authorization required';
      return false;
    }
+   await loadPartnerBatch();
    const jobs=data||[];
    const render=(container,rows,empty)=>{container.replaceChildren();if(!rows.length){const p=document.createElement('p');p.className='muted';p.textContent=empty;container.appendChild(p);return}rows.forEach(j=>{const card=document.createElement('div');card.className='slot';const title=document.createElement('b');title.textContent=j.source_type+' · '+(j.reference_code||j.source_id);const status=document.createElement('span');status.textContent=' '+(j.status||'Assigned');const route=document.createElement('p');route.className='muted';route.textContent=(j.pickup_label||'Pickup')+' → '+(j.drop_label||'Drop');card.append(title,status,route);container.appendChild(card)})};
    const deliveries=jobs.filter(j=>!['RIDE','ERS_RRS'].includes(j.source_type)),trips=jobs.filter(j=>['RIDE','ERS_RRS'].includes(j.source_type));
