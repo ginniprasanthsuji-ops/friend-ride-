@@ -157,7 +157,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  document.getElementById('saveSlots').addEventListener('click',async()=>{
    const date=dateInput.value;
    const selected=[...choices.querySelectorAll('input:checked')];
-   const payload=selected.map(el=>{const i=Number(el.value)-1;const starts=['04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'][i];const ends=['06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00','00:00'][i];return {slot_key:'slot_'+el.value,starts_at:new Date(date+'T'+starts+':00+05:30').toISOString(),ends_at:new Date(date+'T'+ends+':00+05:30').toISOString()}});
+   const payload=selected.map(el=>{const i=Number(el.value)-1;const starts=['04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'][i];const ends=['06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00','00:00'][i];const endDate=i===9?new Date(new Date(date+'T00:00:00+05:30').getTime()+86400000).toISOString().slice(0,10):date;return {slot_key:'slot_'+el.value,starts_at:new Date(date+'T'+starts+':00+05:30').toISOString(),ends_at:new Date(endDate+'T'+ends+':00+05:30').toISOString()}});
    const {data,error}=await client.rpc('fr_delivery_partner_portal_save_slots',{p_work_date:date,p_slots:payload});
    document.getElementById('slotCount').textContent=(data??0)+' / 10';
    alert(error?'Slot save failed: '+error.message:'Saved '+data+' slots for '+date);if(!error)await loadSavedSlots();
