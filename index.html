@@ -5030,6 +5030,42 @@ body:has(#home.active) .iconbtn{background:#172b45!important;color:#fff!importan
 
 
 
+
+<script id="fr-explore-vector-icons-v1">
+/* Explore service artwork: replace emoji glyphs with consistent inline vector icons.
+   Presentation-only. Existing buttons, labels, navigation handlers and service workflows stay intact. */
+(function(){
+  'use strict';
+  const paths={
+    '🚕':'<path d="M5 17h14l1.5-6H3.5L5 17Z"/><path d="m6 11 1.5-4h9L18 11M7 17v2m10-2v2M4 14h2m12 0h2M8 14h2m4 0h2"/>',
+    '🍛':'<path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M3 12h18M8 7c-1-1 1-2 0-3m4 3c-1-1 1-2 0-3m4 3c-1-1 1-2 0-3"/>',
+    '🛍️':'<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>',
+    '📦':'<path d="m12 3 8 4v10l-8 4-8-4V7l8-4Z"/><path d="m4 7 8 4 8-4M12 11v10M8 5l8 4"/>',
+    '🚚':'<path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+    '🧰':'<path d="M3 9h18v11H3zM8 9V6h8v3M3 13h18M10 13v2h4v-2"/>',
+    '🗓️':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m3 0h3m-9 3h3"/>',
+    '🚦':'<rect x="7" y="3" width="10" height="17" rx="3"/><path d="M12 20v2M12 7h.01M12 11.5h.01M12 16h.01"/>',
+    '👕':'<path d="m8 4 4 2 4-2 5 4-3 4-2-1v9H8v-9l-2 1-3-4 5-4Z"/>',
+    '🏦':'<path d="m3 9 9-6 9 6H3ZM5 10v8m5-8v8m4-8v8m5-8v8M3 20h18M2 22h20"/>',
+    '💳':'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/>',
+    '🍽️':'<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18m0-18c-3 3-3 7 0 9"/>',
+    '🎧':'<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/>',
+    '💄':'<path d="m8 3 8 8-5 5-8-8 5-5ZM11 16l4 4 6-6-4-4M5 6l3-3 3 3"/>'
+  };
+  const svg=(path)=>'<svg viewBox="0 0 24 24" width="58" height="58" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">'+path+'</svg>';
+  function render(){
+    document.querySelectorAll('#explore .fr-explore-art').forEach(node=>{
+      const key=node.textContent.trim();
+      if(paths[key]&&!node.dataset.vectorized){
+        node.innerHTML=svg(paths[key]);
+        node.dataset.vectorized='true';
+      }
+    });
+  }
+  render();
+})();
+</script>
+
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
