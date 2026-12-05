@@ -55,12 +55,11 @@ test('TASKO dashboard displays task workflow sections', async ({ page }) => {
   await expect(modal).toContainText('Earnings');
 });
 
-test('Vidyalaya dashboard displays education workflow sections', async ({ page }) => {
+test('Vidyalaya direct entry opens school workspace and requires login when signed out', async ({ page }) => {
   await page.goto('/');
   await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Vidyalaya' }).click();
-  const modal = page.locator('#frUi21Modal');
-  await expect(modal).toContainText('Homework & Assignments');
-  await expect(modal).toContainText('Students & Classes');
-  await expect(modal).toContainText('Progress & Feedback');
-  await expect(modal).toContainText('Messages & Notifications');
+  const overlay = page.locator('#frVSchoolOverlay');
+  await expect(overlay).toHaveClass(/open/);
+  await expect(overlay.locator('#frVSchoolContent')).toContainText('Login required');
+  await expect(overlay.locator('#frVSchoolContent')).toContainText('Please log in to FRIEND RIDE');
 });
