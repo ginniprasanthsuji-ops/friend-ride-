@@ -8,7 +8,8 @@ window.supabase = {
         data: { session: { user: { id: 'partner-1', email: 'approved-partner@example.test' } } },
         error: null
       }),
-      getUser: async () => ({ data: { user: { id: 'partner-1', email: 'approved-partner@example.test' } }, error: null })
+      getUser: async () => ({ data: { user: { id: 'partner-1', email: 'approved-partner@example.test' } }, error: null }),
+      signOut: async () => ({ error: null })
     },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
       id: 'partner-1', full_name: 'Test Partner', phone: '9000000001', role: 'partner',
@@ -86,4 +87,15 @@ test('Delivery Partner Portal exposes ten selectable work windows and profile sh
   for (let i=0; i<10; i++) await slotInputs.nth(i).check();
   await expect(page.locator('#slotCount')).toHaveText('10 / 10');
   await expect(page.locator('#saveSlots')).toBeEnabled();
+});
+
+
+test('Delivery Partner Portal exposes logout for an authenticated shared session', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: supabaseMock })
+  );
+  await page.goto('/delivery-partner.html');
+  await expect(page.locator('#partnerLogout')).toBeVisible();
+  await expect(page.locator('#partnerAccessMessage')).toContainText('Signed in as approved-partner@example.test');
+  await page.locator('#partnerLogout').click();
 });
