@@ -1731,17 +1731,46 @@ async function frPartnerUpdateMarketOrder(orderId,nextStatus){
 function filterPartnerOrders(s){loadPartnerOrders(s);}
 
 function savePlatformDetails(){alert("Toll-free number and GSTIN require secure Admin settings backend integration.");}
+// Persistent auth bootstrap: restore the existing Supabase session on every page load.
+// A profile/network lookup failure must never sign the user out or ask them to log in again.
 window.frRestoringSession=true;
-sb.auth.getSession().then(async({data,error})=>{
- if(error){console.warn('FRIEND RIDE session restore delayed:',error.message);return;}
- if(data?.session?.user){
-  try{await acceptSession(data.session.user);}
-  catch(e){console.error('FRIEND RIDE session restore error:',e);showMessage('Login session expired. Profile load error: '+(e.message||e)+' — Log out and try again.','error');}
+let frSessionRestorePromise=null,frSessionRestoreUserId=null;
+function frRestoreAuthSession(session,source='auth'){
+ const user=session?.user;
+ if(!user)return Promise.resolve(false);
+ currentUser=user;
+ if(currentProfile?.id===user.id)return Promise.resolve(true);
+ if(frSessionRestorePromise&&frSessionRestoreUserId===user.id)return frSessionRestorePromise;
+ frSessionRestoreUserId=user.id;
+ frSessionRestorePromise=(async()=>{
+  try{await acceptSession(user);return true;}
+  catch(e){
+   // Keep the Supabase session intact; a transient profile/RLS/network error is not a logout.
+   currentUser=user;
+   console.warn('FRIEND RIDE session profile restore pending ('+source+'):',e?.message||e);
+   const status=$('authMessage');
+   if(status)showMessage('Your login is محفوظ and active. We could not load your profile yet. Check your connection and refresh once the network is available.','error');
+   return false;
+  }finally{
+   window.frRestoringSession=false;
+   frSessionRestorePromise=null;
+   frSessionRestoreUserId=null;
+  }
+ })();
+ return frSessionRestorePromise;
+}
+sb.auth.getSession().then(({data,error})=>{
+ if(error){console.warn('FRIEND RIDE saved session check delayed:',error.message);window.frRestoringSession=false;return;}
+ if(data?.session)frRestoreAuthSession(data.session,'getSession');
+ else window.frRestoringSession=false;
+}).catch(e=>{console.warn('FRIEND RIDE saved session check delayed:',e);window.frRestoringSession=false;});
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'){currentUser=null;currentProfile=null;return;}
+ if(['INITIAL_SESSION','SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event)&&session?.user){
+  // Defer Supabase queries outside the auth callback to avoid auth-lock deadlocks.
+  setTimeout(()=>{frRestoreAuthSession(session,event);},0);
  }
-}).catch(e=>console.warn('FRIEND RIDE session restore retry on next load:',e))
-.finally(()=>{window.frRestoringSession=false;});
-
-sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;currentProfile=null;}});
+});
 
 // FRIEND RIDE marketplace: show only Admin-approved Partner records from Supabase.
 let frApprovedStores=[];
