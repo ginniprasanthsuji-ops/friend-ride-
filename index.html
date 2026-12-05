@@ -824,7 +824,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
  </div>
  <div class="home-section-title"><h2>More Services</h2><button onclick="showPage('explore')">View All →</button></div>
  <div class="home-more-grid"><button onclick="requireLogin(()=>showPage('parcel'))">📦<b>Parcel</b></button><button onclick="requireLogin(()=>showPage('goods'))">🚚<b>Goods</b></button><button onclick="requireLogin(()=>showPage('homeServices'))">🧰<b>Home Services</b></button><button onclick="requireLogin(()=>showPage('scheduled'))">🗓️<b>Schedule</b></button></div>
- <div class="card join-card"><h2>Join FRIEND RIDE</h2><div class="grid"><button class="tile" onclick="openAuth('register','customer')"><span class="emoji">👤</span><b>Customer Registration</b></button><button class="tile" onclick="openAuth('register','driver')"><span class="emoji">🚗</span><b>Driver Registration</b></button><button class="tile" onclick="openAuth('register','partner')"><span class="emoji">🏪</span><b>Partner Registration</b></button></div></div>
+ <div class="card join-card"><h2>Join FRIEND RIDE</h2><div class="grid"><button class="tile" onclick="openAuth('register','customer')"><span class="emoji">👤</span><b>Customer Registration</b></button><button class="tile" onclick="openAuth('register','driver')"><span class="emoji">🚗</span><b>Driver Registration</b></button><button class="tile" onclick="openAuth('register','partner')"><span class="emoji">🏪</span><b>Partner Registration</b></button><a class="tile" href="./delivery-partner.html" aria-label="Open Delivery Partner Portal" style="display:block;text-decoration:none;color:inherit"><span class="emoji">🚚</span><b>Delivery Partner Portal</b></a></div></div>
 </section>
 
 <section id="explore" class="page"><div class="card"><h2>Explore FRIEND RIDE Services</h2><p class="muted">Choose the service you need.</p><div class="fr-explore-service-grid">
@@ -1360,7 +1360,7 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
  <button data-page="explore" onclick="showPage('explore')"><span>☷</span>Categories</button>
  <button data-page="orders" onclick="requireLogin(()=>showPage('orders'))"><span>🧾</span>Orders</button>
  <button data-page="menu" onclick="openDrawer()"><span>☰</span>Menu</button>
- <a class="fr-partner-portal-link" href="./delivery-partner.html" aria-label="Open Delivery Partner Portal" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:62px;padding:5px 7px;color:#31577d;text-decoration:none;font-size:10px;font-weight:750"><span aria-hidden="true" style="font-size:19px;line-height:1">🚚</span>Partner</a>
+ 
 </nav>
 
 <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)closeDrawer()"><aside class="drawer">
