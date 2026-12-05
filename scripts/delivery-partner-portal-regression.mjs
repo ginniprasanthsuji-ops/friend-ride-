@@ -14,7 +14,10 @@ const tests=[
  ['portal loads earnings from secured RPC',html.includes("client.rpc('fr_delivery_partner_portal_my_earnings')")],
  ['portal shows pending and settled payout lists',html.includes('id="pendingSettlementList"')&&html.includes('id="settlementHistoryList"')],
  ['portal has ten working slot options',html.includes('Array.from({length:10}')],
- ['tenth slot handles midnight rollover',html.includes('const endDate=i===9?')]
+ ['tenth slot handles midnight rollover',html.includes('const endDate=i===9?')],
+ ['portal links login and registration to existing Main App auth',html.includes('Login / Register in Main App')],
+ ['portal exposes authenticated logout using shared Supabase session',html.includes("client.auth.signOut()")&&html.includes('id="partnerLogout"')],
+ ['portal documents completed-only ten-order batches separately from slots',html.includes('Complete 10 delivery orders successfully')&&html.includes('Work slots are separate from order batches')]
 ];
 for(const [name,ok] of tests){assert.ok(ok,'Delivery partner regression failed: '+name);console.log('PASS '+name)}
 console.log('Delivery Partner Portal static regression: '+tests.length+'/'+tests.length+' PASS');
