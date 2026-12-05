@@ -3833,7 +3833,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const categories=[{key:'cycle_delivery',title:'🚲 Cycle Delivery Partner',fields:['Cycle type','Delivery radius (km)','Availability','Service area']},{key:'vidyalaya',title:'🏫 Vidyalaya Partner',fields:['Role (Teacher / Tutor / Institute)','Subjects / courses','Qualification','Experience','Online / Offline','Service area']},{key:'tasko',title:'🧰 TASKO Partner',fields:['Service categories','Skills & experience','Work area / radius','Price estimate','Available days / hours']}];
  function open(key){const c=categories.find(x=>x.key===key);let m=document.getElementById('frMainPartnerRegModal');if(!m){m=document.createElement('div');m.id='frMainPartnerRegModal';m.className='fr-vidyalaya-modal';document.body.appendChild(m);}m.innerHTML='<div class="fr-vidyalaya-panel"><button class="btn light" onclick="document.getElementById(\'frMainPartnerRegModal\').classList.remove(\'open\')">✕ Close</button><h2>'+c.title+'</h2><p>Partner application — admin verification required before dashboard activation.</p><label>Full name *</label><input id="frPRName" required><label>Mobile number *</label><input id="frPRPhone" type="tel" required><label>Address *</label><textarea id="frPRAddress" rows="2" required></textarea><label>District / City *</label><input id="frPRCity" required><label>Profile photo (optional)</label><input id="frPRPhoto" type="file" accept="image/*"><div id="frPRFields">'+c.fields.map(f=>'<label>'+f+'</label><input data-prfield="'+f+'" placeholder="'+f+'">').join('')+'</div><label>Additional details</label><textarea id="frPRNotes" rows="3"></textarea><button class="btn purple" style="width:100%;margin-top:14px" onclick="frMainPartnerRegSubmit(\''+key+'\')">Submit Partner Application</button><p id="frPRStatus" role="status"></p></div>';m.classList.add('open');}
  window.frMainPartnerRegSubmit=function(key){const required=['frPRName','frPRPhone','frPRAddress','frPRCity'];if(required.some(id=>!document.getElementById(id).value.trim())){alert('Please complete all required fields.');return;}const status=document.getElementById('frPRStatus');status.textContent='Application details validated. Backend submission/OTP and admin approval workflow is not yet connected; this form does not claim registration success.';status.style.color='#b45309';};
- function inject(){const home=document.getElementById('home');if(!home||document.getElementById('frMainPartnerRegCards'))return;const box=document.createElement('div');box.id='frMainPartnerRegCards';box.className='card';box.innerHTML='<h2>🤝 Service Partner Registration</h2><p>Register to provide Cycle Delivery, Vidyalaya or TASKO services. Applications require admin approval.</p><div class="grid"><button class="tile" onclick="window.frMainPartnerRegOpen(\'cycle_delivery\')">🚲<b>Cycle Delivery Partner</b></button><button class="tile" onclick="window.frMainPartnerRegOpen(\'vidyalaya\')">🏫<b>Vidyalaya Partner</b></button><button class="tile" onclick="window.frMainPartnerRegOpen(\'tasko\')">🧰<b>TASKO Partner</b></button></div>';home.insertBefore(box,home.children[2]||null);}
+ function inject(){const home=document.getElementById('home');if(!home||document.getElementById('frMainPartnerRegCards'))return;const box=document.createElement('div');box.id='frMainPartnerRegCards';box.className='card';box.innerHTML='<h2>🤝 Service Partner Registration</h2><p>Register to provide Cycle Delivery, Vidyalaya or TASKO services. Applications require admin approval.</p><div class="fr-partner-image-grid"><button class="fr-partner-image-card" onclick="window.frMainPartnerRegOpen(\'cycle_delivery\')"><img loading="lazy" src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=640&q=85" alt="Cycle delivery partner"><b>Cycle Delivery Partner</b></button><button class="fr-partner-image-card" onclick="window.frMainPartnerRegOpen(\'vidyalaya\')"><img loading="lazy" src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=640&q=85" alt="Teacher online tuition"><b>Vidyalaya Partner</b></button><button class="fr-partner-image-card" onclick="window.frMainPartnerRegOpen(\'tasko\')"><img loading="lazy" src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=640&q=85" alt="Skilled and unskilled service workers"><b>TASKO Partner</b></button></div>';home.insertBefore(box,home.children[2]||null);}
  window.frMainPartnerRegOpen=open;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
 })();
 </script>
@@ -4434,6 +4434,30 @@ async function frAdminUpdateSupportTicket(id,status){
 .fr-feature-launch-card b{font-size:13px;line-height:1.25;text-align:center}.fr-feature-launch-card small{font-size:10px;color:#69788c;text-align:center}
 .fr-feature-explore-card{margin-top:14px}.fr-feature-explore-card .fr-feature-launch-card{min-height:122px}
 @media(min-width:600px){.fr-feature-launch-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+
+<style id="fr-reference-ui-image-compact-v1">
+/* Reference-aligned visual pass. Navigation and all existing actions remain untouched. */
+#home .fr-feature-launch{margin:10px 12px!important;padding:11px!important}
+#home .fr-feature-launch-grid{gap:8px!important}
+#home .fr-feature-launch-card{min-height:0!important;height:120px!important;padding:6px!important;gap:4px!important}
+#home .fr-feature-launch-art{height:72px!important;min-height:72px!important;border-radius:10px!important;background-size:cover!important;background-position:center!important}
+#home .fr-art-cycle{background-image:url("https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=88")!important}
+#home .fr-art-tasko{background-image:url("https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=88")!important}
+#home .fr-art-vidyalaya{background-image:url("https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=88")!important}
+#home .fr-art-emi{background-image:url("https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=88")!important}
+#home .fr-feature-launch-card b{font-size:12px!important}
+#home .fr-feature-launch-card small{font-size:10px!important}
+#home .fr-home-service-grid{gap:7px!important}
+#home .fr-home-service{min-height:98px!important;height:98px!important;padding:6px 3px!important;border-radius:14px!important}
+#home .fr-home-service>span{font-size:26px!important}
+#home .fr-home-service b{font-size:11px!important}
+#home #frMainPartnerRegCards{padding:12px!important}
+#home .fr-partner-image-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#home .fr-partner-image-card{min-width:0;min-height:0;border:1px solid #e4e8ef;border-radius:14px;background:#fff;padding:5px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:flex-start;color:#17263c;box-shadow:0 2px 8px #17263c0d}
+#home .fr-partner-image-card img{display:block;width:100%;height:76px;object-fit:cover;border-radius:10px}
+#home .fr-partner-image-card b{font-size:11px;line-height:1.2;text-align:center}
+@media(max-width:380px){#home .fr-feature-launch-card{height:110px!important}#home .fr-feature-launch-art{height:64px!important;min-height:64px!important}#home .fr-partner-image-card img{height:62px}}
 </style>
 </body>
 
