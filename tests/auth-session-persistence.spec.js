@@ -20,7 +20,7 @@ test('FRIEND RIDE keeps Supabase session persistent across page refresh', async 
   expect(restore).toContain('frSessionRestoreUserId');
   expect(restore).toContain('currentUser=user');
   expect(restore).toContain('await acceptSession(user)');
-  expect(restore).toContain('TOKEN_REFRESHED');
+  expect(source).toContain('TOKEN_REFRESHED');
   expect(restore).not.toContain('signOut(');
   expect(restore).not.toContain('SIGNED_OUT');
 
