@@ -6559,4 +6559,33 @@ body:has(#home.active) header.topbar.home-topbar .fr-notify-bell{
  box-shadow:none!important
 }
 body:has(#home.active) header.topbar.home-topbar #frTopProfileAvatar{color:#fff!important}
+
+/* FRIEND RIDE FINAL UI OVERRIDES */
+/* Ride selector cards: align to the supplied bright white/blue rounded-card reference. */
+#ride .fr-book-mode-grid{gap:10px!important;align-items:stretch!important}
+#ride .fr-book-mode{display:flex!important;flex-direction:column!important;min-height:0!important;border:1px solid #d8e7f1!important;border-radius:17px!important;background:#fff!important;box-shadow:0 5px 15px #173e6410!important}
+#ride .fr-book-mode img{display:block!important;width:100%!important;height:clamp(66px,17vw,94px)!important;object-fit:cover!important}
+#ride .fr-book-mode>span{display:flex!important;flex-direction:column!important;gap:3px!important;padding:9px 8px 10px!important}
+#ride .fr-book-mode b{font-size:clamp(10px,2.8vw,13px)!important;line-height:1.2!important}
+#ride .fr-book-mode small{font-size:clamp(9px,2.4vw,11px)!important;line-height:1.25!important}
+#ride .fr-book-mode.active{border:2px solid #1685bd!important;background:#f0f8fd!important;box-shadow:0 0 0 2px #1685bd18,0 8px 18px #173e6415!important}
+#ride .fr-ride-vehicle-grid{gap:10px!important}
+#ride .fr-vehicle-choice{border:1px solid #d9e7f0!important;border-radius:18px!important;background:#fff!important;box-shadow:0 6px 17px #173e6412!important}
+#ride .fr-vehicle-choice .fr-vehicle-photo{height:clamp(96px,26vw,142px)!important;object-fit:cover!important;background:#edf5fa!important}
+#ride .fr-vehicle-choice-copy{padding:10px 9px 11px!important;gap:4px!important}
+#ride .fr-vehicle-choice-copy b{font-size:clamp(13px,3.4vw,16px)!important;color:#17456b!important}
+#ride .fr-vehicle-choice-copy small{font-size:clamp(9px,2.4vw,11px)!important;color:#71859a!important;line-height:1.25!important}
+#ride .fr-vehicle-rate{display:inline-flex!important;align-self:flex-start!important;margin-top:4px!important;padding:4px 7px!important;border-radius:8px!important;background:#eaf5fc!important;color:#1677ad!important;font-size:clamp(10px,2.7vw,13px)!important;font-weight:900!important}
+#ride .fr-vehicle-selected{right:8px!important;top:8px!important;width:25px!important;height:25px!important;background:linear-gradient(135deg,#1685bd,#28a0ce)!important;border:2px solid #fff!important;box-shadow:0 3px 9px #092d4b45!important}
+#ride .fr-vehicle-choice.active{border:2px solid #1685bd!important;background:#f2f9fd!important;box-shadow:0 0 0 2px #1685bd18,0 8px 18px #173e6415!important}
+#ride .fr-book-mode:focus-visible,#ride .fr-vehicle-choice:focus-visible{outline:3px solid #1685bd!important;outline-offset:3px!important}
+@media(max-width:380px){
+ #ride .fr-book-mode-grid,#ride .fr-ride-vehicle-grid{gap:7px!important}
+ #ride .fr-book-mode img{height:62px!important}
+ #ride .fr-book-mode>span{padding:7px 6px 8px!important}
+ #ride .fr-vehicle-choice .fr-vehicle-photo{height:88px!important}
+ #ride .fr-vehicle-choice-copy{padding:7px 6px 8px!important}
+ #ride .fr-vehicle-rate{padding:3px 5px!important;font-size:10px!important}
+}
+
 </style>
