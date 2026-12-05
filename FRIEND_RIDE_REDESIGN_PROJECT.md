@@ -74,7 +74,7 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 - Phase 4: 22% (Home Services, Friend Mart Catalogue, Food/Restaurant Catalogue, Cycle Delivery, TASKO, Vidyalaya, Smart Grocery EMI, Goods Delivery, Parcel Delivery and Laundry UI refresh; ERS/RRS and Schedule screens pending)
 - Phase 5: 0%
 - Phase 6: 0%
-- Overall: 10% implementation verified (Featured Stores, Home Services cards/booking screen, Friend Mart Browse/Catalogue, Food/Restaurant Catalogue, Cycle Delivery, TASKO, Vidyalaya, Smart Grocery EMI, Goods Delivery, Parcel Delivery and Laundry UI refresh; global icon replacement, remaining inner screens, tests and deployment remain pending).
+- Overall: 11% implementation verified (Featured Stores, Home Services cards/booking screen, Friend Mart Browse/Catalogue, Food/Restaurant Catalogue, Cycle Delivery, TASKO, Vidyalaya, Smart Grocery EMI, Goods Delivery, Parcel Delivery and Laundry UI refresh; global icon replacement, remaining inner screens, tests and deployment remain pending).
 
 ## Change log
 - 2026-12-05: Project scope created from the seven reference screenshots and user's global icon/image replacement requirements.
@@ -89,3 +89,5 @@ Target: 100% verified UI redesign matching the seven user-provided reference scr
 - 2026-12-05: Added responsive, UI-only styling for Goods Delivery, Parcel Delivery and Laundry detail screens. Existing form IDs, price-estimate buttons, validation and request handlers remain unchanged. No images or SQL changes. Commit: 75d6c6820dc61804b890bd89311b03820c957730.
 
 - 2026-12-05: Added a responsive UI-only redesign for the Cycle Delivery customer booking modal: clearer step bar, section headers, form controls, selected service/partner/schedule states, status panel and sticky review action. Existing field IDs, inline actions and booking preparation handler were preserved. No images, SQL, Book Ride, OTP or push-notification code changed. Browser/Playwright/live deployment verification remains pending.
+
+- 2026-12-05: Added a responsive visual refresh for the Partner Dashboard workspace and its related Partner Orders, Products, Inventory, GST and Catalogue surfaces. Updated dashboard hero, KPI tiles, quick-action cards, form controls and order-filter layout. Existing inline actions, page IDs, fields and backend workflow calls were left intact. UI-only; no SQL, Book Ride, OTP or push-notification changes. Browser/Playwright/live deployment verification remains pending. Commit: `7d648542598d6fe9035c6defc0d1a3fcfe4da170`.
