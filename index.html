@@ -3950,8 +3950,9 @@ async function frAdminUpdateSupportTicket(id,status){
     updates.push([v,rate]);
    }
    for(const [vehicle,rate] of updates){const {error}=await sb.rpc("fr_admin_update_ride_fare_rate",{p_vehicle_type:vehicle,p_rate:rate});if(error)throw error;}
-   if(box)box.textContent="All three vehicle rates saved successfully.";
-   if(window.frUpdatePricingEstimate)window.frUpdatePricingEstimate("ride");
+   if(window.frResetRideFareRates)await window.frResetRideFareRates();
+   if(box)box.textContent="All three vehicle rates saved successfully. Customer estimates will use the updated rates.";
+   if(window.frUpdatePricingEstimate)await window.frUpdatePricingEstimate("ride");
   }catch(e){if(box)box.textContent="Save failed: "+(e.message||e);}
  };
  document.addEventListener("DOMContentLoaded",()=>{if(document.getElementById("frAdminRideFareSettings"))window.frAdminLoadRideFareRates();});
@@ -4487,7 +4488,7 @@ async function frSubmitSupportTicket(){
 <script id="frMinimumDistancePricingV1">
 (function(){
 'use strict';
-const DEFAULT_RATES={Bike:7.5,Auto:12,Car:15},rideRates={...DEFAULT_RATES},cache=new Map();let ratesLoaded=false;async function loadRideRates(){if(ratesLoaded)return;try{const {data,error}=await sb.rpc("fr_get_ride_fare_rates");if(error)throw error;(data||[]).forEach(x=>{if(Object.prototype.hasOwnProperty.call(rideRates,x.vehicle_type))rideRates[x.vehicle_type]=Number(x.rate_per_km);});ratesLoaded=true;}catch(e){console.warn("Using default ride fare rates until server rates load",e);}}
+const DEFAULT_RATES={Bike:7.5,Auto:12,Car:15},rideRates={...DEFAULT_RATES},cache=new Map();let ratesLoaded=false;async function loadRideRates(){if(ratesLoaded)return;try{const {data,error}=await sb.rpc("fr_get_ride_fare_rates");if(error)throw error;if(!Array.isArray(data)||!data.length)throw new Error("Server fare rates are unavailable");(data||[]).forEach(x=>{if(Object.prototype.hasOwnProperty.call(rideRates,x.vehicle_type))rideRates[x.vehicle_type]=Number(x.rate_per_km);});ratesLoaded=true;}catch(e){console.warn("Using default ride fare rates until server rates load",e);}}window.frResetRideFareRates=async function(){ratesLoaded=false;cache.clear();await loadRideRates();};
 const cfg={ride:{pickup:"pickup",drop:"drop",box:"frRidePricingEstimate",both:true,label:"Ride"},parcel:{pickup:"parcelPickup",drop:"parcelDrop",box:"frParcelPricingEstimate",both:false,label:"Parcel"},goods:{pickup:"goodsPickup",drop:"goodsDrop",box:"frGoodsPricingEstimate",both:false,label:"Goods delivery"}};
 function val(id){return document.getElementById(id)?.value?.trim()||"";}
 async function getRouteKm(pickup,drop,kind){let from=null,to=null;if(kind==="ride"&&pickupCoords)from=[Number(pickupCoords.lat),Number(pickupCoords.lon)];if(kind==="ride"&&dropCoords)to=[Number(dropCoords.lat),Number(dropCoords.lon)];if(!from)from=await frGeocodeAddress(pickup);if(!to)to=await frGeocodeAddress(drop);const route=await frFetchRoadRoute(from,to);return route.distance/1000;}
