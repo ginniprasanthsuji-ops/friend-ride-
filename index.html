@@ -364,6 +364,28 @@ header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
 .fr-ride-head p{font-size:13px;color:#64788d;margin:0}
 .fr-live-badge{white-space:nowrap;background:#e9f8ef;color:#167247;border-radius:20px;padding:7px 10px;font-size:10px;font-weight:900}
 .fr-live-badge i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22a66a;margin-right:5px}
+.fr-book-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.fr-book-mode{position:relative;min-width:0;padding:0;overflow:hidden;border:2px solid #dbe5f0;border-radius:17px;background:#fff;text-align:left;color:#163253;box-shadow:0 5px 16px #17345112}
+.fr-book-mode img{display:block;width:100%;height:clamp(65px,16vw,104px);object-fit:cover}
+.fr-book-mode span{display:flex;flex-direction:column;gap:3px;padding:8px}
+.fr-book-mode b{font-size:clamp(11px,2.9vw,15px);line-height:1.15}
+.fr-book-mode small{font-size:10px;color:#687b91;line-height:1.25}
+.fr-book-mode.active{border-color:#7025cf;box-shadow:0 0 0 2px #7025cf25,0 8px 18px #6825bf20;background:#f7f1ff}
+.fr-book-mode em{position:absolute;top:6px;right:6px;border-radius:20px;padding:3px 6px;background:#e42c3e;color:white;font-size:9px;font-style:normal;font-weight:900}
+.fr-shared-ride-panel{margin:12px 0;padding:14px;border:1px solid #dce6f0;border-radius:20px;background:#fff;box-shadow:0 5px 18px #1734510a}
+.fr-shared-ride-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.fr-shared-ride-heading h3{font-size:19px;margin:4px 0;color:#192e66}
+.fr-shared-ride-heading p{font-size:12px;color:#687b91;margin:0}
+.fr-shared-ride-heading .btn{width:auto;white-space:nowrap;padding:9px 12px}
+.fr-shared-ride-card{display:grid;grid-template-columns:1fr auto;gap:8px;padding:13px;margin:9px 0;border:1px solid #e0e7f1;border-radius:16px;background:linear-gradient(135deg,#fff,#f8faff)}
+.fr-shared-ride-card h4{margin:0 0 5px;font-size:15px;color:#182e54}
+.fr-shared-ride-route{font-size:13px;font-weight:800;color:#334b6d}
+.fr-shared-ride-meta{font-size:11px;color:#66788e;line-height:1.55;margin-top:6px}
+.fr-shared-ride-price{font-size:20px;font-weight:900;color:#5420a8;text-align:right;white-space:nowrap}
+.fr-shared-ride-price small{display:block;font-size:10px;font-weight:700;color:#687b91}
+.fr-shared-ride-card .btn{grid-column:1/-1;width:100%;margin-top:2px}
+.fr-shared-ride-empty{padding:22px 14px;text-align:center;border:1px dashed #cbd5e1;border-radius:15px;background:#f8fafc;color:#52647a}
+@media(max-width:380px){.fr-book-mode-grid{gap:6px}.fr-book-mode span{padding:7px 6px}.fr-book-mode small{font-size:9px}.fr-shared-ride-card{padding:10px}.fr-shared-ride-price{font-size:17px}}
 .fr-ride-vehicle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
 .fr-vehicle-choice{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;overflow:hidden;padding:0;border:2px solid #dbe5f0;border-radius:20px;background:#fff;color:#152f50;box-shadow:0 8px 22px #17345116;text-align:left;transition:border-color .18s,transform .18s,box-shadow .18s}
 .fr-vehicle-choice:active{transform:scale(.985)}
@@ -766,9 +788,85 @@ async function frSuperServiceNotice(service){
 .fr-bank-shell{max-width:1050px;margin:0 auto;padding:4px 0 24px}.fr-bank-hero{position:relative;overflow:hidden;border-radius:26px;padding:22px;color:#fff;background:radial-gradient(circle at 90% 12%,#5ca9d8 0,transparent 30%),linear-gradient(125deg,#102a43,#155e75 58%,#1c7c78);box-shadow:0 16px 35px #10384a25}.fr-bank-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.fr-bank-back{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:12px;padding:9px 13px}.fr-bank-pill,.fr-bank-kicker,.fr-bank-platform-tag{font-size:10px;letter-spacing:1.4px;font-weight:800}.fr-bank-hero-copy{position:relative;z-index:1;max-width:620px;padding:28px 0 20px}.fr-bank-hero h1{font-size:clamp(27px,6vw,42px);line-height:1.08;margin:9px 0;color:#fff}.fr-bank-hero p{color:#e0f2f1;max-width:480px}.fr-bank-hero-art{position:absolute;right:7%;top:28%;font-size:100px;opacity:.22}.fr-bank-hero-art span{font-size:40px;position:absolute;top:10px;left:35px}.fr-bank-quick{display:flex;gap:10px}.fr-bank-quick div{background:#ffffff18;border:1px solid #ffffff30;border-radius:13px;padding:9px 14px;min-width:75px}.fr-bank-quick b,.fr-bank-quick small{display:block}.fr-bank-quick small{color:#d5eeee}.fr-bank-section-head{margin:24px 2px 12px}.fr-bank-section-head span{font-size:10px;letter-spacing:1.5px;color:#178078;font-weight:800}.fr-bank-section-head h2{margin:5px 0;font-size:21px}.fr-bank-section-head p{margin:0;color:#75818c;font-size:13px}.fr-bank-platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.fr-bank-platform{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;color:#1c2933;border-radius:20px;padding:18px;min-height:210px;box-shadow:0 9px 24px #132b3a12;border:1px solid #e3ebef}.fr-bank-platform.institute{background:linear-gradient(145deg,#fff8e9,#fff 70%);border-top:4px solid #d49b34}.fr-bank-platform.space{background:linear-gradient(145deg,#eaf4ff,#fff 70%);border-top:4px solid #438acb}.fr-bank-platform-icon{font-size:30px;margin-bottom:10px}.fr-bank-platform-tag{font-size:9px;color:#62717c}.fr-bank-platform b{font-size:17px;margin:7px 0}.fr-bank-platform small{color:#65727d;line-height:1.5}.fr-bank-platform-cta{margin-top:auto;padding-top:14px;font-weight:800;color:#176c75}.fr-bank-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fr-bank-service{display:flex;flex-direction:column;text-align:left;gap:6px;padding:15px;border:1px solid #e3eaf0;border-radius:16px;background:#fff;color:#20303c;min-height:130px}.fr-bank-service i{font-style:normal;font-size:25px}.fr-bank-service b{font-size:13px}.fr-bank-service small{font-size:11px;color:#73808b;line-height:1.4}.fr-bank-enquiry{margin-top:22px;padding:19px;border-radius:20px;background:#f2f7f8;border:1px solid #e0ebed}.fr-bank-enquiry h2{margin:6px 0}.fr-bank-enquiry p{font-size:13px;color:#687780}.fr-bank-safety{margin-top:14px;padding:14px;border-radius:14px;background:#fff8e9;border:1px solid #f1dfb8;font-size:12px;color:#66532b}.fr-bank-safety p{margin:6px 0 0;line-height:1.5}@media(max-width:560px){.fr-bank-platforms{grid-template-columns:1fr}.fr-bank-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fr-bank-hero-art{right:2%;font-size:76px;top:35%}.fr-bank-pill{font-size:8px}}
 </style>
 
+<script id="frBookRideSharedModeV1">
+(function(){
+ 'use strict';
+ let mode='private';
+ const $id=id=>document.getElementById(id);
+ window.frBookRideMode=function(next){
+  if(!['private','ers','rrs'].includes(next))return;
+  mode=next;
+  document.querySelectorAll('#ride .fr-book-mode').forEach(button=>{
+   const active=button.dataset.mode===mode;
+   button.classList.toggle('active',active);
+   button.setAttribute('aria-selected',active?'true':'false');
+  });
+  const privatePanel=$id('frPrivateRidePanel'),sharedPanel=$id('frSharedRidePanel');
+  if(privatePanel)privatePanel.hidden=mode!=='private';
+  if(sharedPanel)sharedPanel.hidden=mode==='private';
+  if(mode!=='private')window.frBookRideLoadShared();
+ };
+ function routeTerm(value){
+  return String(value||'').split(',')[0].trim().toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ }
+ function matches(label,term){
+  const source=String(label||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  if(!term)return false;
+  const words=term.split(' ').filter(w=>w.length>2);
+  return words.length>0&&words.some(w=>source.includes(w));
+ }
+ window.frBookRideLoadShared=async function(){
+  const box=$id('frSharedRideResults'),title=$id('frSharedRideTitle'),route=$id('frSharedRideRoute');
+  if(!box)return;
+  const pickup=$id('pickup')?.value?.trim()||'',drop=$id('drop')?.value?.trim()||'';
+  const kind=mode.toUpperCase();
+  if(title)title.textContent=mode==='ers'?'ERS – Live shared rides':'RRS – Registered ride stations';
+  if(route)route.textContent=pickup&&drop?pickup+' → '+drop:'Choose pickup and destination to find matching posts.';
+  if(!pickup||!drop){box.innerHTML='<div class="fr-shared-ride-empty">Enter and select both pickup and destination first. We will show only real '+kind+' posts matching this route.</div>';return;}
+  box.innerHTML='<div class="notice">Checking live '+kind+' posts from the FRIEND RIDE database…</div>';
+  try{
+   const {data,error}=await sb.from('fr_station_live_rides_public')
+    .select('id,ride_kind,driver_name,vehicle_number,from_label,to_label,fare,status,payment_method,passenger_capacity,passengers_booked,passengers_remaining,created_at,departure_at')
+    .eq('ride_kind',kind).eq('status','live').order('departure_at',{ascending:true}).limit(100);
+   if(error)throw error;
+   const fromTerm=routeTerm(pickup),toTerm=routeTerm(drop);
+   const rows=(data||[]).filter(x=>Number(x.passengers_remaining)>0&&matches(x.from_label,fromTerm)&&matches(x.to_label,toTerm));
+   if(!rows.length){box.innerHTML='<div class="fr-shared-ride-empty"><b>No matching '+kind+' posts available right now.</b><br>Only live, route-matched posts are shown. Try again later or choose Private Book Ride.</div>';return;}
+   box.innerHTML=rows.map(x=>{
+    const departure=x.departure_at?new Date(x.departure_at).toLocaleString():'Time not provided';
+    const seats=Number(x.passengers_remaining)||0,capacity=Number(x.passenger_capacity)||0,booked=Number(x.passengers_booked)||0;
+    return '<article class="fr-shared-ride-card"><div><h4>'+safe(x.driver_name||'FRIEND RIDE driver')+' • '+safe(x.ride_kind)+'</h4><div class="fr-shared-ride-route">'+safe(x.from_label)+' → '+safe(x.to_label)+'</div><div class="fr-shared-ride-meta">Vehicle: '+safe(x.vehicle_number||'Not provided')+'<br>Departure: '+safe(departure)+'<br>Seats: '+booked+'/'+capacity+' booked • '+seats+' left<br>Payment: CASH ONLY</div></div><div class="fr-shared-ride-price">₹'+safe(x.fare)+'<small>per seat</small></div><button type="button" class="btn purple" data-ride="'+safe(x.id)+'" onclick="frStationBook(this.dataset.ride)">Join this '+kind+' ride</button></article>';
+   }).join('');
+  }catch(error){box.innerHTML='<div class="notice">Unable to load real '+kind+' posts: '+safe(error?.message||'Backend error')+'. No demo posts are displayed.</div>';}
+ };
+ document.addEventListener('change',event=>{
+  if(!['pickup','drop'].includes(event.target?.id)||mode==='private')return;
+  window.frBookRideLoadShared();
+ });
+ const originalSelect=window.frAddressSelect;
+ if(typeof originalSelect==='function'){
+  window.frAddressSelect=function(kind,index){
+   const result=originalSelect.apply(this,arguments);
+   if((kind==='pickup'||kind==='drop')&&mode!=='private')window.frBookRideLoadShared();
+   return result;
+  };
+ }
+})();
+</script>
 <section id="ride" class="page fr-ride-v2">
  <div class="fr-ride-head"><div><span class="fr-ride-kicker">FRIEND RIDE • BOOK RIDE</span><h2>Book your ride</h2><p>Choose Bike, Auto or Car. Set your pickup and destination to see the road route and fare.</p></div><span class="fr-live-badge"><i></i> LIVE MAP</span></div>
- <div class="fr-ride-vehicle-grid" role="group" aria-label="Choose ride vehicle">
+ <div class="fr-book-mode-grid" role="tablist" aria-label="Choose booking type">
+  <button type="button" class="fr-book-mode active" role="tab" aria-selected="true" data-mode="private" onclick="frBookRideMode('private')">
+   <img src="https://images.unsplash.com/photo-1597338588792-cd962740519d?auto=format&fit=crop&w=700&q=82" alt="" loading="eager"><span><b>Book Ride</b><small>Private booking</small></span>
+  </button>
+  <button type="button" class="fr-book-mode" role="tab" aria-selected="false" data-mode="ers" onclick="frBookRideMode('ers')">
+   <img src="https://images.unsplash.com/photo-1780324269955-65898a3ef498?auto=format&fit=crop&w=700&q=82" alt="" loading="lazy"><span><b>ERS – Engage Ride</b><small>Live shared rides</small></span><em>LIVE</em>
+  </button>
+  <button type="button" class="fr-book-mode" role="tab" aria-selected="false" data-mode="rrs" onclick="frBookRideMode('rrs')">
+   <img src="https://images.unsplash.com/photo-1722352190040-be66a6517535?auto=format&fit=crop&w=700&q=82" alt="" loading="lazy"><span><b>RRS – Ride Station</b><small>Registered / fixed rides</small></span>
+  </button>
+ </div>
+ <div id="frPrivateRidePanel"><div class="fr-ride-vehicle-grid" role="group" aria-label="Choose ride vehicle">
   <button type="button" class="fr-vehicle-choice active" data-vehicle="Bike" aria-pressed="true" onclick="setRideType('Bike')">
    <img class="fr-vehicle-photo" src="https://images.unsplash.com/photo-1597338588792-cd962740519d?auto=format&fit=crop&w=900&q=85" alt="Motorcycle for private bike ride" loading="eager" fetchpriority="high">
    <span class="fr-vehicle-selected" aria-hidden="true">✓</span><span class="fr-vehicle-choice-copy"><b>Bike</b><small>Quick • 1 passenger</small><span class="fr-vehicle-rate">₹7.50 / km</span></span>
@@ -798,6 +896,11 @@ async function frSuperServiceNotice(service){
   <div id="rideOfferPanel" class="empty-state">Driver offers will appear here after you submit your booking request.</div>
   <button class="btn purple fr-find-driver-btn" onclick="saveRideRequest()">Find Drivers Nearby <span>→</span></button>
   <small class="fr-ride-secure-note">🔒 Your booking request is shared with nearby available drivers.</small>
+ </div>
+ <div id="frSharedRidePanel" class="fr-shared-ride-panel" hidden>
+  <div class="fr-shared-ride-heading"><div><span class="fr-ride-kicker">LIVE FROM FRIEND RIDE</span><h3 id="frSharedRideTitle">ERS – Live shared rides</h3><p id="frSharedRideRoute">Choose pickup and destination to find matching posts.</p></div><button type="button" class="btn light" onclick="frBookRideLoadShared()">↻ Refresh</button></div>
+  <div id="frSharedRideResults" class="fr-shared-ride-results"><div class="empty-state">Select a route to check real ERS / RRS posts.</div></div>
+  <small class="fr-ride-secure-note">Only live posts from the FRIEND RIDE database appear here. No sample or demo posts are shown. ERS/RRS bookings are cash-only as configured by the station workflow.</small>
  </div>
 </section>
 
