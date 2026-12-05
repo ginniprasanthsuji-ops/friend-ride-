@@ -355,6 +355,39 @@ header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
 @media(max-width:380px){.fr-home-logo{width:50px!important;height:50px!important;max-width:50px!important}.fr-launcher-logo{width:96px!important;height:96px!important}}
 </style>
 
+
+<style id="frLiveRideDesignV2">
+.fr-ride-v2{padding-bottom:22px}
+.fr-ride-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 16px;margin:0 0 12px;background:linear-gradient(135deg,#f2f8ff,#fff);border:1px solid #dce9f8;border-radius:22px}
+.fr-ride-kicker{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#44719f}
+.fr-ride-head h2{font-size:24px;line-height:1.18;margin:6px 0;color:#173451}
+.fr-ride-head p{font-size:13px;color:#64788d;margin:0}
+.fr-live-badge{white-space:nowrap;background:#e9f8ef;color:#167247;border-radius:20px;padding:7px 10px;font-size:10px;font-weight:900}
+.fr-live-badge i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22a66a;margin-right:5px}
+.fr-ride-vehicle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.fr-vehicle-choice{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:13px 6px;border:1px solid #dce6f0;border-radius:17px;background:#fff;color:#25415e;box-shadow:0 3px 12px #183b5b0b}
+.fr-vehicle-choice.active{border:2px solid #397fc0;background:#eff7ff;box-shadow:0 5px 15px #397fc01c}
+.fr-vehicle-emoji{font-size:26px;line-height:1.2}
+.fr-vehicle-choice b{font-size:14px}.fr-vehicle-choice small{font-size:10px;color:#718399}
+.fr-ride-form-card,.fr-ride-map-card{background:#fff;border:1px solid #e0e9f1;border-radius:20px;padding:14px;margin:11px 0;box-shadow:0 5px 18px #1734510a}
+.fr-ride-v2 .field{margin:7px 0 12px}.fr-ride-v2 .field label{font-weight:800;color:#294965}
+.fr-ride-v2 textarea,.fr-ride-v2 input,.fr-ride-v2 select{border:1px solid #d7e3ed;border-radius:13px;background:#fbfdff;color:#18334d}
+.fr-ride-location-action{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:7px}.fr-ride-location-action .btn{width:auto;padding:8px 11px;font-size:11px}
+.fr-ride-location-action .muted{font-size:10px}
+.fr-ride-route-line{height:14px;border-left:2px dashed #8bb4d7;margin:-3px 0 -3px 9px}
+.fr-ride-map-title{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;color:#25445f}
+.fr-ride-map-title small{font-size:10px;color:#7c8fa1;text-align:right}
+#rideMap{height:190px;width:100%;border-radius:15px;overflow:hidden;background:#eaf2f8;z-index:1}
+.fr-ride-fare-estimate{padding:13px 14px;background:#eff8f2;border:1px solid #cce9d5;border-radius:15px;color:#245a3c;font-size:12px;line-height:1.55;margin:12px 0}
+.fr-calc-btn{width:100%;margin:0 0 4px}
+.fr-find-driver-btn{width:100%;display:flex;justify-content:center;gap:12px;align-items:center;min-height:52px;background:linear-gradient(110deg,#1768a9,#2789c8);border-radius:15px;font-size:15px;font-weight:900}
+.fr-ride-secure-note{display:block;text-align:center;color:#7a8da0;font-size:10px;margin-top:9px}
+.fr-driver-map-icon{background:transparent;border:0}
+.fr-driver-map-icon span{display:flex;width:36px;height:36px;align-items:center;justify-content:center;border:2px solid #fff;border-radius:50%;background:#fff;box-shadow:0 2px 9px #17345155;font-size:20px}
+#tracking.page .card{border-radius:20px}
+#tracking #trackingMap{height:310px!important;border-radius:17px;overflow:hidden}
+@media(max-width:380px){.fr-ride-head{padding:14px}.fr-ride-head h2{font-size:21px}.fr-live-badge{font-size:9px;padding:6px 7px}}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
@@ -719,7 +752,31 @@ async function frSuperServiceNotice(service){
 .fr-bank-shell{max-width:1050px;margin:0 auto;padding:4px 0 24px}.fr-bank-hero{position:relative;overflow:hidden;border-radius:26px;padding:22px;color:#fff;background:radial-gradient(circle at 90% 12%,#5ca9d8 0,transparent 30%),linear-gradient(125deg,#102a43,#155e75 58%,#1c7c78);box-shadow:0 16px 35px #10384a25}.fr-bank-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.fr-bank-back{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:12px;padding:9px 13px}.fr-bank-pill,.fr-bank-kicker,.fr-bank-platform-tag{font-size:10px;letter-spacing:1.4px;font-weight:800}.fr-bank-hero-copy{position:relative;z-index:1;max-width:620px;padding:28px 0 20px}.fr-bank-hero h1{font-size:clamp(27px,6vw,42px);line-height:1.08;margin:9px 0;color:#fff}.fr-bank-hero p{color:#e0f2f1;max-width:480px}.fr-bank-hero-art{position:absolute;right:7%;top:28%;font-size:100px;opacity:.22}.fr-bank-hero-art span{font-size:40px;position:absolute;top:10px;left:35px}.fr-bank-quick{display:flex;gap:10px}.fr-bank-quick div{background:#ffffff18;border:1px solid #ffffff30;border-radius:13px;padding:9px 14px;min-width:75px}.fr-bank-quick b,.fr-bank-quick small{display:block}.fr-bank-quick small{color:#d5eeee}.fr-bank-section-head{margin:24px 2px 12px}.fr-bank-section-head span{font-size:10px;letter-spacing:1.5px;color:#178078;font-weight:800}.fr-bank-section-head h2{margin:5px 0;font-size:21px}.fr-bank-section-head p{margin:0;color:#75818c;font-size:13px}.fr-bank-platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.fr-bank-platform{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;color:#1c2933;border-radius:20px;padding:18px;min-height:210px;box-shadow:0 9px 24px #132b3a12;border:1px solid #e3ebef}.fr-bank-platform.institute{background:linear-gradient(145deg,#fff8e9,#fff 70%);border-top:4px solid #d49b34}.fr-bank-platform.space{background:linear-gradient(145deg,#eaf4ff,#fff 70%);border-top:4px solid #438acb}.fr-bank-platform-icon{font-size:30px;margin-bottom:10px}.fr-bank-platform-tag{font-size:9px;color:#62717c}.fr-bank-platform b{font-size:17px;margin:7px 0}.fr-bank-platform small{color:#65727d;line-height:1.5}.fr-bank-platform-cta{margin-top:auto;padding-top:14px;font-weight:800;color:#176c75}.fr-bank-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fr-bank-service{display:flex;flex-direction:column;text-align:left;gap:6px;padding:15px;border:1px solid #e3eaf0;border-radius:16px;background:#fff;color:#20303c;min-height:130px}.fr-bank-service i{font-style:normal;font-size:25px}.fr-bank-service b{font-size:13px}.fr-bank-service small{font-size:11px;color:#73808b;line-height:1.4}.fr-bank-enquiry{margin-top:22px;padding:19px;border-radius:20px;background:#f2f7f8;border:1px solid #e0ebed}.fr-bank-enquiry h2{margin:6px 0}.fr-bank-enquiry p{font-size:13px;color:#687780}.fr-bank-safety{margin-top:14px;padding:14px;border-radius:14px;background:#fff8e9;border:1px solid #f1dfb8;font-size:12px;color:#66532b}.fr-bank-safety p{margin:6px 0 0;line-height:1.5}@media(max-width:560px){.fr-bank-platforms{grid-template-columns:1fr}.fr-bank-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fr-bank-hero-art{right:2%;font-size:76px;top:35%}.fr-bank-pill{font-size:8px}}
 </style>
 
-<section id="ride" class="page"><div class="card"><h2>Book a Ride</h2><div class="row"><button class="btn purple" onclick="setRideType('Bike')">🏍️ Bike</button><button class="btn light" onclick="setRideType('Auto')">🛺 Auto</button><button class="btn light" onclick="setRideType('Car')">🚘 Car</button></div><div class="field"><label>Pickup Location</label><textarea id="pickup" placeholder="Type pickup location" oninput="frAddressSuggest(this, &quot;pickup&quot;)"></textarea><div id="pickupSuggestions" class="fr-address-suggestions"></div></div><div class="field"><label>Drop Location</label><textarea id="drop" placeholder="Type drop location" oninput="frAddressSuggest(this, &quot;drop&quot;)"></textarea><div id="dropSuggestions" class="fr-address-suggestions"></div></div><div id="frRidePricingEstimate" class="notice" aria-live="polite"><b>Ride fare estimate: ₹12 per KM</b><br>Select pickup and drop locations. Ride estimate includes return journey (both sides).</div><button class="btn light" type="button" onclick="frUpdatePricingEstimate('ride')">🧮 Calculate Ride Estimate</button><div class="field"><label>Your Fare Offer (Negotiable) ₹</label><div class="row"><button class="btn light" onclick="adjustFare(-10)">−</button><input id="fare" type="number" min="1" value="100"><button class="btn light" onclick="adjustFare(10)">+</button></div><small class="muted">Enter the amount you want to quote for this trip.</small></div><div class="field"><label>Ride Time</label><select id="rideWhen"><option value="now">Now – Ride immediately</option><option value="later">Schedule for later</option></select></div><div class="field"><label>Notes (Optional)</label><textarea id="rideNotes" placeholder="Passengers, luggage, pickup details..."></textarea></div><div class="field"><label>Fare Negotiation</label><div class="inline-actions"><button class="btn light" onclick="setFarePreset(80)">₹80</button><button class="btn light" onclick="setFarePreset(100)">₹100</button><button class="btn light" onclick="setFarePreset(150)">₹150</button></div><div class="notice">Your ride request will be sent to nearby drivers. Their responses will appear here.</div></div><div id="rideOfferPanel" class="empty-state">Driver offers will appear here after you submit your booking request.</div><button class="btn purple" onclick="saveRideRequest()">Find Drivers</button><div class="notice">Tap Find Drivers to locate a suitable driver for your trip.</div></div></section>
+<section id="ride" class="page fr-ride-v2">
+ <div class="fr-ride-head"><div><span class="fr-ride-kicker">FRIEND RIDE • LIVE BOOKING</span><h2>Where would you like to go?</h2><p>Choose your vehicle, set pickup and destination, and find nearby drivers.</p></div><span class="fr-live-badge"><i></i> LIVE MAP</span></div>
+ <div class="fr-ride-vehicle-grid" role="group" aria-label="Choose ride vehicle">
+  <button type="button" class="fr-vehicle-choice active" data-vehicle="Bike" onclick="setRideType('Bike')"><span class="fr-vehicle-emoji">🏍️</span><b>Bike</b><small>Quick ride</small></button>
+  <button type="button" class="fr-vehicle-choice" data-vehicle="Auto" onclick="setRideType('Auto')"><span class="fr-vehicle-emoji">🛺</span><b>Auto</b><small>Everyday travel</small></button>
+  <button type="button" class="fr-vehicle-choice" data-vehicle="Car" onclick="setRideType('Car')"><span class="fr-vehicle-emoji">🚘</span><b>Car</b><small>Comfort ride</small></button>
+ </div>
+ <div class="fr-ride-form-card">
+  <div class="field"><label for="pickup">📍 Pickup Location</label><textarea id="pickup" placeholder="Enter pickup location" oninput="frAddressSuggest(this, &quot;pickup&quot;)"></textarea><div id="pickupSuggestions" class="fr-address-suggestions"></div><div class="fr-ride-location-action"><button type="button" class="btn light" onclick="useMyLocation()">◎ Use my current location</button><span id="pickupCoords" class="muted"></span></div></div>
+  <div class="fr-ride-route-line"></div>
+  <div class="field"><label for="drop">🏁 Drop Location</label><textarea id="drop" placeholder="Where to?" oninput="frAddressSuggest(this, &quot;drop&quot;)"></textarea><div id="dropSuggestions" class="fr-address-suggestions"></div><div class="fr-ride-location-action"><button type="button" class="btn light" onclick="findDropOnMap()">⌖ Locate destination</button><span id="dropCoords" class="muted"></span></div></div>
+ </div>
+ <div class="fr-ride-map-card"><div class="fr-ride-map-title"><b>🗺️ Route preview</b><small>Map updates when locations are selected</small></div><div id="rideMap" role="img" aria-label="Ride route map"></div></div>
+ <div id="frRidePricingEstimate" class="fr-ride-fare-estimate" aria-live="polite"><b>Ride fare estimate: ₹12 per KM</b><br>Ride billing includes both sides (outbound + return journey).</div>
+ <button class="btn light fr-calc-btn" type="button" onclick="frUpdatePricingEstimate('ride')">🧮 Calculate minimum fare</button>
+ <div class="fr-ride-form-card">
+  <div class="field"><label for="fare">Your Fare Offer (₹)</label><div class="row"><button class="btn light" type="button" onclick="adjustFare(-10)">−</button><input id="fare" type="number" min="1" value="100"><button class="btn light" type="button" onclick="adjustFare(10)">+</button></div><small class="muted">You can offer more than the calculated minimum fare.</small></div>
+  <div class="field"><label for="rideWhen">Ride Time</label><select id="rideWhen"><option value="now">Ride immediately</option><option value="later">Schedule for later</option></select></div>
+  <div class="field"><label for="rideNotes">Notes (Optional)</label><textarea id="rideNotes" placeholder="Passengers, luggage, pickup details..."></textarea></div>
+  <div class="field"><label>Suggested fare offers</label><div class="inline-actions"><button class="btn light" onclick="setFarePreset(80)">₹80</button><button class="btn light" onclick="setFarePreset(100)">₹100</button><button class="btn light" onclick="setFarePreset(150)">₹150</button></div></div>
+  <div id="rideOfferPanel" class="empty-state">Driver offers will appear here after you submit your booking request.</div>
+  <button class="btn purple fr-find-driver-btn" onclick="saveRideRequest()">Find Drivers Nearby <span>→</span></button>
+  <small class="fr-ride-secure-note">🔒 Your booking request is shared with nearby available drivers.</small>
+ </div>
+</section>
 
 <section id="rideStation" class="page"><div class="card fr-station-shell"><h2>🚦 FRIEND RIDE Station</h2><p class="muted">ERS Registered Drivers • RRS Guest Bike Drivers • CASH ONLY</p>
 <style>.fr-station-shell{background:linear-gradient(160deg,#071d3d,#102e54);color:#fff}.fr-station-shell .muted{color:#c9d8ec}.fr-station-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.fr-station-tabs button{border:1px solid #5b7290;border-radius:15px;padding:13px 8px;font-weight:900;background:#132e4c;color:#fff}.fr-station-tabs button.active{background:linear-gradient(110deg,#ffca42,#ffe78c);color:#122542;border-color:#ffce45}.fr-station-subtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.fr-station-subtabs button{border:1px solid #516d8b;border-radius:12px;padding:10px 5px;background:#193957;color:#fff;font-weight:800}.fr-station-subtabs button.active{background:#ffd45e;color:#13294b}.fr-station-form{background:#fff;color:#1b2a43;border-radius:18px;padding:14px;margin-top:12px}.fr-station-form h3{margin-bottom:8px}.fr-station-form input{background:#fff}.fr-station-live-card{background:#fff;color:#152944;border-radius:18px;padding:14px;margin:10px 0}.fr-station-live-card .cash{display:inline-block;border:1px solid #d64545;border-radius:18px;color:#9d2222;background:#fff5f5;padding:4px 10px;font-weight:900;font-size:12px}.fr-station-route{font-size:18px;font-weight:900;margin:8px 0}.fr-station-ride-kind{background:#ffcf48;color:#142844;padding:5px 10px;border-radius:18px;font-weight:900;display:inline-block}.fr-station-guest{background:#e9d8ff;color:#5420a8;padding:5px 10px;border-radius:18px;font-weight:900;display:inline-block}</style>
@@ -1242,7 +1299,7 @@ function frAddressSuggest(el,kind){
  }catch(e){if(e.name==='AbortError')return;box.innerHTML='<div class="fr-address-suggestion">Suggestions unavailable right now. Enter the full address manually.</div>';box.classList.add('show');}},350);
 }
 function frAddressSelect(kind,index){const x=frAddressCache[kind]?.[Number(index)];if(!x)return;const lat=Number(x.lat),lon=Number(x.lon);$(kind).value=x.display_name;$(kind+'Suggestions').classList.remove('show');$(kind+'Suggestions').innerHTML='';if(kind==='pickup'){pickupCoords={lat,lon};setMapPoint('pickup',lat,lon,x.display_name);}else{dropCoords={lat,lon};setMapPoint('drop',lat,lon,x.display_name);}}
-function setRideType(v){rideVehicle=v;document.querySelectorAll('#ride .row button').forEach((b,i)=>b.className='btn '+(['Bike','Auto','Car'][i]===v?'purple':'light'));}
+function setRideType(v){rideVehicle=v;document.querySelectorAll('#ride .fr-vehicle-choice').forEach(b=>{const active=b.dataset.vehicle===v;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false');});}
 function adjustFare(n){const floor=Number(window.frRideFareFloor||1);$('fare').value=Math.max(floor,Number($('fare').value||0)+n);}
 async function saveRideRequest(){
   try{
@@ -2224,7 +2281,7 @@ async function refreshNearbyDrivers(){
     const {data,error}=await sb.rpc('fr_customer_list_nearby_drivers',{p_lat:coords[0],p_lng:coords[1],p_radius_km:15});if(error)throw error;
     const now=Date.now(),rows=(data||[]).filter(d=>d.latitude!=null&&d.longitude!=null&&d.is_online===true&&(!d.updated_at||now-new Date(d.updated_at).getTime()<300000)).map(d=>({...d,distance:frDistanceKm(coords,[Number(d.latitude),Number(d.longitude)])})).filter(d=>d.distance<=15);
     frNearbyMarkers.forEach(m=>trackingMap?.removeLayer(m));frNearbyMarkers=[];
-    if(trackingMap){rows.forEach(d=>{const m=L.marker([Number(d.latitude),Number(d.longitude)]).addTo(trackingMap).bindPopup('Online Driver • '+d.distance.toFixed(1)+' km');frNearbyMarkers.push(m);});}
+    if(trackingMap){rows.forEach(d=>{const vehicle=String(d.vehicle_type||d.vehicle||'Bike').toLowerCase();const vehicleIcon=vehicle.includes('auto')?'🛺':vehicle.includes('car')?'🚘':'🏍️';const icon=L.divIcon({className:'fr-driver-map-icon',html:'<span aria-label="'+vehicle+' driver">'+vehicleIcon+'</span>',iconSize:[38,38],iconAnchor:[19,19]});const m=L.marker([Number(d.latitude),Number(d.longitude)],{icon}).addTo(trackingMap).bindPopup(vehicleIcon+' '+(d.vehicle_type||'Driver')+' • '+d.distance.toFixed(1)+' km away');frNearbyMarkers.push(m);});}
     frShow('trackingStatus',rows.length?rows.length+' Online drivers are shown within 15 km. Live tracking starts after a Driver accepts.':'No online drivers within 15 km right now.');
   }catch(e){frShow('trackingStatus','Nearby Drivers failed to load: '+e.message);}
 }
