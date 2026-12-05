@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('fr_onboarding_completed_v2', '1'));
+});
+
 test('Cycle Delivery customer booking stays on Home while Partner Dashboard opens only from Menu', async ({ page }) => {
   await page.goto('/');
   const services = page.locator('#frUnifiedAdditions');
