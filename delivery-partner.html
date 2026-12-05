@@ -49,7 +49,7 @@
 @media(max-width:420px){.profile-hero{align-items:flex-start;padding:13px;gap:12px}.avatar-wrap{width:84px;height:84px;flex-basis:84px}.profile-fields{grid-template-columns:1fr}}
 
 .brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:#fff;color:#174b78;display:grid;place-items:center;font-size:22px;font-weight:900}.brand b{display:block;font-size:15px;letter-spacing:.2px}.brand small{color:#c7d9e9;font-size:11px}
-.top a{color:#fff;text-decoration:none;font-size:12px;border:1px solid #ffffff55;padding:9px 12px;border-radius:10px}
+.top a{color:#fff;text-decoration:none;font-size:12px;border:1px solid #ffffff55;padding:9px 12px;border-radius:10px}.top-actions{display:flex;align-items:center;gap:8px}.top-logout{color:#fff;background:#ffffff18;border:1px solid #ffffff66;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:750}
 main{max-width:1120px;margin:auto;padding:22px 16px 42px}.welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#3976a7}.welcome h1{font-size:clamp(24px,4vw,34px);margin:5px 0;color:#153b60}.welcome p{margin:0;color:#62778b;font-size:13px}.pill{background:#e8f4ed;color:#187347;padding:7px 11px;border-radius:30px;font-size:11px;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.stat,.panel{background:#fff;border:1px solid #e2eaf2;border-radius:17px;padding:16px;box-shadow:0 5px 18px #173a5b08}.stat small{color:#6a7e91;font-size:11px}.stat strong{display:block;font-size:25px;color:#163e63;margin-top:7px}.stat span{font-size:11px;color:#7d8fa0}
 .tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}.tabs button{white-space:nowrap;border:1px solid #dbe5ee;background:#fff;color:#34536f;padding:10px 14px;border-radius:11px;font-size:12px;font-weight:750}.tabs button.active{background:#174c79;color:#fff;border-color:#174c79}
@@ -64,7 +64,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header class="top"><div class="brand"><div class="logo">FR</div><div><b>FRIEND RIDE</b><small>DELIVERY & MOBILITY PARTNER</small></div></div><a href="./index.html">← Main App</a></header>
+<header class="top"><div class="brand"><div class="logo">FR</div><div><b>FRIEND RIDE</b><small>DELIVERY & MOBILITY PARTNER</small></div></div><div class="top-actions"><a href="./index.html">← Main App / Login</a> <button id="partnerLogout" class="top-logout" type="button" hidden>Logout</button></div></header>
 <main>
 <section class="welcome"><div><div class="eyebrow">PARTNER WORKSPACE</div><h1>Delivery Partner Portal</h1><p>One place for every eligible ride, courier and delivery assignment.</p></div><span class="pill" id="connectionState">Checking secure session…</span></section>
 <section class="account-rail" aria-label="Partner account and earnings">
@@ -79,6 +79,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
   <small id="cornerEarningsCaption">Waiting for verified earnings ledger</small>
 </button>
 </section>
+<section class="panel" id="partnerAccessPanel"><h2>Partner account access</h2><p class="muted" id="partnerAccessMessage">Sign in through the FRIEND RIDE Main App. Only an approved delivery-partner account can access assignments.</p><div class="actions"><a class="btn" href="./index.html">Login / Register in Main App</a><button class="btn secondary" id="partnerRefreshSession" type="button">Refresh session</button></div></section>
 <section class="grid" aria-label="Partner summary">
 <div class="stat"><small>Selected slots</small><strong id="slotCount">0 / 10</strong><span>Current booking window</span></div>
 <div class="stat"><small>Active assignments</small><strong id="activeAssignmentCount">—</strong><span id="activeAssignmentNote">Waiting for partner authorization</span></div>
@@ -93,6 +94,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0">
 <div class="slot"><b>🛍️ Shop & Friend Mart</b><small>Store pickup and customer drop</small></div><div class="slot"><b>🍱 Food Delivery</b><small>Restaurant pickup and food drop</small></div><div class="slot"><b>📦 Courier & Parcel</b><small>Sender pickup and receiver handoff</small></div><div class="slot"><b>🚚 Goods & Cycle</b><small>Vehicle/capacity-matched delivery</small></div><div class="slot"><b>🏍️ Bike / Auto / Car Rides</b><small>Separate ride workflow and trip status</small></div><div class="slot"><b>🛣️ Engage Ride</b><small>Existing seat and route workflow remains separate</small></div>
 </div>
+<div class="notice"><b>Order batch policy:</b> Complete 10 delivery orders successfully to unlock the next batch of 10. Cancelled, failed and rejected orders do not count as completed. Work slots are separate from order batches.</div>
 <div class="notice"><b>Integration status:</b> Portal shell created. Live assignments, slot reservations, partner permissions and earnings will be connected only after verifying the existing production tables, RLS policies and event flows. No sample jobs or fake earnings are shown.</div>
 </section>
 <section class="panel" id="slots" hidden><h2>Choose your working slots</h2><p class="muted">Select up to 10 non-overlapping working slots. Saved slots reload when you revisit this date.</p><label style="display:block;font-size:12px;font-weight:750;margin:10px 0 8px">Work date <input id="workDate" type="date" style="display:block;margin-top:6px;padding:10px;border:1px solid #dce6ef;border-radius:10px;color:#18324b"></label><div class="slot-grid" id="slotChoices"></div><div class="actions"><button class="btn" id="saveSlots" disabled>Save slots</button><button class="btn secondary" id="clearSlots">Clear</button></div><div class="notice">A slot is a working time window. A delivery/ride assignment is a separate job. The final system will prevent double-booking and apply area, vehicle and capacity eligibility.</div></section>
@@ -138,6 +140,22 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  const SUPABASE_URL='https://fglyplxcczdjtfwobtzh.supabase.co';
  const SUPABASE_ANON_KEY='sb_publishable_P55B8imGKyE4_8HwLRiaQA_EE81kwVz';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'friend-ride-auth-v1'}});
+ const logoutButton=document.getElementById('partnerLogout');
+ const accessMessage=document.getElementById('partnerAccessMessage');
+ async function refreshPartnerSession(){
+   const result=await client.auth.getSession();
+   if(result.error){accessMessage.textContent='Session check failed. Open Main App and sign in again.';logoutButton.hidden=true;return}
+   const session=result.data?.session;
+   logoutButton.hidden=!session;
+   accessMessage.textContent=session?'Signed in as '+(session.user.email||'FRIEND RIDE account')+'. Partner approval is checked by secure database RPCs.':'No active session. Login/Register through the FRIEND RIDE Main App first.';
+ }
+ document.getElementById('partnerRefreshSession').addEventListener('click',refreshPartnerSession);
+ logoutButton.addEventListener('click',async()=>{
+   logoutButton.disabled=true;
+   const result=await client.auth.signOut();
+   if(result.error){accessMessage.textContent='Logout failed: '+result.error.message;logoutButton.disabled=false;return}
+   window.location.reload();
+ });
  const tabs=[...document.querySelectorAll('[data-tab]')];
  function openPartnerTab(tab){tabs.forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.querySelectorAll('main > .panel').forEach(p=>p.hidden=p.id!==tab);if(tab==='earnings')document.getElementById('earnings').scrollIntoView({behavior:'smooth',block:'start'});else if(tab==='profile')document.getElementById('profile').scrollIntoView({behavior:'smooth',block:'start'});}
  tabs.forEach(b=>b.addEventListener('click',()=>openPartnerTab(b.dataset.tab)));
@@ -334,6 +352,7 @@ async function loadPartnerProfile(){
  }
 \n client.auth.getSession().then(async({data,error})=>{
    const state=document.getElementById('connectionState'),profile=document.getElementById('profileState');
+   await refreshPartnerSession();
    if(error){state.textContent='Session check unavailable';profile.textContent='Could not verify session. Return to Main App, sign in, then reopen this portal.';return}
    if(!data.session){state.textContent='Sign-in required';profile.textContent='Please sign in through the FRIEND RIDE Main App first. Then reopen this portal.';return}
    profile.textContent='Signed in account: '+(data.session.user.email||'FRIEND RIDE account');
