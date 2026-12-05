@@ -10,6 +10,24 @@
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#18324b;background:#f4f7fb;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;background:#f4f7fb}button,a{font:inherit}button{cursor:pointer}
 .top{background:#12365b;color:#fff;padding:18px max(16px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 5px 20px #102d4a20}
+.top{background:linear-gradient(115deg,#12365b 0%,#17618a 55%,#168b91 100%)}
+.stat:nth-child(1){border-top:3px solid #26a6a1}.stat:nth-child(2){border-top:3px solid #5688df}.stat:nth-child(3){border-top:3px solid #e6a34b}.stat:nth-child(4){border-top:3px solid #9b78d0}
+.panel{box-shadow:0 8px 24px #173a5b0d}
+.tabs button.active{background:linear-gradient(110deg,#174c79,#168b91);border-color:#168b91;box-shadow:0 4px 12px #168b9128}
+.profile-hero{display:flex;align-items:center;gap:16px;padding:18px;border-radius:18px;background:linear-gradient(120deg,#e8f3ff,#e8fbf6 58%,#f7efff);border:1px solid #d9e9f2;margin:12px 0 16px}
+.avatar-wrap{width:104px;height:104px;flex:0 0 104px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#2675c7,#22a89a,#a47bd6);box-shadow:0 7px 20px #174c7925}
+.avatar-wrap img{width:100%;height:100%;object-fit:cover;border-radius:50%;background:#fff;border:3px solid #fff}
+.profile-copy h3{margin:0 0 5px;font-size:19px;color:#173f62}.profile-copy p{margin:0;color:#627b8e;font-size:12px;line-height:1.5}
+.profile-badge{display:inline-block;margin-top:8px;background:#fff;color:#24735f;border:1px solid #cfe9df;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:800}
+.profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.profile-field{padding:12px;border:1px solid #e2eaf2;border-radius:12px;background:#fbfdff}
+.profile-field small{display:block;color:#7b8d9d;font-size:10px;margin-bottom:5px}.profile-field strong{font-size:13px;color:#244866;overflow-wrap:anywhere}
+.upload-box{border:1px dashed #9bbbd0;border-radius:14px;padding:14px;background:#f6fbff}
+.upload-box label{display:inline-flex;align-items:center;gap:7px;background:#174c79;color:#fff;padding:10px 13px;border-radius:10px;font-size:12px;font-weight:750;cursor:pointer}
+.upload-box input{position:absolute;left:-9999px;width:1px;height:1px}
+.upload-help{font-size:11px;color:#6c8194;margin:9px 0 0;line-height:1.5}
+@media(max-width:420px){.profile-hero{align-items:flex-start;padding:13px;gap:12px}.avatar-wrap{width:84px;height:84px;flex-basis:84px}.profile-fields{grid-template-columns:1fr}}
+
 .brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:#fff;color:#174b78;display:grid;place-items:center;font-size:22px;font-weight:900}.brand b{display:block;font-size:15px;letter-spacing:.2px}.brand small{color:#c7d9e9;font-size:11px}
 .top a{color:#fff;text-decoration:none;font-size:12px;border:1px solid #ffffff55;padding:9px 12px;border-radius:10px}
 main{max-width:1120px;margin:auto;padding:22px 16px 42px}.welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#3976a7}.welcome h1{font-size:clamp(24px,4vw,34px);margin:5px 0;color:#153b60}.welcome p{margin:0;color:#62778b;font-size:13px}.pill{background:#e8f4ed;color:#187347;padding:7px 11px;border-radius:30px;font-size:11px;font-weight:800}
@@ -36,7 +54,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <div class="stat"><small>Today's earnings</small><strong id="todayEarnings">Not connected</strong><span id="todayEarningsNote">Awaiting verified settlement ledger</span></div>
 </section>
 <nav class="tabs" aria-label="Partner sections">
-<button class="active" data-tab="overview">Overview</button><button data-tab="slots">My Slots</button><button data-tab="assignments">Assignments</button><button data-tab="rides">Rides</button><button data-tab="earnings">Earnings</button><button data-tab="profile">Profile</button>
+<button class="active" data-tab="overview">✨ Overview</button><button data-tab="slots">🗓️ My Slots</button><button data-tab="assignments">📦 Assignments</button><button data-tab="rides">🏍️ Rides</button><button data-tab="earnings">💰 Earnings</button><button data-tab="profile">👤 Profile</button>
 </nav>
 <section class="panel" id="overview">
 <h2>All work, one partner portal</h2><p class="muted">The portal is designed to receive eligible work from every FRIEND RIDE service.</p>
@@ -49,7 +67,27 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <section class="panel" id="assignments" hidden><h2>My assignments</h2><div id="assignedJobs" class="empty"><div class="symbol">🧾</div><b>Loading assigned work</b><p>Assigned jobs from verified source workflows appear here.</p></div><div class="notice"><b>Available dispatch</b><p class="muted" style="margin:5px 0 0">Only eligible unassigned jobs are listed. Customer phone numbers and pickup/drop addresses stay hidden until the source workflow authorizes assignment.</p></div><div id="availableJobs" style="display:grid;gap:9px;margin-top:12px"><p class="muted">Loading available jobs…</p></div></section>
 <section class="panel" id="rides" hidden><h2>Ride work</h2><div id="assignedRides" class="empty"><div class="symbol">🏍️</div><b>Loading assigned rides</b><p>Bike, Auto, Car and Engage Ride remain on their original ride workflows.</p></div></section>
 <section class="panel" id="earnings" hidden><h2>Earnings & settlements</h2><div class="empty"><div class="symbol">₹</div><b>Earnings are not yet connected</b><p>Only verified completed jobs and existing settlement records will be shown.</p></div></section>
-<section class="panel" id="profile" hidden><h2>Partner profile</h2><p class="muted" id="profileState">Checking sign-in…</p><div class="actions"><a class="btn secondary" href="./index.html">Open Main App to sign in</a></div></section>
+<section class="panel" id="profile" hidden>
+<h2>👤 My Partner Profile</h2><p class="muted">Your profile photo and account details shown in the FRIEND RIDE partner workspace.</p>
+<div class="profile-hero">
+  <div class="avatar-wrap"><img id="partnerAvatar" alt="Partner profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23e7f1fa'/%3E%3Ccircle cx='60' cy='43' r='22' fill='%237b9bb8'/%3E%3Cpath d='M19 112c3-26 19-39 41-39s38 13 41 39' fill='%237b9bb8'/%3E%3C/svg%3E"></div>
+  <div class="profile-copy"><h3 id="profileDisplayName">FRIEND RIDE Partner</h3><p id="profileSubtitle">Your profile photo will appear here</p><span class="profile-badge" id="profileApproval">Checking account status…</span></div>
+</div>
+<div class="profile-fields">
+  <div class="profile-field"><small>Full name</small><strong id="profileNameValue">—</strong></div>
+  <div class="profile-field"><small>Phone</small><strong id="profilePhoneValue">—</strong></div>
+  <div class="profile-field"><small>Partner type</small><strong id="profileRoleValue">—</strong></div>
+  <div class="profile-field"><small>Vehicle / Category</small><strong id="profileCategoryValue">—</strong></div>
+</div>
+<div class="upload-box">
+  <label for="profilePhotoInput">📷 Choose profile photo</label>
+  <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp">
+  <p class="upload-help">JPG, PNG or WEBP · maximum 3 MB. Your photo is stored in your private FRIEND RIDE profile-photo area.</p>
+  <div class="actions"><button class="btn" id="saveProfilePhoto" disabled>Save profile photo</button><span class="muted" id="profilePhotoStatus" role="status">Choose a photo to preview it here.</span></div>
+</div>
+<p class="muted" id="profileState" style="margin-top:12px">Checking secure sign-in…</p>
+<div class="actions"><a class="btn secondary" href="./index.html">← Main App</a></div>
+</section>
 </main>
 <footer>FRIEND RIDE • Secure Partner Workspace • Production data access is permission-controlled</footer>
 <script>
@@ -78,6 +116,67 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    const {data,error}=await client.rpc('fr_delivery_partner_portal_save_slots',{p_work_date:date,p_slots:payload});
    document.getElementById('slotCount').textContent=(data??0)+' / 10';
    alert(error?'Slot save failed: '+error.message:'Saved '+data+' slots for '+date);if(!error)await loadSavedSlots();
+ });
+ let currentProfile=null,profilePhotoFile=null,profilePhotoPreviewUrl=null;
+ async function loadPartnerProfile(){
+   const status=document.getElementById('profileState');
+   const {data:{user},error:authError}=await client.auth.getUser();
+   if(authError||!user){status.textContent='Please sign in through the FRIEND RIDE Main App to view your profile.';return}
+   const {data:profile,error}=await client.from('profiles').select('id,full_name,phone,role,vehicle_type,vehicle_company,vehicle_model,partner_category,partner_approval_status,driver_approval_status,partner_profile_photo_path,driver_profile_photo_path').eq('id',user.id).maybeSingle();
+   if(error||!profile){status.textContent='Could not load your profile details: '+(error?.message||'Profile not found');return}
+   currentProfile=profile;
+   const isDriver=String(profile.role||'').toLowerCase()==='driver';
+   const bucket=isDriver?'driver-profile-photos':'partner-profile-photos';
+   const path=isDriver?profile.driver_profile_photo_path:profile.partner_profile_photo_path;
+   const photoColumn=isDriver?'driver_profile_photo_path':'partner_profile_photo_path';
+   document.getElementById('profileDisplayName').textContent=profile.full_name||'FRIEND RIDE Partner';
+   document.getElementById('profileSubtitle').textContent=user.email||profile.phone||'FRIEND RIDE account';
+   document.getElementById('profileNameValue').textContent=profile.full_name||'Not added';
+   document.getElementById('profilePhoneValue').textContent=profile.phone||'Not added';
+   document.getElementById('profileRoleValue').textContent=profile.role||'Partner';
+   document.getElementById('profileCategoryValue').textContent=profile.partner_category||[profile.vehicle_company,profile.vehicle_model,profile.vehicle_type].filter(Boolean).join(' ')||'Not specified';
+   const approval=isDriver?profile.driver_approval_status:profile.partner_approval_status;
+   document.getElementById('profileApproval').textContent=approval?('Account · '+approval):'Account profile';
+   if(path){
+     const {data:signed,error:signedError}=await client.storage.from(bucket).createSignedUrl(path,3600);
+     if(!signedError&&signed?.signedUrl)document.getElementById('partnerAvatar').src=signed.signedUrl;
+     else status.textContent='Profile loaded. Existing photo could not be displayed: '+signedError.message;
+   }
+   status.textContent='Signed in securely. You can add or update your profile photo here.';
+   document.getElementById('profilePhotoInput').dataset.bucket=bucket;
+   document.getElementById('profilePhotoInput').dataset.photoColumn=photoColumn;
+ }
+ const photoInput=document.getElementById('profilePhotoInput');
+ photoInput.addEventListener('change',()=>{
+   const file=photoInput.files?.[0];profilePhotoFile=null;
+   const save=document.getElementById('saveProfilePhoto'),status=document.getElementById('profilePhotoStatus');
+   if(profilePhotoPreviewUrl){URL.revokeObjectURL(profilePhotoPreviewUrl);profilePhotoPreviewUrl=null}
+   if(!file){save.disabled=true;status.textContent='Choose a photo to preview it here.';return}
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3*1024*1024){save.disabled=true;status.textContent='Please choose JPG, PNG or WEBP under 3 MB.';return}
+   profilePhotoFile=file;profilePhotoPreviewUrl=URL.createObjectURL(file);
+   document.getElementById('partnerAvatar').src=profilePhotoPreviewUrl;
+   status.textContent='Preview ready: '+file.name;save.disabled=false;
+ });
+ document.getElementById('saveProfilePhoto').addEventListener('click',async()=>{
+   const userResult=await client.auth.getUser(),user=userResult.data?.user;
+   const status=document.getElementById('profilePhotoStatus'),button=document.getElementById('saveProfilePhoto');
+   if(!user||!profilePhotoFile){status.textContent='Sign in and choose a photo first.';return}
+   const isDriver=String(currentProfile?.role||'').toLowerCase()==='driver';
+   const bucket=isDriver?'driver-profile-photos':'partner-profile-photos';
+   const column=isDriver?'driver_profile_photo_path':'partner_profile_photo_path';
+   const ext=profilePhotoFile.type==='image/png'?'png':profilePhotoFile.type==='image/webp'?'webp':'jpg';
+   const path=user.id+'/profile-'+Date.now()+'.'+ext;
+   button.disabled=true;button.textContent='Uploading…';status.textContent='Uploading your profile photo securely…';
+   const upload=await client.storage.from(bucket).upload(path,profilePhotoFile,{contentType:profilePhotoFile.type,cacheControl:'3600',upsert:false});
+   if(upload.error){status.textContent='Upload failed: '+upload.error.message;button.disabled=false;button.textContent='Save profile photo';return}
+   const update=await client.from('profiles').update({[column]:path}).eq('id',user.id);
+   if(update.error){status.textContent='Photo uploaded, but profile update failed: '+update.error.message;button.disabled=false;button.textContent='Save profile photo';return}
+   const signed=await client.storage.from(bucket).createSignedUrl(path,3600);
+   if(signed.data?.signedUrl)document.getElementById('partnerAvatar').src=signed.data.signedUrl;
+   currentProfile[column]=path;profilePhotoFile=null;photoInput.value='';
+   if(profilePhotoPreviewUrl){URL.revokeObjectURL(profilePhotoPreviewUrl);profilePhotoPreviewUrl=null}
+   status.textContent='Profile photo saved successfully.';
+   button.textContent='Saved ✓';setTimeout(()=>{button.textContent='Save profile photo';button.disabled=true},1800);
  });
  async function loadJobs(){
    const {data,error}=await client.rpc('fr_delivery_partner_portal_list_jobs');
@@ -172,6 +271,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    if(error){state.textContent='Session check unavailable';profile.textContent='Could not verify session. Return to Main App, sign in, then reopen this portal.';return}
    if(!data.session){state.textContent='Sign-in required';profile.textContent='Please sign in through the FRIEND RIDE Main App first. Then reopen this portal.';return}
    profile.textContent='Signed in account: '+(data.session.user.email||'FRIEND RIDE account');
+   await loadPartnerProfile();
    const connected=await loadJobs();
    if(connected){await loadSavedSlots();state.textContent='Partner feed connected';}
    else{state.textContent='Partner approval required';}
