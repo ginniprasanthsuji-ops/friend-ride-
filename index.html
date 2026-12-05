@@ -4495,6 +4495,20 @@ async function frAdminUpdateSupportTicket(id,status){
 #home .home-pro-service b{font-size:11px!important}
 @media(max-width:380px){#home .home-pro-service{height:98px!important;min-height:98px!important}#home .home-pro-service .home-pro-art{height:62px!important}}
 </style>
+
+<style id="fr-home-card-final-layout-fix">
+/* Final cascade fix for clipped Home Services artwork in the mobile screenshot. */
+#home .home-pro-services{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
+#home .home-pro-services>.home-pro-service{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;height:128px!important;min-height:128px!important;max-height:128px!important;padding:7px!important;gap:5px!important;overflow:hidden!important;box-sizing:border-box!important}
+#home .home-pro-services>.home-pro-service>.home-pro-art{display:block!important;position:relative!important;flex:0 0 82px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:82px!important;min-height:82px!important;max-height:82px!important;margin:0!important;padding:0!important;border-radius:11px!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;font-size:0!important;line-height:0!important;overflow:hidden!important;box-shadow:none!important;filter:none!important}
+#home .home-pro-services>.home-pro-service>b{display:block!important;flex:0 0 auto!important;width:100%!important;margin:0!important;font-size:11px!important;line-height:1.2!important;text-align:center!important;white-space:normal!important}
+#home .fr-feature-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#home .fr-feature-launch-card{height:auto!important;min-height:0!important;padding:7px!important;overflow:hidden!important}
+#home .fr-feature-launch-art{display:block!important;width:100%!important;height:74px!important;min-height:74px!important;max-height:74px!important;flex:0 0 74px!important;background-position:center!important;background-repeat:no-repeat!important;background-size:100% 100%!important;border-radius:11px!important;overflow:hidden!important}
+#home .fr-feature-launch-card>b,#home .fr-feature-launch-card>small{display:block!important;width:100%!important;text-align:center!important}
+@media(max-width:380px){#home .home-pro-services>.home-pro-service{height:120px!important;min-height:120px!important;max-height:120px!important}#home .home-pro-services>.home-pro-service>.home-pro-art{height:74px!important;min-height:74px!important;max-height:74px!important;flex-basis:74px!important}}
+</style>
+
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
