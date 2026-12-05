@@ -743,11 +743,11 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
  <div class="fr-home-support-wrap" id="fr-home-call-support"><a class="fr-home-support-link" href="tel:02269647121" aria-label="Call FRIEND RIDE customer and booking support at 02269647121, available 24 hours a day, 7 days a week"><div class="fr-home-support-top"><div class="fr-home-support-title"><span aria-hidden="true">🎧</span> Customer Support</div><div class="fr-home-support-hours">🔄 24/7 Support</div></div><div class="fr-home-support-sub"><span>▣ Booking Support</span><span>│</span><span>▰ Multi-Service Helpdesk</span></div><div class="fr-home-support-phone"><span class="fr-home-support-phone-icon" aria-hidden="true">☎</span><span>02269647121</span></div><div class="fr-home-support-foot"><span aria-hidden="true">✓</span> 24 Hours × 7 Days (Always Available)</div><div class="fr-home-support-note">Any Issue&nbsp; • &nbsp;Any Service&nbsp; • &nbsp;Any Help</div></a></div>
  <div class="card" id="frMarketingHomePosterWall"><h2>📣 Campaign Posters & Offers</h2><div id="frMarketingHomePosterItems">Loading campaigns…</div></div><div class="fr-home-section-head"><div><span class="fr-home-eyebrow dark">EXPLORE</span><h2>What do you need today?</h2></div><button onclick="showPage('explore')">All services ↗</button></div>
  <div class="fr-home-service-grid">
-  <button class="fr-home-service fr-hs-green" onclick="requireLogin(()=>showPage('ride'))"><span>🚕</span><b>Ride</b><small>Bike • Auto • Car</small></button>
-  <button class="fr-home-service fr-hs-orange" onclick="requireLogin(()=>showPage('food'))"><span>🍛</span><b>Food</b><small>Meals & restaurants</small></button>
+  <button class="fr-home-service fr-hs-green" onclick="requireLogin(()=>showPage('ride'))"><span>🚕</span><b>Ride Booking</b><small>Bike • Auto • Car</small></button>
+  <button class="fr-home-service fr-hs-orange" onclick="requireLogin(()=>showPage('food'))"><span>🍛</span><b>Food Delivery</b><small>Meals & restaurants</small></button>
   <button class="fr-home-service fr-hs-yellow" onclick="requireLogin(()=>showPage('shops'))"><span>🛒</span><b>Friend Mart</b><small>Local stores</small></button>
-  <button class="fr-home-service fr-hs-blue" onclick="requireLogin(()=>showPage('parcel'))"><span>📦</span><b>Parcel</b><small>Send anything</small></button>
-  <button class="fr-home-service fr-hs-lime" onclick="requireLogin(()=>showPage('goods'))"><span>🚚</span><b>Goods</b><small>Move your goods</small></button>
+  <button class="fr-home-service fr-hs-blue" onclick="requireLogin(()=>showPage('parcel'))"><span>📦</span><b>Parcel Services</b><small>Send anything</small></button>
+  <button class="fr-home-service fr-hs-lime" onclick="requireLogin(()=>showPage('goods'))"><span>🚚</span><b>Goods Services</b><small>Move your goods</small></button>
   <button class="fr-home-service fr-hs-pink" onclick="requireLogin(()=>showPage('homeServices'))"><span>🧰</span><b>Home Services</b><small>Experts at home</small></button>
   <button class="fr-home-service fr-hs-cyan" onclick="requireLogin(()=>showPage('scheduled'))"><span>🗓️</span><b>Schedule</b><small>Book in advance</small></button>
   <button class="fr-home-service fr-hs-violet" onclick="showPage('explore')"><span>☷</span><b>All Services</b><small>Explore more</small></button>   <button class="fr-home-service fr-hs-blue" onclick="menuGo('rideStation');frStationRefresh()"><span>🚦</span><b>ERS / RRS Station</b><small>Live rides • Post ride • Book</small></button>
@@ -829,21 +829,21 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
  <div class="card join-card"><h2>Join FRIEND RIDE</h2><div class="grid"><button class="tile" onclick="openAuth('register','customer')"><span class="emoji">👤</span><b>Customer Registration</b></button><button class="tile" onclick="openAuth('register','driver')"><span class="emoji">🚗</span><b>Driver Registration</b></button><button class="tile" onclick="openAuth('register','partner')"><span class="emoji">🏪</span><b>Partner Registration</b></button></div></div>
 </section>
 
-<section id="explore" class="page"><div class="card"><h2>Explore FRIEND RIDE Services</h2><p class="muted">Choose the service you need.</p><div class="grid">
-<button class="tile" onclick="showPage('ride')">🛵<b>Ride Booking</b><small>Bike / Auto / Car</small></button>
-<button class="tile" onclick="showPage('parcel')">📦<b>Parcel Delivery</b></button>
-<button class="tile" onclick="showPage('goods')">🚚<b>Goods Delivery</b></button>
-<button class="tile" onclick="showPage('food')">🍛<b>Food Delivery</b></button>
-<button class="tile" onclick="showPage('homeServices')">🧰<b>Home Services</b></button>
-<button class="tile" onclick="showPage('shops')">🏪<b>Local Stores</b></button>
-<button class="tile" onclick="showPage('shopping')">🛍️<b>Shopping</b></button>
-<button class="tile" onclick="showPage('scheduled')">🗓️<b>Scheduled Booking</b></button>
-<button class="tile" onclick="showPage('bankingServices')">🏦<b>Banking &amp; Financial Services</b><small>Banking • Insurance • Bill payments</small></button>
-<button class="tile" onclick="requireLogin(()=>showPage('laundryService'))">👕<b>Laundry Services</b><small>Wash • Iron • Dry Clean • Pickup &amp; Drop</small></button>
-<button class="tile" onclick="requireLogin(()=>showPage('billPayments'))">💳<b>Recharges &amp; All Bills</b><small>Mobile • Electricity • Gas • Credit Card</small></button>
-<button class="tile" onclick="openEventService('Catering Services')">🍽️<b>Catering Services</b><small>Events & functions</small></button>
-<button class="tile" onclick="openEventService('DJ – Sound & Lights')">🎧<b>DJ – Sound & Lights</b><small>Events & celebrations</small></button>
-<button class="tile" onclick="openEventService('Beauty Makeover')">💄<b>Beauty Makeover</b><small>Makeup & styling</small></button>
+<section id="explore" class="page"><div class="card"><h2>Explore FRIEND RIDE Services</h2><p class="muted">Choose the service you need.</p><div class="fr-explore-service-grid">
+<button class="fr-explore-service" onclick="showPage('ride')"><span class="fr-explore-art art-ride">🚕</span><b>Ride Booking</b><small>Bike • Auto • Car</small></button>
+<button class="fr-explore-service" onclick="showPage('food')"><span class="fr-explore-art art-food">🍛</span><b>Food Delivery</b><small>Meals & restaurants</small></button>
+<button class="fr-explore-service" onclick="showPage('shops')"><span class="fr-explore-art art-mart">🛍️</span><b>Friend Mart</b><small>Local stores & shopping</small></button>
+<button class="fr-explore-service" onclick="showPage('parcel')"><span class="fr-explore-art art-parcel">📦</span><b>Parcel Services</b><small>Pickup & drop</small></button>
+<button class="fr-explore-service" onclick="showPage('goods')"><span class="fr-explore-art art-goods">🚚</span><b>Goods Services</b><small>Move your goods</small></button>
+<button class="fr-explore-service" onclick="showPage('homeServices')"><span class="fr-explore-art art-home">🧰</span><b>Home Services</b><small>Experts at home</small></button>
+<button class="fr-explore-service" onclick="showPage('scheduled')"><span class="fr-explore-art art-schedule">🗓️</span><b>Scheduled Booking</b><small>Book in advance</small></button>
+<button class="fr-explore-service" onclick="showPage('rideStation')"><span class="fr-explore-art art-station">🚦</span><b>ERS / RRS Station</b><small>Live rides • Post ride • Book</small></button>
+<button class="fr-explore-service" onclick="requireLogin(()=>showPage('laundryService'))"><span class="fr-explore-art art-laundry">👕</span><b>Laundry Services</b><small>Wash • Iron • Dry Clean</small></button>
+<button class="fr-explore-service" onclick="showPage('bankingServices')"><span class="fr-explore-art art-banking">🏦</span><b>Banking & Financial Services</b><small>Banking • Insurance • Tax</small></button>
+<button class="fr-explore-service" onclick="requireLogin(()=>showPage('billPayments'))"><span class="fr-explore-art art-bills">💳</span><b>Recharges & All Bills</b><small>Mobile • Electricity • Gas</small></button>
+<button class="fr-explore-service" onclick="openEventService('Catering Services')"><span class="fr-explore-art art-catering">🍽️</span><b>Catering Services</b><small>Events & functions</small></button>
+<button class="fr-explore-service" onclick="openEventService('DJ – Sound & Lights')"><span class="fr-explore-art art-dj">🎧</span><b>DJ – Sound & Lights</b><small>Events & celebrations</small></button>
+<button class="fr-explore-service" onclick="openEventService('Beauty Makeover')"><span class="fr-explore-art art-beauty">💄</span><b>Beauty Makeover</b><small>Makeup & styling</small></button>
 </div></div>
 <div class="card fr-feature-explore-card"><h3>More FRIEND RIDE Services</h3><div class="fr-feature-launch-grid">
 <button type="button" class="fr-feature-launch-card" onclick="window.frOpenCycleDeliveryFeature()"><span class="fr-feature-launch-art fr-art-cycle"></span><b>Cycle Delivery</b><small>Local eco delivery</small></button>
@@ -6084,4 +6084,77 @@ body:has(#home.active) .top-action{background:#f58232!important;color:#fff!impor
 .fr-home-quick-actions b{color:#1c4568!important}
 @media(min-width:600px){.market-store-grid,.market-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:360px){.market-store-grid,.market-product-grid{gap:8px!important}.market-store-art{height:94px!important}.market-product-art{height:90px!important}}
+</style>
+
+
+<style id="fr-redesign-reference-image-fixes-20261205">
+/* Exact screenshot corrections: keep the location value/handler untouched. */
+header.topbar.home-topbar,header.topbar{
+ background:#061326!important;color:#fff!important;border-bottom:1px solid #1a2b43!important;
+ box-shadow:0 5px 18px #0003!important
+}
+header.topbar.home-topbar .location-head,header.topbar .location-head{color:#fff!important}
+header.topbar.home-topbar .location-head b,header.topbar .location-head b{color:#fff!important}
+header.topbar.home-topbar .location-head span,header.topbar .location-head span{
+ color:#e2eaf4!important;opacity:1!important
+}
+header.topbar.home-topbar .menu-open,header.topbar .menu-open{
+ background:#17243a!important;color:#fff!important;border:1px solid #40516a!important
+}
+header.topbar.home-topbar .menu-open:focus,header.topbar .menu-open:focus{outline:2px solid #f49a52!important}
+header.topbar.home-topbar #frTopProfileBtn,header.topbar.home-topbar .fr-notify-bell{
+ background:#17243a!important;color:#fff!important;border:1px solid #40516a!important
+}
+#customerDashboard .hero,#customerDashboard .hero *{
+ color:#173d63!important;opacity:1!important;text-shadow:none!important
+}
+#customerDashboard .hero{background:linear-gradient(120deg,#eaf6ff,#fff 72%,#fff1e5)!important;border:1px solid #dce8f2!important}
+#customerDashboard .hero .eyebrow{color:#197eb7!important;font-weight:900!important}
+#customerDashboard .hero h1{font-size:23px!important;font-weight:850!important;color:#173d63!important}
+#customerDashboard .hero p{color:#516d86!important;font-size:14px!important}
+#explore>.card:first-child{background:#fff!important;border:0!important;box-shadow:none!important;padding:12px 4px!important}
+#explore>.card:first-child>h2{display:block!important;color:#193f64!important;font-size:24px!important;font-weight:850!important;line-height:1.2!important;margin:3px 0 7px!important;opacity:1!important}
+#explore>.card:first-child>p{color:#60778c!important;opacity:1!important}
+.fr-explore-service-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important;margin:14px 0!important}
+.fr-explore-service{
+ display:flex!important;min-width:0!important;min-height:153px!important;padding:11px 7px 12px!important;
+ flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;
+ border:1px solid #dbe7f0!important;border-radius:20px!important;
+ background:linear-gradient(155deg,#fff 0%,#f4faff 100%)!important;
+ color:#193f64!important;box-shadow:0 7px 18px #173e6410!important;text-align:center!important;
+ overflow:hidden!important
+}
+.fr-explore-service:active{transform:scale(.98)!important}
+.fr-explore-art{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:91px!important;min-height:91px!important;border-radius:15px!important;
+ font-size:43px!important;line-height:1!important;text-shadow:0 3px 4px #183d5b20!important;
+ box-shadow:inset 0 1px 0 #ffffffb8!important
+}
+.fr-explore-service b{display:block!important;width:100%!important;color:#173e63!important;font-size:13px!important;font-weight:850!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important;opacity:1!important}
+.fr-explore-service small{display:block!important;color:#647b90!important;font-size:10px!important;line-height:1.25!important;opacity:1!important}
+.art-ride{background:linear-gradient(145deg,#dff1ff,#b8ddf7)!important}
+.art-food{background:linear-gradient(145deg,#fff0db,#ffd6a5)!important}
+.art-mart{background:linear-gradient(145deg,#e4f8eb,#c3ebd2)!important}
+.art-parcel{background:linear-gradient(145deg,#e8edff,#cbd8ff)!important}
+.art-goods{background:linear-gradient(145deg,#e1f4f8,#bfe5ec)!important}
+.art-home{background:linear-gradient(145deg,#fff0ed,#ffd7ce)!important}
+.art-schedule{background:linear-gradient(145deg,#f2edff,#ddd2ff)!important}
+.art-station{background:linear-gradient(145deg,#e3f7f3,#bcebe0)!important}
+.art-laundry{background:linear-gradient(145deg,#e8f6ff,#c8e8fa)!important}
+.art-banking,.art-bills{background:linear-gradient(145deg,#fff5dc,#ffe3a7)!important}
+.art-catering{background:linear-gradient(145deg,#fff0e8,#ffd5c1)!important}
+.art-dj{background:linear-gradient(145deg,#eeeaff,#d8d0ff)!important}
+.art-beauty{background:linear-gradient(145deg,#ffedf4,#ffd1e2)!important}
+#explore .fr-feature-explore-card{border:1px solid #dce8f2!important;border-radius:22px!important;background:#fff!important;box-shadow:0 7px 18px #173e640c!important}
+#explore .fr-feature-explore-card h3{color:#193f64!important;opacity:1!important}
+#explore .fr-feature-launch-card{min-height:160px!important}
+#explore .fr-feature-launch-card b{color:#173e63!important;opacity:1!important}
+#explore .fr-feature-launch-card small{color:#647b90!important;opacity:1!important}
+@media(max-width:360px){
+ .fr-explore-service-grid{gap:8px!important}
+ .fr-explore-service{min-height:143px!important;padding:8px 5px!important}
+ .fr-explore-art{height:80px!important;min-height:80px!important;font-size:38px!important}
+ .fr-explore-service b{font-size:12px!important}
+}
 </style>
