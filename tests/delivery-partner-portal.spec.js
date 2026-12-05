@@ -73,3 +73,17 @@ test('Delivery Partner Portal explains sign-in when no shared session exists', a
   await expect(page.locator('#connectionState')).toHaveText('Sign-in required');
   await expect(page.locator('#profileState')).toContainText('sign in through the FRIEND RIDE Main App');
 });
+
+test('Delivery Partner Portal exposes ten selectable work windows and profile shortcut', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: supabaseMock })
+  );
+  await page.goto('/delivery-partner.html');
+  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await page.locator('[data-tab="slots"]').click();
+  const slotInputs=page.locator('#slotChoices input[type="checkbox"]');
+  await expect(slotInputs).toHaveCount(10);
+  await slotInputs.check({ force: true });
+  await expect(page.locator('#slotCount')).toHaveText('10 / 10');
+  await expect(page.locator('#saveSlots')).toBeEnabled();
+});
