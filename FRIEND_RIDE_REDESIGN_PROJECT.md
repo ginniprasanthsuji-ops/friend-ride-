@@ -1,0 +1,80 @@
+# FRIEND RIDE — REDESIGN PROJECT
+
+Status: IN PROGRESS
+Branch policy: MAIN ONLY
+Baseline: 2026-12-05
+Target: 100% verified UI redesign matching the seven user-provided reference screenshots.
+
+## Non-negotiable design direction
+- Treat the seven reference screenshots supplied by the user as the visual source of truth.
+- Rebuild the FRIEND RIDE home experience with the same section hierarchy, category order, card counts, grid density, card proportions, image ratios, spacing, typography hierarchy, rounded corners, soft shadows, and blue/orange brand treatment.
+- Replace the old iconography throughout the app, not only on the home screen.
+- Replace category/service imagery throughout both category listing screens and their nested/detail screens. Every image must match its label and service meaning.
+- Smart Grocery EMI artwork must show a grocery cart/basket with a clearly visible DIGITAL CALCULATOR and EMI cue. Do not use an abacus.
+- Booking workflows already implemented are UI-only scope: preserve existing booking behavior, handlers, data flow, and validation; do not rewrite booking logic.
+- Preserve login/OTP, registration, Book Ride, ERS/RRS, background push notifications, FCM/token registration, and existing data/backend integrations.
+- No SQL/database migrations as part of this UI-only redesign.
+- Work on Main only. Do not create or use QA branches.
+
+## Work breakdown
+### Phase 1 — Inventory and baseline audit
+- [ ] Inventory all screens, sections, category cards, nested screens, icon sources, and image assets.
+- [ ] Identify existing shared card/icon/image components and CSS tokens.
+- [ ] Map all click handlers and navigation targets before changing markup.
+- [ ] Record baseline screenshots and existing responsive breakpoints.
+- [ ] Identify protected booking/auth/push/ERS/RRS code paths.
+
+### Phase 2 — Home screen reference replication
+- [ ] Header, brand, location, notification and profile controls.
+- [ ] Hero banner and search field.
+- [ ] Featured Stores cards and See All action.
+- [ ] Home Services cards and See All action.
+- [ ] More FRIEND RIDE Services section.
+- [ ] Additional services: Goods, Parcel, ERS/RRS, Laundry, Schedule, All Services.
+- [ ] Bottom navigation and cart badge.
+- [ ] Match card count/order, sizing, image ratio, spacing and typography to reference.
+
+### Phase 3 — Global icon and image replacement
+- [ ] Create one consistent icon/image visual language.
+- [ ] Replace all legacy icons across every app screen.
+- [ ] Replace all category and service card images.
+- [ ] Replace nested category/detail screen images and icons.
+- [ ] Ensure image-label semantic match and no missing/broken assets.
+- [ ] Ensure Smart Grocery EMI uses cart + digital calculator, no abacus.
+
+### Phase 4 — Nested screen redesign
+- [ ] Featured Store/category detail screens.
+- [ ] Home service detail screens.
+- [ ] Cycle Delivery, TASKO, Vidyalaya and Smart Grocery EMI screens.
+- [ ] Goods, Parcel, Laundry, ERS/RRS and Schedule screens.
+- [ ] Dashboard and menu surfaces touched by the global icon system.
+- [ ] Preserve existing booking workflows and all existing actions.
+
+### Phase 5 — Responsive and accessibility polish
+- [ ] Mobile layout and reference-sized card proportions.
+- [ ] Tablet/desktop adaptation without breaking mobile reference.
+- [ ] Touch target sizing, contrast, readable labels and reduced-motion behavior.
+- [ ] Image loading/fallback and performance checks.
+
+### Phase 6 — Regression and release verification
+- [ ] Verify every card, icon button, See All action and bottom navigation target.
+- [ ] Verify nested screen navigation and back behavior.
+- [ ] Verify Book Ride and other existing booking flows unchanged.
+- [ ] Verify login/OTP and registration unchanged.
+- [ ] Verify ERS/RRS and background push behavior unchanged.
+- [ ] Run available Playwright/E2E and mobile regression checks.
+- [ ] Verify Main deployment and live UI before marking 100%.
+
+## Progress accounting
+- Overall completion is calculated from verified work only; planned or generated mockups do not count as implementation.
+- Phase 1: 0%
+- Phase 2: 0%
+- Phase 3: 0%
+- Phase 4: 0%
+- Phase 5: 0%
+- Phase 6: 0%
+- Overall: 0% implementation verified (project initialized; code audit and changes pending).
+
+## Change log
+- 2026-12-05: Project scope created from the seven reference screenshots and user's global icon/image replacement requirements.
+- 2026-12-05: Confirmed Main-only workflow and UI-only scope; booking logic and protected workflows must remain unchanged.
