@@ -87,6 +87,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    const render=(container,rows,empty)=>{container.replaceChildren();if(!rows.length){const p=document.createElement('p');p.className='muted';p.textContent=empty;container.appendChild(p);return}rows.forEach(j=>{const card=document.createElement('div');card.className='slot';const title=document.createElement('b');title.textContent=j.source_type+' · '+(j.reference_code||j.source_id);const status=document.createElement('span');status.textContent=' '+(j.status||'Assigned');const route=document.createElement('p');route.className='muted';route.textContent=(j.pickup_label||'Pickup')+' → '+(j.drop_label||'Drop');card.append(title,status,route);container.appendChild(card)})};
    const deliveries=jobs.filter(j=>!['RIDE','ERS_RRS'].includes(j.source_type)),trips=jobs.filter(j=>['RIDE','ERS_RRS'].includes(j.source_type));
    render(delivery,deliveries,'No assigned delivery jobs yet.');render(rides,trips,'No assigned rides yet.');
+   await loadAvailableJobs();
    return true;
  }
 
