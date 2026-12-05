@@ -530,6 +530,43 @@ header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
  .fr-unified-addition-btn{min-height:128px!important;padding-top:82px!important}
 }
 </style>
+
+<style id="fr-all-services-photo-fix-v4">
+/* Real photo tiles for the All Services hub; category classes bind each photo. */
+.fr-service-grid{gap:10px!important}
+.fr-service-card{min-height:190px!important;padding:10px!important;border-radius:18px!important}
+.fr-service-card .fr-service-art{display:block!important;width:100%!important;height:112px!important;min-height:112px!important;border-radius:13px!important;margin:0 0 8px!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:none!important;transform:none!important;font-size:0!important;color:transparent!important}
+.fr-service-card.ride .fr-service-art{background-image:url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=90')!important}
+.fr-service-card.food .fr-service-art{background-image:url('https://www.theorangeryatsiddingtonpark.co.uk/app/uploads/2025/07/3.png?quality=85&width=850')!important}
+.fr-service-card.mart .fr-service-art{background-image:url('https://images.squarespace-cdn.com/content/v1/5a05d6542aeba5f1234f7a27/1517936544283-IFOPRCV4XS78HY8PFA4H/IMG_0932.jpg')!important}
+.fr-service-card.health .fr-service-art{background-image:url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=90')!important}
+.fr-service-card.parcel .fr-service-art{background-image:url('https://jp-news.mercari.com/contents/wp-content/uploads/2021/12/MRC_167_3.jpg')!important}
+.fr-service-card.home .fr-service-art{background-image:url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=90')!important}
+.fr-service-card .fr-service-title{font-size:14px!important;margin-top:2px!important}
+.fr-service-card small{font-size:10px!important}
+.fr-service-card b{font-size:10px!important;margin-top:5px!important}
+.fr-service-card:after{display:none!important}
+/* Home screen photo tiles: explicit positions match the authored service order. */
+.fr-home-service-grid{gap:9px!important}
+.fr-home-service{min-height:150px!important;padding:8px 7px 9px!important;border-radius:16px!important;overflow:hidden}
+.fr-home-service>span{display:block!important;width:100%!important;height:86px!important;min-height:86px!important;border-radius:11px!important;margin-bottom:6px!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;font-size:0!important;color:transparent!important}
+.fr-home-service:nth-child(1)>span{background-image:url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=90')!important}
+.fr-home-service:nth-child(2)>span{background-image:url('https://www.theorangeryatsiddingtonpark.co.uk/app/uploads/2025/07/3.png?quality=85&width=850')!important}
+.fr-home-service:nth-child(3)>span{background-image:url('https://images.squarespace-cdn.com/content/v1/5a05d6542aeba5f1234f7a27/1517936544283-IFOPRCV4XS78HY8PFA4H/IMG_0932.jpg')!important}
+.fr-home-service:nth-child(4)>span{background-image:url('https://jp-news.mercari.com/contents/wp-content/uploads/2021/12/MRC_167_3.jpg')!important}
+.fr-home-service:nth-child(5)>span{background-image:url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=900&q=90')!important}
+.fr-home-service:nth-child(6)>span{background-image:url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=90')!important}
+.fr-home-service:nth-child(10)>span{background-image:url('https://onew-paris.com/cdn/shop/articles/Comment_secher_une_chemise_Blanche.png?v=1711636973&width=1400')!important}
+.fr-home-service>b{font-size:13px!important;line-height:1.15}
+.fr-home-service>small{font-size:9px!important}
+/* Smaller mobile cards without hiding the service label. */
+@media(max-width:390px){
+ .fr-service-card{min-height:170px!important}
+ .fr-service-card .fr-service-art{height:96px!important;min-height:96px!important}
+ .fr-home-service{min-height:138px!important}
+ .fr-home-service>span{height:76px!important;min-height:76px!important}
+}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
