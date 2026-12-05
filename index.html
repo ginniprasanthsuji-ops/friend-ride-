@@ -4702,6 +4702,31 @@ async function frAdminUpdateSupportTicket(id,status){
 #laundryService .fr-super-booking h2{margin:0 0 15px;color:#145e53;font-size:19px}
 @media(min-width:600px){#goods>.card,#parcel>.card{max-width:760px;margin:0 auto}#laundryService .fr-super-section,#laundryService .fr-super-booking{max-width:760px;margin-left:auto;margin-right:auto}}
 </style>
+
+<style id="fr-redesign-phase6-cycle-customer-v1">
+/* Cycle Delivery customer booking flow: visual-only refinement */
+#frCycleCustomerModal{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(13,29,52,.58);backdrop-filter:blur(5px)}
+#frCycleCustomerModal.open{display:flex}
+#frCycleCustomerModal .panel{width:min(720px,100%);max-height:94dvh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #dbe5f1;border-radius:24px;background:#f7faff;box-shadow:0 24px 80px rgba(10,29,58,.28)}
+#frCycleCustomerModal .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px;background:linear-gradient(110deg,#173d70,#2678a7);color:#fff}
+#frCycleCustomerModal .head strong{font-size:17px;letter-spacing:-.2px}
+#frCycleCustomerModal .head button{width:36px;height:36px;border:1px solid #ffffff55;border-radius:11px;background:#ffffff18;color:#fff;font-size:18px}
+#frCycleCustomerModal .stepbar{padding:11px 15px;overflow-x:auto;white-space:nowrap;background:#eaf2fb;color:#31577f;font-size:11px;font-weight:800}
+#frCycleCustomerModal .formbody{overflow:auto;padding:15px;display:grid;gap:10px}
+#frCycleCustomerModal .section{margin-top:7px;padding:10px 12px;border-left:4px solid #347db4;border-radius:9px;background:#eaf3fc;color:#194a78;font-size:13px;font-weight:850}
+#frCycleCustomerModal label{display:grid;gap:6px;color:#314b6a;font-size:12px;font-weight:750}
+#frCycleCustomerModal input:not([type=checkbox]),#frCycleCustomerModal select,#frCycleCustomerModal textarea{width:100%;min-height:43px;padding:10px 12px;border:1px solid #d5e0ee;border-radius:11px;background:#fff;color:#1d2d43;font:inherit;font-size:13px;box-sizing:border-box}
+#frCycleCustomerModal input:focus,#frCycleCustomerModal select:focus,#frCycleCustomerModal textarea:focus{outline:3px solid #dcecff;border-color:#4c8bc4}
+#frCycleCustomerModal .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#frCycleCustomerModal .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#frCycleCustomerModal .choice{min-height:43px;padding:10px;border:1px solid #d6e1ef;border-radius:11px;background:#fff;color:#31577d;font-size:12px;font-weight:750}
+#frCycleCustomerModal .choice.selected{border:2px solid #347db4;background:#eaf4ff;color:#174e80;box-shadow:0 0 0 2px #dcecff}
+#frCycleCustomerModal #frCycleCustomerStatus{padding:9px;border-radius:9px;background:#f0f5fb;color:#35516e;font-size:12px}
+#frCycleCustomerModal .footer{padding:12px 15px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e1e9f3;background:#fff}
+#frCycleCustomerModal .footer button{width:100%;min-height:49px;border:0;border-radius:13px;background:linear-gradient(100deg,#174b82,#2784bb);color:#fff;font-size:14px;font-weight:850}
+@media(max-width:480px){#frCycleCustomerModal{padding:0;align-items:flex-end}#frCycleCustomerModal .panel{width:100%;max-height:96dvh;border-radius:22px 22px 0 0}#frCycleCustomerModal .formbody{padding:12px;gap:8px}#frCycleCustomerModal .head{padding:14px}#frCycleCustomerModal .head strong{font-size:15px}#frCycleCustomerModal .grid{gap:7px}}
+@media(max-width:350px){#frCycleCustomerModal .grid{grid-template-columns:1fr}}
+</style>
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
