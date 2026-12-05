@@ -10,8 +10,8 @@ test('Ride estimate uses a live road route and automatically fills round-trip mi
   await page.goto('/');
   await page.evaluate(() => {
     // Fixed test coordinates keep the test independent of device GPS and address geocoding.
-    window.pickupCoords = { lat: 17.6868, lon: 83.2185 };
-    window.dropCoords = { lat: 17.72, lon: 83.30 };
+    window.setMapPoint('pickup', 17.6868, 83.2185, 'Test pickup');
+    window.setMapPoint('drop', 17.72, 83.30, 'Test destination');
     document.querySelector('#pickup').value = 'Test pickup';
     document.querySelector('#drop').value = 'Test destination';
     // Avoid unrelated autocomplete network calls; the road-routing request remains real.
@@ -33,6 +33,7 @@ test('Ride estimate uses a live road route and automatically fills round-trip mi
     const pickup = document.querySelector('#pickup');
     pickup.value = 'Changed test pickup';
     pickup.dispatchEvent(new Event('input', { bubbles: true }));
+    window.setMapPoint('pickup', 17.6868, 83.2185, 'Test pickup');
   });
 
   await expect(page.locator('#frRidePricingEstimate')).toContainText('estimated minimum: ₹', { timeout: 30000 });
