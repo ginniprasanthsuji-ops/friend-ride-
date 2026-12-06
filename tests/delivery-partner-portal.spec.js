@@ -265,3 +265,48 @@ test('Delivery Partner Portal does not report zero-row earnings as verified inco
   await page.locator('[data-tab="earnings"]').click();
   await expect(page.locator('#earningsConnectionNotice')).toContainText('No verified earnings entries recorded yet');
 });
+
+test('Delivery Partner Portal enables slot saving only after selecting work windows', async ({ page }) => {
+  const slotMock = `
+    window.__savedSlotArgs = null;
+    window.supabase = { createClient: () => ({
+      auth: {
+        getSession: async () => ({ data: { session: { user: { id: 'partner-1', email: 'slots@example.test' } } }, error: null }),
+        getUser: async () => ({ data: { user: { id: 'partner-1', email: 'slots@example.test' } }, error: null })
+      },
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
+        id: 'partner-1', full_name: 'Slots Partner', phone: '9000000001', role: 'partner',
+        delivery_partner_code: 'FR010', partner_category: 'delivery', partner_approval_status: 'approved'
+      }, error: null }) }) }) }),
+      rpc: async (name, args) => {
+        if (name === 'fr_delivery_partner_portal_list_slots') return { data: [], error: null };
+        if (name === 'fr_delivery_partner_portal_save_slots') { window.__savedSlotArgs = args; return { data: args.p_slots.length, error: null }; }
+        if (name === 'fr_delivery_partner_portal_list_jobs') return { data: [], error: null };
+        if (name === 'fr_delivery_partner_portal_my_earnings') return { data: [], error: null };
+        if (name === 'fr_delivery_partner_portal_my_batch') return { data: { batch_number: 1, completed_in_batch: 0, active_orders: 0, remaining_acceptances: 10 }, error: null };
+        return { data: [], error: null };
+      }
+    }) };
+  `;
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: slotMock })
+  );
+  page.on('dialog', dialog => dialog.accept());
+  await page.goto('/delivery-partner.html');
+  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await page.locator('[data-tab="slots"]').click();
+  const save = page.locator('#saveSlots');
+  await expect(save).toBeDisabled();
+  const inputs = page.locator('#slotChoices input[type="checkbox"]');
+  await inputs.nth(0).check();
+  await expect(page.locator('#slotCount')).toHaveText('1 / 10');
+  await expect(save).toBeEnabled();
+  await inputs.nth(1).check();
+  await save.click();
+  await expect.poll(() => page.evaluate(() => window.__savedSlotArgs?.p_slots?.length)).toBe(2);
+  await expect(save).toBeDisabled();
+  await inputs.nth(0).uncheck();
+  await inputs.nth(1).uncheck();
+  await expect(page.locator('#slotCount')).toHaveText('0 / 10');
+  await expect(save).toBeDisabled();
+});
