@@ -1746,7 +1746,7 @@ async function saveRideRequest(){
 function validateSchedule(){if(!$('scheduleDate').value||!$('scheduleTime').value||!$('scheduleAddress').value.trim()){alert("Enter date, time, and address.");return;}alert("Schedule details validated. Booking will be saved after database mapping is completed.");}
 async function validateGoods(){
  const ids=['goodsSender','goodsSenderPhone','goodsPickup','goodsReceiver','goodsReceiverPhone','goodsDrop','goodsDescription'];
- const status=$('frGoodsBookingStatus');const digits=v=>String(v||'').replace(/\\D/g,'');
+ const status=$('frGoodsBookingStatus');const digits=v=>String(v||'').replace(/\D/g,'');
  if(ids.some(id=>!$(id)?.value.trim())||Number($('goodsWeight').value)<=0){alert('Enter all sender, receiver, address and goods details.');return;}
  if(digits($('goodsSenderPhone').value).length!==10||digits($('goodsReceiverPhone').value).length!==10){alert('Enter valid 10-digit sender and receiver mobile numbers.');return;}
  if(!currentUser||currentProfile?.role!=='customer'){alert('Customer login is required to request Goods Delivery.');return;}
