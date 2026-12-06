@@ -12,15 +12,15 @@ test('Customer request form is removed and dashboard entry cards remain', async 
   await page.goto('/');
   await expect(page.locator('#frUi21CustomerEntry')).toHaveCount(0);
   await expect(page.getByText('Open Customer Request Form')).toHaveCount(0);
-  const additions = page.locator('#frUnifiedAdditions');
-  await expect(additions.locator('.fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' })).toBeVisible();
-  await expect(additions.locator('.fr-unified-addition-btn').filter({ hasText: 'TASKO' })).toBeVisible();
-  await expect(additions.locator('.fr-unified-addition-btn').filter({ hasText: 'Vidyalaya' })).toBeVisible();
+  const additions = page.locator('#frFeatureLaunchCards');
+  await expect(additions.locator('.fr-feature-launch-card').filter({ hasText: 'Cycle Delivery' })).toBeVisible();
+  await expect(additions.locator('.fr-feature-launch-card').filter({ hasText: 'TASKO' })).toBeVisible();
+  await expect(additions.locator('.fr-feature-launch-card').filter({ hasText: 'Vidyalaya' })).toBeVisible();
 });
 
 test('Homepage Cycle Delivery launcher opens the customer booking workflow, not partner dashboard', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' }).click();
+  await page.locator('#frFeatureLaunchCards .fr-feature-launch-card').filter({ hasText: 'Cycle Delivery' }).click();
   const modal = page.locator('#frCycleCustomerModal');
   await expect(modal).toHaveClass(/open/);
   await expect(modal).toBeVisible();
@@ -52,21 +52,24 @@ test('Cycle Delivery partner dashboard remains a separate module', async ({ page
 
 test('TASKO dashboard displays task workflow sections', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'TASKO' }).click();
-  const modal = page.locator('#frUi21Modal');
-  await expect(modal).toContainText('New Tasks');
-  await expect(modal).toContainText('In Progress');
-  await expect(modal).toContainText('Completed');
-  await expect(modal).toContainText('Earnings');
+  await page.locator('#frFeatureLaunchCards .fr-feature-launch-card').filter({ hasText: 'TASKO' }).click();
+  const modal = page.locator('#ufr21WorkflowModal');
+  await expect(modal).toHaveClass(/open/);
+  await expect(modal).toContainText('TASKO — Customer Task Request');
+  await expect(modal.locator('#ufr21Form')).toBeVisible();
+  await expect(modal.locator('#ufr21Form input[name="category"]')).toBeVisible();
 });
 
 test('Vidyalaya direct entry opens school workspace and requires login when signed out', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Vidyalaya' }).click();
-  const overlay = page.locator('#frVSchoolOverlay');
-  await expect(overlay).toHaveClass(/open/);
-  await expect(overlay.locator('#frVSchoolContent')).toContainText('Login required');
-  await expect(overlay.locator('#frVSchoolContent')).toContainText('Please log in to FRIEND RIDE');
+  await page.locator('#frFeatureLaunchCards .fr-feature-launch-card').filter({ hasText: 'Vidyalaya' }).click();
+  const modal = page.locator('#ufr21WorkflowModal');
+  await expect(modal).toHaveClass(/open/);
+  await expect(modal).toContainText('Vidhyalaya — Parent/Student request');
+  await expect(modal.locator('#ufr21SchoolRegisterForm')).toBeVisible();
+  await modal.locator('#ufr21SchoolRegisterForm input[name="schoolName"]').fill('Regression Test School');
+  await modal.locator('#ufr21SchoolRegisterForm button[type="submit"]').click();
+  await expect(modal.locator('#ufr21SchoolRegisterStatus')).toContainText('Please log in first');
 });
 
 
