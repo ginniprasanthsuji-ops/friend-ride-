@@ -4723,6 +4723,65 @@ async function frAdminUpdateSupportTicket(id,status){
   background-image:none!important;font-size:30px!important;line-height:1!important
 }
 </style>
+
+<!-- FRIEND RIDE legacy icon-first UI restoration — visual only -->
+<style id="fr-legacy-icon-first-restore">
+/* Keep the established FRIEND RIDE icon tiles; suppress all redesign/photo artwork. */
+#home .home-pro-services{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+#home .home-pro-service,#home .fr-feature-launch-card,#home .fr-unified-addition-btn{
+  min-height:104px!important;height:auto!important;padding:10px 6px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  border:1px solid #e8e0f2!important;border-radius:16px!important;background:#fff!important;background-image:none!important;
+  box-shadow:0 4px 12px #32105e0b!important;overflow:visible!important;text-align:center!important
+}
+#home .home-pro-service .home-pro-art,#home .fr-feature-launch-art,#home .fr-unified-addition-btn .fr-v6-art{
+  display:grid!important;place-items:center!important;position:static!important;flex:0 0 52px!important;
+  width:52px!important;height:52px!important;min-height:52px!important;max-height:52px!important;margin:0 auto!important;
+  border-radius:15px!important;background:linear-gradient(145deg,#f0e5ff,#fff0e3)!important;background-image:none!important;
+  font-size:30px!important;line-height:1!important;color:inherit!important;filter:none!important;text-shadow:none!important
+}
+#home .fr-feature-launch-card b,#home .fr-feature-launch-card small,
+#home .fr-unified-addition-btn b,#home .fr-unified-addition-btn small,
+#home .home-pro-service>b{display:block!important;position:static!important;width:100%!important;padding:0 2px!important;text-align:center!important;text-shadow:none!important}
+#home .fr-feature-launch-card b,#home .fr-unified-addition-btn b,#home .home-pro-service>b{font-size:12px!important;line-height:1.2!important;color:#201936!important}
+#home .fr-feature-launch-card small,#home .fr-unified-addition-btn small{font-size:10px!important;color:#77718a!important}
+#home .fr-home-service-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+#home .fr-home-service{min-height:104px!important;height:auto!important;padding:9px 5px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;background:#fff!important;background-image:none!important;border:1px solid #e8eee9!important;border-radius:15px!important;box-shadow:0 4px 12px #183c2410!important}
+#home .fr-home-service>span{display:grid!important;place-items:center!important;position:static!important;width:50px!important;height:50px!important;min-height:50px!important;margin:0 auto!important;padding:0!important;background:linear-gradient(145deg,#e9f7ef,#e8eaff)!important;background-image:none!important;font-size:29px!important;filter:none!important}
+#home .fr-home-service>span:after{display:none!important}
+#home .fr-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#home .fr-service-grid .fr-service-card{min-height:112px!important;height:auto!important;padding:10px 6px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;background:#fff!important;background-image:none!important;border:1px solid #e8e0f2!important;border-radius:16px!important;box-shadow:0 4px 12px #32105e0b!important}
+#home .fr-service-grid .fr-service-card:after{display:none!important}
+#home .fr-service-grid .fr-service-card .fr-service-art{display:grid!important;place-items:center!important;position:static!important;width:52px!important;height:52px!important;min-height:52px!important;margin:0 auto!important;border-radius:15px!important;background:linear-gradient(145deg,#f0e5ff,#fff0e3)!important;background-image:none!important;font-size:30px!important;filter:none!important}
+#home .fr-service-grid .fr-service-card .fr-service-art:after{display:none!important}
+#home .fr-unified-additions{background:#fff!important;border:1px solid #e8e0f2!important;box-shadow:none!important}
+#home .fr-unified-additions-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+#home .fr-unified-addition-btn{padding:10px 6px!important}
+.fr-cycle-partner-bike{font-size:54px!important}
+.fr-cycle-partner-banner,.fr-cycle-partner-stats div,.fr-cycle-partner-quick button{background-image:none!important}
+.fr-cycle-partner-bike:before{content:"🚲"!important}
+.fr-vschool-shell{background:#fff!important;border:1px solid #e8e0f2!important;border-radius:16px!important;box-shadow:0 5px 16px #32105e0b!important}
+.fr-vschool-top{background:#fff!important;color:#201936!important;border-bottom:1px solid #e8e0f2!important}
+.fr-vschool-top small{color:#77718a!important;opacity:1!important}
+.fr-vschool-stat,.fr-vschool-card{background:#fff!important;border:1px solid #e8e0f2!important;border-radius:14px!important;box-shadow:none!important}
+.fr-vschool-nav button.active{background:#f0e5ff!important;color:#5420b8!important}
+@media(min-width:600px){#home .fr-feature-launch-grid,#home .fr-unified-additions-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:390px){#home .fr-home-service-grid{gap:6px!important}#home .fr-home-service{min-height:96px!important}}
+</style>
+<script id="fr-legacy-cycle-icon-guard">
+(function(){
+ function restoreCycleGlyphs(){
+  document.querySelectorAll('#home .fr-feature-launch-card,#home .fr-unified-addition-btn,.fr-cycle-partner-banner').forEach(function(card){
+   if(!/cycle delivery/i.test(card.textContent||''))return;
+   var art=card.querySelector('.fr-feature-launch-art,.fr-v6-art,.fr-cycle-partner-bike');
+   if(art)art.textContent='🚲';
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restoreCycleGlyphs,{once:true});
+ else restoreCycleGlyphs();
+})();
+</script>
+
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
