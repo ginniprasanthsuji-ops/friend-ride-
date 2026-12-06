@@ -88,21 +88,22 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <div class="field"><label for="dpAuthOtp">6-digit OTP</label><input id="dpAuthOtp" inputmode="numeric" maxlength="6" placeholder="Enter OTP" autocomplete="one-time-code"></div>
 <button class="btn" id="dpVerifyOtp" type="button">Verify OTP & Login</button>
 <hr>
-<h3>New Delivery Partner Registration</h3>
-<p class="muted">Registration creates a partner application under the same verified FRIEND RIDE identity. Approval is required before jobs become available.</p>
+<h3>New Rider Registration</h3>
+<p class="muted">For delivery boys / riders only. Submit your identity, driving licence and vehicle documents. Admin approval is required before assignments are enabled.</p>
 <div class="field"><label for="dpRegName">Full name *</label><input id="dpRegName" autocomplete="name"></div>
-<div class="field"><label for="dpRegPhoto">Profile photo (JPG/PNG/WEBP, max 3 MB) *</label><input id="dpRegPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div class="field"><label for="dpRegCategory">Business category *</label><select id="dpRegCategory"><option value="">Select category</option><option value="local_store">Local Store</option><option value="restaurant">Restaurant</option><option value="vegetables">Vegetables & Fruits</option><option value="bakery">Bakery & Sweets</option><option value="other">Other Business</option><option value="chicken_shop">Chicken Shop</option><option value="electrical_store">Electrical Store</option><option value="hardware_store">Hardware Shop</option><option value="home_appliances">Home Appliances</option></select></div>
-<div class="field"><label for="dpRegBusiness">Business / Store name *</label><input id="dpRegBusiness"></div>
-<div class="field"><label for="dpRegAddress">Business address *</label><textarea id="dpRegAddress"></textarea></div>
-<div class="actions"><button class="btn secondary" id="dpCaptureGps" type="button">Capture business GPS</button><span class="muted" id="dpGpsStatus">GPS location required</span></div>
-<div class="row"><div class="field"><label>Latitude</label><input id="dpLat" readonly></div><div class="field"><label>Longitude</label><input id="dpLng" readonly></div></div>
-<div class="field"><label for="dpRegGstin">GSTIN (optional)</label><input id="dpRegGstin" maxlength="15"></div>
-<div class="field"><label for="dpRegUpi">UPI ID *</label><input id="dpRegUpi" placeholder="business@upi"></div>
-<div class="field"><label for="dpRegPhonePe">PhonePe mobile number *</label><input id="dpRegPhonePe" inputmode="numeric" maxlength="10"></div>
-<div class="field"><label for="dpRegQr">UPI QR (optional, max 2 MB)</label><input id="dpRegQr" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div class="field"><label for="dpRegPhoto">Rider photo (JPG/PNG/WEBP, max 3 MB) *</label><input id="dpRegPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div class="field"><label for="dpRegAadhaarNumber">Aadhaar number *</label><input id="dpRegAadhaarNumber" inputmode="numeric" maxlength="12" placeholder="12-digit Aadhaar number"></div>
+<div class="field"><label for="dpRegAadhaar">Aadhaar document (image/PDF, max 5 MB) *</label><input id="dpRegAadhaar" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+<div class="field"><label for="dpRegLicenseNumber">Driving licence number *</label><input id="dpRegLicenseNumber"></div>
+<div class="field"><label for="dpRegLicense">Driving licence document (image/PDF, max 5 MB) *</label><input id="dpRegLicense" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+<div class="field"><label for="dpRegExperience">Driving experience (years) *</label><input id="dpRegExperience" type="number" min="0" step="1"></div>
+<div class="field"><label for="dpRegVehicleType">Vehicle type *</label><select id="dpRegVehicleType"><option value="Bike">Bike</option><option value="Auto">Auto</option><option value="Car">Car</option><option value="Cycle">Cycle</option><option value="Goods Vehicle">Goods Vehicle</option></select></div>
+<div class="field"><label for="dpRegVehicleCompany">Vehicle company *</label><input id="dpRegVehicleCompany"></div>
+<div class="field"><label for="dpRegVehicleModel">Vehicle model *</label><input id="dpRegVehicleModel"></div>
+<div class="field"><label for="dpRegVehicleNumber">Vehicle registration number *</label><input id="dpRegVehicleNumber"></div>
+<div class="field"><label for="dpRegRC">Vehicle RC document (image/PDF, max 5 MB) *</label><input id="dpRegRC" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
 <label class="tiny"><input id="dpRegTerms" type="checkbox" style="width:auto"> I agree to Terms & Privacy Policy *</label>
-<button class="btn" id="dpRegister" type="button">Verify OTP & Submit Registration</button>
+<button class="btn" id="dpRegister" type="button">Verify OTP & Submit Rider Registration</button>
 <p class="muted" id="dpAuthStatus" role="status" aria-live="polite"></p>
 </section>
 <section class="grid" aria-label="Partner summary">
@@ -179,17 +180,19 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  document.getElementById('dpCaptureGps').addEventListener('click',()=>{const out=document.getElementById('dpGpsStatus');if(!navigator.geolocation){out.textContent='GPS is not supported by this browser.';return}out.textContent='Getting location…';navigator.geolocation.getCurrentPosition(pos=>{document.getElementById('dpLat').value=pos.coords.latitude;document.getElementById('dpLng').value=pos.coords.longitude;out.textContent='GPS captured.'},err=>{out.textContent='GPS unavailable: '+err.message},{enableHighAccuracy:true,timeout:15000,maximumAge:0})});
  const uploadPartnerFile=async(bucket,userId,kind,file)=>{const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];if(!ext||!file.size||file.size>(kind==='profile'?3:2)*1024*1024)throw Error(kind==='profile'?'Profile photo must be JPG/PNG/WEBP and ≤3 MB.':'UPI QR must be JPG/PNG/WEBP and ≤2 MB.');const path=userId+'/'+kind+'_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path;};
  document.getElementById('dpRegister').addEventListener('click',async()=>{const btn=document.getElementById('dpRegister');btn.disabled=true;try{
- const user=await verifyOtp(),name=document.getElementById('dpRegName').value.trim(),photo=document.getElementById('dpRegPhoto').files[0],category=document.getElementById('dpRegCategory').value,business=document.getElementById('dpRegBusiness').value.trim(),address=document.getElementById('dpRegAddress').value.trim(),lat=Number(document.getElementById('dpLat').value),lng=Number(document.getElementById('dpLng').value),upi=document.getElementById('dpRegUpi').value.trim(),phonepe=digits('dpRegPhonePe'),qr=document.getElementById('dpRegQr').files[0];
- if(!name||!photo||!category||!business||!address||!Number.isFinite(lat)||!Number.isFinite(lng)||!upi.includes('@')||!/^[6-9]\d{9}$/.test(phonepe)||!document.getElementById('dpRegTerms').checked)throw Error('Complete all required partner fields, capture GPS and accept Terms.');
- const photoPath=await uploadPartnerFile('partner-profile-photos',user.id,'profile',photo);
- let qrPath=null;if(qr)qrPath=await uploadPartnerFile('provider-payment-qr',user.id,'upi_qr',qr);
- const profile={id:user.id,full_name:name,phone:'+91'+digits('dpAuthPhone'),address,business_name:business,partner_category:category,gstin:document.getElementById('dpRegGstin').value.trim(),upi_id:upi,phonepe_number:phonepe,partner_profile_photo_path:photoPath};
- const {data,error}=await client.rpc('fr_register_driver_partner',{p_role:'partner',p_profile:profile});if(error)throw error;if(!data?.ok)throw Error('Partner registration was not confirmed by the server.');
- const loc=await client.rpc('fr_partner_save_location',{p_latitude:lat,p_longitude:lng});if(loc.error)throw loc.error;if(!loc.data?.ok)throw Error('Registration saved, but GPS could not be confirmed. Contact support before resubmitting.');
- const paths={partner_profile_photo_path:photoPath,upi_id:upi};if(qrPath)paths.provider_qr_path=qrPath;const upd=await client.from('profiles').update(paths).eq('id',user.id);if(upd.error)throw upd.error;
- authMsg('Registration submitted. Admin approval is required before assignments unlock.');await refreshPartnerSession();
- }catch(e){authMsg('Registration failed: '+e.message)}finally{btn.disabled=false}});
-
+ const user=await verifyOtp(),name=document.getElementById('dpRegName').value.trim(),photo=document.getElementById('dpRegPhoto').files[0],aadhaarFile=document.getElementById('dpRegAadhaar').files[0],licenseFile=document.getElementById('dpRegLicense').files[0],rcFile=document.getElementById('dpRegRC').files[0],aadhaar=digits('dpRegAadhaarNumber'),licenseNo=document.getElementById('dpRegLicenseNumber').value.trim(),experience=Number(document.getElementById('dpRegExperience').value),vehicleType=document.getElementById('dpRegVehicleType').value,vehicleCompany=document.getElementById('dpRegVehicleCompany').value.trim(),vehicleModel=document.getElementById('dpRegVehicleModel').value.trim(),vehicleNumber=document.getElementById('dpRegVehicleNumber').value.trim();
+ if(!name||!photo||!aadhaarFile||!licenseFile||!rcFile||!/^\\d{12}$/.test(aadhaar)||!licenseNo||!Number.isFinite(experience)||experience<0||!vehicleType||!vehicleCompany||!vehicleModel||!vehicleNumber||!document.getElementById('dpRegTerms').checked)throw Error('Complete all required rider, identity and vehicle details, upload the three documents and accept Terms.');
+ const photoPath=await uploadPartnerFile('driver-profile-photos',user.id,'profile',photo);
+ const uploadDoc=async(kind,file)=>{const allowed=['image/jpeg','image/png','image/webp','application/pdf'];if(!allowed.includes(file.type)||!file.size||file.size>5*1024*1024)throw Error(kind+' document must be JPG/PNG/WEBP/PDF up to 5 MB.');const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'})[file.type];const path=user.id+'/'+kind+'_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from('driver-kyc-documents').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path;};
+ const licensePath=await uploadDoc('driving_license',licenseFile),aadhaarPath=await uploadDoc('aadhaar',aadhaarFile),rcPath=await uploadDoc('vehicle_rc',rcFile);
+ const profile={id:user.id,full_name:name,phone:'+91'+digits('dpAuthPhone'),address:null,vehicle_type:vehicleType,vehicle_company:vehicleCompany,vehicle_model:vehicleModel,vehicle_number:vehicleNumber,driver_license_number:licenseNo,driver_aadhaar_number:aadhaar,driving_experience_years:experience,driver_profile_photo_path:photoPath,driving_license_document_path:licensePath,driver_aadhaar_document_path:aadhaarPath,vehicle_rc_document_path:rcPath};
+ const {data,error}=await client.rpc('fr_register_driver_partner',{p_role:'driver',p_profile:profile});if(error)throw error;if(!data?.ok)throw Error('Rider registration was not confirmed by the server.');
+ const docs=[{driver_id:user.id,owner_id:user.id,document_type:'driving_license',storage_path:licensePath,verification_status:'pending'},{driver_id:user.id,owner_id:user.id,document_type:'aadhaar',storage_path:aadhaarPath,verification_status:'pending'},{driver_id:user.id,owner_id:user.id,document_type:'vehicle_rc',storage_path:rcPath,verification_status:'pending'}];
+ const savedDocs=await client.from('fr_driver_documents').insert(docs);if(savedDocs.error)throw savedDocs.error;
+ const paths={driver_profile_photo_path:photoPath,driving_license_document_path:licensePath,driver_aadhaar_document_path:aadhaarPath,vehicle_rc_document_path:rcPath};const saved=await client.from('profiles').update(paths).eq('id',user.id);if(saved.error)throw saved.error;
+ authMsg('Rider registration submitted. Admin document verification and approval are required before assignments unlock.');await refreshPartnerSession();
+ }catch(e){authMsg('Rider registration failed: '+e.message)}finally{btn.disabled=false}});
+ 
  async function refreshPartnerSession(){
    const result=await client.auth.getSession();
    if(result.error){accessMessage.textContent='Session check failed. Open Main App and sign in again.';logoutButton.hidden=true;return}
