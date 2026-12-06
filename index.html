@@ -910,9 +910,9 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
 <section id="laundryService" class="page">
  <div class="fr-super-hero laundry"><button class="fr-super-back" onclick="showPage('home')">← Home</button><span class="fr-super-kicker">FRIEND RIDE • LAUNDRY</span><h1>Fresh Clothes. More Time.</h1><p>Enter your pickup and delivery details.</p><div class="fr-super-hero-icon">👕</div></div>
  <div class="fr-super-section"><h2>Choose Laundry Service</h2><p class="muted">Choose the service you need.</p><div class="fr-super-options">
-  <button onclick="frLaundrySelect('Normal Wash')"><span>🫧</span><b>Normal Wash</b><small>₹40–₹45 / KG</small></button>
-  <button onclick="frLaundrySelect('Wash & Iron')"><span>👔</span><b>Wash &amp; Iron</b><small>₹64 / KG</small></button>
-  <button onclick="frLaundrySelect('Iron Only')"><span>✨</span><b>Iron Only</b><small>₹25 / KG</small></button>
+  <button onclick="frLaundrySelect('Normal Wash')"><span>🫧</span><b>Normal Wash</b><small>₹48 / KG</small></button>
+  <button onclick="frLaundrySelect('Wash & Iron')"><span>👔</span><b>Wash &amp; Iron</b><small>₹80 / KG</small></button>
+  <button onclick="frLaundrySelect('Iron Only')"><span>✨</span><b>Iron Only</b><small>₹12 / Piece</small></button>
   <button onclick="frLaundrySelect('Dry Cleaning')"><span>✨</span><b>Dry Cleaning</b><small>Per Item</small></button>
   <button onclick="frLaundrySelect('Blanket & Bedsheet')"><span>🛏️</span><b>Blanket &amp; Bedsheet</b><small>Per Piece</small></button>
   <button onclick="frLaundrySelect('Premium Laundry')"><span>🧺</span><b>Premium Laundry</b><small>Per KG / Piece</small></button>
@@ -928,7 +928,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <div class="row"><div class="field"><label>Pickup Date *</label><input id="frLaundryDate" type="date"></div><div class="field"><label>Pickup Time *</label><input id="frLaundryTime" type="time"></div></div>
   <div class="field"><label>Pickup Address *</label><textarea id="frLaundryAddress" placeholder="Enter house number, street and area"></textarea></div>
   <div class="field"><label>Special Instructions (Optional)</label><input id="frLaundryNotes" placeholder="E.g. separate white clothes"></div>
-  <div class="notice">Dry-cleaning and blanket rates use Laundry Palace's published rate card. Final partner quote may vary after inspection.</div>
+  <div class="notice">Our displayed rates are 20% below Laundry Palace published reference rates. Final partner quote may vary after inspection.</div>
   <button class="btn purple" onclick="frSuperServiceNotice('Laundry')">Find Laundry Partners</button>
  </div><div class="notice">Pickup request is submitted for partner confirmation. Final service availability and charges are confirmed before acceptance.</div>
 </section>
@@ -1003,8 +1003,8 @@ function frEscapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;
 </script>
 <script id="fr-super-services-actions">
 const frLaundryRates={
- 'Dry Cleaning':{'Shirt / T-Shirt':70,'Pant / Trouser / Jeans':80,'Saree (Regular)':200,'Saree (Designer)':300,'Blouse':50,'Blouse (Designer)':80},
- 'Blanket & Bedsheet':{'Blanket (Single)':200,'Blanket (Double)':300,'Bedsheet (Single)':80,'Bedsheet (Double)':100}
+ 'Dry Cleaning':{'Shirt / T-Shirt':56,'Pant / Trouser / Jeans':64,'Saree (Regular)':160,'Saree (Designer)':240,'Blouse':40,'Blouse (Designer)':64},
+ 'Blanket & Bedsheet':{'Blanket (Single)':160,'Blanket (Double)':240,'Bedsheet (Single)':64,'Bedsheet (Double)':80}
 };
 function frLaundrySelect(name){
  const el=document.getElementById('frLaundrySelected');if(el)el.value=name;
