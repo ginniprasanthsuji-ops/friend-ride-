@@ -29,7 +29,7 @@ const tests=[
  ['batch progress RPC is authenticated-only',batchMigration.includes('fr_delivery_partner_portal_my_batch')&&batchMigration.includes('to authenticated')],
  ['Food, Parcel and Cycle courier acceptance enforce batch capacity',['fr_delivery_partner_accept_food','fr_driver_accept_parcel','fr_cycle_delivery_accept_order'].every(name=>batchMigration.includes(name)&&batchMigration.includes('fr_delivery_partner_assert_batch_capacity'))],
  ['portal renders live 10-order batch progress',html.includes('fr_delivery_partner_portal_my_batch')&&html.includes('partnerBatchStatus')],
- ['portal delivery active count excludes ride assignments',html.includes('activeDeliveries=deliveries.filter')&&html.includes('activeRides=trips.filter')&&html.includes('delivery batch only')],
+ ['portal active assignment count includes delivery jobs and ride trips',html.includes('activeDeliveries=deliveries.filter')&&html.includes('activeRides=trips.filter')&&html.includes('activeDeliveries+activeRides')],
  ['portal exposes individual Parcel/Cycle/Shop/Food feed errors',html.includes("['Parcel',parcelResult.error]")&&html.includes("['Cycle Delivery',cycleResult.error]")&&html.includes("['Shop / Friend Mart offers',shopResult.error]")&&html.includes("['Food Delivery',foodResult.error]")],
  ['portal warns when dispatch feed results are incomplete',html.includes('available jobs may be incomplete')],
  ['portal advances Cycle Delivery through its existing status RPC',html.includes("fr_cycle_delivery_update_status")&&html.includes("Pickup Completed")&&html.includes("On the Way")],
