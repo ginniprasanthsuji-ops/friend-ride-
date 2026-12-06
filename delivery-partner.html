@@ -425,7 +425,7 @@ async function loadPartnerProfile(){
      const wrap=document.createElement('div');wrap.className='assignment-table-wrap';
      const table=document.createElement('table');table.className='assignment-table';
      const head=document.createElement('thead'),hr=document.createElement('tr');
-     ['Delivery Type','Customer Name','Customer Phone','Product / Order','Pickup Address','Drop Address','Map & Navigation','Status / Action'].forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.appendChild(th)});
+     ['Booking Type','Assignment Type','Customer Name','Phone Number','Partner Name','Pickup','Drop','Google Maps','Status / Action'].forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.appendChild(th)});
      head.appendChild(hr);table.appendChild(head);
      const body=document.createElement('tbody');
      rows.forEach(j=>{
@@ -434,9 +434,11 @@ async function loadPartnerProfile(){
        const drop=value(j,['drop_address','drop_label','drop_location','to_address'],'Drop address not shared');
        const name=value(j,['customer_name','receiver_name','recipient_name','buyer_name','user_name']);
        const phone=value(j,['customer_phone','receiver_phone','recipient_phone','buyer_phone','phone']);
-       const product=value(j,['product_name','order_name','item_name','reference_code','tracking_id'],'—');
-       const cells=[value(j,['source_type'],'DELIVERY'),name,phone,product,pickup,drop];
-       cells.forEach((v,index)=>{const td=document.createElement('td');td.textContent=v;if(index===4||index===5)td.className='assignment-address';tr.appendChild(td)});
+       const bookingType=value(j,['booking_type','service_type','source_type'],'—');
+       const assignmentType=value(j,['assignment_type','job_type','delivery_type'],'—');
+       const partnerName=value(j,['partner_name','assigned_partner_name','delivery_partner_name'],'—');
+       const cells=[bookingType,assignmentType,name,phone,partnerName,pickup,drop];
+       cells.forEach((v,index)=>{const td=document.createElement('td');td.textContent=v;if(index===5||index===6)td.className='assignment-address';tr.appendChild(td)});
        const mapCell=document.createElement('td'),mapBox=document.createElement('div');mapBox.className='assignment-map';
        const plat=coord(j,['pickup_lat','pickup_latitude','pickup_location_lat']),plng=coord(j,['pickup_lng','pickup_longitude','pickup_location_lng']);
        const dlat=coord(j,['drop_lat','drop_latitude','drop_location_lat']),dlng=coord(j,['drop_lng','drop_longitude','drop_location_lng']);
