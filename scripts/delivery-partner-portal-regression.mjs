@@ -11,7 +11,7 @@ const completionGuardMigration=fs.readFileSync('supabase/migrations/202612061400
 
 const tests=[
  ['customer sees a six-digit delivery code only in the customer Orders page',customerHtml.includes("function frRenderServiceCompletionCode(code,serviceLabel,container)")&&customerHtml.includes("if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes()")&&customerHtml.includes("type:'GROCERY'")],
- ['delivery partner portal never renders or requests the customer code value',!html.includes('completion_code')&&!html.includes('code_value')&&html.includes("client.rpc('fr_partner_verify_service_completion_code'")],
+ ['delivery partner portal never renders or requests the customer code value',!html.includes('j.completion_code')&&!html.includes('j.delivery_code')&&!html.includes('completionCode')&&html.includes("client.rpc('fr_partner_verify_service_completion_code'")],
  ['FR partner code sequence exists',migration.includes('fr_delivery_partner_code_seq')],
  ['unique FR partner code index exists',migration.includes('profiles_delivery_partner_code_uidx')],
  ['code trigger runs for delivery partner categories',migration.includes('before insert or update of role,partner_category')],
