@@ -37,6 +37,7 @@ const tests=[
  ['Cycle Delivery accept requires a returned order row before success',html.includes("job.kind==='CYCLE'?Boolean(result.data?.id):result.data===true")&&html.includes('already accepted or is unavailable')],
  ['portal advances Cycle Delivery through its existing status RPC',html.includes("fr_cycle_delivery_update_status")&&html.includes("Pickup Completed")&&html.includes("On the Way")],
  ['Cycle Delivery status success requires the updated order row',html.includes("result.error||!result.data?.id")&&html.includes('status was not confirmed by the server')],
+ ['Goods status success requires an explicit server ok response',html.includes("result.error||result.data?.ok!==true")&&html.includes('server did not confirm this status update')],
  ['portal confirms Parcel COD using the existing secure RPC',html.includes("fr_driver_confirm_parcel_payment")],
  ['portal verifies Parcel recipient OTP using the existing secure RPC',html.includes("fr_driver_verify_parcel_delivery_otp")&&html.includes("Parcel delivery OTP")],
  ['active assignment count includes both delivery jobs and ride trips',html.includes('activeDeliveries+activeRides')],
