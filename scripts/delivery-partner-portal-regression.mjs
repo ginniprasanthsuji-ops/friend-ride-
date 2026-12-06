@@ -31,7 +31,12 @@ const tests=[
  ['portal renders live 10-order batch progress',html.includes('fr_delivery_partner_portal_my_batch')&&html.includes('partnerBatchStatus')],
  ['portal delivery active count excludes ride assignments',html.includes('activeDeliveries=deliveries.filter')&&html.includes('activeRides=trips.filter')&&html.includes('delivery batch only')],
  ['portal exposes individual Parcel/Cycle/Shop/Food feed errors',html.includes("['Parcel',parcelResult.error]")&&html.includes("['Cycle Delivery',cycleResult.error]")&&html.includes("['Shop / Friend Mart offers',shopResult.error]")&&html.includes("['Food Delivery',foodResult.error]")],
- ['portal warns when dispatch feed results are incomplete',html.includes('available jobs may be incomplete')]
+ ['portal warns when dispatch feed results are incomplete',html.includes('available jobs may be incomplete')],
+ ['portal advances Cycle Delivery through its existing status RPC',html.includes("fr_cycle_delivery_update_status")&&html.includes("Pickup Completed")&&html.includes("On the Way")],
+ ['portal confirms Parcel COD using the existing secure RPC',html.includes("fr_driver_confirm_parcel_payment")],
+ ['portal verifies Parcel recipient OTP using the existing secure RPC',html.includes("fr_driver_verify_parcel_delivery_otp")&&html.includes("Parcel delivery OTP")],
+ ['active assignment count includes both delivery jobs and ride trips',html.includes('activeDeliveries+activeRides')],
+ ['empty earnings ledger is not labelled as verified income',html.includes('No verified earnings entries yet')&&html.includes('No verified earnings entries recorded yet')]
 ];
 for(const [name,ok] of tests){assert.ok(ok,'Delivery partner regression failed: '+name);console.log('PASS '+name)}
 console.log('Delivery Partner Portal static regression: '+tests.length+'/'+tests.length+' PASS');
