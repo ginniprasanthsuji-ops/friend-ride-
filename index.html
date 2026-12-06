@@ -1671,7 +1671,8 @@ function showPage(id){
  const target=document.getElementById(id);if(!target||!target.classList.contains('page')){console.warn('FR navigation: unknown page',id);return;}
  document.querySelectorAll('main .page').forEach(p=>p.classList.toggle('active',p.id===id));
  try{window.scrollTo({top:0,behavior:'instant'});}catch(_e){window.scrollTo(0,0);}
- if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes();\n if(id==='home')frRefreshLaundryOfferEligibility();
+ if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes();
+ if(id==='home')frRefreshLaundryOfferEligibility();
 }
 function requireLogin(action){
  if(currentUser){if(typeof action==='function')action();return true;}
