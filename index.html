@@ -909,6 +909,23 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
 
 <section id="laundryService" class="page">
  <div class="fr-super-hero laundry"><button class="fr-super-back" onclick="showPage('home')">← Home</button><span class="fr-super-kicker">FRIEND RIDE • LAUNDRY</span><h1>Fresh Clothes. More Time.</h1><p>Enter your pickup and delivery details.</p><div class="fr-super-hero-icon">👕</div></div>
+ <div class="fr-laundry-wrap-poster" role="note" aria-label="Free laundry packing and wrapping">
+  <div class="fr-laundry-wrap-art" aria-hidden="true">🧺<span>🎁</span></div>
+  <div class="fr-laundry-wrap-copy"><span class="fr-laundry-wrap-tag">COMPLIMENTARY WITH EVERY LAUNDRY</span><h2>Fresh Laundry. Neat Packing. Beautiful Wrapping!</h2><p>మీ బట్టలతో పాటు చక్కగా Packing &amp; Wrapping కూడా చేయబడును.</p><strong>100% FREE • No Extra Charges</strong></div>
+ </div>
+ <style>
+  #laundryService .fr-laundry-wrap-poster{display:flex;align-items:center;gap:14px;margin:14px 0 18px;padding:18px;border-radius:20px;background:linear-gradient(120deg,#21134f 0%,#5631a2 55%,#a34b91 100%);color:#fff;box-shadow:0 10px 26px rgba(62,35,112,.2);overflow:hidden}
+  #laundryService .fr-laundry-wrap-art{position:relative;flex:0 0 76px;height:76px;display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.16);font-size:42px}
+  #laundryService .fr-laundry-wrap-art span{position:absolute;right:-3px;bottom:-5px;font-size:25px}
+  #laundryService .fr-laundry-wrap-copy{min-width:0}
+  #laundryService .fr-laundry-wrap-tag{font-size:10px;font-weight:800;letter-spacing:1px;color:#ffe69a}
+  #laundryService .fr-laundry-wrap-copy h2{margin:5px 0;font-size:clamp(17px,4vw,22px);line-height:1.2;color:#fff}
+  #laundryService .fr-laundry-wrap-copy p{margin:5px 0;font-size:13px;color:#f5edff}
+  #laundryService .fr-laundry-wrap-copy strong{display:inline-block;margin-top:5px;padding:5px 10px;border-radius:20px;background:#fff;color:#43217d;font-size:12px}
+  #laundryService .fr-laundry-free-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #c9b8ec;border-radius:12px;background:#f8f4ff;color:#39245f;font-weight:700}
+  #laundryService .fr-laundry-free-option input{width:18px;height:18px;accent-color:#6b42b5}
+  @media(max-width:420px){#laundryService .fr-laundry-wrap-poster{padding:14px;gap:10px}#laundryService .fr-laundry-wrap-art{flex-basis:60px;height:60px;font-size:34px}}
+ </style>
  <div class="fr-super-section"><h2>Choose Laundry Service</h2><p class="muted">Choose the service you need.</p><div class="fr-super-options">
   <button onclick="frLaundrySelect('Normal Wash')"><span>🫧</span><b>Normal Wash</b><small>₹48 / KG</small></button>
   <button onclick="frLaundrySelect('Wash & Iron')"><span>👔</span><b>Wash &amp; Iron</b><small>₹64 / KG</small></button>
@@ -928,6 +945,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <div class="row"><div class="field"><label>Pickup Date *</label><input id="frLaundryDate" type="date"></div><div class="field"><label>Pickup Time *</label><input id="frLaundryTime" type="time"></div></div>
   <div class="field"><label>Pickup Address *</label><textarea id="frLaundryAddress" placeholder="Enter house number, street and area"></textarea></div>
   <div class="field"><label>Special Instructions (Optional)</label><input id="frLaundryNotes" placeholder="E.g. separate white clothes"></div>
+  <div class="field"><label class="fr-laundry-free-option"><input id="frLaundryFreeWrap" type="checkbox" checked> <span>Include FREE Packing &amp; Wrapping — No Extra Charges</span></label></div>
   <div class="notice">Our displayed rates are 20% below Laundry Palace published reference rates. Final partner quote may vary after inspection.</div>
   <button class="btn purple" onclick="frSuperServiceNotice('Laundry')">Find Laundry Partners</button>
  </div><div class="notice">Pickup request is submitted for partner confirmation. Final service availability and charges are confirmed before acceptance.</div>
@@ -1034,7 +1052,8 @@ async function frSuperServiceNotice(service){
   }
   if(!isLaundry&&!reference)throw Error("Enter your mobile number, Consumer ID, or card reference.");
   const item=document.getElementById('frLaundryItem')?.value||'',qty=Math.max(1,Math.floor(Number(document.getElementById('frLaundryQty')?.value||1))),rate=frLaundryRates[category]?.[item]||null;
-  const notes=isLaundry?['Customer name: '+customerName,'Customer phone: '+customerPhone,item?'Item: '+item:null,item?'Quantity: '+qty:null,rate?'Reference unit rate: ₹'+rate:null,rate?'Estimated total: ₹'+(rate*qty):null,document.getElementById('frLaundryNotes')?.value.trim()||null].filter(Boolean).join(' | '):(document.getElementById('frLaundryNotes')?.value.trim()||null);
+  const freePacking=isLaundry&&!!document.getElementById('frLaundryFreeWrap')?.checked;
+  const notes=isLaundry?['Customer name: '+customerName,'Customer phone: '+customerPhone,item?'Item: '+item:null,item?'Quantity: '+qty:null,rate?'Reference unit rate: ₹'+rate:null,rate?'Estimated total: ₹'+(rate*qty):null,freePacking?'FREE packing & wrapping included (no extra charge)':'Packing & wrapping not selected',document.getElementById('frLaundryNotes')?.value.trim()||null].filter(Boolean).join(' | '):(document.getElementById('frLaundryNotes')?.value.trim()||null);
   const payload={customer_id:currentUser.id,service_kind:isLaundry?'laundry':'bill_payment',service_category:category,reference_value:isLaundry?null:reference,provider_name:isLaundry?null:provider,preferred_date:isLaundry?(document.getElementById('frLaundryDate')?.value||null):null,preferred_time:isLaundry?(document.getElementById('frLaundryTime')?.value||null):null,service_address:isLaundry?address:null,notes};
   const {data,error}=await sb.from('fr_customer_service_requests').insert(payload).select('request_number').single();if(error)throw error;
   alert('Request submitted. Request ID: '+data.request_number+'\nYour request is received. FRIEND RIDE will contact you. Final price is confirmed by the laundry partner.');
