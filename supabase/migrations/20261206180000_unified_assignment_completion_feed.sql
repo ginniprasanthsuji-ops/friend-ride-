@@ -31,9 +31,6 @@ begin
   select 'RIDE',r.id,r.id::text,r.status,coalesce(r.pickup_text,r.pickup),coalesce(r.drop_text,r.drop),null::timestamptz,
     r.created_at,coalesce(r.agreed_fare,r.fare_offer),r.vehicle_type from public.rides r where r.driver_id=v_uid
   union all
-  select 'ERS_RRS',s.id,s.id::text,s.status,s.from_label,s.to_label,s.departure_at,s.created_at,s.fare,s.ride_kind
-  from public.fr_station_rides s where s.driver_id=v_uid
-  union all
   select 'GOODS',g.id,g.tracking_id,g.status,g.pickup_address,g.delivery_address,null::timestamptz,g.created_at,g.estimated_charge,null::text
   from public.fr_goods_orders g where g.driver_id=v_uid
   union all
@@ -90,8 +87,9 @@ begin
 
   case v_type
     when 'RIDE' then
-      update public.rides set status='completed',completed_at=now(),updated_at=now()
-       where id=p_booking_id and driver_id=v_uid and lower(status)='ongoing';
+      update public.fr_service_completion_codes set verified_at=now(),updated_at=now() where id=v_row.id;
+      perform public.fr_driver_complete_ride(p_booking_id);
+      v_rows:=1;
     when 'FOOD' then
       update public.fr_food_deliveries set delivery_status='delivered',delivered_at=now()
        where order_id=p_booking_id and delivery_partner_id=v_uid and lower(delivery_status) in ('assigned','picked_up','out_for_delivery','on_the_way');
