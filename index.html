@@ -1557,7 +1557,7 @@ async function frSuperServiceNotice(service){
 </section>
 <section id="technicianRegister" class="page"><div class="card"><h2>Home Service Technician Registration</h2><div class="field"><label>Technician Passport-size Photo * Required</label><input id="techProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Profession *</label><select id="techProfession"><option>Electrician</option><option>Plumber</option><option>AC Technician</option><option>Appliance Repair</option><option>House Cleaning</option><option>Painter</option><option>Carpenter</option><option>Other</option></select></div><div class="field"><label>Full Name *</label><input id="techName"></div><div class="field"><label>Mobile Number *</label><input id="techPhone" maxlength="10" inputmode="numeric"></div><div class="field"><label>Work Experience (Years) *</label><input id="techExperience" type="number" min="0"></div><div class="field"><label>Complete Address *</label><textarea id="techAddress"></textarea></div><div class="field"><label>Aadhaar Card Number *</label><input id="techAadhaar" maxlength="12" inputmode="numeric"></div><div class="field"><label>Aadhaar File *</label><input id="techAadhaarFile" type="file" accept="image/*,.pdf"></div><div class="field"><label>UPI ID / QR Code</label><input id="techUPI" placeholder="UPI ID"></div><div class="field"><label>QR Code Image</label><input id="techQR" type="file" accept="image/*"></div><div class="field"><label>PhonePe Number * (Mandatory)</label><input id="techPhonePe" maxlength="10" inputmode="numeric"></div><button class="btn purple" onclick="validateTechnicianRegistration()">Submit Technician Application</button><div class="notice">Technician account will remain pending until document review and Admin approval.</div></div></section>
 <section id="parcelRelease" class="page"><div class="card"><h2>Parcel Delivery – Secure Handover</h2><p>Delivery OTP will be generated only after verified payment. Driver enters OTP and confirms payment before parcel release.</p><div class="field"><label>Tracking ID</label><input id="parcelTrackingId" placeholder="FR-PARCEL-000001"></div><div class="field"><label>Delivery OTP</label><input id="parcelDeliveryOtp" maxlength="6" inputmode="numeric"></div><button class="btn purple" onclick="confirmParcelRelease()">Driver: Confirm Payment & Release Parcel</button><div id="parcelReleaseStatus" class="notice">Awaiting verified payment and recipient OTP.</div><div class="notice">Payment status, OTP issue/verify and release must be enforced server-side; this screen is not a secure payment verification by itself.</div></div></section>
-<section id="orders" class="page"><div class="card"><h2>My Bookings & Orders</h2><p class="muted">Ride, parcel, food, shop and service bookings.</p><div id="ordersInfo" class="notice">Your bookings will appear here.</div><h3>Shop Orders / Price details</h3><div id="frCustomerMarketOrders" class="empty-state">Shop orders loading…</div><button class="btn light" onclick="showPage('tracking')">Open Live Tracking</button></div></section>
+<section id="orders" class="page"><div class="card"><h2>My Bookings & Orders</h2><p class="muted">Ride, parcel, food, shop and service bookings.</p><div id="ordersInfo" class="notice">Your bookings will appear here.</div><h3>All My Bookings</h3><div id="frCustomerAllBookings" class="notice">Loading all your bookings…</div><h3>Shop Orders / Price details</h3><div id="frCustomerMarketOrders" class="empty-state">Shop orders loading…</div><button class="btn light" onclick="showPage('tracking')">Open Live Tracking</button></div></section>
 <section id="tracking" class="page"><div class="card"><h2>Live Tracking</h2><div class="row" id="trackingCategoryTabs"><button id="trackTabRide" class="btn purple" onclick="selectTrackingCategory('ride')">Ride</button><button id="trackTabParcel" class="btn light" onclick="selectTrackingCategory('parcel')">Parcel</button><button id="trackTabMarket" class="btn light" onclick="selectTrackingCategory('market')">Food / Shop</button></div><div class="track-actions"><button onclick="showTrackingMode('driver')">🚗 Track Driver</button><button onclick="showTrackingMode('route')">🧭 View Route</button><button onclick="showTrackingMode('pickup')">📍 Pickup Point</button><button onclick="showTrackingMode('support')">🆘 SOS / Help</button></div><div id="trackingMap" style="margin-top:12px"></div><div class="listrow"><div class="grow"><b id="trackingTitle">Live Driver Tracking</b><br><small id="trackingStatus" class="muted">After a booking is confirmed, the driver's location will be shown.</small></div><span id="trackingPill" class="pill">Waiting</span></div><div class="row"><button class="btn light" onclick="refreshTracking()">↻ Refresh Location</button><button class="btn light" onclick="callDriver()">📞 Call Driver</button></div><div id="liveRideStatus" class="notice">Your active ride details will appear here.</div><div id="trackingCategoryResults" class="notice" style="margin-top:10px">Ride tracking mode selected.</div><div class="row"><button class="btn light" onclick="loadMyRideTracking()">My Active Ride</button><button class="btn light" onclick="startCustomerTrackingFromPanel()">Share My Live Location</button></div><div class="row"><button class="btn red" onclick="frCancelActiveRide()">Cancel Active Ride</button></div><div class="card" style="margin-top:12px"><h3>🆘 Emergency & Personal Contact</h3><div class="row"><a class="btn red" href="tel:112">112 Emergency</a><a class="btn light" href="tel:100">100 Police</a><a class="btn light" href="tel:108">108 Ambulance</a></div><div class="field"><label>Personal Emergency Contact Name</label><input id="emergencyContactName" placeholder="Relative / Friend"></div><div class="field"><label>Personal Emergency Mobile</label><input id="emergencyContactPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div><div class="row"><button class="btn light" onclick="savePersonalEmergencyContact()">Save Contact</button><button class="btn light" onclick="callPersonalEmergencyContact()">Call Personal Contact</button></div><button class="btn red" style="width:100%;margin-top:8px" onclick="sendRideSOS()">🆘 SEND SOS LOCATION</button><div id="sosStatus" class="notice">Emergency call links are available. SOS records the current GPS location when signed in.</div></div></div></section>
 <section id="wallet" class="page">
  <div class="card hero"><div class="eyebrow">FRIEND RIDE SECURE LEDGER</div><h1>My Wallet</h1><p>మీ earnings, refunds, deductions మరియు withdrawals వివరాలు</p></div>
@@ -1844,6 +1844,7 @@ function showPage(id){
  if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes();
  if(id==='wallet')frLoadWallet();
  if(id==='home')frRefreshLaundryOfferEligibility();
+ if(id==='orders')frLoadCustomerAllBookings();
  if(id==='customerDashboard')frCustomerDashboardRefresh();
  if(id==='cashRewardApprovals')frAdminLoadCustomerRewardPayouts();
 }
@@ -5895,6 +5896,38 @@ async function frAdminMarkCustomerRewardPaid(id){
 }
 window.frAdminLoadCustomerRewardPayouts=frAdminLoadCustomerRewardPayouts;
 window.frAdminMarkCustomerRewardPaid=frAdminMarkCustomerRewardPaid;
+
+
+async function frLoadCustomerAllBookings(){
+ const host=$("frCustomerAllBookings");if(!host)return;
+ if(!currentUser||currentProfile?.role!=="customer"){host.textContent="Customer login required.";return;}
+ host.textContent="Loading rides, orders and service bookings…";
+ const specs=[
+  {table:"rides",owner:"customer_id",status:"status",label:"Ride Booking",date:"created_at",select:"id,status,created_at,vehicle_type,pickup_text,drop_text"},
+  {table:"fr_food_orders",owner:"customer_id",status:"order_status",label:"Food Delivery",date:"created_at",select:"id,order_status,created_at,order_number"},
+  {table:"fr_market_orders",owner:"customer_id",status:"status",label:"Friend Mart / Grocery",date:"created_at",select:"id,status,created_at,order_number"},
+  {table:"fr_goods_orders",owner:"customer_id",status:"status",label:"Goods Delivery",date:"created_at",select:"id,status,created_at,tracking_id"},
+  {table:"fr_parcel_orders",owner:"customer_id",status:"status",label:"Parcel Delivery",date:"created_at",select:"id,status,created_at,tracking_id"},
+  {table:"fr_cycle_delivery_orders",owner:"customer_user_id",status:"status",label:"Cycle Delivery",date:"created_at",select:"id,status,created_at,order_code"},
+  {table:"shop_orders",owner:"customer_id",status:"order_status",label:"Local Shop",date:"created_at",select:"id,order_status,created_at,order_number"},
+  {table:"fr_phase13d_ers_rrs_bookings",owner:"customer_id",status:"status",label:"ERS / RRS",date:"created_at",select:"id,status,created_at"},
+  {table:"fr_station_bookings",owner:"passenger_id",status:"booking_status",label:"Station Ride",date:"created_at",select:"id,booking_status,created_at"},
+  {table:"fr_service_bookings",owner:"customer_id",status:"status",label:"Home / Laundry Service",date:"created_at",select:"id,status,created_at,service_type,category"}
+ ];
+ try{
+  const all=await Promise.all(specs.map(async s=>{try{const q=await sb.from(s.table).select(s.select).eq(s.owner,currentUser.id).order(s.date,{ascending:false}).limit(50);if(q.error)throw q.error;return (q.data||[]).map(x=>({...x,_label:s.label,_status:x[s.status]}));}catch(e){console.warn("Booking source unavailable: "+s.table,e.message||e);return [];}}));
+  const rows=all.flat().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  if(!rows.length){host.innerHTML="<div class=\"empty-state\">No bookings or orders found yet. New bookings will appear here.</div>";return;}
+  host.innerHTML=rows.map(r=>{
+   const ref=r.order_number||r.tracking_id||r.order_code||r.id;
+   const status=String(r._status||"Pending");
+   const date=r.created_at?new Date(r.created_at).toLocaleString("en-IN"):"";
+   const route=(r.pickup_text||r.drop_text)?("<div class=\"tiny muted\">"+frRewardEsc(r.pickup_text||"")+" → "+frRewardEsc(r.drop_text||"")+"</div>"):"";
+   return "<article class=\"card\" style=\"margin:9px 0;padding:12px\"><div style=\"display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap\"><b>"+frRewardEsc(r._label)+"</b><span class=\"status\">"+frRewardEsc(status)+"</span></div><div class=\"tiny muted\">Reference: "+frRewardEsc(ref)+"</div>"+route+"<small class=\"muted\">"+frRewardEsc(date)+"</small></article>";
+  }).join("");
+ }catch(e){host.textContent="Could not load bookings: "+(e.message||e);}
+}
+window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
 
 </script>
 
