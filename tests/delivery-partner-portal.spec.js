@@ -155,3 +155,83 @@ test('Delivery Partner Portal accepts Goods jobs and enforces the pickup, COD an
   await page.locator('#assignedJobs').getByRole('button', { name: 'Mark delivered' }).click();
   await expect(page.locator('#assignedJobs')).toContainText('delivered');
 });
+
+
+test('Delivery Partner Portal advances Cycle Delivery using its existing status RPC', async ({ page }) => {
+  let cycleStatus = 'Accepted';
+  const cycleMock = `
+  window.supabase = {
+    createClient: () => ({
+      auth: {
+        getSession: async () => ({ data: { session: { user: { id: 'partner-1', email: 'cycle-partner@example.test' } } }, error: null }),
+        getUser: async () => ({ data: { user: { id: 'partner-1', email: 'cycle-partner@example.test' } }, error: null })
+      },
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
+        id: 'partner-1', full_name: 'Cycle Partner', phone: '9000000001', role: 'partner',
+        delivery_partner_code: 'FR002', partner_category: 'cycle', partner_approval_status: 'approved'
+      }, error: null }) }) }) }),
+      rpc: async (name, args) => {
+        if (name === 'fr_delivery_partner_portal_list_jobs') return { data: [{
+          source_type: 'CYCLE', source_id: 'cycle-1', reference_code: 'CYC-1001',
+          status: cycleStatus, pickup_label: 'Pickup', drop_label: 'Drop'
+        }], error: null };
+        if (name === 'fr_cycle_delivery_update_status') { cycleStatus = args.p_next_status; return { data: { status: cycleStatus }, error: null }; }
+        return { data: [], error: null };
+      }
+    })
+  };
+  `;
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: cycleMock })
+  );
+  await page.goto('/delivery-partner.html');
+  await page.locator('[data-tab="assignments"]').click();
+  const cycleCard = page.locator('#assignedJobs .slot').filter({ hasText: 'CYCLE · CYC-1001' });
+  await cycleCard.getByRole('button', { name: 'Confirm pickup' }).click();
+  await expect(cycleCard).toContainText('Pickup Completed');
+  await cycleCard.getByRole('button', { name: 'Start delivery' }).click();
+  await expect(cycleCard).toContainText('On the Way');
+  await cycleCard.getByRole('button', { name: 'Confirm delivered' }).click();
+  await expect(cycleCard).toContainText('Delivered');
+});
+
+test('Delivery Partner Portal preserves Parcel COD and recipient OTP verification sequence', async ({ page }) => {
+  let parcelStatus = 'accepted';
+  const parcelMock = `
+  window.supabase = {
+    createClient: () => ({
+      auth: {
+        getSession: async () => ({ data: { session: { user: { id: 'partner-1', email: 'parcel-partner@example.test' } } }, error: null }),
+        getUser: async () => ({ data: { user: { id: 'partner-1', email: 'parcel-partner@example.test' } }, error: null })
+      },
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
+        id: 'partner-1', full_name: 'Parcel Partner', phone: '9000000001', role: 'driver',
+        delivery_partner_code: 'FR003', driver_approval_status: 'approved'
+      }, error: null }) }) }) }),
+      rpc: async (name, args) => {
+        if (name === 'fr_delivery_partner_portal_list_jobs') return { data: [{
+          source_type: 'PARCEL', source_id: 'parcel-1', reference_code: 'FRP-1001',
+          status: parcelStatus, pickup_label: 'Sender pickup', drop_label: 'Receiver drop'
+        }], error: null };
+        if (name === 'fr_driver_confirm_parcel_payment') { parcelStatus = 'out_for_delivery'; return { data: true, error: null }; }
+        if (name === 'fr_driver_verify_parcel_delivery_otp') {
+          if (args.p_otp !== '123456') return { data: false, error: null };
+          parcelStatus = 'delivered'; return { data: true, error: null };
+        }
+        return { data: [], error: null };
+      }
+    })
+  };
+  `;
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: parcelMock })
+  );
+  await page.goto('/delivery-partner.html');
+  await page.locator('[data-tab="assignments"]').click();
+  const parcelCard = page.locator('#assignedJobs .slot').filter({ hasText: 'PARCEL · FRP-1001' });
+  await parcelCard.getByRole('button', { name: 'Confirm COD collected & dispatch' }).click();
+  await expect(parcelCard).toContainText('out_for_delivery');
+  await parcelCard.getByLabel('Parcel delivery OTP').fill('123456');
+  await parcelCard.getByRole('button', { name: 'Verify delivery OTP' }).click();
+  await expect(parcelCard).toContainText('delivered');
+});
