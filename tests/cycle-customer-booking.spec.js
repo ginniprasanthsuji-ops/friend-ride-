@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('Home Cycle Delivery card opens the dedicated customer booking modal', async ({ page }) => {
   await page.goto('/');
-  const card = page.locator('#frUnifiedAdditions .fr-unified-addition-btn')
+  const card = page.locator('#frFeatureLaunchCards .fr-feature-launch-card')
     .filter({ hasText: 'Cycle Delivery' }).first();
   await expect(card).toBeVisible({ timeout: 15000 });
   await card.click();
