@@ -5866,23 +5866,17 @@ async function frCustomerDashboardRefresh(){
  }catch(e){console.warn("Customer dashboard booking count unavailable",e);if($("frCustomerBookingCount"))$("frCustomerBookingCount").textContent="—";if($("frCustomerActiveBookingCount"))$("frCustomerActiveBookingCount").textContent="—";}
 }
 window.frCustomerDashboardRefresh=frCustomerDashboardRefresh;
+
 async function frAdminLoadCustomerRewardPayouts(){
  const el=$("frAdminCustomerRewardPayouts");if(!el)return;
  if(!currentUser||selectedRole!=="admin"){el.textContent="Admin login required.";return;}
  el.textContent="Loading reward payout requests…";
  try{
-  const q=await sb.from("fr_customer_reward_payouts").select("id,customer_id,points_requested,amount_paise,status,requested_at").eq("status","pending").order("requested_at",{ascending:true}).limit(100);
+  const q=await sb.rpc("fr_admin_list_customer_reward_payouts");
   if(q.error)throw q.error;
   const rows=q.data||[];
   if(!rows.length){el.innerHTML="<div class=\"empty-state\">No pending customer reward payouts.</div>";return;}
-  const ids=[...new Set(rows.map(r=>r.customer_id))];
-  const p=await sb.from("profiles").select("id,full_name,phone").in("id",ids);
-  const profiles=p.error?[]:(p.data||[]);
-  const byId=new Map(profiles.map(x=>[x.id,x]));
-  el.innerHTML=rows.map(r=>{
-   const profile=byId.get(r.customer_id)||{};
-   return "<article class=\"card\" style=\"margin:10px 0\"><b>"+frRewardEsc(profile.full_name||"Customer")+"</b><div>"+frRewardEsc(profile.phone||"Phone unavailable")+"</div><p>Customer ID: "+frRewardEsc(r.customer_id)+"</p><p><b>"+Number(r.points_requested)+" points</b> → <b>₹"+(Number(r.amount_paise)/100).toFixed(2)+"</b></p><small>"+new Date(r.requested_at).toLocaleString("en-IN")+"</small><p><button class=\"btn green\" data-payout-id=\""+r.id+"\" onclick=\"frAdminMarkCustomerRewardPaid(this.dataset.payoutId)\">Confirm Paid &amp; Reset Points</button></p></article>";
-  }).join("");
+  el.innerHTML=rows.map(r=>"<article class=\"card\" style=\"margin:10px 0\"><b>"+frRewardEsc(r.full_name||"Customer")+"</b><div>"+frRewardEsc(r.phone||"Phone unavailable")+"</div><p>Customer ID: "+frRewardEsc(r.customer_id)+"</p><p><b>"+Number(r.points_requested)+" points</b> → <b>₹"+(Number(r.amount_paise)/100).toFixed(2)+"</b></p><small>"+new Date(r.requested_at).toLocaleString("en-IN")+"</small><p><button class=\"btn green\" data-payout-id=\""+r.payout_id+"\" onclick=\"frAdminMarkCustomerRewardPaid(this.dataset.payoutId)\">Confirm Paid &amp; Reset Points</button></p></article>").join("");
  }catch(e){el.textContent="Could not load reward payout requests: "+(e.message||e);}
 }
 async function frAdminMarkCustomerRewardPaid(id){
