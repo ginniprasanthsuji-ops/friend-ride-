@@ -1459,6 +1459,7 @@ function showPage(id){
  const target=document.getElementById(id);if(!target||!target.classList.contains('page')){console.warn('FR navigation: unknown page',id);return;}
  document.querySelectorAll('main .page').forEach(p=>p.classList.toggle('active',p.id===id));
  try{window.scrollTo({top:0,behavior:'instant'});}catch(_e){window.scrollTo(0,0);}
+ if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes();
 }
 function requireLogin(action){
  if(currentUser){if(typeof action==='function')action();return true;}
@@ -1721,8 +1722,9 @@ function frRenderServiceCompletionCode(code,serviceLabel,container){
  const value=String(code||'').trim();if(!/^\\d{6}$/.test(value))return null;
  const host=typeof container==='string'?document.getElementById(container):container;
  const target=host||document.querySelector('.page.active')||document.querySelector('main');if(!target)return null;
- const old=target.querySelector(':scope > .fr-service-completion-code');if(old)old.remove();
- const card=document.createElement('section');card.className='fr-service-completion-code';card.setAttribute('role','status');
+ const serviceKey=String(serviceLabel||'SERVICE').toUpperCase().replace(/[^A-Z0-9]+/g,'-');
+ const old=target.querySelector(':scope > .fr-service-completion-code[data-service-code="'+serviceKey+'"]');if(old)old.remove();
+ const card=document.createElement('section');card.className='fr-service-completion-code';card.dataset.serviceCode=serviceKey;card.setAttribute('role','status');
  const kicker=document.createElement('div');kicker.className='fr-code-kicker';kicker.textContent=(serviceLabel||'SERVICE')+' COMPLETION CODE';
  const number=document.createElement('strong');number.textContent=value.slice(0,3)+' '+value.slice(3);
  const warning=document.createElement('b');warning.className='fr-code-warning';warning.textContent='DO NOT SHARE THIS CODE BEFORE COMPLETION';
@@ -1730,6 +1732,34 @@ function frRenderServiceCompletionCode(code,serviceLabel,container){
  card.append(kicker,number,warning,note);target.prepend(card);return card;
 }
 
+async function frLoadCustomerCompletionCodes(){
+ if(!currentUser?.id||!sb)return;
+ const host=document.getElementById('orders');if(!host)return;
+ const specs=[
+  {table:'rides',owner:'customer_id',status:'status',type:'RIDE',label:r=>(r.vehicle_type||'RIDE')+' RIDE',select:'id,status,vehicle_type'},
+  {table:'fr_food_orders',owner:'customer_id',status:'order_status',type:'FOOD',label:()=> 'FOOD DELIVERY',select:'id,order_status'},
+  {table:'fr_parcel_orders',owner:'customer_id',status:'status',type:'PARCEL',label:()=> 'PARCEL DELIVERY',select:'id,status'},
+  {table:'fr_goods_orders',owner:'customer_id',status:'status',type:'GOODS',label:()=> 'GOODS DELIVERY',select:'id,status'},
+  {table:'fr_market_orders',owner:'customer_id',status:'status',type:'GROCERY',label:()=> 'GROCERY DELIVERY',select:'id,status'},
+  {table:'shop_orders',owner:'customer_id',status:'order_status',type:'SHOP',label:()=> 'LOCAL SHOP DELIVERY',select:'id,order_status'},
+  {table:'fr_cycle_delivery_orders',owner:'customer_user_id',status:'status',type:'CYCLE',label:()=> 'CYCLE DELIVERY',select:'id,status'},
+  {table:'fr_phase13d_ers_rrs_bookings',owner:'customer_id',status:'status',type:'ERS_RRS',label:()=> 'ERS / RRS RIDE',select:'id,status'},
+  {table:'fr_service_bookings',owner:'customer_id',status:'status',type:'SERVICE',label:r=>((String(r.service_type||'')+' '+String(r.category||'')).toLowerCase().includes('laundry')?'LAUNDRY':'SERVICE')+' COMPLETION',select:'id,status,service_type,category'}
+ ];
+ for(const spec of specs){
+  try{
+   const {data,error}=await sb.from(spec.table).select(spec.select).eq(spec.owner,currentUser.id).limit(30);
+   if(error)continue;
+   for(const row of (data||[])){
+    const status=String(row[spec.status]||'').toLowerCase();
+    if(['completed','delivered','cancelled','rejected'].includes(status))continue;
+    const type=spec.table==='fr_service_bookings'&&spec.label(row).startsWith('LAUNDRY')?'LAUNDRY':spec.type;
+    const {data:code,error:codeError}=await sb.rpc('fr_customer_issue_service_completion_code',{p_service_type:type,p_booking_id:row.id});
+    if(!codeError&&code)frRenderServiceCompletionCode(code,spec.label(row),host);
+   }
+  }catch(error){console.warn('[FR completion code] Could not refresh '+spec.table,error);}
+ }
+}
 async function saveRideRequest(){
   try{
     if(!currentUser||currentProfile?.role!=='customer')throw Error("Customer OTP login is required.");
