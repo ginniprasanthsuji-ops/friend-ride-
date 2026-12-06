@@ -245,3 +245,28 @@ test('RRS post form blocks incomplete ride details before backend submission', a
   await expect(page.locator('#frRrsPostMsg')).toContainText(/Please complete\/fix:.*driver photo.*rider name.*10-digit mobile.*bike registration.*from location.*to location.*fare greater than.*future departure/i);
   await expect(page.locator('#frRrsPostMsg')).not.toContainText(/SUCCESS: RRS ride posted/i);
 });
+
+
+test('Customer completion code card is green, bold, and warns not to share before completion', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const target=document.querySelector('#home');
+    window.frRenderServiceCompletionCode('583921','TEST DELIVERY',target);
+  });
+  const card=page.locator('#home > .fr-service-completion-code');
+  await expect(card).toBeVisible();
+  await expect(card.locator('strong')).toHaveText('583 921');
+  await expect(card).toContainText('DO NOT SHARE THIS CODE BEFORE COMPLETION');
+  await expect(card).toContainText('Take a screenshot and keep this code');
+  const color=await card.locator('strong').evaluate(el=>getComputedStyle(el).color);
+  expect(color).toBe('rgb(22, 128, 60)');
+});
+
+test('Main App issues server-generated completion codes for ride, grocery and cycle bookings', async ({ page }) => {
+  await page.goto('/');
+  const source=await page.locator('script:not([src])').evaluateAll(nodes=>nodes.map(n=>n.textContent).join('\\n'));
+  expect(source).toContain("p_service_type:'RIDE'");
+  expect(source).toContain("p_service_type:'GROCERY'");
+  expect(source).toContain("p_service_type:'CYCLE'");
+  expect(source).toContain('frRenderServiceCompletionCode');
+});
