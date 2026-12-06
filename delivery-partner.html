@@ -140,7 +140,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <div class="stat"><small>Today's earnings</small><strong id="todayEarnings">Not connected</strong><span id="todayEarningsNote">Awaiting verified settlement ledger</span></div>
 </section>
 <nav class="tabs" aria-label="Partner sections">
-<button class="active" data-tab="overview">✨ Overview</button><button data-tab="slots">🗓️ My Slots</button><button data-tab="assignments">📦 Assignments</button><button data-tab="earnings">💰 Earnings</button><button data-tab="profile">👤 Profile</button>
+<button type="button" class="active" data-tab="overview">✨ Overview</button><button type="button" data-tab="slots">🗓️ My Slots</button><button type="button" data-tab="assignments">📦 Assignments</button><button type="button" data-tab="earnings">💰 Earnings</button><button type="button" data-tab="profile">👤 Profile</button>
 </nav>
 <section class="panel" id="overview">
 <h2>All work, one partner portal</h2><p class="muted">The portal is designed to receive eligible work from every FRIEND RIDE service.</p>
@@ -189,6 +189,42 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <footer>FRIEND RIDE • Secure Partner Workspace • Production data access is permission-controlled</footer>
 <script>
 (function(){
+ // Bind section navigation before auth/backend initialization so a failed
+ // network/session request cannot leave the portal tabs inert.
+ const portalTabs=['overview','slots','assignments','earnings','profile'];
+ async function showPortalSection(tab){
+   if(!portalTabs.includes(tab))return;
+   document.querySelectorAll('[data-tab]').forEach(button=>{
+     const active=button.dataset.tab===tab;
+     button.classList.toggle('active',active);
+     button.setAttribute('aria-selected',String(active));
+   });
+   document.querySelectorAll('main .panel[id]').forEach(panel=>{
+     panel.hidden=panel.id!==tab;
+   });
+   const section=document.getElementById(tab);
+   if(section){section.hidden=false;section.scrollIntoView({behavior:'smooth',block:'start'});}
+   try{
+     if(tab==='slots'&&typeof loadSavedSlots==='function')await loadSavedSlots();
+     if(tab==='assignments'&&typeof loadJobs==='function')await loadJobs();
+     if(tab==='earnings'&&typeof loadPartnerEarnings==='function')await loadPartnerEarnings();
+     if(tab==='profile'&&typeof loadPartnerProfile==='function')await loadPartnerProfile();
+   }catch(error){
+     const target=tab==='slots'?'savedSlotsList':tab==='assignments'?'assignedJobs':tab==='earnings'?'earningsConnectionNotice':'profileState';
+     const node=document.getElementById(target);
+     if(node)node.textContent='Could not load this section: '+(error?.message||'Please refresh and try again');
+     console.error('FRIEND RIDE portal section error:',tab,error);
+   }
+ }
+ document.addEventListener('click',event=>{
+   const button=event.target.closest('[data-tab],[data-open-tab]');
+   if(!button)return;
+   const tab=button.dataset.tab||button.dataset.openTab;
+   if(!portalTabs.includes(tab))return;
+   event.preventDefault();
+   event.stopPropagation();
+   showPortalSection(tab);
+ },true);
  const SUPABASE_URL='https://fglyplxcczdjtfwobtzh.supabase.co';
  const SUPABASE_ANON_KEY='sb_publishable_P55B8imGKyE4_8HwLRiaQA_EE81kwVz';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'friend-ride-auth-v1'}});
@@ -232,21 +268,6 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    if(result.error){accessMessage.textContent='Logout failed: '+result.error.message;logoutButton.disabled=false;return}
    window.location.reload();
  });
- const tabs=[...document.querySelectorAll('[data-tab]')];
- async function openPartnerTab(tab){
-  const allowed=['overview','slots','assignments','earnings','profile'];
-  if(!allowed.includes(tab))return;
-  tabs.forEach(x=>{const active=x.dataset.tab===tab;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active));});
-  document.querySelectorAll('main .panel[id]').forEach(panel=>{panel.hidden=panel.id!==tab;});
-  const panel=document.getElementById(tab);
-  if(panel){panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'start'});}
-  if(tab==='slots')await loadSavedSlots();
-  if(tab==='assignments')await loadJobs();
-  if(tab==='earnings')await loadPartnerEarnings();
-  if(tab==='profile')await loadPartnerProfile();
-}
- tabs.forEach(b=>b.addEventListener('click',()=>openPartnerTab(b.dataset.tab)));
- document.querySelectorAll('[data-open-tab]').forEach(b=>b.addEventListener('click',()=>openPartnerTab(b.dataset.openTab)));
  const choices=document.getElementById('slotChoices');
  const slots=Array.from({length:10},(_,i)=>({id:i+1,label:['04:00–06:00','06:00–08:00','08:00–10:00','10:00–12:00','12:00–14:00','14:00–16:00','16:00–18:00','18:00–20:00','20:00–22:00','22:00–00:00'][i]}));
  slots.forEach(s=>{const el=document.createElement('div');el.className='slot';el.innerHTML='<label><input type="checkbox" value="'+s.id+'"> '+s.label+'</label><small>Two-hour working window · subject to approval</small>';choices.appendChild(el)});
