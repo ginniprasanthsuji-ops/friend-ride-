@@ -286,9 +286,10 @@ async function loadPartnerProfile(){
    const deliveries=jobs.filter(j=>!['RIDE','ERS_RRS'].includes(j.source_type)),trips=jobs.filter(j=>['RIDE','ERS_RRS'].includes(j.source_type));
    render(delivery,deliveries,'No assigned delivery jobs yet.');render(rides,trips,'No assigned rides yet.');
    const terminal=new Set(['completed','delivered','cancelled','canceled','rejected','failed']);
-   const active=jobs.filter(j=>!terminal.has(String(j.status||'').toLowerCase())).length;
-   document.getElementById('activeAssignmentCount').textContent=String(active);
-   document.getElementById('activeAssignmentNote').textContent='From approved source assignments';
+   const activeDeliveries=deliveries.filter(j=>!terminal.has(String(j.status||'').toLowerCase())).length;
+   const activeRides=trips.filter(j=>!terminal.has(String(j.status||'').toLowerCase())).length;
+   document.getElementById('activeAssignmentCount').textContent=String(activeDeliveries);
+   document.getElementById('activeAssignmentNote').textContent=activeRides+' active ride(s) · delivery batch only';
    await loadAvailableJobs();
    return true;
  }
@@ -302,10 +303,20 @@ async function loadPartnerProfile(){
      client.rpc('fr_delivery_partner_portal_list_available_food')
    ]);
    const jobs=[];
+   const sourceErrors=[
+     ['Parcel',parcelResult.error],['Cycle Delivery',cycleResult.error],
+     ['Shop / Friend Mart offers',shopResult.error],['Food Delivery',foodResult.error]
+   ].filter(([,error])=>error);
    if(!parcelResult.error)(parcelResult.data||[]).forEach(x=>jobs.push({kind:'PARCEL',id:x.id,ref:x.tracking_id||'Parcel',detail:x.weight_kg?('Weight: '+x.weight_kg+' kg'):'Ready for pickup'}));
    if(!cycleResult.error)(cycleResult.data||[]).forEach(x=>jobs.push({kind:'CYCLE',id:x.id,ref:x.order_code||'Cycle order',detail:(x.service_type||'Cycle delivery')+(x.scheduled_at?' · '+new Date(x.scheduled_at).toLocaleString():'')}));
    const offers=shopResult.error?[]:(shopResult.data||[]);
    const foods=foodResult.error?[]:(foodResult.data||[]);
+   sourceErrors.forEach(([source,error])=>{
+     const card=document.createElement('div');card.className='notice';card.style.borderColor='#efc7c7';card.style.background='#fff7f7';
+     const heading=document.createElement('b');heading.textContent=source+' feed error';
+     const detail=document.createElement('p');detail.className='muted';detail.style.margin='5px 0 0';detail.textContent=error.message||'The source could not be loaded.';
+     card.append(heading,detail);target.appendChild(card);
+   });
    if(offers.length){
      const heading=document.createElement('h3');heading.textContent='Shop / Friend Mart offers';target.appendChild(heading);
      offers.forEach(offer=>{
@@ -340,7 +351,8 @@ async function loadPartnerProfile(){
        card.append(title,detail,accept);target.appendChild(card);
      });
    }
-   if(!jobs.length && !offers.length && !foods.length){const p=document.createElement('p');p.className='muted';p.textContent='No available jobs for this account, or your account is not eligible for these dispatch sources.';target.appendChild(p);return}
+   if(!jobs.length && !offers.length && !foods.length && !sourceErrors.length){const p=document.createElement('p');p.className='muted';p.textContent='No available jobs for this account. Check partner approval and refresh later.';target.appendChild(p);return}
+   if(!jobs.length && !offers.length && !foods.length && sourceErrors.length){const p=document.createElement('p');p.className='muted';p.textContent='Some dispatch feeds failed. Review the source errors above; available jobs may be incomplete.';target.appendChild(p);return}
    jobs.forEach(job=>{
      const card=document.createElement('div');card.className='slot';
      const title=document.createElement('b');title.textContent=job.kind+' · '+job.ref;
