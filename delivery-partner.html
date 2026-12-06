@@ -82,6 +82,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 .reg-card{padding:16px;margin:12px 0;border:1px solid #e1eaf3;border-radius:17px;background:#fff;box-shadow:0 5px 16px #18324b08}.reg-card h4{display:flex;align-items:center;gap:9px;font-size:15px;color:#132f56;margin:0 0 14px}.reg-card h4 span{font-size:20px;color:#0879bd}.reg-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.reg-fields .field{min-width:0;margin:0}.reg-fields label,.auth-grid label{display:block;margin-bottom:5px;font-size:11px;font-weight:800;color:#274a69}.reg-fields input,.reg-fields select,.auth-grid input{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #cfdae5;border-radius:11px;background:#fbfdff;color:#193a58;font:inherit;font-size:12px;outline:none}.reg-fields input:focus,.reg-fields select:focus,.auth-grid input:focus{border-color:#168ac5;box-shadow:0 0 0 3px #168ac51a}.reg-upload-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.reg-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:125px;padding:12px 8px;border:1px dashed #a8bfd3;border-radius:13px;background:linear-gradient(180deg,#fbfdff,#f2f8ff);text-align:center}.reg-upload label{font-size:11px;font-weight:800;color:#244b70;overflow-wrap:anywhere}.reg-upload small{display:block;font-size:9px;color:#71869a;font-weight:500}.reg-upload input{width:100%;font-size:10px}.reg-terms{display:flex;align-items:flex-start;gap:9px;padding:12px 4px;color:#304f6c;font-size:12px}.reg-terms input{width:18px;height:18px;flex:0 0 18px;accent-color:#0879bd}.reg-submit{width:100%;min-height:54px;border-radius:15px;background:linear-gradient(100deg,#079bd0,#284be5);font-size:14px;box-shadow:0 7px 18px #245bd52b}
 @media(max-width:620px){.partner-banner{grid-template-columns:1fr auto;padding:18px}.partner-perks{grid-template-columns:repeat(2,minmax(0,1fr))}.reg-fields{grid-template-columns:1fr 1fr}.reg-upload-grid{grid-template-columns:1fr 1fr 1fr}.auth-grid{grid-template-columns:1fr}}
 @media(max-width:390px){.reg-fields{grid-template-columns:1fr}.reg-upload-grid{grid-template-columns:1fr}.reg-upload{min-height:95px}.reg-step{font-size:9px}.partner-banner .partner-rider-art{font-size:58px}}
+[hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -233,7 +234,18 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    window.location.reload();
  });
  const tabs=[...document.querySelectorAll('[data-tab]')];
- function openPartnerTab(tab){tabs.forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.querySelectorAll('main > .panel').forEach(p=>p.hidden=p.id!==tab);if(tab==='earnings')document.getElementById('earnings').scrollIntoView({behavior:'smooth',block:'start'});else if(tab==='profile')document.getElementById('profile').scrollIntoView({behavior:'smooth',block:'start'});}
+ async function openPartnerTab(tab){
+  const allowed=['overview','slots','assignments','rides','earnings','profile'];
+  if(!allowed.includes(tab))return;
+  tabs.forEach(x=>{const active=x.dataset.tab===tab;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active));});
+  document.querySelectorAll('main .panel[id]').forEach(panel=>{panel.hidden=panel.id!==tab;});
+  const panel=document.getElementById(tab);
+  if(panel){panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'start'});}
+  if(tab==='slots')await loadSavedSlots();
+  if(tab==='assignments'||tab==='rides')await loadJobs();
+  if(tab==='earnings')await loadPartnerEarnings();
+  if(tab==='profile')await loadPartnerProfile();
+}
  tabs.forEach(b=>b.addEventListener('click',()=>openPartnerTab(b.dataset.tab)));
  document.querySelectorAll('[data-open-tab]').forEach(b=>b.addEventListener('click',()=>openPartnerTab(b.dataset.openTab)));
  const choices=document.getElementById('slotChoices');
