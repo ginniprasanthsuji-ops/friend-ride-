@@ -485,6 +485,15 @@ async function loadPartnerProfile(){
        const statusCell=document.createElement('td'),status=document.createElement('strong');status.textContent=value(j,['status'],'Assigned');statusCell.appendChild(status);
        if(j.source_type==='GOODS'){const next={accepted:'picked_up',picked_up:'out_for_delivery'}[String(j.status||'').toLowerCase()];if(next){const action=document.createElement('button');action.className='btn';action.textContent=({picked_up:'Confirm pickup',out_for_delivery:'Confirm payment & dispatch',delivered:'Mark delivered'})[next];action.addEventListener('click',async()=>{action.disabled=true;action.textContent='Updating…';const result=await client.rpc('fr_driver_update_goods_status',{p_goods_id:j.source_id,p_new_status:next,p_payment_collected:next==='out_for_delivery'});if(result.error||result.data?.ok!==true){alert('Goods status update failed: '+(result.error?.message||'Server did not confirm.'));action.disabled=false;action.textContent='Retry';return}await loadJobs()});statusCell.appendChild(action)}}
        if(j.source_type==='CYCLE'){const next={'Accepted':'Pickup Completed','Pickup Completed':'On the Way'}[j.status];if(next){const action=document.createElement('button');action.className='btn';action.textContent=({'Pickup Completed':'Confirm pickup','On the Way':'Start delivery','Delivered':'Confirm delivered'})[next];action.addEventListener('click',async()=>{action.disabled=true;const result=await client.rpc('fr_cycle_delivery_update_status',{p_order_id:j.source_id,p_next_status:next});if(result.error||!result.data?.id){alert('Cycle status update failed: '+(result.error?.message||'Not confirmed'));action.disabled=false;return}await loadJobs()});statusCell.appendChild(action)}}
+       if(String(j.source_type||'').toUpperCase()==='LAUNDRY'){
+        const laundryStatus=String(j.status||'').toLowerCase();
+        const laundryAction=laundryStatus==='assigned'?'accept':laundryStatus==='accepted'?'start':null;
+        if(laundryAction){
+         const action=document.createElement('button');action.className='btn';action.textContent=laundryAction==='accept'?'Accept Laundry Order':'Start Washing';
+         action.addEventListener('click',async()=>{action.disabled=true;action.textContent='Updating…';const result=await client.rpc('fr_laundry_provider_transition',{p_booking_id:j.source_id,p_action:laundryAction});if(result.error){alert('Laundry update failed: '+result.error.message);action.disabled=false;action.textContent='Retry';return}await loadJobs()});
+         statusCell.appendChild(action);
+        }
+       }
        const completionType=String(j.source_type||'').toUpperCase();const completionStatus=String(j.status||'').toLowerCase();
        const completionStatuses={
         RIDE:['ongoing'],
