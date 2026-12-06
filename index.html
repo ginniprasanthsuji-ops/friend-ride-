@@ -1101,7 +1101,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
  <div class="card fr-super-booking"><h2>Schedule Pickup &amp; Delivery</h2>
   <div class="field"><label>Selected Service *</label><input id="frLaundrySelected" readonly placeholder="Choose a laundry service above"></div>
   <div class="fr-laundry-items" id="frLaundryItems">
-   <h3>👕 Select Clothes &amp; Items</h3><p class="muted">ప్రతి వస్తువుకు రంగు ఎంచుకుని Quantity పెంచండి.</p>
+   <h3>👕 Select Clothes &amp; Items</h3><p class="muted">ప్రతి వస్తువుకు విడిగా రంగు ఎంచుకుని + / − ద్వారా ఎన్ని కావాలో పెంచండి లేదా తగ్గించండి. Blazer ఒక్కో పీస్‌గా లెక్కించబడుతుంది; 3-piece bundle కాదు.</p>
    <div class="fr-laundry-item-grid" id="frLaundryItemGrid"></div>
    <div class="fr-laundry-other" id="frLaundryOtherFields" hidden>
     <label>Other Item Name</label><input id="frLaundryOtherName" maxlength="80" placeholder="ఉదా: Curtain, Pillow cover">
@@ -1212,13 +1212,13 @@ function frEscapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;
 const frLaundryColors=['White','Black','Blue','Navy','Red','Green','Yellow','Grey','Maroon','Pink','Purple','Brown'];
 const frLaundryCatalog=[
  {name:'Shirt',icon:'👔'},{name:'T-Shirt',icon:'👕'},{name:'Pant / Trouser',icon:'👖'},{name:'Track Suit',icon:'🏃'},
- {name:'Blazer (3-piece)',icon:'🤵'},{name:'Sweater',icon:'🧥'},{name:'Jacket',icon:'🧥'},{name:'Shorts',icon:'🩳'},
+ {name:'Blazer',icon:'🤵'},{name:'Sweater',icon:'🧥'},{name:'Jacket',icon:'🧥'},{name:'Shorts',icon:'🩳'},
  {name:'Jeans',icon:'👖'},{name:'Kurta',icon:'🥻'},{name:'Kurta Set',icon:'👘'},{name:'Salwar / Churidar',icon:'👗'},
  {name:'Leggings',icon:'🩱'},{name:'Top / Tunic',icon:'👚'},{name:'Skirt',icon:'👗'},{name:'Frock / Gown',icon:'👗'},
  {name:'Saree',icon:'🥻'},{name:'Blouse',icon:'👚'},{name:'Designer Blouse',icon:'✨'},{name:'Petticoat',icon:'🩲'},
  {name:'Dupatta / Shawl',icon:'🧣'},{name:'Kids Wear',icon:'🧒'},{name:'School Uniform',icon:'🎒'},
  {name:'Blanket (Single)',icon:'🛏️'},{name:'Blanket (Double)',icon:'🛏️'},{name:'Bedsheet',icon:'🛌'},
- {name:'Pillow Cover',icon:'🛏️'},{name:'Curtain',icon:'🪟'}
+ {name:'Pillow Cover',icon:'🛏️'},{name:'Curtain',icon:'🪟'},{name:'Clothing (Other)',icon:'👚'}
 ];
 let frLaundrySelectedItems=[];
 function frLaundryColorOptions(){return '<option value="">Select color</option>'+frLaundryColors.map(c=>'<option value="'+c+'">'+c+'</option>').join('');}
