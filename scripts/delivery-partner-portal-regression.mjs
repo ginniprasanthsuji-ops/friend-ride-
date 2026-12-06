@@ -5,10 +5,13 @@ const migration=fs.readFileSync('supabase/migrations/20261205100000_delivery_par
 const batchMigration=fs.readFileSync('supabase/migrations/20261205143000_delivery_partner_batch_enforcement.sql','utf8');
 const batchScopeCorrection=fs.readFileSync('supabase/migrations/20261206100000_delivery_partner_batch_scope_correction.sql','utf8');
 const html=fs.readFileSync('delivery-partner.html','utf8');
+const customerHtml=fs.readFileSync('index.html','utf8');
 const completionMigration=fs.readFileSync('supabase/migrations/20261206130000_unified_service_completion_codes.sql','utf8');
 const completionGuardMigration=fs.readFileSync('supabase/migrations/20261206140000_enforce_completion_code_before_closeout.sql','utf8');
 
 const tests=[
+ ['customer sees a six-digit delivery code only in the customer Orders page',customerHtml.includes("function frRenderServiceCompletionCode(code,serviceLabel,container)")&&customerHtml.includes("if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes()")&&customerHtml.includes("type:'GROCERY'")],
+ ['delivery partner portal never renders or requests the customer code value',!html.includes('completion_code')&&!html.includes('code_value')&&html.includes("client.rpc('fr_partner_verify_service_completion_code'")],
  ['FR partner code sequence exists',migration.includes('fr_delivery_partner_code_seq')],
  ['unique FR partner code index exists',migration.includes('profiles_delivery_partner_code_uidx')],
  ['code trigger runs for delivery partner categories',migration.includes('before insert or update of role,partner_category')],
