@@ -539,7 +539,8 @@ async function loadPartnerProfile(){
      card.append(title,detail,action);target.appendChild(card);
    });
  }
-\n client.auth.getSession().then(async({data,error})=>{
+
+ client.auth.getSession().then(async({data,error})=>{
    const state=document.getElementById('connectionState'),profile=document.getElementById('profileState');
    await refreshPartnerSession();
    if(error){state.textContent='Session check unavailable';profile.textContent='Could not verify session. Use Partner Login above to sign in.';return}
