@@ -244,6 +244,8 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .fr-home-support-foot{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;color:#0b713c;font-weight:900;font-size:clamp(13px,2.6vw,17px)}
 .fr-home-support-note{text-align:center;margin-top:8px;color:#0c286d;font-weight:850;font-size:clamp(13px,2.5vw,17px)}
 @media(max-width:480px){.fr-home-support-link{padding:13px 11px;border-radius:18px}.fr-home-support-phone{gap:8px;font-size:clamp(22px,6vw,31px)}.fr-home-support-phone-icon{flex-basis:40px;width:40px;height:40px;font-size:21px}}
+
+.fr-service-completion-code{margin:14px 0;padding:16px;border:2px solid #86d6a7;border-radius:18px;background:linear-gradient(145deg,#f0fff5,#fff);box-shadow:0 8px 22px #16834b18;text-align:center;color:#174d31}.fr-service-completion-code .fr-code-kicker{font-size:11px;letter-spacing:.8px;font-weight:900;color:#286647}.fr-service-completion-code strong{display:block;margin:5px 0;color:#16803c;font-size:34px;line-height:1.2;letter-spacing:5px;font-weight:1000}.fr-service-completion-code .fr-code-warning{display:block;color:#b42318;font-size:12px;font-weight:1000;margin:8px 0}.fr-service-completion-code p{margin:5px 0 0;color:#526b5c;font-size:12px}
 </style><style>
 /* FRIEND RIDE visual refresh: colourful marketplace-style home */
 body{background:#fffaf7;color:#171717;padding-bottom:calc(170px + env(safe-area-inset-bottom))}
@@ -1714,6 +1716,20 @@ function frAddressSuggest(el,kind){
 function frAddressSelect(kind,index){const x=frAddressCache[kind]?.[Number(index)];if(!x)return;const lat=Number(x.lat),lon=Number(x.lon);$(kind).value=x.display_name;$(kind+'Suggestions').classList.remove('show');$(kind+'Suggestions').innerHTML='';if(kind==='pickup'){pickupCoords={lat,lon};setMapPoint('pickup',lat,lon,x.display_name);}else{dropCoords={lat,lon};setMapPoint('drop',lat,lon,x.display_name);}}
 function setRideType(v){rideVehicle=v;window.rideVehicle=v;const fareBox=document.getElementById("frRidePricingEstimate");if(fareBox)window.frUpdatePricingEstimate("ride");document.querySelectorAll('#ride .fr-vehicle-choice').forEach(b=>{const active=b.dataset.vehicle===v;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false');});}
 function adjustFare(n){const floor=Number(window.frRideFareFloor||1);$('fare').value=Math.max(floor,Number($('fare').value||0)+n);}
+
+function frRenderServiceCompletionCode(code,serviceLabel,container){
+ const value=String(code||'').trim();if(!/^\\d{6}$/.test(value))return null;
+ const host=typeof container==='string'?document.getElementById(container):container;
+ const target=host||document.querySelector('.page.active')||document.querySelector('main');if(!target)return null;
+ const old=target.querySelector(':scope > .fr-service-completion-code');if(old)old.remove();
+ const card=document.createElement('section');card.className='fr-service-completion-code';card.setAttribute('role','status');
+ const kicker=document.createElement('div');kicker.className='fr-code-kicker';kicker.textContent=(serviceLabel||'SERVICE')+' COMPLETION CODE';
+ const number=document.createElement('strong');number.textContent=value.slice(0,3)+' '+value.slice(3);
+ const warning=document.createElement('b');warning.className='fr-code-warning';warning.textContent='DO NOT SHARE THIS CODE BEFORE COMPLETION';
+ const note=document.createElement('p');note.textContent='Take a screenshot and keep this code. Share it with your assigned rider or delivery partner ONLY after the ride or delivery is fully completed.';
+ card.append(kicker,number,warning,note);target.prepend(card);return card;
+}
+
 async function saveRideRequest(){
   try{
     if(!currentUser||currentProfile?.role!=='customer')throw Error("Customer OTP login is required.");
@@ -1738,7 +1754,8 @@ async function saveRideRequest(){
       p_notes:$('rideNotes')?.value.trim()||null
     });if(error)throw error;
     frActiveRideId=data.id;frShow('trackingStatus','Ride request submitted. Finding '+rideVehicle+' drivers nearby…');frShow('liveRideStatus','Active Ride ID: '+data.id+' • Waiting for matching nearby drivers.');
-    showPage('tracking');frEnsureTrackingMap(coords);await refreshNearbyDrivers();
+    let rideCompletionCode=null;try{const codeResult=await sb.rpc('fr_customer_issue_service_completion_code',{p_service_type:'RIDE',p_booking_id:data.id});if(codeResult.error)throw codeResult.error;rideCompletionCode=codeResult.data;}catch(codeError){console.warn('[FR completion code] Ride code not available yet:',codeError);}
+    showPage('tracking');if(rideCompletionCode)frRenderServiceCompletionCode(rideCompletionCode,rideVehicle+' RIDE',$('liveRideStatus'));frEnsureTrackingMap(coords);await refreshNearbyDrivers();
     if(frNearbyTimer)clearInterval(frNearbyTimer);
     frNearbyTimer=setInterval(()=>{if(!document.hidden&&currentUser?.id)refreshNearbyDrivers();},10000);
   }catch(e){alert('Ride Booking Error: '+e.message);}
@@ -2525,8 +2542,9 @@ async function marketCheckout(){
   const orderNo=result?.order_number||String(orderId||'').slice(0,8);
   if(!orderId)throw Error("Order ID is missing. Check the Supabase RPC response.");
   frMarketCart=[];renderMarketCart();try{localStorage.removeItem('fr_market_checkout_request');}catch(_){}
+  let groceryCompletionCode=null;try{const codeResult=await sb.rpc('fr_customer_issue_service_completion_code',{p_service_type:'GROCERY',p_booking_id:orderId});if(codeResult.error)throw codeResult.error;groceryCompletionCode=codeResult.data;}catch(codeError){console.warn('[FR completion code] Grocery code not available yet:',codeError);}
   alert('Order submitted to Partner. Order No: '+orderNo+' — Please wait for Partner price confirmation.');
-  showPage('orders');
+  showPage('orders');if(groceryCompletionCode)frRenderServiceCompletionCode(groceryCompletionCode,'GROCERY DELIVERY');
  }catch(e){alert('Order save failed: '+(e.message||e));}
  finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Continue to Payment';}}
 }
@@ -5575,7 +5593,8 @@ window.frCycleCustomerSubmit=async()=>{
   if(result.error)throw result.error;
   const saved={...data,orderCode:result.data.order_code,orderId:result.data.id,status:result.data.status,submittedAt:result.data.created_at};
   try{localStorage.setItem('fr_cycle_delivery_booking_draft_v1',JSON.stringify(saved));}catch(e){}
-  status.textContent='✅ Booking Request విజయవంతంగా పంపబడింది. Order ID: '+result.data.order_code+' · Status: '+result.data.status+'. మీ ఆర్డర్ Customer Orders లో కనిపిస్తుంది.';
+  let cycleCompletionCode=null;try{const codeResult=await sb.rpc('fr_customer_issue_service_completion_code',{p_service_type:'CYCLE',p_booking_id:result.data.id});if(codeResult.error)throw codeResult.error;cycleCompletionCode=codeResult.data;}catch(codeError){console.warn('[FR completion code] Cycle code not available yet:',codeError);}
+  status.textContent='✅ Booking Request విజయవంతంగా పంపబడింది. Order ID: '+result.data.order_code+' · Status: '+result.data.status+'. మీ ఆర్డర్ Customer Orders లో కనిపిస్తుంది.';if(cycleCompletionCode)frRenderServiceCompletionCode(cycleCompletionCode,'CYCLE DELIVERY',status.parentElement);
   if(button)button.textContent='Request Submitted ✓';
  }catch(error){
   console.error('[FR Cycle Delivery] Booking request failed:',error);
