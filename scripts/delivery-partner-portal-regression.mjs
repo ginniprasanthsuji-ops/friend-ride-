@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const migration=fs.readFileSync('supabase/migrations/20261205100000_delivery_partner_identity_and_earnings.sql','utf8');
 const batchMigration=fs.readFileSync('supabase/migrations/20261205143000_delivery_partner_batch_enforcement.sql','utf8');
 const batchScopeCorrection=fs.readFileSync('supabase/migrations/20261206100000_delivery_partner_batch_scope_correction.sql','utf8');
+const goodsMigration=fs.readFileSync('supabase/migrations/20261206160000_delivery_partner_goods_dispatch_and_batch.sql','utf8');
 const html=fs.readFileSync('delivery-partner.html','utf8');
 
 const tests=[
@@ -31,7 +32,13 @@ const tests=[
  ['portal renders live 10-order batch progress',html.includes('fr_delivery_partner_portal_my_batch')&&html.includes('partnerBatchStatus')],
  ['portal delivery active count excludes ride assignments',html.includes('activeDeliveries=deliveries.filter')&&html.includes('activeRides=trips.filter')&&html.includes('delivery batch only')],
  ['portal exposes individual Parcel/Cycle/Shop/Food feed errors',html.includes("['Parcel',parcelResult.error]")&&html.includes("['Cycle Delivery',cycleResult.error]")&&html.includes("['Shop / Friend Mart offers',shopResult.error]")&&html.includes("['Food Delivery',foodResult.error]")],
- ['portal warns when dispatch feed results are incomplete',html.includes('available jobs may be incomplete')]
+ ['portal warns when dispatch feed results are incomplete',html.includes('available jobs may be incomplete')],
+ ['Goods feed uses a server-side approved-partner RPC',html.includes("client.rpc('fr_delivery_partner_list_available_goods')")&&goodsMigration.includes('create or replace function public.fr_delivery_partner_list_available_goods()')],
+ ['Goods offer summary hides sender and receiver personal details',goodsMigration.includes('returns table(id uuid,tracking_id text,weight_kg numeric,created_at timestamptz)')&&!goodsMigration.includes('returns table(id uuid,tracking_id text,sender_name')],
+ ['Goods acceptance is atomic and batch-limited',goodsMigration.includes('perform public.fr_delivery_partner_assert_batch_capacity(v_uid)')&&goodsMigration.includes("where id=p_goods_id and status='requested' and driver_id is null")],
+ ['Goods orders count toward completed and active ten-order batches',goodsMigration.includes('public.fr_goods_orders g')&&goodsMigration.includes("g.status,''))='delivered'")],
+ ['Goods status transitions require COD collection before dispatch',goodsMigration.includes('Confirm cash-on-delivery payment collection before dispatch')&&goodsMigration.includes('payment_collected=true')],
+ ['Goods RPCs deny anonymous execution',goodsMigration.includes('revoke all on function public.fr_driver_accept_goods(uuid) from public,anon')&&goodsMigration.includes('grant execute on function public.fr_driver_accept_goods(uuid) to authenticated')]
 ];
 for(const [name,ok] of tests){assert.ok(ok,'Delivery partner regression failed: '+name);console.log('PASS '+name)}
 console.log('Delivery Partner Portal static regression: '+tests.length+'/'+tests.length+' PASS');
