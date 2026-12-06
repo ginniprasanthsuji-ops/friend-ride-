@@ -21,7 +21,7 @@ const tests=[
  ['slot save stays disabled until at least one slot is selected',html.includes('n===0||n>10')],
  ['slot save validates selection and restores its button state after saving',html.includes('between 1 and 10 slots')&&html.includes("saveButton.textContent='Save slots'" )],
  ['tenth slot handles midnight rollover',html.includes('const endDate=i===9?')],
- ['portal links login and registration to existing Main App auth',html.includes('Login / Register in Main App')],
+ ['portal links back to Main App and exposes the existing partner login/register flow',html.includes('href="./index.html"')&&html.includes('Partner Login / Register')&&html.includes("storageKey:'friend-ride-auth-v1'")],
  ['portal exposes authenticated logout using shared Supabase session',html.includes("client.auth.signOut()")&&html.includes('id="partnerLogout"')],
  ['portal documents completed-only ten-order batches separately from slots',html.includes('Complete 10 delivery orders successfully')&&html.includes('Work slots are separate from order batches')],
  ['batch guard serializes partner acceptances',batchMigration.includes('pg_advisory_xact_lock')],
