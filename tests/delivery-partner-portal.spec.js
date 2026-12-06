@@ -235,3 +235,33 @@ test('Delivery Partner Portal preserves Parcel COD and recipient OTP verificatio
   await parcelCard.getByRole('button', { name: 'Verify delivery OTP' }).click();
   await expect(parcelCard).toContainText('delivered');
 });
+
+
+test('Delivery Partner Portal does not report zero-row earnings as verified income', async ({ page }) => {
+  const emptyLedgerMock = `
+  window.supabase = {
+    createClient: () => ({
+      auth: {
+        getSession: async () => ({ data: { session: { user: { id: 'partner-1', email: 'new-partner@example.test' } } }, error: null }),
+        getUser: async () => ({ data: { user: { id: 'partner-1', email: 'new-partner@example.test' } }, error: null })
+      },
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
+        id: 'partner-1', full_name: 'New Partner', phone: '9000000001', role: 'partner',
+        delivery_partner_code: 'FR004', partner_category: 'delivery', partner_approval_status: 'approved'
+      }, error: null }) }) }) }),
+      rpc: async (name) => {
+        if (name === 'fr_delivery_partner_portal_my_earnings') return { data: [], error: null };
+        if (name === 'fr_delivery_partner_portal_list_jobs') return { data: [], error: null };
+        return { data: [], error: null };
+      }
+    })
+  };
+  `;
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: emptyLedgerMock })
+  );
+  await page.goto('/delivery-partner.html');
+  await expect(page.locator('#cornerEarningsCaption')).toHaveText('No verified earnings entries yet');
+  await page.locator('[data-tab="earnings"]').click();
+  await expect(page.locator('#earningsConnectionNotice')).toContainText('No verified earnings entries recorded yet');
+});
