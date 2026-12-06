@@ -18,6 +18,8 @@ const tests=[
  ['portal loads earnings from secured RPC',html.includes("client.rpc('fr_delivery_partner_portal_my_earnings')")],
  ['portal shows pending and settled payout lists',html.includes('id="pendingSettlementList"')&&html.includes('id="settlementHistoryList"')],
  ['portal has ten working slot options',html.includes('Array.from({length:10}')],
+ ['slot save stays disabled until at least one slot is selected',html.includes('n===0||n>10')],
+ ['slot save validates selection and restores its button state after saving',html.includes('between 1 and 10 slots')&&html.includes("saveButton.textContent='Save slots'" )],
  ['tenth slot handles midnight rollover',html.includes('const endDate=i===9?')],
  ['portal links login and registration to existing Main App auth',html.includes('Login / Register in Main App')],
  ['portal exposes authenticated logout using shared Supabase session',html.includes("client.auth.signOut()")&&html.includes('id="partnerLogout"')],
