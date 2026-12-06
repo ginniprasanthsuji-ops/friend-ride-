@@ -18,6 +18,7 @@ create table if not exists public.fr_service_completion_codes (
   constraint fr_service_completion_codes_hash_unique unique(code_hash),
   constraint fr_service_completion_codes_service_check check (service_type in ('RIDE','FOOD','GOODS','CYCLE','GROCERY','SHOP','LAUNDRY','SERVICE','ERS_RRS','STATION'))
 );
+alter table public.fr_service_completion_codes add column if not exists code_value text;
 create index if not exists fr_service_completion_codes_customer_idx
   on public.fr_service_completion_codes(customer_user_id, created_at desc);
 alter table public.fr_service_completion_codes enable row level security;
