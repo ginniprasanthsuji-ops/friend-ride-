@@ -5852,7 +5852,10 @@ async function frCustomerDashboardRefresh(){
   ["fr_goods_orders","customer_id","status",["requested","accepted","picked_up","in_transit","out_for_delivery"]],
   ["fr_parcel_orders","customer_id","status",["requested","accepted","picked_up","in_transit","out_for_delivery"]],
   ["fr_cycle_delivery_orders","customer_user_id","status",["pending","accepted","picked_up","on_the_way"]],
-  ["shop_orders","customer_id","order_status",["payment_pending","placed","accepted","preparing","ready","out_for_delivery"]]
+  ["shop_orders","customer_id","order_status",["payment_pending","placed","accepted","preparing","ready","out_for_delivery"]],
+  ["fr_phase13d_ers_rrs_bookings","customer_id","status",["pending","requested","accepted","assigned","ongoing"]],
+  ["fr_station_bookings","passenger_id","booking_status",["pending","confirmed","accepted","assigned"]],
+  ["fr_service_bookings","customer_id","status",["pending","accepted","assigned","in_progress","in progress"]]
  ];
  try{
   const all=await Promise.all(specs.map(async s=>{const q=await sb.from(s[0]).select(s[2]).eq(s[1],currentUser.id).limit(250);if(q.error)throw q.error;return q.data||[];}));
