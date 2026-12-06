@@ -24,7 +24,7 @@ const tests=[
  ['portal documents completed-only ten-order batches separately from slots',html.includes('Complete 10 delivery orders successfully')&&html.includes('Work slots are separate from order batches')],
  ['batch guard serializes partner acceptances',batchMigration.includes('pg_advisory_xact_lock')],
  ['batch counts courier Shop, Food, Parcel and Cycle assignments',['shop_delivery_assignments','fr_food_deliveries','fr_parcel_orders','fr_cycle_delivery_orders'].every(name=>batchScopeCorrection.includes(name))],
- ['Shop-owner notified offers stay outside courier batch enforcement',batchScopeCorrection.includes('Shop-owner notified-offer acceptance')&&!batchScopeCorrection.includes('perform public.fr_delivery_partner_assert_batch_capacity(v_uid);')],
+ ['Shop-owner notified offers stay outside courier batch enforcement',(()=>{const fn=batchScopeCorrection.split('create or replace function public.fr_accept_partner_order')[1]||'';return batchScopeCorrection.includes('Shop-owner offer acceptance')&&fn.length>0&&!fn.includes('fr_delivery_partner_assert_batch_capacity');})()],
  ['cancelled, rejected and failed orders are excluded from active count',batchMigration.includes("'cancelled','canceled','rejected','failed'")],
  ['batch progress RPC is authenticated-only',batchMigration.includes('fr_delivery_partner_portal_my_batch')&&batchMigration.includes('to authenticated')],
  ['Food, Parcel and Cycle courier acceptance enforce batch capacity',['fr_delivery_partner_accept_food','fr_driver_accept_parcel','fr_cycle_delivery_accept_order'].every(name=>batchMigration.includes(name)&&batchMigration.includes('fr_delivery_partner_assert_batch_capacity'))],
