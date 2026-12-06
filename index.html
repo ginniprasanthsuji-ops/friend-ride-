@@ -2675,9 +2675,9 @@ function frValidateRegistration(){
     if(driverUpi&&(!driverUpi.includes('@')||driverUpi.length>120))throw Error("Enter the driver's valid UPI ID.");
     if(driverQr)frRegistrationFile('regDriverQR',['image/jpeg','image/png','image/webp'],2*1024*1024,'Driver UPI QR');
     frRegistrationFile('regDriverPhoto',['image/jpeg','image/png','image/webp'],3*1024*1024,'Driver Passport Photo');
-    frRegistrationFile('regDriverLicense',['image/jpeg','image/png','image/webp','application/pdf'],5*1024*1024,'Driving Licence');
-    frRegistrationFile('regDriverAadhaar',['image/jpeg','image/png','image/webp','application/pdf'],5*1024*1024,'Aadhaar');
-    frRegistrationFile('regDriverRC',['image/jpeg','image/png','image/webp','application/pdf'],5*1024*1024,'Vehicle RC');
+    frRegistrationFile('regDriverLicense',['image/jpeg','image/png','image/webp','application/pdf'],2*1024*1024,'Driving Licence');
+    frRegistrationFile('regDriverAadhaar',['image/jpeg','image/png','image/webp','application/pdf'],2*1024*1024,'Aadhaar');
+    frRegistrationFile('regDriverRC',['image/jpeg','image/png','image/webp','application/pdf'],2*1024*1024,'Vehicle RC');
     if(['regAadhaarNumber','regLicenseNumber','regExperience','regVehicleNumber','regVehicleCompany','regVehicleModel'].some(id=>!$(id)?.value.trim()))throw Error("Complete driver verification and vehicle details.");
     if(!/^\\d{12}$/.test(frDigits('regAadhaarNumber')))throw Error("Enter the 12-digit Aadhaar number.");
     if(Number($('regExperience').value)<0)throw Error("Enter valid driving-experience details.");
