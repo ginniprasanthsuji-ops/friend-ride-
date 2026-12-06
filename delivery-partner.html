@@ -390,8 +390,10 @@ async function loadPartnerProfile(){
      });
      table.append(head,body);wrap.appendChild(table);container.appendChild(wrap);
    }
-   const deliveries=jobs;
-   render(delivery,deliveries,'No assigned delivery or ride bookings yet.');
+   const rideSources=new Set(['RIDE','ERS_RRS']);
+   const trips=jobs.filter(j=>rideSources.has(String(j.source_type||'').toUpperCase()));
+   const deliveries=jobs.filter(j=>!rideSources.has(String(j.source_type||'').toUpperCase()));
+   render(delivery,jobs,'No assigned delivery or ride bookings yet.');
    rides.replaceChildren();
    const terminal=new Set(['completed','delivered','cancelled','canceled','rejected','failed']);
    const activeDeliveries=deliveries.filter(j=>!terminal.has(String(j.status||'').toLowerCase())).length;
