@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 test('Cycle Delivery customer booking validates form and saves local booking draft', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' }).click();
+  await page.locator('#frFeatureLaunchCards .fr-feature-launch-card').filter({ hasText: 'Cycle Delivery' }).click();
   const modal=page.locator('#frCycleCustomerModal');
   await expect(modal).toBeVisible();
   await expect(modal.locator('#frCycleServiceChoices .choice')).toHaveCount(6);
@@ -38,7 +38,7 @@ test('Cycle Delivery customer booking validates form and saves local booking dra
 
 test('Cycle Delivery booking blocks submission when required data is missing', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' }).click();
+  await page.locator('#frFeatureLaunchCards .fr-feature-launch-card').filter({ hasText: 'Cycle Delivery' }).click();
   const modal=page.locator('#frCycleCustomerModal');
   await modal.getByRole('button', { name: /Review & Prepare Booking/i }).click();
   await expect(modal.locator('#frCycleCustomerStatus')).toContainText('Please complete required fields');
