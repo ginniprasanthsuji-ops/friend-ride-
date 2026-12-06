@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const migration=fs.readFileSync('supabase/migrations/20261205100000_delivery_partner_identity_and_earnings.sql','utf8');
 const batchMigration=fs.readFileSync('supabase/migrations/20261205143000_delivery_partner_batch_enforcement.sql','utf8');
+const batchScopeCorrection=fs.readFileSync('supabase/migrations/20261206100000_delivery_partner_batch_scope_correction.sql','utf8');
 const html=fs.readFileSync('delivery-partner.html','utf8');
 
 const tests=[
@@ -22,10 +23,11 @@ const tests=[
  ['portal exposes authenticated logout using shared Supabase session',html.includes("client.auth.signOut()")&&html.includes('id="partnerLogout"')],
  ['portal documents completed-only ten-order batches separately from slots',html.includes('Complete 10 delivery orders successfully')&&html.includes('Work slots are separate from order batches')],
  ['batch guard serializes partner acceptances',batchMigration.includes('pg_advisory_xact_lock')],
- ['batch counts Shop, Food, Parcel, Cycle and Market deliveries',['shop_delivery_assignments','fr_food_deliveries','fr_parcel_orders','fr_cycle_delivery_orders','fr_partner_order_routes'].every(name=>batchMigration.includes(name))],
+ ['batch counts courier Shop, Food, Parcel and Cycle assignments',['shop_delivery_assignments','fr_food_deliveries','fr_parcel_orders','fr_cycle_delivery_orders'].every(name=>batchScopeCorrection.includes(name))],
+ ['Shop-owner notified offers stay outside courier batch enforcement',batchScopeCorrection.includes('Shop-owner notified-offer acceptance')&&!batchScopeCorrection.includes('perform public.fr_delivery_partner_assert_batch_capacity(v_uid);')],
  ['cancelled, rejected and failed orders are excluded from active count',batchMigration.includes("'cancelled','canceled','rejected','failed'")],
  ['batch progress RPC is authenticated-only',batchMigration.includes('fr_delivery_partner_portal_my_batch')&&batchMigration.includes('to authenticated')],
- ['acceptance RPCs enforce batch capacity',['fr_accept_partner_order','fr_delivery_partner_accept_food','fr_driver_accept_parcel','fr_cycle_delivery_accept_order'].every(name=>batchMigration.includes(name)&&batchMigration.includes('fr_delivery_partner_assert_batch_capacity'))],
+ ['Food, Parcel and Cycle courier acceptance enforce batch capacity',['fr_delivery_partner_accept_food','fr_driver_accept_parcel','fr_cycle_delivery_accept_order'].every(name=>batchMigration.includes(name)&&batchMigration.includes('fr_delivery_partner_assert_batch_capacity'))],
  ['portal renders live 10-order batch progress',html.includes('fr_delivery_partner_portal_my_batch')&&html.includes('partnerBatchStatus')]
 ];
 for(const [name,ok] of tests){assert.ok(ok,'Delivery partner regression failed: '+name);console.log('PASS '+name)}
