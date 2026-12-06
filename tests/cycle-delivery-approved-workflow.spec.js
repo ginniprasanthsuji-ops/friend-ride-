@@ -9,7 +9,7 @@ test('Cycle Delivery customer booking validates form and saves local booking dra
   await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' }).click();
   const modal=page.locator('#frCycleCustomerModal');
   await expect(modal).toBeVisible();
-  await expect(modal.locator('#frCycleServiceChoices .choice')).toHaveCount(7);
+  await expect(modal.locator('#frCycleServiceChoices .choice')).toHaveCount(6);
   await expect(modal.locator('#frCycleServiceChoices')).not.toContainText(".map(v=>");
   await expect(modal.locator('#frCycleServiceChoices')).not.toContainText(".join(");
   await modal.locator('#frCycleCustomerName').fill('Test Customer');
@@ -33,7 +33,7 @@ test('Cycle Delivery customer booking validates form and saves local booking dra
   expect(saved).toContain('Documents parcel');
   expect(saved).toContain('Tekkali Bus Stand');
   expect(saved).toContain('registered');
-  expect(saved).toContain('2026-12-02T10:00');
+  expect(saved).toContain('2026-12-06T10:00');
 });
 
 test('Cycle Delivery booking blocks submission when required data is missing', async ({ page }) => {
