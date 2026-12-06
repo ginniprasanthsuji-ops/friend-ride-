@@ -6,6 +6,7 @@ create table if not exists public.fr_service_completion_codes (
   booking_id uuid not null,
   customer_user_id uuid not null,
   code_hash bytea not null,
+  code_value text,
   issued_at timestamptz not null default now(),
   expires_at timestamptz not null default (now() + interval '7 days'),
   attempts integer not null default 0 check (attempts >= 0),
@@ -71,8 +72,8 @@ begin
   select * into v_existing from public.fr_service_completion_codes
    where service_type=v_type and booking_id=p_booking_id for update;
   if found and v_existing.verified_at is not null then raise exception 'This booking is already completed'; end if;
-  if found and v_existing.issued_at > now() - interval '60 seconds' then
-    raise exception 'Completion code was recently issued. Please wait 60 seconds before requesting another.';
+  if found and v_existing.expires_at > now() and v_existing.code_value is not null then
+    return v_existing.code_value;
   end if;
 
   for v_attempt in 1..10 loop
@@ -83,12 +84,13 @@ begin
       get_byte(v_bytes,3)::bigint) % 1000000)::text,6,'0');
     begin
       insert into public.fr_service_completion_codes
-        (service_type,booking_id,customer_user_id,code_hash,issued_at,expires_at,attempts,verified_at,updated_at)
+        (service_type,booking_id,customer_user_id,code_hash,code_value,issued_at,expires_at,attempts,verified_at,updated_at)
       values
-        (v_type,p_booking_id,v_uid,extensions.digest(convert_to(v_code,'UTF8'),'sha256'),now(),now()+interval '7 days',0,null,now())
+        (v_type,p_booking_id,v_uid,extensions.digest(convert_to(v_code,'UTF8'),'sha256'),v_code,now(),now()+interval '7 days',0,null,now())
       on conflict (service_type,booking_id) do update set
         customer_user_id=excluded.customer_user_id,
         code_hash=excluded.code_hash,
+        code_value=excluded.code_value,
         issued_at=excluded.issued_at,
         expires_at=excluded.expires_at,
         attempts=0,
