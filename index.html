@@ -1785,7 +1785,7 @@ async function frAdminSetWalletPayout(id,action){
  let reference=null;
  if(action==='paid'){reference=prompt('Enter verified UPI / bank payout reference:');if(!reference||reference.trim().length<4){showMessage('Valid payout reference is required.','error');return;}}
  if(!confirm(action==='processing'?'Move this approved request to Processing?':'Confirm the payout has actually been sent and mark this request Paid?'))return;
- try{const {data,error}=await sb.rpc('fr_admin_wallet_set_payout_status',{p_request_id:id,p_action:action,p_payout_reference:reference,p_admin_note:null});if(error)throw error;showMessage('Withdrawal status updated: '+data.status,'success');await frAdminLoadWallet();}
+ try{const {data,error}=await sb.rpc('fr_admin_wallet_advance_withdrawal',{p_request_id:id,p_action:action,p_payout_reference:reference,p_admin_note:null});if(error)throw error;showMessage('Withdrawal status updated: '+data.status,'success');await frAdminLoadWallet();}
  catch(error){showMessage(error.message||'Unable to update payout status.','error');}
 }
 window.frAdminSetWalletPayout=frAdminSetWalletPayout;
