@@ -1750,18 +1750,18 @@ async function frLoadCustomerCompletionCodes(){
  ];
  const activeKeys=new Set(),loadedTypes=new Set();
  const readyStatuses={
-  RIDE:['ongoing'],FOOD:['out_for_delivery','on_the_way','in_progress'],
-  PARCEL:['out_for_delivery'],GOODS:['out_for_delivery','on_the_way'],
-  GROCERY:['out_for_delivery','on_the_way'],SHOP:['out_for_delivery','on_the_way'],
-  CYCLE:['on the way','on_the_way'],ERS_RRS:['assigned','accepted','confirmed','booked'],
-  STATION:['assigned'],SERVICE:['in_progress','in progress'],
-  LAUNDRY:['out_for_delivery','on_the_way','ready_for_delivery']
+  RIDE:['ongoing'],FOOD:['assigned','picked_up','out_for_delivery','on_the_way'],
+  PARCEL:['out_for_delivery'],GOODS:['out_for_delivery'],
+  GROCERY:['accepted','ready','out_for_delivery','on_the_way'],SHOP:['assigned','accepted','picked_up','out_for_delivery','on_the_way'],
+  CYCLE:['on the way','on_the_way'],ERS_RRS:['assigned'],
+  STATION:['assigned'],SERVICE:['assigned','accepted','in_progress','in progress'],
+  LAUNDRY:['assigned','accepted','in_progress','ready_for_delivery','out_for_delivery']
  };
  for(const spec of specs){
   try{
    const {data,error}=await sb.from(spec.table).select(spec.select).eq(spec.owner,currentUser.id).limit(30);
    if(error)continue;
-   const type=spec.table==='fr_service_bookings'?'SERVICE':spec.type;loadedTypes.add(type);
+   const type=spec.table==='fr_service_bookings'?'SERVICE':spec.type;loadedTypes.add(type);if(spec.table==='fr_service_bookings')loadedTypes.add('LAUNDRY');
    for(const row of (data||[])){
     const status=String(row[spec.status]||'').toLowerCase();
     const serviceType=spec.table==='fr_service_bookings'&&spec.label(row).startsWith('LAUNDRY')?'LAUNDRY':type;
@@ -5639,7 +5639,7 @@ window.frCycleCustomerSubmit=async()=>{
   if(result.error)throw result.error;
   const saved={...data,orderCode:result.data.order_code,orderId:result.data.id,status:result.data.status,submittedAt:result.data.created_at};
   try{localStorage.setItem('fr_cycle_delivery_booking_draft_v1',JSON.stringify(saved));}catch(e){}
-  status.textContent='✅ Booking Request విజయవంతంగా పంపబడింది. Order ID: '+result.data.order_code+' · Status: '+result.data.status+'. మీ ఆర్డర్ Customer Orders లో కనిపిస్తుంది.';if(cycleCompletionCode)frRenderServiceCompletionCode(cycleCompletionCode,'CYCLE DELIVERY',status.parentElement);
+  status.textContent='✅ Booking Request విజయవంతంగా పంపబడింది. Order ID: '+result.data.order_code+' · Status: '+result.data.status+'. మీ ఆర్డర్ Customer Orders లో కనిపిస్తుంది.';
   if(button)button.textContent='Request Submitted ✓';
  }catch(error){
   console.error('[FR Cycle Delivery] Booking request failed:',error);
