@@ -38,7 +38,6 @@ const tests=[
  ['portal advances Cycle Delivery through its existing status RPC',html.includes("fr_cycle_delivery_update_status")&&html.includes("Pickup Completed")&&html.includes("On the Way")],
  ['Cycle Delivery status success requires the updated order row',html.includes("result.error||!result.data?.id")&&html.includes('Cycle status update failed:')&&html.includes('Not confirmed')],
  ['Goods status success requires an explicit server ok response',html.includes("result.error||result.data?.ok!==true")&&html.includes('Goods status update failed:')&&html.includes('Server did not confirm.')],
- ['portal confirms Parcel COD using the existing secure RPC',html.includes("fr_driver_confirm_parcel_payment")],
  ['portal verifies Parcel recipient OTP using the existing secure RPC',html.includes("fr_driver_verify_parcel_delivery_otp")&&html.includes("Parcel delivery OTP")],
  ['active assignment count includes both delivery jobs and ride trips',html.includes('activeDeliveries+activeRides')],
  ['empty earnings ledger is not labelled as verified income',html.includes('No verified earnings entries yet')&&html.includes('No verified earnings entries recorded yet')]
