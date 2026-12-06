@@ -310,3 +310,39 @@ test('Delivery Partner Portal enables slot saving only after selecting work wind
   await expect(page.locator('#slotCount')).toHaveText('0 / 10');
   await expect(save).toBeDisabled();
 });
+
+test('Cycle Delivery accept does not show success when the RPC returns no order row', async ({ page }) => {
+  const cycleMock = `
+    window.__cycleAcceptCalls = 0;
+    window.supabase = { createClient: () => ({
+      auth: {
+        getSession: async () => ({ data: { session: { user: { id: 'cycle-partner', email: 'cycle@example.test' } } }, error: null }),
+        getUser: async () => ({ data: { user: { id: 'cycle-partner', email: 'cycle@example.test' } }, error: null })
+      },
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
+        id: 'cycle-partner', full_name: 'Cycle Partner', phone: '9000000001', role: 'partner',
+        delivery_partner_code: 'FR-CYCLE-1', partner_category: 'cycle delivery', partner_approval_status: 'approved'
+      }, error: null }) }) }) }),
+      rpc: async (name) => {
+        if (name === 'fr_delivery_partner_portal_my_earnings') return { data: [], error: null };
+        if (name === 'fr_delivery_partner_portal_list_slots') return { data: [], error: null };
+        if (name === 'fr_delivery_partner_portal_list_jobs') return { data: [], error: null };
+        if (name === 'fr_cycle_delivery_list_available_orders') return { data: [{ id: 'cycle-order-1', order_code: 'CYC-1001', service_type: 'Shopping' }], error: null };
+        if (name === 'fr_cycle_delivery_accept_order') { window.__cycleAcceptCalls++; return { data: null, error: null }; }
+        return { data: [], error: null };
+      }
+    }) };
+  `;
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: cycleMock })
+  );
+  let dialogMessage = '';
+  page.on('dialog', async dialog => { dialogMessage = dialog.message(); await dialog.accept(); });
+  await page.goto('/delivery-partner.html');
+  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  const card = page.locator('#availableJobs .slot').filter({ hasText: 'CYCLE · CYC-1001' });
+  await card.getByRole('button', { name: 'Accept job' }).click();
+  await expect.poll(() => page.evaluate(() => window.__cycleAcceptCalls)).toBe(1);
+  await expect.poll(() => dialogMessage).toContain('already accepted or is unavailable');
+  await expect(card).toHaveCount(0);
+});
