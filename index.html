@@ -5491,3 +5491,38 @@ const originalSelect=window.frAddressSelect;if(typeof originalSelect==="function
 #home .fr-feature-launch-card>small{display:block!important;width:100%!important;font-size:10px!important;line-height:1.25!important;text-align:center!important;color:#77718a!important}
 @media(min-width:600px){#home .fr-feature-launch-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 </style>
+
+
+<!-- FRIEND RIDE legacy icon-only final cascade -->
+<style id="fr-legacy-icon-only-final-cascade">
+/* Beat older photo-art selectors so the original emoji/icon tiles remain visible. */
+#home .home-pro-services:first-of-type .home-pro-service:nth-child(n),
+#home .home-pro-services:not(:first-of-type) .home-pro-service:nth-child(n){
+ height:auto!important;min-height:104px!important;max-height:none!important;
+ padding:10px 5px!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:6px!important;
+ border:1px solid #e8e0f2!important;border-radius:17px!important;
+ background:#fff!important;box-shadow:0 5px 14px #32105e0b!important;overflow:visible!important
+}
+#home .home-pro-services:first-of-type .home-pro-service:nth-child(n) .home-pro-art,
+#home .home-pro-services:not(:first-of-type) .home-pro-service:nth-child(n) .home-pro-art{
+ display:grid!important;place-items:center!important;position:static!important;
+ flex:0 0 54px!important;width:54px!important;height:54px!important;
+ min-width:54px!important;min-height:54px!important;max-width:54px!important;max-height:54px!important;
+ margin:0 auto!important;padding:0!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#f0e5ff,#fff0e3)!important;background-image:none!important;
+ background-size:auto!important;font-size:31px!important;line-height:1!important;
+ color:#201936!important;text-shadow:none!important;filter:none!important;
+ box-shadow:inset 0 1px 0 #fff,0 3px 8px #4b168a10!important;overflow:visible!important
+}
+#home .fr-unified-addition-btn{
+ min-height:104px!important;height:auto!important;padding:10px 6px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:6px!important;border:1px solid #e8e0f2!important;
+ border-radius:17px!important;background:#fff!important;background-image:none!important;
+ color:#201936!important;box-shadow:0 5px 14px #32105e0b!important;overflow:visible!important
+}
+#home .fr-unified-addition-btn:before{display:none!important;content:none!important;background-image:none!important}
+#home .fr-unified-addition-btn>b{font-size:12px!important;line-height:1.2!important;text-align:center!important;text-shadow:none!important}
+#home .fr-unified-addition-btn>small{font-size:10px!important;line-height:1.25!important;color:#77718a!important;text-align:center!important}
+</style>
