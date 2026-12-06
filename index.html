@@ -4237,7 +4237,15 @@ function attachSmartGroceryCard(){
  b.addEventListener('click',openSmartGroceryEMI);grid.appendChild(b);
 }
 
-function init(){startPersistentGPS();addGPSButtons();attachWorkflowButtons();attachSmartGroceryCard();window.frOpenCycleDeliveryFeature=()=>openCycleDeliveryProfessional();window.frOpenTaskoFeature=()=>openWorkflow('task');window.frOpenVidyalayaFeature=()=>openWorkflow('school');}
+/* Expose launchers before optional startup helpers so one unrelated initializer cannot disable Cycle Delivery. */
+window.frOpenCycleDeliveryFeature=()=>openCycleDeliveryProfessional();
+window.frOpenTaskoFeature=()=>openWorkflow('task');
+window.frOpenVidyalayaFeature=()=>openWorkflow('school');
+function init(){
+ [startPersistentGPS,addGPSButtons,attachWorkflowButtons,attachSmartGroceryCard].forEach(fn=>{
+  try{fn();}catch(error){console.error('[FR startup] Optional initializer failed:',error);}
+ });
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
