@@ -921,7 +921,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
  </div>
  <button class="fr-home-offer" onclick="showPage('offers')"><span class="fr-offer-icon">🎁</span><span class="fr-offer-copy"><small>REFERRAL REWARDS</small><b>₹50 Customer Referral Reward</b><em>Driver & Partner: 1 Month Free Subscription • Eligibility & T&amp;C apply</em></span><span class="fr-offer-arrow">→</span></button>
  <section id="frSubscriptionBadgeHub" class="fr-sub-badge-hub"><h2>🏅 Partner Subscription Badges</h2><p>Tap your role badge to open the subscription checkout.</p><div class="fr-sub-badge-grid"><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🏪</span><b>Partner</b><small>Subscription Plan</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🧰</span><b>Home Services</b><small>Technician Subscription</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🛠️</span><b>TASKO</b><small>Task Partner Subscription</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🚗</span><b>Driver</b><small>Subscription Plan</small><span class="badge-crown">👑</span></a></div></section><style id="fr-sub-badge-hub-style">.fr-sub-badge-hub{margin:14px 0 16px;padding:14px;border-radius:22px;background:linear-gradient(135deg,#fff,#f2f6ff);border:1px solid #d9e5ff}.fr-sub-badge-hub h2{margin:0 0 5px;color:#122d67;font-size:18px}.fr-sub-badge-hub p{margin:0 0 12px;color:#5d6780;font-size:12px}.fr-sub-badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fr-sub-badge{position:relative;text-decoration:none;color:#fff;background:linear-gradient(145deg,#082b76,#1248a4 55%,#f07813);border:2px solid #ffb82d;border-radius:18px;padding:12px 8px 14px;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 5px 12px #142b551f;text-align:center}.fr-sub-badge .badge-art{font-size:35px;filter:drop-shadow(0 3px 3px #0004)}.fr-sub-badge b{font-size:16px}.fr-sub-badge small{font-size:10px;color:#fffce8}.fr-sub-badge .badge-crown{position:absolute;right:7px;top:5px;font-size:18px}@media(min-width:650px){.fr-sub-badge-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><div class="fr-poster-rail" aria-label="Friend Ride offers and safety posters">
- <button type="button" class="fr-poster fr-poster-gift" onclick="requireLogin(()=>showPage('laundryService'))" hidden aria-label="రెండు ఆర్డర్లు పూర్తి చేసిన వారికి మొదటిసారి ఉచితంగా వాషింగ్ మరియు ఐరన్">
+ <button type="button" class="fr-poster fr-poster-gift" onclick="requireLogin(()=>showPage('laundryService'))" aria-label="రెండు ఆర్డర్లు పూర్తి చేసిన వారికి మొదటిసారి ఉచితంగా వాషింగ్ మరియు ఐరన్">
   <span class="fr-poster-copy"><span class="fr-poster-kicker">ప్రత్యేక లాండ్రీ ఆఫర్</span><h3>లాండ్రీ వాషింగ్ &amp; ఐరన్ ఉచితం!</h3><p>గ్రోసరీ, ఫుడ్, రైడ్ లేదా ఇతర డెలివరీలలో ఏవైనా 2 ఆర్డర్లు విజయవంతంగా పూర్తి చేసిన తర్వాత మాత్రమే ఈ ఆఫర్ పొందవచ్చు. మొదటిసారి మాత్రమే — 1 కేజీ బట్టలు లేదా 6 జతల వరకు వాషింగ్ మరియు ఐరన్ ఉచితం.</p><span class="fr-poster-cta">ఇప్పుడే లాండ్రీ బుక్ చేయండి</span></span><span class="fr-poster-art" aria-hidden="true">🧺</span>
  </button>
  <button class="fr-poster fr-poster-ins" onclick="showPage('offers')">
@@ -1655,17 +1655,16 @@ let frLaundryOfferEligibilityCheckedFor='';
 async function frRefreshLaundryOfferEligibility(){
  const poster=document.querySelector('.fr-poster-gift');
  if(!poster)return;
- if(!currentUser?.id||!sb){poster.hidden=true;frLaundryOfferEligibilityCheckedFor='';return;}
+ // Keep the offer visible to all home-page visitors; eligibility is checked when the offer is claimed.
+ poster.hidden=false;
+ if(!currentUser?.id||!sb){frLaundryOfferEligibilityCheckedFor='';return;}
  try{
   const {data,error}=await sb.rpc('fr_customer_laundry_offer_eligibility');
   if(error)throw error;
-  poster.hidden=!(data&&data.eligible===true);
-  frLaundryOfferEligibilityCheckedFor=currentUser.id;
   poster.dataset.completedOrders=String(data?.completed_orders??0);
- }catch(error){
-  poster.hidden=true;
-  console.warn('Laundry offer eligibility check failed; poster remains hidden.',error?.message||error);
- }
+  poster.dataset.offerEligible=String(data?.eligible===true);
+  frLaundryOfferEligibilityCheckedFor=currentUser.id;
+ }catch(error){console.warn('Laundry offer eligibility lookup unavailable.',error?.message||error);}
 }
 function showPage(id){
  const target=document.getElementById(id);if(!target||!target.classList.contains('page')){console.warn('FR navigation: unknown page',id);return;}
