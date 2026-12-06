@@ -375,8 +375,9 @@ async function loadPartnerProfile(){
            ? await client.rpc('fr_driver_accept_goods',{p_goods_id:job.id})
            : await client.rpc('fr_cycle_delivery_accept_order',{p_order_id:job.id});
        if(result.error){alert('Could not accept: '+result.error.message);action.disabled=false;action.textContent='Accept job';return}
-       if(['PARCEL','GOODS'].includes(job.kind) && result.data!==true){alert('This job was already accepted or is unavailable.');}
-       else{alert('Job accepted. The source workflow remains responsible for status, OTP and completion.');}
+       const accepted=job.kind==='CYCLE'?Boolean(result.data?.id):result.data===true;
+       if(!accepted){alert('This job was already accepted or is unavailable. Refresh the dispatch list and try another job.');await loadJobs();return}
+       alert('Job accepted. The source workflow remains responsible for status, OTP and completion.');
        await loadJobs();
      });
      card.append(title,detail,action);target.appendChild(card);
