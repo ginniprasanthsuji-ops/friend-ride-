@@ -23,6 +23,11 @@ test('Homepage Cycle Delivery launcher opens the customer booking workflow, not 
   await page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' }).click();
   const modal = page.locator('#frCycleCustomerModal');
   await expect(modal).toHaveClass(/open/);
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('#frCycleServiceChoices .choice')).toHaveCount(6);
+  await expect(modal.locator('#frCycleCustomerName')).toBeVisible();
+  await expect(modal.locator('#frCyclePickup')).toBeVisible();
+  await expect(modal.locator('#frCycleDrop')).toBeVisible();
   await expect(modal).toContainText('Choose Delivery Service');
   await expect(modal).toContainText('Pickup & Delivery Locations');
   await expect(modal).toContainText('Item Details');
@@ -62,4 +67,19 @@ test('Vidyalaya direct entry opens school workspace and requires login when sign
   await expect(overlay).toHaveClass(/open/);
   await expect(overlay.locator('#frVSchoolContent')).toContainText('Login required');
   await expect(overlay.locator('#frVSchoolContent')).toContainText('Please log in to FRIEND RIDE');
+});
+
+
+test('Cycle Delivery customer booking form closes and opens again from the service card', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' });
+  const modal = page.locator('#frCycleCustomerModal');
+  await card.click();
+  await expect(modal).toBeVisible();
+  await page.locator('#frCycleCustomerModal .head button').click();
+  await expect(modal).not.toHaveClass(/open/);
+  await card.click();
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('#frCycleCustomerSubmit')).toHaveCount(0);
+  await expect(modal.locator('.footer button')).toContainText('Review & Prepare Booking');
 });
