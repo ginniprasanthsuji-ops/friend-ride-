@@ -3,7 +3,7 @@ create or replace function public.fr_delivery_partner_portal_list_jobs()
 returns table(source_type text,source_id uuid,reference_code text,status text,pickup_label text,drop_label text,
   scheduled_at timestamptz,created_at timestamptz,amount numeric,vehicle_type text)
 language plpgsql security definer set search_path = ''
-as $$
+as $jobs$
 declare v_uid uuid:=auth.uid();
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
@@ -53,7 +53,7 @@ begin
   select 'ERS_RRS',b.id,b.id::text,b.status,b.pickup_text,b.drop_text,null::timestamptz,b.created_at,b.fare_offer,b.ride_kind
   from public.fr_phase13d_ers_rrs_bookings b where b.driver_id=v_uid
   order by 8 desc;
-end; $;
+end; $jobs$;
 
 revoke all on function public.fr_delivery_partner_portal_list_jobs() from public,anon;
 grant execute on function public.fr_delivery_partner_portal_list_jobs() to authenticated;
