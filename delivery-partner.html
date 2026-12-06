@@ -71,6 +71,17 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 .assignment-map a{color:#126a91;font-weight:800;text-decoration:none}
 .assignment-address{max-width:190px;overflow-wrap:anywhere}
 @media(max-width:720px){.assignment-table-wrap{margin-left:-4px;width:calc(100% + 8px)}.assignment-table{min-width:760px}}
+
+/* Premium mobile-first partner registration presentation */
+.partner-banner{position:relative;overflow:hidden;display:grid;grid-template-columns:1.3fr .7fr;align-items:center;gap:16px;padding:22px 24px;margin:14px 0 12px;border-radius:22px;color:#fff;background:linear-gradient(112deg,#0756a5 0%,#087bc2 52%,#08a6c2 100%);box-shadow:0 12px 28px #086ca52b}
+.partner-banner:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-55px;top:-110px;background:#ffffff16}
+.partner-banner h2{font-size:clamp(22px,4vw,34px);line-height:1.12;margin:5px 0 12px;color:#fff}.partner-banner h2 span{display:block;color:#ffe36a;font-style:italic}.partner-banner p{margin:0;color:#e4f5ff;font-size:12px}.partner-banner .banner-kicker{font-weight:850;letter-spacing:1px;font-size:10px;color:#c8edff}.partner-rider-art{position:relative;z-index:1;justify-self:center;font-size:clamp(64px,11vw,105px);filter:drop-shadow(0 8px 8px #063c7355)}
+.partner-perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 18px}.partner-perk{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border:1px solid #e1eaf4;border-radius:15px;background:linear-gradient(135deg,#fff,#f2f8ff);box-shadow:0 5px 14px #18324b08;font-size:11px;font-weight:800;color:#244b70}.partner-perk b{font-size:21px}
+#partnerAccessPanel{padding:clamp(15px,3vw,26px);border-radius:22px;background:linear-gradient(180deg,#fff,#fafdff);box-shadow:0 12px 30px #1a4a7110}.auth-card{padding:16px;border:1px solid #e0eaf3;border-radius:16px;background:#f8fbff;margin-bottom:18px}.auth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.registration-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 6px}.registration-heading h3{font-size:23px;color:#153d63;margin:0}.registration-heading .reg-mark{font-size:34px}
+.reg-stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 20px}.reg-step{position:relative;text-align:center;color:#667d91;font-size:10px;font-weight:750}.reg-step:before{content:"";display:grid;place-items:center;width:32px;height:32px;margin:0 auto 6px;border-radius:50%;border:2px solid #c8d7e5;background:#fff;color:#244b70;font-size:13px}.reg-step:nth-child(1):before{content:"1";background:#0879bd;color:#fff;border-color:#0879bd}.reg-step:nth-child(2):before{content:"2"}.reg-step:nth-child(3):before{content:"3"}.reg-step:nth-child(4):before{content:"4"}.reg-step:not(:last-child):after{content:"";position:absolute;height:2px;background:#d5e2ee;left:calc(50% + 22px);right:calc(-50% + 22px);top:15px;z-index:0}
+.reg-card{padding:16px;margin:12px 0;border:1px solid #e1eaf3;border-radius:17px;background:#fff;box-shadow:0 5px 16px #18324b08}.reg-card h4{display:flex;align-items:center;gap:9px;font-size:15px;color:#132f56;margin:0 0 14px}.reg-card h4 span{font-size:20px;color:#0879bd}.reg-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.reg-fields .field{min-width:0;margin:0}.reg-fields label,.auth-grid label{display:block;margin-bottom:5px;font-size:11px;font-weight:800;color:#274a69}.reg-fields input,.reg-fields select,.auth-grid input{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #cfdae5;border-radius:11px;background:#fbfdff;color:#193a58;font:inherit;font-size:12px;outline:none}.reg-fields input:focus,.reg-fields select:focus,.auth-grid input:focus{border-color:#168ac5;box-shadow:0 0 0 3px #168ac51a}.reg-upload-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.reg-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:125px;padding:12px 8px;border:1px dashed #a8bfd3;border-radius:13px;background:linear-gradient(180deg,#fbfdff,#f2f8ff);text-align:center}.reg-upload label{font-size:11px;font-weight:800;color:#244b70;overflow-wrap:anywhere}.reg-upload small{display:block;font-size:9px;color:#71869a;font-weight:500}.reg-upload input{width:100%;font-size:10px}.reg-terms{display:flex;align-items:flex-start;gap:9px;padding:12px 4px;color:#304f6c;font-size:12px}.reg-terms input{width:18px;height:18px;flex:0 0 18px;accent-color:#0879bd}.reg-submit{width:100%;min-height:54px;border-radius:15px;background:linear-gradient(100deg,#079bd0,#284be5);font-size:14px;box-shadow:0 7px 18px #245bd52b}
+@media(max-width:620px){.partner-banner{grid-template-columns:1fr auto;padding:18px}.partner-perks{grid-template-columns:repeat(2,minmax(0,1fr))}.reg-fields{grid-template-columns:1fr 1fr}.reg-upload-grid{grid-template-columns:1fr 1fr 1fr}.auth-grid{grid-template-columns:1fr}}
+@media(max-width:390px){.reg-fields{grid-template-columns:1fr}.reg-upload-grid{grid-template-columns:1fr}.reg-upload{min-height:95px}.reg-step{font-size:9px}.partner-banner .partner-rider-art{font-size:58px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -78,6 +89,8 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <header class="top"><div class="brand"><div class="logo">FR</div><div><b>FRIEND RIDE</b><small>DELIVERY & MOBILITY PARTNER</small></div></div><div class="top-actions"><a href="./index.html">← Main App / Login</a> <button id="partnerLogout" class="top-logout" type="button" hidden>Logout</button></div></header>
 <main>
 <section class="welcome"><div><div class="eyebrow">PARTNER WORKSPACE</div><h1>Delivery Partner Portal</h1><p>One place for every eligible ride, courier and delivery assignment.</p></div><span class="pill" id="connectionState">Checking secure session…</span></section>
+<section class="partner-banner" aria-label="Become a FRIEND RIDE delivery partner"><div><div class="banner-kicker">FRIEND RIDE PARTNER PROGRAM</div><h2>Become a <span>Delivery Partner</span></h2><p>Rides ✓ &nbsp; Deliveries ✓ &nbsp; Gigs ✓ &nbsp; Goods ✓</p></div><div class="partner-rider-art" aria-hidden="true">🛵</div></section>
+<section class="partner-perks" aria-label="Partner benefits"><div class="partner-perk"><b>💰</b> Earn Daily</div><div class="partner-perk"><b>🗓️</b> Flexible Timing</div><div class="partner-perk"><b>🛡️</b> Safe & Secure</div><div class="partner-perk"><b>🎧</b> 24×7 Support</div></section>
 <section class="account-rail" aria-label="Partner account and earnings">
 <button class="account-profile" type="button" data-open-tab="profile">
   <span class="account-avatar"><img id="cornerPartnerAvatar" alt="Partner profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23e7f1fa'/%3E%3Ccircle cx='60' cy='43' r='22' fill='%237b9bb8'/%3E%3Cpath d='M19 112c3-26 19-39 41-39s38 13 41 39' fill='%237b9bb8'/%3E%3C/svg%3E"></span>
@@ -92,29 +105,31 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 </section>
 <section class="panel" id="partnerAccessPanel">
 <p class="notice" id="partnerBatchStatus">Delivery partners only · Admin approval required</p>
-<h2>Partner Login / Register</h2>
-<p class="muted" id="partnerAccessMessage">Use your mobile number to receive an OTP. Existing FRIEND RIDE accounts are reused securely.</p>
-<div class="field"><label for="dpAuthPhone">Mobile number</label><input id="dpAuthPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel"></div>
-<div class="actions"><button class="btn" id="dpSendOtp" type="button">Send Login OTP</button><button class="btn secondary" id="partnerRefreshSession" type="button">Refresh session</button></div>
-<div class="field"><label for="dpAuthOtp">6-digit OTP</label><input id="dpAuthOtp" inputmode="numeric" maxlength="6" placeholder="Enter OTP" autocomplete="one-time-code"></div>
-<button class="btn" id="dpVerifyOtp" type="button">Verify OTP & Login</button>
-<hr>
-<h3>New Rider Registration</h3>
-<p class="muted">For delivery boys / riders only. Submit your identity, driving licence and vehicle documents. Admin approval is required before assignments are enabled.</p>
-<div class="field"><label for="dpRegName">Full name *</label><input id="dpRegName" autocomplete="name"></div>
-<div class="field"><label for="dpRegPhoto">Rider photo (JPG/PNG/WEBP, max 3 MB) *</label><input id="dpRegPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div class="field"><label for="dpRegAadhaarNumber">Aadhaar number *</label><input id="dpRegAadhaarNumber" inputmode="numeric" maxlength="12" placeholder="12-digit Aadhaar number"></div>
-<div class="field"><label for="dpRegAadhaar">Aadhaar document (image/PDF, max 5 MB) *</label><input id="dpRegAadhaar" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
-<div class="field"><label for="dpRegLicenseNumber">Driving licence number *</label><input id="dpRegLicenseNumber"></div>
-<div class="field"><label for="dpRegLicense">Driving licence document (image/PDF, max 5 MB) *</label><input id="dpRegLicense" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
-<div class="field"><label for="dpRegExperience">Driving experience (years) *</label><input id="dpRegExperience" type="number" min="0" step="1"></div>
-<div class="field"><label for="dpRegVehicleType">Vehicle type *</label><select id="dpRegVehicleType"><option value="Bike">Bike</option><option value="Auto">Auto</option><option value="Car">Car</option><option value="Cycle">Cycle</option><option value="Goods Vehicle">Goods Vehicle</option></select></div>
-<div class="field"><label for="dpRegVehicleCompany">Vehicle company *</label><input id="dpRegVehicleCompany"></div>
-<div class="field"><label for="dpRegVehicleModel">Vehicle model *</label><input id="dpRegVehicleModel"></div>
-<div class="field"><label for="dpRegVehicleNumber">Vehicle registration number *</label><input id="dpRegVehicleNumber"></div>
-<div class="field"><label for="dpRegRC">Vehicle RC document (image/PDF, max 5 MB) *</label><input id="dpRegRC" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
-<label class="tiny"><input id="dpRegTerms" type="checkbox" style="width:auto"> I agree to Terms & Privacy Policy *</label>
-<button class="btn" id="dpRegister" type="button">Verify OTP & Submit Rider Registration</button>
+<div class="auth-card"><h2>Partner Login / Register</h2><p class="muted" id="partnerAccessMessage">Use your mobile number to receive an OTP. Existing FRIEND RIDE accounts are reused securely.</p>
+<div class="auth-grid"><div class="field"><label for="dpAuthPhone">Mobile number</label><input id="dpAuthPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel"></div><div class="field"><label for="dpAuthOtp">6-digit OTP</label><input id="dpAuthOtp" inputmode="numeric" maxlength="6" placeholder="Enter OTP" autocomplete="one-time-code"></div></div>
+<div class="actions"><button class="btn" id="dpSendOtp" type="button">Send Login OTP</button><button class="btn secondary" id="partnerRefreshSession" type="button">Refresh session</button><button class="btn" id="dpVerifyOtp" type="button">Verify OTP & Login</button></div></div>
+<div class="registration-heading"><h3>Partner Registration</h3><span class="reg-mark" aria-hidden="true">🛵</span></div>
+<p class="muted">Submit your identity, driving licence and vehicle details. Admin approval is required before assignments are enabled.</p>
+<div class="reg-stepper" aria-label="Registration sections"><div class="reg-step">Personal</div><div class="reg-step">Documents</div><div class="reg-step">Vehicle</div><div class="reg-step">Review</div></div>
+<div class="reg-card"><h4><span>♙</span> Personal Details</h4><div class="reg-fields">
+<div class="field"><label for="dpRegName">Full Name *</label><input id="dpRegName" autocomplete="name"></div>
+<div class="field"><label for="dpRegAadhaarNumber">Aadhaar Number *</label><input id="dpRegAadhaarNumber" inputmode="numeric" maxlength="12" placeholder="12-digit Aadhaar number"></div>
+<div class="field"><label for="dpRegPhoto">Rider Photo (JPG/PNG/WEBP, max 3 MB) *</label><input id="dpRegPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
+</div></div>
+<div class="reg-card"><h4><span>▤</span> Upload Documents</h4><div class="reg-upload-grid">
+<div class="reg-upload"><label for="dpRegAadhaar">Aadhaar Document *<small>Image/PDF · max 5 MB</small></label><input id="dpRegAadhaar" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+<div class="reg-upload"><label for="dpRegLicense">Driving Licence *<small>Image/PDF · max 5 MB</small></label><input id="dpRegLicense" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+<div class="reg-upload"><label for="dpRegRC">Vehicle RC *<small>Image/PDF · max 5 MB</small></label><input id="dpRegRC" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+</div><div class="reg-fields" style="margin-top:12px"><div class="field"><label for="dpRegLicenseNumber">Driving Licence Number *</label><input id="dpRegLicenseNumber"></div></div></div>
+<div class="reg-card"><h4><span>🏍️</span> Vehicle Details</h4><div class="reg-fields">
+<div class="field"><label for="dpRegVehicleType">Vehicle Type *</label><select id="dpRegVehicleType"><option value="Bike">Bike</option><option value="Auto">Auto</option><option value="Car">Car</option><option value="Cycle">Cycle</option><option value="Goods Vehicle">Goods Vehicle</option></select></div>
+<div class="field"><label for="dpRegVehicleCompany">Vehicle Company *</label><input id="dpRegVehicleCompany" placeholder="e.g. Hero"></div>
+<div class="field"><label for="dpRegVehicleModel">Vehicle Model *</label><input id="dpRegVehicleModel" placeholder="e.g. Splendor"></div>
+<div class="field"><label for="dpRegVehicleNumber">Vehicle Registration Number *</label><input id="dpRegVehicleNumber" placeholder="e.g. AP39AB1234"></div>
+<div class="field"><label for="dpRegExperience">Driving Experience (Years) *</label><input id="dpRegExperience" type="number" min="0" step="1" placeholder="Select years"></div>
+</div></div>
+<label class="reg-terms"><input id="dpRegTerms" type="checkbox"> <span>I agree to Terms & Privacy Policy *</span></label>
+<button class="btn reg-submit" id="dpRegister" type="button">🛡️ Verify OTP & Submit Rider Registration →</button>
 <p class="muted" id="dpAuthStatus" role="status" aria-live="polite"></p>
 </section>
 <section class="grid" aria-label="Partner summary">
