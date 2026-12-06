@@ -79,7 +79,32 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
   <small id="cornerEarningsCaption">Waiting for verified earnings ledger</small>
 </button>
 </section>
-<section class="panel" id="partnerAccessPanel"><p class="notice" id="partnerBatchStatus">Loading your 10-order batch…</p><h2>Partner account access</h2><p class="muted" id="partnerAccessMessage">Sign in through the FRIEND RIDE Main App. Only an approved delivery-partner account can access assignments.</p><div class="actions"><a class="btn" href="./index.html">Login / Register in Main App</a><button class="btn secondary" id="partnerRefreshSession" type="button">Refresh session</button></div></section>
+<section class="panel" id="partnerAccessPanel">
+<p class="notice" id="partnerBatchStatus">Delivery partners only · Admin approval required</p>
+<h2>Partner Login / Register</h2>
+<p class="muted" id="partnerAccessMessage">Use your mobile number to receive an OTP. Existing FRIEND RIDE accounts are reused securely.</p>
+<div class="field"><label for="dpAuthPhone">Mobile number</label><input id="dpAuthPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel"></div>
+<div class="actions"><button class="btn" id="dpSendOtp" type="button">Send Login OTP</button><button class="btn secondary" id="partnerRefreshSession" type="button">Refresh session</button></div>
+<div class="field"><label for="dpAuthOtp">6-digit OTP</label><input id="dpAuthOtp" inputmode="numeric" maxlength="6" placeholder="Enter OTP" autocomplete="one-time-code"></div>
+<button class="btn" id="dpVerifyOtp" type="button">Verify OTP & Login</button>
+<hr>
+<h3>New Delivery Partner Registration</h3>
+<p class="muted">Registration creates a partner application under the same verified FRIEND RIDE identity. Approval is required before jobs become available.</p>
+<div class="field"><label for="dpRegName">Full name *</label><input id="dpRegName" autocomplete="name"></div>
+<div class="field"><label for="dpRegPhoto">Profile photo (JPG/PNG/WEBP, max 3 MB) *</label><input id="dpRegPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div class="field"><label for="dpRegCategory">Business category *</label><select id="dpRegCategory"><option value="">Select category</option><option value="local_store">Local Store</option><option value="restaurant">Restaurant</option><option value="vegetables">Vegetables & Fruits</option><option value="bakery">Bakery & Sweets</option><option value="other">Other Business</option><option value="chicken_shop">Chicken Shop</option><option value="electrical_store">Electrical Store</option><option value="hardware_store">Hardware Shop</option><option value="home_appliances">Home Appliances</option></select></div>
+<div class="field"><label for="dpRegBusiness">Business / Store name *</label><input id="dpRegBusiness"></div>
+<div class="field"><label for="dpRegAddress">Business address *</label><textarea id="dpRegAddress"></textarea></div>
+<div class="actions"><button class="btn secondary" id="dpCaptureGps" type="button">Capture business GPS</button><span class="muted" id="dpGpsStatus">GPS location required</span></div>
+<div class="row"><div class="field"><label>Latitude</label><input id="dpLat" readonly></div><div class="field"><label>Longitude</label><input id="dpLng" readonly></div></div>
+<div class="field"><label for="dpRegGstin">GSTIN (optional)</label><input id="dpRegGstin" maxlength="15"></div>
+<div class="field"><label for="dpRegUpi">UPI ID *</label><input id="dpRegUpi" placeholder="business@upi"></div>
+<div class="field"><label for="dpRegPhonePe">PhonePe mobile number *</label><input id="dpRegPhonePe" inputmode="numeric" maxlength="10"></div>
+<div class="field"><label for="dpRegQr">UPI QR (optional, max 2 MB)</label><input id="dpRegQr" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<label class="tiny"><input id="dpRegTerms" type="checkbox" style="width:auto"> I agree to Terms & Privacy Policy *</label>
+<button class="btn" id="dpRegister" type="button">Verify OTP & Submit Registration</button>
+<p class="muted" id="dpAuthStatus" role="status" aria-live="polite"></p>
+</section>
 <section class="grid" aria-label="Partner summary">
 <div class="stat"><small>Selected slots</small><strong id="slotCount">0 / 10</strong><span>Current booking window</span></div>
 <div class="stat"><small>Active assignments</small><strong id="activeAssignmentCount">—</strong><span id="activeAssignmentNote">Waiting for partner authorization</span></div>
@@ -142,12 +167,35 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'friend-ride-auth-v1'}});
  const logoutButton=document.getElementById('partnerLogout');
  const accessMessage=document.getElementById('partnerAccessMessage');
+ const OTP_URL=SUPABASE_URL+'/functions/v1/Sms-otp';
+ let requestedOtpPhone='';
+ const authStatus=document.getElementById('dpAuthStatus');
+ const authMsg=(m)=>{authStatus.textContent=m;accessMessage.textContent=m;};
+ const digits=id=>String(document.getElementById(id)?.value||'').replace(/\\D/g,'');
+ const sendOtp=async()=>{const mobile=digits('dpAuthPhone');if(!/^[6-9]\\d{9}$/.test(mobile))throw Error('Enter a valid 10-digit Indian mobile number.');const r=await fetch(OTP_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({action:'send',mobile})});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok!==true)throw Error(d.error||d.message||'OTP could not be sent.');requestedOtpPhone=mobile;authMsg(d.message||'OTP sent.');};
+ const verifyOtp=async()=>{const mobile=digits('dpAuthPhone'),otp=digits('dpAuthOtp');if(mobile!==requestedOtpPhone||!/^\\d{6}$/.test(otp))throw Error('Enter the 6-digit OTP sent to this mobile number.');const r=await fetch(OTP_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({action:'verify',mobile,otp})});const d=await r.json().catch(()=>({}));const session=d.session||(d.access_token&&d.refresh_token?{access_token:d.access_token,refresh_token:d.refresh_token}:null);if(!r.ok||d.verified!==true||!session?.access_token||!session?.refresh_token)throw Error(d.error||'OTP verification did not return a valid Auth session.');const {data,error}=await client.auth.setSession(session);if(error)throw error;if(!data.user)throw Error('Authenticated user session unavailable.');return data.user;};
+ document.getElementById('dpSendOtp').addEventListener('click',async()=>{try{await sendOtp()}catch(e){authMsg('OTP send failed: '+e.message)}});
+ document.getElementById('dpVerifyOtp').addEventListener('click',async()=>{try{await verifyOtp();authMsg('Login successful. Checking partner approval…');await window.location.reload()}catch(e){authMsg('Login failed: '+e.message)}});
+ document.getElementById('dpCaptureGps').addEventListener('click',()=>{const out=document.getElementById('dpGpsStatus');if(!navigator.geolocation){out.textContent='GPS is not supported by this browser.';return}out.textContent='Getting location…';navigator.geolocation.getCurrentPosition(pos=>{document.getElementById('dpLat').value=pos.coords.latitude;document.getElementById('dpLng').value=pos.coords.longitude;out.textContent='GPS captured.'},err=>{out.textContent='GPS unavailable: '+err.message},{enableHighAccuracy:true,timeout:15000,maximumAge:0})});
+ const uploadPartnerFile=async(bucket,userId,kind,file)=>{const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];if(!ext||!file.size||file.size>(kind==='profile'?3:2)*1024*1024)throw Error(kind==='profile'?'Profile photo must be JPG/PNG/WEBP and ≤3 MB.':'UPI QR must be JPG/PNG/WEBP and ≤2 MB.');const path=userId+'/'+kind+'_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path;};
+ document.getElementById('dpRegister').addEventListener('click',async()=>{const btn=document.getElementById('dpRegister');btn.disabled=true;try{
+ const user=await verifyOtp(),name=document.getElementById('dpRegName').value.trim(),photo=document.getElementById('dpRegPhoto').files[0],category=document.getElementById('dpRegCategory').value,business=document.getElementById('dpRegBusiness').value.trim(),address=document.getElementById('dpRegAddress').value.trim(),lat=Number(document.getElementById('dpLat').value),lng=Number(document.getElementById('dpLng').value),upi=document.getElementById('dpRegUpi').value.trim(),phonepe=digits('dpRegPhonePe'),qr=document.getElementById('dpRegQr').files[0];
+ if(!name||!photo||!category||!business||!address||!Number.isFinite(lat)||!Number.isFinite(lng)||!upi.includes('@')||!/^[6-9]\\d{9}$/.test(phonepe)||!document.getElementById('dpRegTerms').checked)throw Error('Complete all required partner fields, capture GPS and accept Terms.');
+ const photoPath=await uploadPartnerFile('partner-profile-photos',user.id,'profile',photo);
+ let qrPath=null;if(qr)qrPath=await uploadPartnerFile('provider-payment-qr',user.id,'upi_qr',qr);
+ const profile={id:user.id,full_name:name,phone:'+91'+digits('dpAuthPhone'),address,business_name:business,partner_category:category,gstin:document.getElementById('dpRegGstin').value.trim(),upi_id:upi,phonepe_number:phonepe,partner_profile_photo_path:photoPath};
+ const {data,error}=await client.rpc('fr_register_driver_partner',{p_role:'partner',p_profile:profile});if(error)throw error;if(!data?.ok)throw Error('Partner registration was not confirmed by the server.');
+ const loc=await client.rpc('fr_partner_save_location',{p_latitude:lat,p_longitude:lng});if(loc.error)throw loc.error;if(!loc.data?.ok)throw Error('Registration saved, but GPS could not be confirmed. Contact support before resubmitting.');
+ const paths={partner_profile_photo_path:photoPath,upi_id:upi};if(qrPath)paths.provider_qr_path=qrPath;const upd=await client.from('profiles').update(paths).eq('id',user.id);if(upd.error)throw upd.error;
+ authMsg('Registration submitted. Admin approval is required before assignments unlock.');await refreshPartnerSession();
+ }catch(e){authMsg('Registration failed: '+e.message)}finally{btn.disabled=false}});
+
  async function refreshPartnerSession(){
    const result=await client.auth.getSession();
    if(result.error){accessMessage.textContent='Session check failed. Open Main App and sign in again.';logoutButton.hidden=true;return}
    const session=result.data?.session;
    logoutButton.hidden=!session;
-   accessMessage.textContent=session?'Signed in as '+(session.user.email||'FRIEND RIDE account')+'. Partner approval is checked by secure database RPCs.':'No active session. Login/Register through the FRIEND RIDE Main App first.';
+   accessMessage.textContent=session?'Signed in as '+(session.user.email||'FRIEND RIDE account')+'. Partner approval is checked by secure database RPCs.':'No active session. Use Partner Login / Register above with your mobile OTP.';
  }
  document.getElementById('partnerRefreshSession').addEventListener('click',refreshPartnerSession);
  logoutButton.addEventListener('click',async()=>{
@@ -386,8 +434,8 @@ async function loadPartnerProfile(){
 \n client.auth.getSession().then(async({data,error})=>{
    const state=document.getElementById('connectionState'),profile=document.getElementById('profileState');
    await refreshPartnerSession();
-   if(error){state.textContent='Session check unavailable';profile.textContent='Could not verify session. Return to Main App, sign in, then reopen this portal.';return}
-   if(!data.session){state.textContent='Sign-in required';profile.textContent='Please sign in through the FRIEND RIDE Main App first. Then reopen this portal.';return}
+   if(error){state.textContent='Session check unavailable';profile.textContent='Could not verify session. Use Partner Login above to sign in.';return}
+   if(!data.session){state.textContent='Sign-in required';profile.textContent='Please sign in using Partner Login above.';return}
    profile.textContent='Signed in account: '+(data.session.user.email||'FRIEND RIDE account');
    await loadPartnerProfile();
    await loadPartnerEarnings();
@@ -396,7 +444,7 @@ async function loadPartnerProfile(){
    else{state.textContent='Partner approval required';}
  }).catch(error=>{
    document.getElementById('connectionState').textContent='Session check failed';
-   document.getElementById('profileState').textContent='Secure session could not be read. Open Main App, sign in again, and return here. Details: '+(error?.message||'Unknown error');
+   document.getElementById('profileState').textContent='Secure session could not be read. Use Partner Login above to sign in again. Details: '+(error?.message||'Unknown error');
  });
 })();
 </script>
