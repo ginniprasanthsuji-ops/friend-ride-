@@ -5548,7 +5548,7 @@ window.frCyclePartnerSelect=v=>{document.getElementById('frCycleEveryone').class
 window.frCycleScheduleSelect=v=>{document.getElementById('frCycleNow').classList.toggle('selected',v==='now');document.getElementById('frCycleLater').classList.toggle('selected',v==='later');document.getElementById('frCycleScheduleDate').hidden=v!=='later'};
 window.frCycleUseLocation=type=>{const status=document.getElementById('frCycleCustomerStatus');status.textContent='Location button is UI placeholder; location permission/backend is not wired yet. Enter address manually.'};
 window.frCycleCustomerSubmit=async()=>{
- const $=id=>document.getElementById(id),status=$('frCycleCustomerStatus'),button=$('frCycleCustomerModal .footer button');
+ const $=id=>document.getElementById(id),status=$('frCycleCustomerStatus'),button=document.querySelector('#frCycleCustomerModal .footer button');
  const selected=document.querySelector('#frCycleServiceChoices .choice.selected')?.dataset.service;
  const receiverPhone=$('frCycleReceiverPhone').value.trim(),later=!$('frCycleScheduleDate').hidden;
  const data={service:selected,pickup:$('frCyclePickup').value.trim(),drop:$('frCycleDrop').value.trim(),item:$('frCycleItem').value.trim(),quantity:Number($('frCycleQty').value||1),weight:$('frCycleWeight').value,handling:$('frCycleHandling').value,receiver:$('frCycleReceiver').value.trim(),receiverPhone,instructions:$('frCycleInstructions').value.trim(),schedule:later?$('frCycleScheduleAt').value:''};
