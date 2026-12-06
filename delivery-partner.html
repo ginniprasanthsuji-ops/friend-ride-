@@ -296,19 +296,21 @@ async function loadPartnerProfile(){
 
  async function loadAvailableJobs(){
    const target=document.getElementById('availableJobs');target.replaceChildren();
-   const [parcelResult,cycleResult,shopResult,foodResult]=await Promise.all([
+   const [parcelResult,cycleResult,shopResult,foodResult,goodsResult]=await Promise.all([
      client.rpc('fr_delivery_partner_portal_list_available_parcels'),
      client.rpc('fr_cycle_delivery_list_available_orders'),
      client.rpc('fr_delivery_partner_portal_list_shop_offers'),
-     client.rpc('fr_delivery_partner_portal_list_available_food')
+     client.rpc('fr_delivery_partner_portal_list_available_food'),
+     client.rpc('fr_delivery_partner_list_available_goods')
    ]);
    const jobs=[];
    const sourceErrors=[
      ['Parcel',parcelResult.error],['Cycle Delivery',cycleResult.error],
-     ['Shop / Friend Mart offers',shopResult.error],['Food Delivery',foodResult.error]
+     ['Shop / Friend Mart offers',shopResult.error],['Food Delivery',foodResult.error],['Goods Delivery',goodsResult.error]
    ].filter(([,error])=>error);
    if(!parcelResult.error)(parcelResult.data||[]).forEach(x=>jobs.push({kind:'PARCEL',id:x.id,ref:x.tracking_id||'Parcel',detail:x.weight_kg?('Weight: '+x.weight_kg+' kg'):'Ready for pickup'}));
    if(!cycleResult.error)(cycleResult.data||[]).forEach(x=>jobs.push({kind:'CYCLE',id:x.id,ref:x.order_code||'Cycle order',detail:(x.service_type||'Cycle delivery')+(x.scheduled_at?' · '+new Date(x.scheduled_at).toLocaleString():'')}));
+   if(!goodsResult.error)(goodsResult.data||[]).forEach(x=>jobs.push({kind:'GOODS',id:x.id,ref:x.tracking_id||'Goods order',detail:(x.weight_kg?'Weight: '+x.weight_kg+' kg':'Goods pickup')+' · '+new Date(x.created_at).toLocaleString()}));
    const offers=shopResult.error?[]:(shopResult.data||[]);
    const foods=foodResult.error?[]:(foodResult.data||[]);
    sourceErrors.forEach(([source,error])=>{
@@ -362,9 +364,11 @@ async function loadPartnerProfile(){
        action.disabled=true;action.textContent='Accepting…';
        const result=job.kind==='PARCEL'
          ? await client.rpc('fr_driver_accept_parcel',{p_parcel_id:job.id})
-         : await client.rpc('fr_cycle_delivery_accept_order',{p_order_id:job.id});
+         : job.kind==='GOODS'
+           ? await client.rpc('fr_driver_accept_goods',{p_goods_id:job.id})
+           : await client.rpc('fr_cycle_delivery_accept_order',{p_order_id:job.id});
        if(result.error){alert('Could not accept: '+result.error.message);action.disabled=false;action.textContent='Accept job';return}
-       if(job.kind==='PARCEL' && result.data!==true){alert('This parcel was already accepted or is unavailable.');}
+       if(['PARCEL','GOODS'].includes(job.kind) && result.data!==true){alert('This job was already accepted or is unavailable.');}
        else{alert('Job accepted. The source workflow remains responsible for status, OTP and completion.');}
        await loadJobs();
      });
