@@ -10,7 +10,7 @@ const completionMigration=fs.readFileSync('supabase/migrations/20261206130000_un
 const completionGuardMigration=fs.readFileSync('supabase/migrations/20261206140000_enforce_completion_code_before_closeout.sql','utf8');
 
 const tests=[
- ['customer sees a six-digit delivery code only in the customer Orders page',customerHtml.includes("function frRenderServiceCompletionCode(code,serviceLabel,container)")&&customerHtml.includes("if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes()")&&customerHtml.includes("type:'GROCERY'")],
+ ['customer sees a booking-specific six-digit code in Orders and active ride tracking',customerHtml.includes("function frRenderServiceCompletionCode(code,serviceLabel,container,bookingId=null,serviceType=null)")&&customerHtml.includes("if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes()")&&customerHtml.includes("p_service_type:serviceType,p_booking_id:row.id")&&customerHtml.includes("type:'GROCERY'")],
  ['delivery partner portal never renders or requests the customer code value',!html.includes('j.completion_code')&&!html.includes('j.delivery_code')&&!html.includes('completionCode')&&html.includes("client.rpc('fr_partner_verify_service_completion_code'")],
  ['FR partner code sequence exists',migration.includes('fr_delivery_partner_code_seq')],
  ['unique FR partner code index exists',migration.includes('profiles_delivery_partner_code_uidx')],
