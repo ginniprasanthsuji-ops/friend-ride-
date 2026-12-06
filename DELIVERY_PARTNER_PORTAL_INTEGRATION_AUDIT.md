@@ -46,3 +46,18 @@ Status: schema/source audit in progress; no database changes applied.
 - Any new schema/RPC/view/slot reservation implementation requires explicit user approval before migration.
 - Browser/Playwright regression and live deployment verification are still pending.
 - Preserve Main-only work and all protected Book Ride, OTP/login, ERS/RRS and FCM/background push behavior.
+
+
+## Latest verification — 2026-12-06
+
+The earlier audit notes above describe the initial portal shell and are superseded by the later Main-branch integrations. Direct inspection of the live Supabase project `fglyplxcczdjtfwobtzh` confirms:
+
+- Goods customer booking, partner dispatch, and Goods status/tracking migrations are already present in Supabase migration history. No duplicate Goods migration was applied during this continuation.
+- `fr_goods_orders` has RLS enabled. The approved-partner available-Goods RPC returns only order ID, tracking code, weight and creation time; it does not return sender/receiver names, phone numbers or addresses for unassigned work.
+- Goods acceptance is atomic, checks the shared 10-order batch limit, and assigns only a still-requested, unassigned order.
+- Goods status progression is `accepted → picked_up → out_for_delivery → delivered`; COD collection must be confirmed before dispatch to the receiver.
+- The assigned-jobs RPC includes assigned Goods records. The portal already renders Goods acceptance and status actions.
+- Live function privilege check: anonymous execution is false and authenticated execution is true for the Goods dispatch/status and batch RPCs. This is combined with role/approval checks inside each RPC.
+- A new Playwright test has been added on Main for the Goods accept → pickup → COD dispatch → delivered path. Main Regression, Playwright and Pages deployment are running for commit `20b25dc06763bebe44c1db6216521343e14c6d1c`; results must be checked before calling them successful.
+
+Remaining release gates: complete the current Playwright and Main Regression runs, confirm exact-commit Pages deployment, and complete a real approved-partner account smoke test. No OTP, Book Ride, ERS/RRS, FCM/background push, or service-worker changes were made in this continuation.
