@@ -124,7 +124,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <div class="stat"><small>Today's earnings</small><strong id="todayEarnings">Not connected</strong><span id="todayEarningsNote">Awaiting verified settlement ledger</span></div>
 </section>
 <nav class="tabs" aria-label="Partner sections">
-<button class="active" data-tab="overview">✨ Overview</button><button data-tab="slots">🗓️ My Slots</button><button data-tab="assignments">📦 Assignments</button><button data-tab="rides">🏍️ Rides</button><button data-tab="earnings">💰 Earnings</button><button data-tab="profile">👤 Profile</button>
+<button class="active" data-tab="overview">✨ Overview</button><button data-tab="slots">🗓️ My Slots</button><button data-tab="assignments">📦 Assignments</button><button data-tab="earnings">💰 Earnings</button><button data-tab="profile">👤 Profile</button>
 </nav>
 <section class="panel" id="overview">
 <h2>All work, one partner portal</h2><p class="muted">The portal is designed to receive eligible work from every FRIEND RIDE service.</p>
@@ -390,8 +390,9 @@ async function loadPartnerProfile(){
      });
      table.append(head,body);wrap.appendChild(table);container.appendChild(wrap);
    }
-   const deliveries=jobs.filter(j=>!['RIDE','ERS_RRS'].includes(j.source_type)),trips=jobs.filter(j=>['RIDE','ERS_RRS'].includes(j.source_type));
-   render(delivery,deliveries,'No assigned delivery jobs yet.');render(rides,trips,'No assigned rides yet.');
+   const deliveries=jobs;
+   render(delivery,deliveries,'No assigned delivery or ride bookings yet.');
+   rides.replaceChildren();
    const terminal=new Set(['completed','delivered','cancelled','canceled','rejected','failed']);
    const activeDeliveries=deliveries.filter(j=>!terminal.has(String(j.status||'').toLowerCase())).length;
    const activeRides=trips.filter(j=>!terminal.has(String(j.status||'').toLowerCase())).length;
