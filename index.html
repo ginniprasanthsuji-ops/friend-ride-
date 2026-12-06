@@ -1585,7 +1585,7 @@ Each eligible referral earns a reward only once. Server verification and, when r
 Monthly gifts are subject to eligibility, availability, and selection rules.</div>
 <div class="notice">Rewards and subscriptions require secure Supabase/Edge Function integration. This HTML currently displays offers only.</div></div></section>
 
-<section id="customerDashboard" class="page"><div class="card hero"><div class="eyebrow">CUSTOMER SPACE</div><h1>Customer Dashboard</h1><p id="customerWelcome">Welcome</p></div><div class="stats"><div class="stat"><small>Reward Points</small><b id="frCustomerRewardPoints">5</b><small id="frCustomerRewardValue">₹5 reward value</small></div><div class="stat"><small>Total Bookings</small><b id="frCustomerBookingCount">0</b></div><div class="stat"><small>Active Bookings</small><b id="frCustomerActiveBookingCount">0</b></div><div class="stat"><small>Account Status</small><b>Active</b></div></div><div class="card"><b>Customer Rewards</b><p>Every completed order earns 5 points. 100 points = ₹100. Admin payout follows verification.</p><div id="frCustomerRewardProgress">5 / 100 points</div><span class="status" id="frCustomerRewardStatus">Collecting</span></div><div class="grid"><button class="tile" onclick="showPage('ride')">Book Ride</button><button class="tile" onclick="showPage('orders')">Bookings &amp; Orders</button><button class="tile" onclick="showPage('profile')">My Profile</button><button class="tile" onclick="showPage('offers')">Offers &amp; Rewards</button></div><button class="btn light" onclick="frCustomerDashboardRefresh()">Refresh Dashboard</button></section>
+<section id="customerDashboard" class="page"><div class="card hero"><div class="eyebrow">CUSTOMER SPACE</div><h1>Customer Dashboard</h1><p id="customerWelcome">Welcome</p></div><div class="stats"><div class="stat"><small>Reward Points</small><b id="frCustomerRewardPoints">5</b><small id="frCustomerRewardValue">₹5 reward value</small></div><div class="stat"><small>Total Bookings</small><b id="frCustomerBookingCount">0</b></div><div class="stat" role="button" tabindex="0" style="cursor:pointer" onclick="window.frCustomerBookingsFilter='active';showPage('orders')" onkeydown="if(event.key==='Enter'){window.frCustomerBookingsFilter='active';showPage('orders')}"><small>Active Bookings · View details</small><b id="frCustomerActiveBookingCount">0</b></div><div class="stat"><small>Account Status</small><b>Active</b></div></div><div class="card"><b>Customer Rewards</b><p>Every completed order earns 5 points. 100 points = ₹100. Admin payout follows verification.</p><div id="frCustomerRewardProgress">5 / 100 points</div><span class="status" id="frCustomerRewardStatus">Collecting</span></div><div class="grid"><button class="tile" onclick="showPage('ride')">Book Ride</button><button class="tile" onclick="showPage('orders')">Bookings &amp; Orders</button><button class="tile" onclick="showPage('profile')">My Profile</button><button class="tile" onclick="showPage('offers')">Offers &amp; Rewards</button></div><button class="btn light" onclick="frCustomerDashboardRefresh()">Refresh Dashboard</button></section>
 
 <section id="driverDashboard" class="page"><div class="card hero"><div class="eyebrow">DRIVER PARTNER</div><h1>Driver Dashboard</h1><p id="driverWelcome">Driver account</p></div>
 <div class="card" id="frDriverSubscriptionCard">
@@ -5896,6 +5896,7 @@ window.frAdminMarkCustomerRewardPaid=frAdminMarkCustomerRewardPaid;
 
 
 async function frLoadCustomerAllBookings(){
+ const activeOnly=window.frCustomerBookingsFilter==="active";window.frCustomerBookingsFilter="all";
  const host=$("frCustomerAllBookings");if(!host)return;
  if(!currentUser||currentProfile?.role!=="customer"){host.textContent="Customer login required.";return;}
  host.textContent="Loading rides, orders and service bookings…";
@@ -5913,8 +5914,9 @@ async function frLoadCustomerAllBookings(){
  ];
  try{
   const all=await Promise.all(specs.map(async s=>{try{const q=await sb.from(s.table).select(s.select).eq(s.owner,currentUser.id).order(s.date,{ascending:false}).limit(50);if(q.error)throw q.error;return (q.data||[]).map(x=>({...x,_label:s.label,_status:x[s.status]}));}catch(e){console.warn("Booking source unavailable: "+s.table,e.message||e);return [];}}));
-  const rows=all.flat().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
-  if(!rows.length){host.innerHTML="<div class=\"empty-state\">No bookings or orders found yet. New bookings will appear here.</div>";return;}
+  let rows=all.flat().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  if(activeOnly){const active=["requested","accepted","counter_offered","confirmed","ongoing","placed","preparing","ready","out_for_delivery","quote_requested","quoted","payment_pending","paid","picked_up","in_transit","pending","assigned","in_progress","in progress"];rows=rows.filter(r=>active.includes(String(r._status||"").toLowerCase()));}
+  if(!rows.length){host.innerHTML="<div class=\"empty-state\">"+(activeOnly?"No active bookings found.":"No bookings or orders found yet. New bookings will appear here.")+"</div>";return;}
   host.innerHTML=rows.map(r=>{
    const ref=r.order_number||r.tracking_id||r.order_code||r.id;
    const status=String(r._status||"Pending");
