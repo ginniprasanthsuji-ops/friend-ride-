@@ -60,6 +60,17 @@ main{max-width:1120px;margin:auto;padding:22px 16px 42px}.welcome{display:flex;a
 footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:13px}.stat strong{font-size:22px}}
 @media(max-width:420px){.slot-grid{grid-template-columns:1fr}.top{padding:14px}.brand small{font-size:10px}}
+
+.assignment-table-wrap{width:100%;overflow-x:auto;margin-top:12px;border:1px solid #dce6ef;border-radius:14px;background:#fff}
+.assignment-table{width:100%;min-width:820px;border-collapse:collapse;font-size:12px}
+.assignment-table th,.assignment-table td{padding:11px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #e8eef4}
+.assignment-table th{background:#f1f7fb;color:#385a75;font-size:11px;white-space:nowrap}
+.assignment-table td{color:#294a65;line-height:1.45}
+.assignment-map{display:grid;gap:7px;min-width:180px}
+.assignment-map iframe{width:190px;height:118px;border:0;border-radius:10px;background:#edf3f8}
+.assignment-map a{color:#126a91;font-weight:800;text-decoration:none}
+.assignment-address{max-width:190px;overflow-wrap:anywhere}
+@media(max-width:720px){.assignment-table-wrap{margin-left:-4px;width:calc(100% + 8px)}.assignment-table{min-width:760px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -338,9 +349,47 @@ async function loadPartnerProfile(){
    }
    await loadPartnerBatch();
    const jobs=data||[];
-   const render=(container,rows,empty)=>{container.replaceChildren();if(!rows.length){const p=document.createElement('p');p.className='muted';p.textContent=empty;container.appendChild(p);return}rows.forEach(j=>{const card=document.createElement('div');card.className='slot';const title=document.createElement('b');title.textContent=j.source_type+' · '+(j.reference_code||j.source_id);const status=document.createElement('span');status.textContent=' '+(j.status||'Assigned');const route=document.createElement('p');route.className='muted';route.textContent=(j.pickup_label||'Pickup')+' → '+(j.drop_label||'Drop');card.append(title,status,route);if(j.source_type==='GOODS'){const next={accepted:'picked_up',picked_up:'out_for_delivery',out_for_delivery:'delivered'}[String(j.status||'').toLowerCase()];if(next){const action=document.createElement('button');action.className='btn';action.textContent=({picked_up:'Confirm pickup',out_for_delivery:'Confirm payment & dispatch',delivered:'Mark delivered'})[next];action.addEventListener('click',async()=>{action.disabled=true;action.textContent='Updating…';const paid=next==='out_for_delivery';const result=await client.rpc('fr_driver_update_goods_status',{p_goods_id:j.source_id,p_new_status:next,p_payment_collected:paid});if(result.error||result.data?.ok!==true){alert('Goods status update failed: '+(result.error?.message||'The server did not confirm this status update. Refresh and try again.'));action.disabled=false;action.textContent=({picked_up:'Confirm pickup',out_for_delivery:'Confirm payment & dispatch',delivered:'Mark delivered'})[next];return}alert('Goods order updated: '+next.replaceAll('_',' '));await loadJobs();});card.appendChild(action);}}
-   if(j.source_type==='CYCLE'){const next={'Accepted':'Pickup Completed','Pickup Completed':'On the Way','On the Way':'Delivered'}[j.status];if(next){const action=document.createElement('button');action.className='btn';action.textContent=({'Pickup Completed':'Confirm pickup','On the Way':'Start delivery','Delivered':'Confirm delivered'})[next];action.addEventListener('click',async()=>{action.disabled=true;action.textContent='Updating…';const result=await client.rpc('fr_cycle_delivery_update_status',{p_order_id:j.source_id,p_next_status:next});if(result.error||!result.data?.id){alert('Cycle Delivery status update failed: '+(result.error?.message||'The order status was not confirmed by the server. Refresh and try again.'));action.disabled=false;action.textContent=({'Pickup Completed':'Confirm pickup','On the Way':'Start delivery','Delivered':'Confirm delivered'})[next];return}alert('Cycle Delivery updated: '+next);await loadJobs();});card.appendChild(action);}}
-   if(j.source_type==='PARCEL'){const state=String(j.status||'').toLowerCase();if(state==='accepted'){const action=document.createElement('button');action.className='btn';action.textContent='Confirm COD collected & dispatch';action.addEventListener('click',async()=>{action.disabled=true;action.textContent='Confirming…';const result=await client.rpc('fr_driver_confirm_parcel_payment',{p_parcel_id:j.source_id});if(result.error||result.data!==true){alert('Parcel dispatch confirmation failed: '+(result.error?.message||'Payment could not be confirmed'));action.disabled=false;action.textContent='Confirm COD collected & dispatch';return}alert('COD collection recorded. Enter recipient OTP after handoff.');await loadJobs();});card.appendChild(action);}else if(state==='out_for_delivery'){const otp=document.createElement('input');otp.type='text';otp.inputMode='numeric';otp.maxLength=6;otp.autocomplete='one-time-code';otp.placeholder='6-digit delivery OTP';otp.setAttribute('aria-label','Parcel delivery OTP');otp.style.cssText='display:block;width:100%;margin:10px 0;padding:11px;border:1px solid #cbd8e4;border-radius:10px';const verify=document.createElement('button');verify.className='btn';verify.textContent='Verify delivery OTP';verify.addEventListener('click',async()=>{const code=otp.value.trim();if(!/^\d{6}$/.test(code)){alert('Enter the 6-digit recipient OTP.');otp.focus();return}verify.disabled=true;verify.textContent='Verifying…';const result=await client.rpc('fr_driver_verify_parcel_delivery_otp',{p_parcel_id:j.source_id,p_otp:code});if(result.error||result.data!==true){alert('OTP verification failed. Check the code and try again.');verify.disabled=false;verify.textContent='Verify delivery OTP';return}alert('Parcel delivered successfully.');await loadJobs();});card.append(otp,verify);}}container.appendChild(card)})};
+   const render=(container,rows,empty)=>{
+     container.replaceChildren();
+     if(!rows.length){container.className='empty';const p=document.createElement('p');p.className='muted';p.textContent=empty;container.appendChild(p);return}
+     container.className='';
+     const value=(obj,keys,fallback='—')=>{for(const key of keys){const v=obj?.[key];if(v!==undefined&&v!==null&&String(v).trim()!=='')return String(v)}return fallback};
+     const coord=(obj,keys)=>{for(const key of keys){const v=Number(obj?.[key]);if(obj?.[key]!==undefined&&obj?.[key]!==null&&Number.isFinite(v))return v}return null};
+     const wrap=document.createElement('div');wrap.className='assignment-table-wrap';
+     const table=document.createElement('table');table.className='assignment-table';
+     const head=document.createElement('thead'),hr=document.createElement('tr');
+     ['Delivery Type','Customer Name','Customer Phone','Product / Order','Pickup Address','Drop Address','Map & Navigation','Status / Action'].forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.appendChild(th)});
+     head.appendChild(hr);table.appendChild(head);
+     const body=document.createElement('tbody');
+     rows.forEach(j=>{
+       const tr=document.createElement('tr');
+       const pickup=value(j,['pickup_address','pickup_label','pickup_location','from_address'],'Pickup address not shared');
+       const drop=value(j,['drop_address','drop_label','drop_location','to_address'],'Drop address not shared');
+       const name=value(j,['customer_name','receiver_name','recipient_name','buyer_name','user_name']);
+       const phone=value(j,['customer_phone','receiver_phone','recipient_phone','buyer_phone','phone']);
+       const product=value(j,['product_name','order_name','item_name','reference_code','tracking_id'],'—');
+       const cells=[value(j,['source_type'],'DELIVERY'),name,phone,product,pickup,drop];
+       cells.forEach((v,index)=>{const td=document.createElement('td');td.textContent=v;if(index===4||index===5)td.className='assignment-address';tr.appendChild(td)});
+       const mapCell=document.createElement('td'),mapBox=document.createElement('div');mapBox.className='assignment-map';
+       const plat=coord(j,['pickup_lat','pickup_latitude','pickup_location_lat']),plng=coord(j,['pickup_lng','pickup_longitude','pickup_location_lng']);
+       const dlat=coord(j,['drop_lat','drop_latitude','drop_location_lat']),dlng=coord(j,['drop_lng','drop_longitude','drop_location_lng']);
+       const destination=(dlat!==null&&dlng!==null)?dlat+','+dlng:drop;
+       const origin=(plat!==null&&plng!==null)?plat+','+plng:pickup;
+       const query=(dlat!==null&&dlng!==null)?destination:drop;
+       if(query!=='Drop address not shared'){
+         const frame=document.createElement('iframe');frame.loading='lazy';frame.title='Delivery drop location map';frame.referrerPolicy='no-referrer-when-downgrade';frame.src='https://www.google.com/maps?q='+encodeURIComponent(query)+'&output=embed';mapBox.appendChild(frame);
+         const nav=document.createElement('a');nav.href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+'&travelmode=driving';nav.target='_blank';nav.rel='noopener noreferrer';nav.textContent='📍 Navigate pickup → drop';mapBox.appendChild(nav);
+       }else{const unavailable=document.createElement('span');unavailable.textContent='Map unavailable: address not provided';mapBox.appendChild(unavailable)}
+       if((plat===null||plng===null)&&(dlat===null||dlng===null)){const note=document.createElement('small');note.textContent='GPS coordinates unavailable; map uses the available address.';mapBox.appendChild(note)}
+       mapCell.appendChild(mapBox);tr.appendChild(mapCell);
+       const statusCell=document.createElement('td'),status=document.createElement('strong');status.textContent=value(j,['status'],'Assigned');statusCell.appendChild(status);
+       if(j.source_type==='GOODS'){const next={accepted:'picked_up',picked_up:'out_for_delivery',out_for_delivery:'delivered'}[String(j.status||'').toLowerCase()];if(next){const action=document.createElement('button');action.className='btn';action.textContent=({picked_up:'Confirm pickup',out_for_delivery:'Confirm payment & dispatch',delivered:'Mark delivered'})[next];action.addEventListener('click',async()=>{action.disabled=true;action.textContent='Updating…';const result=await client.rpc('fr_driver_update_goods_status',{p_goods_id:j.source_id,p_new_status:next,p_payment_collected:next==='out_for_delivery'});if(result.error||result.data?.ok!==true){alert('Goods status update failed: '+(result.error?.message||'Server did not confirm.'));action.disabled=false;action.textContent='Retry';return}await loadJobs()});statusCell.appendChild(action)}}
+       if(j.source_type==='CYCLE'){const next={'Accepted':'Pickup Completed','Pickup Completed':'On the Way','On the Way':'Delivered'}[j.status];if(next){const action=document.createElement('button');action.className='btn';action.textContent=({'Pickup Completed':'Confirm pickup','On the Way':'Start delivery','Delivered':'Confirm delivered'})[next];action.addEventListener('click',async()=>{action.disabled=true;const result=await client.rpc('fr_cycle_delivery_update_status',{p_order_id:j.source_id,p_next_status:next});if(result.error||!result.data?.id){alert('Cycle status update failed: '+(result.error?.message||'Not confirmed'));action.disabled=false;return}await loadJobs()});statusCell.appendChild(action)}}
+       if(j.source_type==='PARCEL'&&String(j.status||'').toLowerCase()==='out_for_delivery'){const otp=document.createElement('input');otp.inputMode='numeric';otp.maxLength=6;otp.placeholder='6-digit delivery code';otp.style.cssText='width:130px;padding:8px;border:1px solid #ccd8e2;border-radius:8px';const verify=document.createElement('button');verify.className='btn';verify.textContent='Verify code';verify.addEventListener('click',async()=>{if(!/^\\d{6}$/.test(otp.value.trim())){alert('Enter 6 digits');return}verify.disabled=true;const result=await client.rpc('fr_driver_verify_parcel_delivery_otp',{p_parcel_id:j.source_id,p_otp:otp.value.trim()});if(result.error||result.data!==true){alert('Code verification failed');verify.disabled=false;return}await loadJobs()});statusCell.append(otp,verify)}
+       tr.appendChild(statusCell);body.appendChild(tr);
+     });
+     table.append(head,body);wrap.appendChild(table);container.appendChild(wrap);
+   }
    const deliveries=jobs.filter(j=>!['RIDE','ERS_RRS'].includes(j.source_type)),trips=jobs.filter(j=>['RIDE','ERS_RRS'].includes(j.source_type));
    render(delivery,deliveries,'No assigned delivery jobs yet.');render(rides,trips,'No assigned rides yet.');
    const terminal=new Set(['completed','delivered','cancelled','canceled','rejected','failed']);
