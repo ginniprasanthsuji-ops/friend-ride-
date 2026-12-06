@@ -29,28 +29,31 @@ test('Home navigation controls that are visible can be activated', async ({ page
 
 test('Cycle Delivery and TASKO service cards open their request forms', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#frUnifiedAdditions')).toBeVisible({ timeout: 15000 });
-  for (const label of ['Cycle Delivery', 'TASKO']) {
-    const card = page.locator('#frUnifiedAdditions button').filter({ hasText: label }).first();
-    await expect(card).toBeVisible();
-    await card.click();
-    if (label === 'Cycle Delivery') {
-      const modal = page.locator('#frCycleCustomerModal');
-      await expect(modal).toHaveClass(/open/);
-      await expect(modal).toContainText('Choose Delivery Service');
-      await expect(modal.locator('#frCyclePickup')).toBeVisible();
-      await expect(modal.locator('#frCycleDrop')).toBeVisible();
-      await page.locator('#frCycleCustomerModal .head button').click();
-      await expect(modal).not.toHaveClass(/open/);
-    } else {
-      const modal = page.locator('#ufr21WorkflowModal');
-      await expect(modal).toHaveClass(/open/);
-      await expect(modal.locator('#ufr21WorkflowContent h2')).toContainText(label);
-      await expect(modal.locator('#ufr21Form')).toBeVisible();
-      await page.locator('#ufr21Close').click();
-      await expect(modal).not.toHaveClass(/open/);
-    }
-  }
+  const launchers = page.locator('#frFeatureLaunchCards');
+  await expect(launchers).toBeVisible({ timeout: 15000 });
+
+  const cycleCard = launchers.locator('button').filter({ hasText: 'Cycle Delivery' }).first();
+  await expect(cycleCard).toBeVisible();
+  await cycleCard.click();
+
+  const cycleModal = page.locator('#ufr21WorkflowModal');
+  await expect(cycleModal).toHaveClass(/open/);
+  await expect(cycleModal.locator('#ufr21WorkflowContent')).toContainText('Choose Delivery Service');
+  await expect(cycleModal.locator('#ufr21CycleForm')).toBeVisible();
+  await expect(cycleModal.locator('[name="pickup"]')).toHaveCount(1);
+  await expect(cycleModal.locator('[name="drop"]')).toHaveCount(1);
+  await page.locator('#ufr21Close').click();
+  await expect(cycleModal).not.toHaveClass(/open/);
+
+  const taskoCard = launchers.locator('button').filter({ hasText: 'TASKO' }).first();
+  await expect(taskoCard).toBeVisible();
+  await taskoCard.click();
+  const taskoModal = page.locator('#ufr21WorkflowModal');
+  await expect(taskoModal).toHaveClass(/open/);
+  await expect(taskoModal.locator('#ufr21WorkflowContent h2')).toContainText('TASKO');
+  await expect(taskoModal.locator('#ufr21Form')).toBeVisible();
+  await page.locator('#ufr21Close').click();
+  await expect(taskoModal).not.toHaveClass(/open/);
 });
 
 test('Vidyalaya direct entry opens the school workspace and shows login prompt when signed out', async ({ page }) => {
