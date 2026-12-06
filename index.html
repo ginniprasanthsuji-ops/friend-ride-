@@ -1279,9 +1279,15 @@ async function frSuperServiceNotice(service){
   const laundryItems=isLaundry?frLaundrySelectedItems.map(x=>({name:x.name,color:x.color,quantity:x.quantity})):[];
   const freePacking=isLaundry&&!!document.getElementById('frLaundryFreeWrap')?.checked,comfortScent=isLaundry&&!!document.getElementById('frLaundryComfortScent')?.checked;
   const notes=isLaundry?['Customer name: '+customerName,'Customer phone: '+customerPhone,'Laundry items: '+JSON.stringify(laundryItems),freePacking?'FREE packing & wrapping included (no extra charge)':'Packing & wrapping not selected',comfortScent?'Comfort fabric conditioner and fabric fragrance requested (free, no additional charge)':'Comfort/fabric fragrance not requested',document.getElementById('frLaundryNotes')?.value.trim()||null].filter(Boolean).join(' | '):(document.getElementById('frLaundryNotes')?.value.trim()||null);
-  const payload={customer_id:currentUser.id,service_kind:isLaundry?'laundry':'bill_payment',service_category:category,reference_value:isLaundry?null:reference,provider_name:isLaundry?null:provider,preferred_date:isLaundry?(document.getElementById('frLaundryDate')?.value||null):null,preferred_time:isLaundry?(document.getElementById('frLaundryTime')?.value||null):null,service_address:isLaundry?address:null,notes};
-  const {data,error}=await sb.from('fr_customer_service_requests').insert(payload).select('request_number').single();if(error)throw error;
-  alert('Request submitted. Request ID: '+data.request_number+'\nYour request is received. FRIEND RIDE will contact you. Final price is confirmed by the laundry partner.');
+  let data;
+  if(isLaundry){
+   const {data:created,error}=await sb.rpc('fr_create_laundry_request',{p_service_category:category,p_preferred_date:document.getElementById('frLaundryDate').value,p_preferred_time:document.getElementById('frLaundryTime').value,p_service_address:address,p_notes:notes,p_items:laundryItems});
+   if(error)throw error;data=created;
+  }else{
+   const payload={customer_id:currentUser.id,service_kind:'bill_payment',service_category:category,reference_value:reference,provider_name:provider,notes};
+   const {data:created,error}=await sb.from('fr_customer_service_requests').insert(payload).select('request_number').single();if(error)throw error;data=created;
+  }
+  alert('Request submitted. Request ID: '+data.request_number+'\nYour request and item-wise quantities are saved securely. FRIEND RIDE will contact you. Final price is confirmed by the laundry partner.');
  }catch(e){alert('Request submission failed: '+(e.message||e));}
 }
 </script>
