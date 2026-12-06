@@ -5,6 +5,8 @@ const migration=fs.readFileSync('supabase/migrations/20261205100000_delivery_par
 const batchMigration=fs.readFileSync('supabase/migrations/20261205143000_delivery_partner_batch_enforcement.sql','utf8');
 const batchScopeCorrection=fs.readFileSync('supabase/migrations/20261206100000_delivery_partner_batch_scope_correction.sql','utf8');
 const html=fs.readFileSync('delivery-partner.html','utf8');
+const completionMigration=fs.readFileSync('supabase/migrations/20261206130000_unified_service_completion_codes.sql','utf8');
+const completionGuardMigration=fs.readFileSync('supabase/migrations/20261206140000_enforce_completion_code_before_closeout.sql','utf8');
 
 const tests=[
  ['FR partner code sequence exists',migration.includes('fr_delivery_partner_code_seq')],
@@ -40,7 +42,12 @@ const tests=[
  ['Goods status success requires an explicit server ok response',html.includes("result.error||result.data?.ok!==true")&&html.includes('Goods status update failed:')&&html.includes('Server did not confirm.')],
  ['portal verifies Parcel recipient OTP using the existing secure RPC',html.includes("fr_driver_verify_parcel_delivery_otp")&&html.includes('6-digit delivery code')&&html.includes('Code verification failed')],
  ['active assignment count includes both delivery jobs and ride trips',html.includes('activeDeliveries+activeRides')],
- ['empty earnings ledger is not labelled as verified income',html.includes('No verified earnings entries yet')&&html.includes('No verified earnings entries recorded yet')]
+ ['empty earnings ledger is not labelled as verified income',html.includes('No verified earnings entries yet')&&html.includes('No verified earnings entries recorded yet')],
+ ['partner portal verifies customer completion codes for assigned ride and delivery jobs',html.includes("client.rpc('fr_partner_verify_service_completion_code'")&&html.includes('Customer 6-digit code')&&html.includes('Confirm completed with OTP')],
+ ['Goods and Cycle delivery cannot be marked delivered through the old status buttons',!html.includes("out_for_delivery:'delivered'")&&!html.includes("'On the Way':'Delivered'")],
+ ['completion codes are hashed, expire, and have a bounded attempt count',completionMigration.includes('extensions.digest(convert_to(v_code')&&completionMigration.includes("interval '7 days'")&&completionMigration.includes('max_attempts integer not null default 5')],
+ ['customer and partner completion RPCs are authenticated-only',completionMigration.includes('grant execute on function public.fr_customer_issue_service_completion_code(text,uuid) to authenticated')&&completionMigration.includes('grant execute on function public.fr_partner_verify_service_completion_code(text,uuid,text) to authenticated')],
+ ['legacy ride, goods, cycle and ERS/RRS closeout endpoints require verified customer code',completionGuardMigration.includes('Customer completion code verification is required')&&completionGuardMigration.includes("service_type='RIDE'")&&completionGuardMigration.includes("service_type='GOODS'")&&completionGuardMigration.includes("service_type='CYCLE'")&&completionGuardMigration.includes("service_type='ERS_RRS'")]
 ];
 for(const [name,ok] of tests){assert.ok(ok,'Delivery partner regression failed: '+name);console.log('PASS '+name)}
 console.log('Delivery Partner Portal static regression: '+tests.length+'/'+tests.length+' PASS');
