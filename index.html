@@ -5858,7 +5858,7 @@ async function frCustomerDashboardRefresh(){
   ["fr_service_bookings","customer_id","status",["pending","accepted","assigned","in_progress","in progress"]]
  ];
  try{
-  const all=await Promise.all(specs.map(async s=>{const q=await sb.from(s[0]).select(s[2]).eq(s[1],currentUser.id).limit(250);if(q.error)throw q.error;return q.data||[];}));
+  const all=await Promise.all(specs.map(async s=>{try{const q=await sb.from(s[0]).select(s[2]).eq(s[1],currentUser.id).limit(250);if(q.error)throw q.error;return q.data||[];}catch(e){console.warn("Dashboard count source unavailable: "+s[0],e.message||e);return [];}}));
   let total=0,active=0;
   all.forEach((rows,i)=>{total+=rows.length;active+=rows.filter(r=>specs[i][3].includes(String(r[specs[i][2]]||"").toLowerCase())).length;});
   if($("frCustomerBookingCount"))$("frCustomerBookingCount").textContent=String(total);
