@@ -75,7 +75,7 @@ test('Vidyalaya direct entry opens school workspace and requires login when sign
 
 test('Cycle Delivery customer booking form closes and opens again from the service card', async ({ page }) => {
   await page.goto('/');
-  const card = page.locator('#frUnifiedAdditions .fr-unified-addition-btn').filter({ hasText: 'Cycle Delivery' });
+  const card = page.locator('#frFeatureLaunchCards .fr-feature-launch-card').filter({ hasText: 'Cycle Delivery' });
   const modal = page.locator('#frCycleCustomerModal');
   await card.click();
   await expect(modal).toBeVisible();
