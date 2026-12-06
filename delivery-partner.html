@@ -55,7 +55,8 @@ main{max-width:1120px;margin:auto;padding:22px 16px 42px}.welcome{display:flex;a
 .tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}.tabs button{white-space:nowrap;border:1px solid #dbe5ee;background:#fff;color:#34536f;padding:10px 14px;border-radius:11px;font-size:12px;font-weight:750}.tabs button.active{background:#174c79;color:#fff;border-color:#174c79}
 .panel h2{font-size:17px;margin:0 0 5px;color:#183d60}.muted{font-size:12px;color:#718397;margin:0 0 14px}.empty{border:1px dashed #cbd8e4;border-radius:14px;padding:25px 16px;text-align:center;background:#f9fbfd}.empty .symbol{font-size:28px}.empty b{display:block;margin:8px 0 5px;color:#34536f}.empty p{font-size:12px;color:#74879a;margin:0;line-height:1.5}
 .notice{margin-top:13px;background:#f1f7fc;border:1px solid #dceaf5;border-radius:12px;padding:12px;font-size:11px;line-height:1.5;color:#49657d}
-.slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.slot{border:1px solid #dce6ef;border-radius:12px;padding:12px;background:#fff}.slot label{font-size:12px;font-weight:750;display:flex;gap:8px;align-items:center}.slot small{display:block;color:#778a9c;margin:5px 0 0 25px;font-size:10px}
+.slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.service-card{text-align:left;width:100%;min-height:76px;cursor:pointer;color:inherit;font:inherit;background:#fff;border:1px solid #dce6ef;border-radius:16px;padding:18px}.service-card b{font-size:17px}.service-detail{margin-top:14px;padding:16px;border:1px solid #dce6ef;border-radius:16px;background:#fff}.service-detail .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.service-detail .detail-field{padding:12px;border:1px solid #e3eaf0;border-radius:12px}.service-detail .detail-field small{display:block;color:#7b8792}.service-detail .detail-field strong{display:block;min-height:22px;margin-top:5px;font-weight:500;color:#29445b}
+.slot{border:1px solid #dce6ef;border-radius:12px;padding:12px;background:#fff}.slot label{font-size:12px;font-weight:750;display:flex;gap:8px;align-items:center}.slot small{display:block;color:#778a9c;margin:5px 0 0 25px;font-size:10px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:11px;background:#174c79;color:#fff;padding:11px 15px;font-weight:750;font-size:12px}.btn.secondary{background:#edf3f8;color:#34536f}.btn:disabled{opacity:.5;cursor:not-allowed}
 footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:13px}.stat strong{font-size:22px}}
@@ -143,12 +144,18 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <button type="button" class="active" data-tab="overview">✨ Overview</button><button type="button" data-tab="slots">🗓️ My Slots</button><button type="button" data-tab="assignments">📦 Assignments</button><button type="button" data-tab="earnings">💰 Earnings</button><button type="button" data-tab="profile">👤 Profile</button>
 </nav>
 <section class="panel" id="overview">
-<h2>All work, one partner portal</h2><p class="muted">The portal is designed to receive eligible work from every FRIEND RIDE service.</p>
+<h2>Partner workspace</h2>
 <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0">
-<div class="slot"><b>🛍️ Shop & Friend Mart</b><small>Store pickup and customer drop</small></div><div class="slot"><b>🍱 Food Delivery</b><small>Restaurant pickup and food drop</small></div><div class="slot"><b>📦 Courier & Parcel</b><small>Sender pickup and receiver handoff</small></div><div class="slot"><b>🚚 Goods & Cycle</b><small>Vehicle/capacity-matched delivery</small></div><div class="slot"><b>🏍️ Bike / Auto / Car Rides</b><small>Separate ride workflow and trip status</small></div><div class="slot"><b>🛣️ Engage Ride</b><small>Existing seat and route workflow remains separate</small></div>
+<button type="button" class="slot service-card" data-service="shop"><b>🛍️ Shop & Friend Mart</b></button>
+<button type="button" class="slot service-card" data-service="food"><b>🍱 Food Delivery</b></button>
+<button type="button" class="slot service-card" data-service="grocery"><b>🛒 Grocery</b></button>
+<button type="button" class="slot service-card" data-service="cycle"><b>🚲 Cycle Delivery</b></button>
+<button type="button" class="slot service-card" data-service="parcel"><b>📦 Courier & Parcel</b></button>
+<button type="button" class="slot service-card" data-service="goods"><b>🚚 Goods Delivery</b></button>
+<button type="button" class="slot service-card" data-service="rides"><b>🏍️ Bike / Auto / Car</b></button>
+<button type="button" class="slot service-card" data-service="engage"><b>🛣️ Engage Ride</b></button>
 </div>
-<div class="notice"><b>Order batch policy:</b> Complete 10 delivery orders successfully to unlock the next batch of 10. Cancelled, failed and rejected orders do not count as completed. Work slots are separate from order batches.</div>
-<div class="notice"><b>Integration status:</b> Live assigned work, approved dispatch offers, saved work slots, partner authorization and verified earnings are connected to their source workflows. Unverified payout amounts and sample jobs are never shown.</div>
+<div id="serviceDetail" class="service-detail" hidden></div>
 </section>
 <section class="panel" id="slots" hidden><h2>Choose your working slots</h2><p class="muted">Select up to 10 non-overlapping working slots. Saved slots reload when you revisit this date.</p><label style="display:block;font-size:12px;font-weight:750;margin:10px 0 8px">Work date <input id="workDate" type="date" style="display:block;margin-top:6px;padding:10px;border:1px solid #dce6ef;border-radius:10px;color:#18324b"></label><div class="slot-grid" id="slotChoices"></div><div class="actions"><button class="btn" id="saveSlots" disabled>Save slots</button><button class="btn secondary" id="clearSlots">Clear</button></div><div class="notice">A slot is a working time window. A delivery/ride assignment is a separate job. The final system will prevent double-booking and apply area, vehicle and capacity eligibility.</div></section>
 <section class="panel" id="assignments" hidden><h2>My assignments</h2><div id="assignedJobs" class="empty"><div class="symbol">🧾</div><b>Loading assigned work</b><p>Assigned jobs from verified source workflows appear here.</p></div><div class="notice"><b>Available dispatch</b><p class="muted" style="margin:5px 0 0">Only eligible unassigned jobs are listed. Customer phone numbers and pickup/drop addresses stay hidden until the source workflow authorizes assignment.</p></div><div id="availableJobs" style="display:grid;gap:9px;margin-top:12px"><p class="muted">Loading available jobs…</p></div><h3 style="margin:18px 0 8px">🏍️ My Ride Assignments</h3><div id="assignedRides" class="empty"><div class="symbol">🏍️</div><b>Loading assigned rides</b><p>Bike, Auto, Car and Engage Ride work from the original ride workflows appears here.</p></div></section>
@@ -217,6 +224,18 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
    }
  }
  document.addEventListener('click',event=>{
+   const serviceButton=event.target.closest('[data-service]');
+   if(serviceButton){
+     event.preventDefault();
+     const names={shop:'Shop & Friend Mart',food:'Food Delivery',grocery:'Grocery',cycle:'Cycle Delivery',parcel:'Courier & Parcel',goods:'Goods Delivery',rides:'Bike / Auto / Car',engage:'Engage Ride'};
+     const detail=document.getElementById('serviceDetail');
+     const fields=['Booking type','Assignment type','Customer name','Phone number','Partner name','Pickup location','Drop location','Google Maps'];
+     detail.innerHTML='<button type="button" class="btn secondary" data-service-back>← Back</button><h3>'+names[serviceButton.dataset.service]+'</h3><div class="detail-grid">'+fields.map(label=>'<div class="detail-field"><small>'+label+'</small><strong>—</strong></div>').join('')+'</div>';
+     detail.hidden=false;
+     detail.scrollIntoView({behavior:'smooth',block:'start'});
+     return;
+   }
+   if(event.target.closest('[data-service-back]')){document.getElementById('serviceDetail').hidden=true;return}
    const button=event.target.closest('[data-tab],[data-open-tab]');
    if(!button)return;
    const tab=button.dataset.tab||button.dataset.openTab;
@@ -387,10 +406,12 @@ async function loadPartnerProfile(){
    const {data,error}=await client.rpc('fr_delivery_partner_portal_list_jobs');
    const delivery=document.getElementById('assignedJobs'),rides=document.getElementById('assignedRides');
    if(error){
-     delivery.innerHTML='<b>Partner authorization required</b><p class="muted">Sign in with an approved delivery/ride partner account. If approval is already complete, ask Admin to verify the partner category.</p>';
-     rides.innerHTML='<b>Ride feed unavailable</b><p class="muted">The secure partner feed could not be loaded.</p>';
+     const fields=['Booking type','Assignment type','Customer name','Phone number','Pickup location','Drop location','Google Maps'];
+     const blankCard=()=>'<div class="detail-grid">'+fields.map(label=>'<div class="detail-field"><small>'+label+'</small><strong>—</strong></div>').join('')+'</div>';
+     delivery.innerHTML=blankCard();
+     rides.innerHTML=blankCard();
      document.getElementById('activeAssignmentCount').textContent='—';
-     document.getElementById('activeAssignmentNote').textContent='Partner authorization required';
+     document.getElementById('activeAssignmentNote').textContent='';
      return false;
    }
    await loadPartnerBatch();
