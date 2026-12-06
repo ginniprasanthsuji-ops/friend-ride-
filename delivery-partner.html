@@ -167,7 +167,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  const indiaToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  dateInput.value=indiaToday();dateInput.min=indiaToday();
  const maxDate=new Date(Date.now()+30*86400000);dateInput.max=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(maxDate);
- const update=()=>{const n=choices.querySelectorAll('input:checked').length;document.getElementById('slotCount').textContent=n+' / 10';document.getElementById('saveSlots').disabled=n>10};
+ const update=()=>{const n=choices.querySelectorAll('input:checked').length;document.getElementById('slotCount').textContent=n+' / 10';document.getElementById('saveSlots').disabled=n===0||n>10};
  async function loadSavedSlots(){choices.querySelectorAll('input').forEach(x=>x.checked=false);const {data,error}=await client.rpc('fr_delivery_partner_portal_list_slots',{p_work_date:dateInput.value});if(error){document.getElementById('profileState').textContent='Slot readback: '+error.message;update();return} (data||[]).forEach(row=>{const match=row.slot_key.match(/^slot_(\d+)$/);if(match){const el=choices.querySelector('input[value="'+match[1]+'"]');if(el)el.checked=true}});update()}
  dateInput.addEventListener('change',loadSavedSlots);
  choices.addEventListener('change',update);
@@ -175,10 +175,14 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  document.getElementById('saveSlots').addEventListener('click',async()=>{
    const date=dateInput.value;
    const selected=[...choices.querySelectorAll('input:checked')];
+   if(!date||selected.length<1||selected.length>10){alert('Choose a work date and between 1 and 10 slots.');update();return}
+   const saveButton=document.getElementById('saveSlots');saveButton.disabled=true;saveButton.textContent='Saving…';
    const payload=selected.map(el=>{const i=Number(el.value)-1;const starts=['04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'][i];const ends=['06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00','00:00'][i];const endDate=i===9?new Date(new Date(date+'T00:00:00+05:30').getTime()+86400000).toISOString().slice(0,10):date;return {slot_key:'slot_'+el.value,starts_at:new Date(date+'T'+starts+':00+05:30').toISOString(),ends_at:new Date(endDate+'T'+ends+':00+05:30').toISOString()}});
    const {data,error}=await client.rpc('fr_delivery_partner_portal_save_slots',{p_work_date:date,p_slots:payload});
-   document.getElementById('slotCount').textContent=(data??0)+' / 10';
-   alert(error?'Slot save failed: '+error.message:'Saved '+data+' slots for '+date);if(!error)await loadSavedSlots();
+   saveButton.textContent='Save slots';
+   if(error){alert('Slot save failed: '+error.message);update();return}
+   document.getElementById('slotCount').textContent=(data??selected.length)+' / 10';
+   alert('Saved '+(data??selected.length)+' slots for '+date);await loadSavedSlots();
  });
  let currentProfile=null,profilePhotoFile=null,profilePhotoPreviewUrl=null;
  async function loadPartnerEarnings(){
