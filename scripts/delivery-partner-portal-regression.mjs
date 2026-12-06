@@ -28,7 +28,7 @@ const tests=[
  ['tenth slot handles midnight rollover',html.includes('const endDate=i===9?')],
  ['portal links back to Main App and exposes the existing partner login/register flow',html.includes('href="./index.html"')&&html.includes('Partner Login / Register')&&html.includes("storageKey:'friend-ride-auth-v1'")],
  ['portal exposes authenticated logout using shared Supabase session',html.includes("client.auth.signOut()")&&html.includes('id="partnerLogout"')],
- ['portal documents completed-only ten-order batches separately from slots',html.includes('Complete 10 delivery orders successfully')&&html.includes('Work slots are separate from order batches')],
+ ['portal displays ten-order batch progress separately from working-time slots',html.includes("' · Completed '+(b.completed_in_batch||0)+'/10'")&&html.includes('A slot is a working time window. A delivery/ride assignment is a separate job.')],
  ['batch guard serializes partner acceptances',batchMigration.includes('pg_advisory_xact_lock')],
  ['batch counts courier Shop, Food, Parcel and Cycle assignments',['shop_delivery_assignments','fr_food_deliveries','fr_parcel_orders','fr_cycle_delivery_orders'].every(name=>batchScopeCorrection.includes(name))],
  ['Shop-owner notified offers stay outside courier batch enforcement',(()=>{const marker='create or replace function public.fr_accept_partner_order';const fn=batchScopeCorrection.split(marker)[1]||'';const body=fn.split('as $')[1]?.split('$;')[0]||'';return fn.length>0&&body.length>0&&!body.includes('fr_delivery_partner_assert_batch_capacity');})()],
