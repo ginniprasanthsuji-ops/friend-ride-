@@ -1585,7 +1585,7 @@ Each eligible referral earns a reward only once. Server verification and, when r
 Monthly gifts are subject to eligibility, availability, and selection rules.</div>
 <div class="notice">Rewards and subscriptions require secure Supabase/Edge Function integration. This HTML currently displays offers only.</div></div></section>
 
-<section id="customerDashboard" class="page"><div class="card hero"><div class="eyebrow">CUSTOMER SPACE</div><h1>Customer Dashboard</h1><p id="customerWelcome">Welcome</p></div><div class="stats"><div class="stat"><small>Reward Points</small><b>0</b></div><div class="stat"><small>Bookings</small><b>0</b></div><div class="stat"><small>Status</small><b>Active</b></div></div><div class="grid" style="margin-top:12px"><button class="tile" onclick="showPage('ride')"><span aria-hidden="true">🚘</span><b>Book Ride</b></button><button class="tile" onclick="showPage('orders')"><span aria-hidden="true">🧾</span><b>My Orders</b></button><button class="tile" onclick="showPage('profile')"><span aria-hidden="true">👤</span><b>My Profile</b></button></div></section>
+<section id="customerDashboard" class="page"><div class="card hero"><div class="eyebrow">CUSTOMER SPACE</div><h1>Customer Dashboard</h1><p id="customerWelcome">Welcome</p></div><div class="stats"><div class="stat"><small>Reward Points</small><b id="frCustomerRewardPoints">5</b><small id="frCustomerRewardValue">₹5 reward value</small></div><div class="stat"><small>Total Bookings</small><b id="frCustomerBookingCount">0</b></div><div class="stat"><small>Active Bookings</small><b id="frCustomerActiveBookingCount">0</b></div><div class="stat"><small>Account Status</small><b>Active</b></div></div><div class="card"><b>Customer Rewards</b><p>Every completed order earns 5 points. 100 points = ₹100. Admin payout follows verification.</p><div id="frCustomerRewardProgress">5 / 100 points</div><span class="status" id="frCustomerRewardStatus">Collecting</span></div><div class="grid"><button class="tile" onclick="showPage('ride')">Book Ride</button><button class="tile" onclick="showPage('orders')">Bookings &amp; Orders</button><button class="tile" onclick="showPage('profile')">My Profile</button><button class="tile" onclick="showPage('offers')">Offers &amp; Rewards</button></div><button class="btn light" onclick="frCustomerDashboardRefresh()">Refresh Dashboard</button></section>
 
 <section id="driverDashboard" class="page"><div class="card hero"><div class="eyebrow">DRIVER PARTNER</div><h1>Driver Dashboard</h1><p id="driverWelcome">Driver account</p></div>
 <div class="card" id="frDriverSubscriptionCard">
@@ -1631,7 +1631,7 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 </section>
 <section id="users" class="page"><div class="card"><h2>User Management</h2><div class="notice">User listing and role management require secure Admin Edge Function / RLS setup. Do not expose service_role key in this HTML.</div></div></section>
 <section id="referralApprovals" class="page"><div class="card"><h2>Referral Approvals</h2><div class="notice">Referral eligibility, duplicate checks and approval actions will load from secure referral records after SQL mapping.</div></div></section>
-<section id="cashRewardApprovals" class="page"><div class="card"><h2>Customer Cash Reward Approvals</h2><div class="notice">Customer cash rewards remain pending until Admin reviews eligible transactions. Approval and payout must be recorded server-side.</div></div></section>
+<section id="cashRewardApprovals" class="page"><div class="card"><h2>Customer Reward Payouts</h2><p class="muted">100 reward points = ₹100. Confirm the transfer before marking Paid. Points are deducted only after confirmation.</p><button class="btn purple" type="button" onclick="frAdminLoadCustomerRewardPayouts()">Refresh Reward Requests</button><div id="frAdminCustomerRewardPayouts" class="notice">Load pending customer reward payout requests.</div></div></section>
 <section id="paymentApprovals" class="page"><div class="card"><h2>Payment & Approval Queue</h2><p class="muted">Only applications with confirmed payment are sent for Admin approval.</p><div class="kpi-grid"><div class="kpi"><strong>0</strong><span>Awaiting Payment</span></div><div class="kpi"><strong>0</strong><span>Ready for Approval</span></div><div class="kpi"><strong>0</strong><span>Approved</span></div></div><div id="paymentApprovalQueue" class="empty-state">Applications appear here after the Cashfree webhook and admin-notification backend are connected.</div><div class="notice">Do not trust payment success based on a browser redirect. Mark payment as successful only after server-side webhook signature verification.</div><hr><h3>Subscription Payment Reference Review</h3><p class="muted">Users submit payment references. Admin manually verifies Razorpay payment before approval.</p><button class="btn purple" onclick="frAdminLoadSubscriptionRequests()">↻ Refresh Subscription Requests</button><div id="frAdminSubscriptionQueue" class="empty-state">Refresh to load requests.</div></div></section><section id="partnerPaymentSettings" class="page"><div class="card"><h2>My Shop Payment Details</h2><p class="muted">Customers pay directly to your Shop account using your Shop UPI/QR. FRIEND RIDE GSTIN is not shown on your shop payment QR.</p><div class="field"><label>Shop UPI ID</label><input id="partnerPayUpi" placeholder="shopname@upi" maxlength="120"></div><div class="field"><label>PhonePe Number</label><input id="partnerPayPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile"></div><div class="field"><label>Shop QR Image</label><input id="partnerPayQrFile" type="file" accept="image/png,image/jpeg,image/webp"></div><div id="partnerQrPreview" class="notice">QR preview will appear here.</div><button class="btn purple" onclick="savePartnerPaymentSettings()">Save Shop Payment Details</button><div id="partnerPayStatus" class="notice" aria-live="polite"></div></div></section>
 <section id="platformBusinessSettings" class="page"><div class="card"><h2>Platform Business Details</h2><div class="field"><label>FRIEND RIDE Toll-Free Number</label><input id="platformTollFree" placeholder="Enter the number after it is assigned"></div><div class="field"><label>Platform GSTIN</label><input id="platformGSTIN" maxlength="15" placeholder="Enter GSTIN after registration"></div><div class="notice">Enter your GSTIN. GSTIN registration is required to enable GST invoice issuance.</div><button class="btn purple" onclick="savePlatformDetails()">Save Details</button></div></section><section id="driverApprovals" class="page"><div class="card"><h2>Driver Approvals</h2><p class="muted">Pending driver applications — admin-only view.</p><button class="btn purple" onclick="loadDriverApprovals()">↻ Refresh Driver Applications</button><div id="driverApprovalList" class="empty-state">Loading…</div><div class="notice">This page only calls admin_list_driver_applications and admin_approve_driver RPCs. If RPCs are not deployed, an error will appear. Do not bypass approval.</div></div></section>
 <section id="driverDocumentReviews" class="page"><div class="card"><h2>Driver KYC Document Review</h2><p class="muted">Private documents — Admin-only access.</p><button class="btn purple" onclick="loadDriverDocumentReviews()">↻ Refresh KYC Documents</button><div id="driverDocumentReviewList" class="empty-state">Loading…</div></div></section>
@@ -1844,6 +1844,8 @@ function showPage(id){
  if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes();
  if(id==='wallet')frLoadWallet();
  if(id==='home')frRefreshLaundryOfferEligibility();
+ if(id==='customerDashboard')frCustomerDashboardRefresh();
+ if(id==='cashRewardApprovals')frAdminLoadCustomerRewardPayouts();
 }
 function requireLogin(action){
  if(currentUser){if(typeof action==='function')action();return true;}
@@ -5829,6 +5831,71 @@ window.frUpdatePricingEstimate=async function(kind){const s=cfg[kind],box=docume
 const estimateTimers={};function scheduleEstimate(kind){clearTimeout(estimateTimers[kind]);estimateTimers[kind]=setTimeout(()=>{cache.clear();window.frUpdatePricingEstimate(kind);},450);}document.addEventListener("input",function(ev){const id=ev.target?.id;for(const [kind,s] of Object.entries(cfg)){if(id===s.pickup||id===s.drop)scheduleEstimate(kind);}});document.addEventListener("change",function(ev){const id=ev.target?.id;for(const [kind,s] of Object.entries(cfg)){if(id===s.pickup||id===s.drop)scheduleEstimate(kind);}});
 const originalSelect=window.frAddressSelect;if(typeof originalSelect==="function"){window.frAddressSelect=function(kind,index){const result=originalSelect.apply(this,arguments);if(kind==="pickup"||kind==="drop"){cache.clear();window.frUpdatePricingEstimate("ride");}return result;};}
 })();
+
+function frRewardEsc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function frCustomerDashboardRefresh(){
+ if(!currentUser||currentProfile?.role!=="customer")return;
+ try{
+  const q=await sb.from("fr_customer_reward_accounts").select("points_balance,lifetime_points").eq("customer_id",currentUser.id).maybeSingle();
+  if(q.error)throw q.error;
+  const pts=Number(q.data?.points_balance??5);
+  if($("frCustomerRewardPoints"))$("frCustomerRewardPoints").textContent=String(pts);
+  if($("frCustomerRewardValue"))$("frCustomerRewardValue").textContent="₹"+pts+" reward value";
+  if($("frCustomerRewardProgress"))$("frCustomerRewardProgress").textContent=pts>=100?"100+ points reached • Admin payout request generated":pts+" / 100 points • "+(100-pts)+" points to payout request";
+  if($("frCustomerRewardStatus"))$("frCustomerRewardStatus").textContent=pts>=100?"Payout eligible":"Collecting";
+ }catch(e){if($("frCustomerRewardProgress"))$("frCustomerRewardProgress").textContent="Reward balance unavailable: "+(e.message||"Retry");}
+ const specs=[
+  ["rides","customer_id","status",["requested","accepted","counter_offered","confirmed","ongoing"]],
+  ["fr_food_orders","customer_id","order_status",["placed","accepted","preparing","ready","out_for_delivery"]],
+  ["fr_market_orders","customer_id","status",["quote_requested","quoted","payment_pending","paid","accepted","preparing","ready","out_for_delivery"]],
+  ["fr_goods_orders","customer_id","status",["requested","accepted","picked_up","in_transit","out_for_delivery"]],
+  ["fr_parcel_orders","customer_id","status",["requested","accepted","picked_up","in_transit","out_for_delivery"]],
+  ["fr_cycle_delivery_orders","customer_user_id","status",["pending","accepted","picked_up","on_the_way"]],
+  ["shop_orders","customer_id","order_status",["payment_pending","placed","accepted","preparing","ready","out_for_delivery"]]
+ ];
+ try{
+  const all=await Promise.all(specs.map(async s=>{const q=await sb.from(s[0]).select(s[2]).eq(s[1],currentUser.id).limit(250);if(q.error)throw q.error;return q.data||[];}));
+  let total=0,active=0;
+  all.forEach((rows,i)=>{total+=rows.length;active+=rows.filter(r=>specs[i][3].includes(String(r[specs[i][2]]||"").toLowerCase())).length;});
+  if($("frCustomerBookingCount"))$("frCustomerBookingCount").textContent=String(total);
+  if($("frCustomerActiveBookingCount"))$("frCustomerActiveBookingCount").textContent=String(active);
+ }catch(e){console.warn("Customer dashboard booking count unavailable",e);if($("frCustomerBookingCount"))$("frCustomerBookingCount").textContent="—";if($("frCustomerActiveBookingCount"))$("frCustomerActiveBookingCount").textContent="—";}
+}
+window.frCustomerDashboardRefresh=frCustomerDashboardRefresh;
+async function frAdminLoadCustomerRewardPayouts(){
+ const el=$("frAdminCustomerRewardPayouts");if(!el)return;
+ if(!currentUser||selectedRole!=="admin"){el.textContent="Admin login required.";return;}
+ el.textContent="Loading reward payout requests…";
+ try{
+  const q=await sb.from("fr_customer_reward_payouts").select("id,customer_id,points_requested,amount_paise,status,requested_at").eq("status","pending").order("requested_at",{ascending:true}).limit(100);
+  if(q.error)throw q.error;
+  const rows=q.data||[];
+  if(!rows.length){el.innerHTML="<div class=\"empty-state\">No pending customer reward payouts.</div>";return;}
+  const ids=[...new Set(rows.map(r=>r.customer_id))];
+  const p=await sb.from("profiles").select("id,full_name,phone").in("id",ids);
+  const profiles=p.error?[]:(p.data||[]);
+  const byId=new Map(profiles.map(x=>[x.id,x]));
+  el.innerHTML=rows.map(r=>{
+   const profile=byId.get(r.customer_id)||{};
+   return "<article class=\"card\" style=\"margin:10px 0\"><b>"+frRewardEsc(profile.full_name||"Customer")+"</b><div>"+frRewardEsc(profile.phone||"Phone unavailable")+"</div><p>Customer ID: "+frRewardEsc(r.customer_id)+"</p><p><b>"+Number(r.points_requested)+" points</b> → <b>₹"+(Number(r.amount_paise)/100).toFixed(2)+"</b></p><small>"+new Date(r.requested_at).toLocaleString("en-IN")+"</small><p><button class=\"btn green\" data-payout-id=\""+r.id+"\" onclick=\"frAdminMarkCustomerRewardPaid(this.dataset.payoutId)\">Confirm Paid &amp; Reset Points</button></p></article>";
+  }).join("");
+ }catch(e){el.textContent="Could not load reward payout requests: "+(e.message||e);}
+}
+async function frAdminMarkCustomerRewardPaid(id){
+ if(!currentUser||selectedRole!=="admin")return;
+ const ref=prompt("Enter verified UPI / bank transfer reference. Only continue after the payout is actually sent:");
+ if(!ref||ref.trim().length<4){alert("A valid payout reference is required.");return;}
+ if(!confirm("Confirm the payout has actually been transferred? Reward points will be deducted only after this confirmation."))return;
+ try{
+  const q=await sb.rpc("fr_admin_mark_customer_reward_paid",{p_payout_id:id,p_payout_reference:ref.trim(),p_admin_note:"Manually paid and verified by Admin"});
+  if(q.error)throw q.error;
+  alert("Payout marked Paid. "+Number(q.data?.points_deducted||0)+" reward points deducted.");
+  await frAdminLoadCustomerRewardPayouts();
+ }catch(e){alert("Payout update failed: "+(e.message||e));}
+}
+window.frAdminLoadCustomerRewardPayouts=frAdminLoadCustomerRewardPayouts;
+window.frAdminMarkCustomerRewardPaid=frAdminMarkCustomerRewardPaid;
+
 </script>
 
 
