@@ -34,6 +34,7 @@ const tests=[
  ['portal active assignment count includes delivery jobs and ride trips',html.includes('activeDeliveries=deliveries.filter')&&html.includes('activeRides=trips.filter')&&html.includes('activeDeliveries+activeRides')],
  ['portal exposes individual Parcel/Cycle/Shop/Food feed errors',html.includes("['Parcel',parcelResult.error]")&&html.includes("['Cycle Delivery',cycleResult.error]")&&html.includes("['Shop / Friend Mart offers',shopResult.error]")&&html.includes("['Food Delivery',foodResult.error]")],
  ['portal warns when dispatch feed results are incomplete',html.includes('available jobs may be incomplete')],
+ ['Cycle Delivery accept requires a returned order row before success',html.includes("job.kind==='CYCLE'?Boolean(result.data?.id):result.data===true")&&html.includes('already accepted or is unavailable')],
  ['portal advances Cycle Delivery through its existing status RPC',html.includes("fr_cycle_delivery_update_status")&&html.includes("Pickup Completed")&&html.includes("On the Way")],
  ['portal confirms Parcel COD using the existing secure RPC',html.includes("fr_driver_confirm_parcel_payment")],
  ['portal verifies Parcel recipient OTP using the existing secure RPC',html.includes("fr_driver_verify_parcel_delivery_otp")&&html.includes("Parcel delivery OTP")],
