@@ -103,7 +103,7 @@ test.describe('Customer registration workflow source safeguards', () => {
     expect(end, 'approved store loader has a boundary').toBeGreaterThan(start);
     const loader = source.slice(start, end);
     expect(loader).toContain("sb.rpc('fr_customer_list_approved_stores_geo',{p_category:null})");
-    expect(loader).toContain('frApprovedStores=(data||[]).map(p=>');
+    expect(loader).toContain("frApprovedStores=(data||[]).filter(p=>String(p.partner_category||'').toLowerCase()!=='medical').map(p=>");
     expect(loader).toContain('latitude:p.latitude==null?null:Number(p.latitude)');
     expect(loader).toContain('longitude:p.longitude==null?null:Number(p.longitude)');
     expect(loader).toContain('No approved stores in this category.');
