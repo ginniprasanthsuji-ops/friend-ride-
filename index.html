@@ -1100,9 +1100,34 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
  </div></div>
  <div class="card fr-super-booking"><h2>Schedule Pickup &amp; Delivery</h2>
   <div class="field"><label>Selected Service *</label><input id="frLaundrySelected" readonly placeholder="Choose a laundry service above"></div>
-  <div class="field" id="frLaundryItemWrap" hidden><label id="frLaundryItemLabel">Select item *</label><select id="frLaundryItem" onchange="frLaundryUpdateEstimate()"><option value="">Choose item</option></select></div>
-  <div class="field" id="frLaundryQtyWrap" hidden><label>Quantity *</label><input id="frLaundryQty" type="number" min="1" step="1" value="1" oninput="frLaundryUpdateEstimate()"></div>
-  <div class="notice" id="frLaundryRateEstimate" hidden aria-live="polite"></div>
+  <div class="fr-laundry-items" id="frLaundryItems">
+   <h3>👕 Select Clothes &amp; Items</h3><p class="muted">ప్రతి వస్తువుకు రంగు ఎంచుకుని Quantity పెంచండి.</p>
+   <div class="fr-laundry-item-grid" id="frLaundryItemGrid"></div>
+   <div class="fr-laundry-other" id="frLaundryOtherFields" hidden>
+    <label>Other Item Name</label><input id="frLaundryOtherName" maxlength="80" placeholder="ఉదా: Curtain, Pillow cover">
+    <label>Color</label><select id="frLaundryOtherColor"><option value="">Select color</option></select>
+    <button type="button" class="btn purple" onclick="frLaundryAddOther()">Add Other Item</button>
+   </div>
+   <div class="fr-laundry-selected-list"><h4>Selected Items <span id="frLaundryItemCount">0</span></h4><div id="frLaundrySelectedItems"><p class="muted">ఇంకా ఏ వస్తువులూ ఎంచుకోలేదు.</p></div></div>
+  </div>
+  <style>
+   #laundryService .fr-laundry-items{margin:14px 0;padding:15px;border:1px solid #dcebe7;border-radius:18px;background:#fff}
+   #laundryService .fr-laundry-item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+   #laundryService .fr-laundry-item-card{border:1px solid #dce7e3;border-radius:13px;padding:10px;background:#f8fcfa}
+   #laundryService .fr-laundry-item-card b{display:block;font-size:13px;margin-bottom:7px}
+   #laundryService .fr-laundry-item-card select{width:100%;padding:8px;border:1px solid #d8e1dd;border-radius:9px;background:white}
+   #laundryService .fr-laundry-item-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+   #laundryService .fr-laundry-item-actions button{border:0;border-radius:9px;padding:7px 11px;background:#e5f5ee;color:#145b43;font-weight:900}
+   #laundryService .fr-laundry-item-actions output{font-weight:800}
+   #laundryService .fr-laundry-other{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+   #laundryService .fr-laundry-other label{font-size:12px;font-weight:700}
+   #laundryService .fr-laundry-other input,#laundryService .fr-laundry-other select{min-width:0;width:100%;padding:10px;border:1px solid #d8e1dd;border-radius:9px}
+   #laundryService .fr-laundry-other button{grid-column:1/-1}
+   #laundryService .fr-laundry-selected-list{margin-top:14px;padding-top:12px;border-top:1px solid #e6eeea}
+   #laundryService .fr-laundry-selected-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #edf1ef;font-size:12px}
+   #laundryService .fr-laundry-selected-row button{border:0;background:#fff0f0;color:#b42318;border-radius:8px;padding:5px 9px}
+   @media(max-width:360px){#laundryService .fr-laundry-item-grid{grid-template-columns:1fr}}
+  </style>
   <div class="field"><label>Customer Name *</label><input id="frLaundryCustomerName" autocomplete="name" maxlength="100" placeholder="Enter customer full name"></div>
   <div class="field"><label>Customer Phone Number *</label><input id="frLaundryCustomerPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number"></div>
   <div class="row"><div class="field"><label>Pickup Date *</label><input id="frLaundryDate" type="date"></div><div class="field"><label>Pickup Time *</label><input id="frLaundryTime" type="time"></div></div>
@@ -1184,21 +1209,57 @@ async function frAdminUpdateServiceRequest(id,status){
 function frEscapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script>
 <script id="fr-super-services-actions">
-const frLaundryRates={
- 'Dry Cleaning':{'Shirt / T-Shirt':56,'Pant / Trouser / Jeans':64,'Saree (Regular)':160,'Saree (Designer)':240,'Blouse':40,'Blouse (Designer)':64},
- 'Blanket & Bedsheet':{'Blanket (Single)':90,'Blanket (Double)':120,'Bedsheet (Single)':44,'Bedsheet (Double)':60}
-};
+const frLaundryColors=['White','Black','Blue','Navy','Red','Green','Yellow','Grey','Maroon','Pink','Purple','Brown'];
+const frLaundryCatalog=[
+ {name:'Shirt',icon:'👔'},{name:'T-Shirt',icon:'👕'},{name:'Pant / Trouser',icon:'👖'},{name:'Track Suit',icon:'🏃'},
+ {name:'Blazer (3-piece)',icon:'🤵'},{name:'Sweater',icon:'🧥'},{name:'Jacket',icon:'🧥'},{name:'Shorts',icon:'🩳'},
+ {name:'Jeans',icon:'👖'},{name:'Kurta',icon:'🥻'},{name:'Kurta Set',icon:'👘'},{name:'Salwar / Churidar',icon:'👗'},
+ {name:'Leggings',icon:'🩱'},{name:'Top / Tunic',icon:'👚'},{name:'Skirt',icon:'👗'},{name:'Frock / Gown',icon:'👗'},
+ {name:'Saree',icon:'🥻'},{name:'Blouse',icon:'👚'},{name:'Designer Blouse',icon:'✨'},{name:'Petticoat',icon:'🩲'},
+ {name:'Dupatta / Shawl',icon:'🧣'},{name:'Kids Wear',icon:'🧒'},{name:'School Uniform',icon:'🎒'},
+ {name:'Blanket (Single)',icon:'🛏️'},{name:'Blanket (Double)',icon:'🛏️'},{name:'Bedsheet',icon:'🛌'},
+ {name:'Pillow Cover',icon:'🛏️'},{name:'Curtain',icon:'🪟'}
+];
+let frLaundrySelectedItems=[];
+function frLaundryColorOptions(){return '<option value="">Select color</option>'+frLaundryColors.map(c=>'<option value="'+c+'">'+c+'</option>').join('');}
+function frLaundryRenderCatalog(){
+ const grid=document.getElementById('frLaundryItemGrid'),otherColor=document.getElementById('frLaundryOtherColor');
+ if(grid)grid.innerHTML=frLaundryCatalog.map((it,i)=>'<article class="fr-laundry-item-card"><b>'+it.icon+' '+it.name+'</b><select aria-label="'+it.name+' color" id="frLaundryColor'+i+'">'+frLaundryColorOptions()+'</select><div class="fr-laundry-item-actions"><button type="button" aria-label="Decrease '+it.name+'" onclick="frLaundryChangeQty('+i+',-1)">−</button><output id="frLaundryQty'+i+'">0</output><button type="button" aria-label="Increase '+it.name+'" onclick="frLaundryChangeQty('+i+',1)">+</button></div></article>').join('');
+ if(otherColor)otherColor.innerHTML=frLaundryColorOptions();
+}
 function frLaundrySelect(name){
  const el=document.getElementById('frLaundrySelected');if(el)el.value=name;
- const wrap=document.getElementById('frLaundryItemWrap'),qtyWrap=document.getElementById('frLaundryQtyWrap'),sel=document.getElementById('frLaundryItem'),rate=document.getElementById('frLaundryRateEstimate'),items=frLaundryRates[name];
- if(wrap)wrap.hidden=!items;if(qtyWrap)qtyWrap.hidden=!items;if(rate)rate.hidden=!items;
- if(sel){sel.innerHTML='<option value="">Choose item</option>';Object.entries(items||{}).forEach(([label,price])=>{const o=document.createElement('option');o.value=label;o.textContent=label+' — ₹'+price+' / piece';sel.appendChild(o);});}
- const qty=document.getElementById('frLaundryQty');if(qty)qty.value='1';frLaundryUpdateEstimate();
+ const other=document.getElementById('frLaundryOtherFields');if(other)other.hidden=false;
 }
-function frLaundryUpdateEstimate(){
- const category=document.getElementById('frLaundrySelected')?.value,item=document.getElementById('frLaundryItem')?.value,qty=Math.max(1,Math.floor(Number(document.getElementById('frLaundryQty')?.value||1))),price=frLaundryRates[category]?.[item],rate=document.getElementById('frLaundryRateEstimate');
- if(rate){rate.hidden=!frLaundryRates[category];rate.textContent=price?'Reference rate: ₹'+price+' × '+qty+' = Estimated total ₹'+(price*qty):'Choose an item to calculate the estimated total.';}
+function frLaundryChangeQty(index,delta){
+ const item=frLaundryCatalog[index],color=document.getElementById('frLaundryColor'+index)?.value||'';
+ if(delta>0&&!color){alert('ముందుగా '+item.name+' రంగును ఎంచుకోండి.');return;}
+ const key=item.name+'|'+color;let row=frLaundrySelectedItems.find(x=>x.key===key);
+ if(delta>0){if(row)row.quantity++;else frLaundrySelectedItems.push({key,name:item.name,color,quantity:1});}
+ else if(row){row.quantity--;if(row.quantity<=0)frLaundrySelectedItems=frLaundrySelectedItems.filter(x=>x.key!==key);}
+ const qty=document.getElementById('frLaundryQty'+index);if(qty)qty.textContent=String(frLaundrySelectedItems.filter(x=>x.name===item.name&&x.color===color).reduce((n,x)=>n+x.quantity,0));
+ frLaundryRenderSelected();
 }
+function frLaundryAddOther(){
+ const name=(document.getElementById('frLaundryOtherName')?.value||'').trim(),color=document.getElementById('frLaundryOtherColor')?.value||'';
+ if(name.length<2){alert('Other item name enter చేయండి.');return;}if(!color){alert('Color select చేయండి.');return;}
+ const key='Other: '+name+'|'+color,row=frLaundrySelectedItems.find(x=>x.key===key);
+ if(row)row.quantity++;else frLaundrySelectedItems.push({key,name:'Other: '+name,color,quantity:1});
+ const n=document.getElementById('frLaundryOtherName');if(n)n.value='';frLaundryRenderSelected();
+}
+function frLaundryRenderSelected(){
+ const box=document.getElementById('frLaundrySelectedItems'),count=document.getElementById('frLaundryItemCount');
+ if(count)count.textContent=String(frLaundrySelectedItems.reduce((n,x)=>n+x.quantity,0));
+ if(box)box.innerHTML=frLaundrySelectedItems.length?frLaundrySelectedItems.map((x,i)=>'<div class="fr-laundry-selected-row"><span><b>'+frEscapeHtml(x.name)+'</b> • '+frEscapeHtml(x.color)+' • Qty: '+x.quantity+'</span><button type="button" onclick="frLaundryRemoveItem('+i+')">Remove</button></div>').join():'<p class="muted">ఇంకా ఏ వస్తువులూ ఎంచుకోలేదు.</p>';
+}
+function frLaundryRemoveItem(index){
+ const x=frLaundrySelectedItems[index];frLaundrySelectedItems.splice(index,1);
+ const i=frLaundryCatalog.findIndex(it=>it.name===x?.name),qty=document.getElementById('frLaundryQty'+i);
+ if(i>=0&&qty)qty.textContent=String(frLaundrySelectedItems.filter(y=>y.name===x.name&&y.color===(x.color||'')).reduce((n,y)=>n+y.quantity,0));
+ frLaundryRenderSelected();
+}
+function frLaundryUpdateEstimate(){frLaundryRenderSelected();}
+frLaundryRenderCatalog();
 function frBillSelect(name){const el=document.getElementById('frBillSelected');if(el)el.value=name;}
 async function frSuperServiceNotice(service){
  try{
@@ -1212,12 +1273,12 @@ async function frSuperServiceNotice(service){
    if(!/^[0-9]{10}$/.test(customerPhone))throw Error('Enter a valid 10-digit customer phone number.');
    if(!document.getElementById('frLaundryDate')?.value||!document.getElementById('frLaundryTime')?.value)throw Error('Choose pickup date and time.');
    if(!address)throw Error('Enter the pickup address.');
-   if(frLaundryRates[category]&&!frLaundryRates[category][document.getElementById('frLaundryItem')?.value])throw Error('Choose a valid laundry item.');
+   if(!frLaundrySelectedItems.length)throw Error('Select at least one clothing or laundry item, with its color and quantity.');
   }
   if(!isLaundry&&!reference)throw Error("Enter your mobile number, Consumer ID, or card reference.");
-  const item=document.getElementById('frLaundryItem')?.value||'',qty=Math.max(1,Math.floor(Number(document.getElementById('frLaundryQty')?.value||1))),rate=frLaundryRates[category]?.[item]||null;
+  const laundryItems=isLaundry?frLaundrySelectedItems.map(x=>({name:x.name,color:x.color,quantity:x.quantity})):[];
   const freePacking=isLaundry&&!!document.getElementById('frLaundryFreeWrap')?.checked,comfortScent=isLaundry&&!!document.getElementById('frLaundryComfortScent')?.checked;
-  const notes=isLaundry?['Customer name: '+customerName,'Customer phone: '+customerPhone,item?'Item: '+item:null,item?'Quantity: '+qty:null,rate?'Reference unit rate: ₹'+rate:null,rate?'Estimated total: ₹'+(rate*qty):null,freePacking?'FREE packing & wrapping included (no extra charge)':'Packing & wrapping not selected',comfortScent?'Comfort fabric conditioner and fabric fragrance requested (free, no additional charge)':'Comfort/fabric fragrance not requested',document.getElementById('frLaundryNotes')?.value.trim()||null].filter(Boolean).join(' | '):(document.getElementById('frLaundryNotes')?.value.trim()||null);
+  const notes=isLaundry?['Customer name: '+customerName,'Customer phone: '+customerPhone,'Laundry items: '+JSON.stringify(laundryItems),freePacking?'FREE packing & wrapping included (no extra charge)':'Packing & wrapping not selected',comfortScent?'Comfort fabric conditioner and fabric fragrance requested (free, no additional charge)':'Comfort/fabric fragrance not requested',document.getElementById('frLaundryNotes')?.value.trim()||null].filter(Boolean).join(' | '):(document.getElementById('frLaundryNotes')?.value.trim()||null);
   const payload={customer_id:currentUser.id,service_kind:isLaundry?'laundry':'bill_payment',service_category:category,reference_value:isLaundry?null:reference,provider_name:isLaundry?null:provider,preferred_date:isLaundry?(document.getElementById('frLaundryDate')?.value||null):null,preferred_time:isLaundry?(document.getElementById('frLaundryTime')?.value||null):null,service_address:isLaundry?address:null,notes};
   const {data,error}=await sb.from('fr_customer_service_requests').insert(payload).select('request_number').single();if(error)throw error;
   alert('Request submitted. Request ID: '+data.request_number+'\nYour request is received. FRIEND RIDE will contact you. Final price is confirmed by the laundry partner.');
