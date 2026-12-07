@@ -8,6 +8,7 @@ const html=fs.readFileSync('delivery-partner.html','utf8');
 const customerHtml=fs.readFileSync('index.html','utf8');
 const completionMigration=fs.readFileSync('supabase/migrations/20261206130000_unified_service_completion_codes.sql','utf8');
 const completionGuardMigration=fs.readFileSync('supabase/migrations/20261206140000_enforce_completion_code_before_closeout.sql','utf8');
+const groceryFeedMigration=fs.readFileSync('supabase/migrations/20261207170000_delivery_partner_grocery_assigned_job_feed.sql','utf8');
 
 const tests=[
  ['customer sees a booking-specific six-digit code in Orders and active ride tracking',customerHtml.includes("function frRenderServiceCompletionCode(code,serviceLabel,container,bookingId=null,serviceType=null)")&&customerHtml.includes("if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes()")&&customerHtml.includes("p_service_type:serviceType,p_booking_id:row.id")&&customerHtml.includes("type:'GROCERY'")],
@@ -39,7 +40,9 @@ const tests=[
  ['portal combines delivery and ride bookings in one assignments feed while counting each source once',html.includes('render(delivery,jobs')&&html.includes("new Set(['RIDE','ERS_RRS'])")&&html.includes('activeDeliveries=deliveries.filter')&&html.includes('activeRides=trips.filter')&&html.includes('activeDeliveries+activeRides')],
  ['portal discovers available Grocery offers through the authenticated feed and claims the selected assignment',html.includes("client.rpc('fr_delivery_partner_list_available_grocery')")&&html.includes("client.rpc('fr_delivery_partner_claim_grocery'")],
  ['portal advances Grocery pickup and dispatch through its authenticated status RPC',html.includes("fr_delivery_partner_update_grocery_status")&&html.includes("p_status:next")&&html.includes("GROCERY:['accepted','ready','out_for_delivery','on_the_way']")],
- ['portal exposes individual Parcel/Cycle/Shop/Food/Goods/Grocery feed errors',html.includes("['Parcel',parcelResult.error]")&&html.includes("['Cycle Delivery',cycleResult.error]")&&html.includes("['Shop / Friend Mart offers',shopResult.error]")&&html.includes("['Food Delivery',foodResult.error]")],
+ ['portal exposes individual Parcel/Cycle/Shop/Food/Goods/Grocery feed errors',html.includes("['Parcel',parcelResult.error]")&&html.includes("['Cycle Delivery',cycleResult.error]")&&html.includes("['Shop / Friend Mart offers',shopResult.error]")&&html.includes("['Food Delivery',foodResult.error]")&&html.includes("['Goods Delivery',goodsResult.error]")&&html.includes("['Grocery Delivery',groceryResult.error]")],
+ ['Grocery assignments are joined by assigned delivery partner, not shop owner',groceryFeedMigration.includes('from public.fr_market_delivery_assignments a')&&groceryFeedMigration.includes('where a.driver_id=v_uid')&&!groceryFeedMigration.includes('from public.fr_market_orders m where m.partner_id=v_uid')],
+ ['Grocery assigned feed keeps authenticated execute permission',groceryFeedMigration.includes('revoke all on function public.fr_delivery_partner_portal_list_jobs() from public,anon')&&groceryFeedMigration.includes('grant execute on function public.fr_delivery_partner_portal_list_jobs() to authenticated')],
  ['portal warns when dispatch feed results are incomplete',html.includes('available jobs may be incomplete')],
  ['Cycle Delivery accept requires a returned order row before success',html.includes("job.kind==='CYCLE'?Boolean(result.data?.id):result.data===true")&&html.includes('already accepted or is unavailable')],
  ['portal advances Cycle Delivery through its existing status RPC',html.includes("fr_cycle_delivery_update_status")&&html.includes("Pickup Completed")&&html.includes("On the Way")],
