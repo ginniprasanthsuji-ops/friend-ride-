@@ -141,7 +141,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <div class="reg-card"><h4><span>♙</span> Personal Details</h4><div class="reg-fields">
 <div class="field"><label for="dpRegName">Full Name *</label><input id="dpRegName" autocomplete="name"></div>
 <div class="field"><label for="dpRegAadhaarNumber">Aadhaar Number *</label><input id="dpRegAadhaarNumber" inputmode="numeric" maxlength="12" placeholder="12-digit Aadhaar number"></div>
-<div class="field"><label for="dpRegPhoto">Rider Photo (JPG/PNG/WEBP, max 3 MB) *</label><input id="dpRegPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div class="field"><label for="dpRegPhoto">Rider Photo (auto-compressed to ≤1 MB, source up to 10 MB) *</label><input id="dpRegPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
 </div></div>
 <div class="reg-card"><h4><span>▤</span> Upload Documents</h4><div class="reg-upload-grid">
 <div class="reg-upload"><label for="dpRegAadhaar">Aadhaar Document *<small>Image/PDF · max 2 MB</small></label><input id="dpRegAadhaar" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
@@ -218,7 +218,7 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
 <div class="upload-box">
   <label for="profilePhotoInput">📷 Choose profile photo</label>
   <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp">
-  <p class="upload-help">JPG, PNG or WEBP · maximum 3 MB. Your photo is stored in your private FRIEND RIDE profile-photo area.</p>
+  <p class="upload-help">JPG, PNG or WEBP · automatically compressed to under 1 MB before secure upload. Source image up to 10 MB. Your photo stays in your private profile-photo area.</p>
   <div class="actions"><button class="btn" id="saveProfilePhoto" disabled>Save profile photo</button><span class="muted" id="profilePhotoStatus" role="status">Choose a photo to preview it here.</span></div>
 </div>
 <p class="muted" id="profileState" style="margin-top:12px">Checking secure sign-in…</p>
@@ -290,11 +290,32 @@ footer{text-align:center;color:#8a9aaa;font-size:10px;padding:20px 12px}
  const verifyOtp=async()=>{const mobile=digits('dpAuthPhone'),otp=digits('dpAuthOtp');if(mobile!==requestedOtpPhone||!/^\d{6}$/.test(otp))throw Error('Enter the 6-digit OTP sent to this mobile number.');const r=await fetch(OTP_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({action:'verify',mobile,otp})});const d=await r.json().catch(()=>({}));const session=d.session||(d.access_token&&d.refresh_token?{access_token:d.access_token,refresh_token:d.refresh_token}:null);if(!r.ok||d.verified!==true||!session?.access_token||!session?.refresh_token)throw Error(d.error||'OTP verification did not return a valid Auth session.');const {data,error}=await client.auth.setSession(session);if(error)throw error;if(!data.user)throw Error('Authenticated user session unavailable.');return data.user;};
  document.getElementById('dpSendOtp').addEventListener('click',async()=>{try{await sendOtp()}catch(e){authMsg('OTP send failed: '+e.message)}});
  document.getElementById('dpVerifyOtp').addEventListener('click',async()=>{try{await verifyOtp();authMsg('Login successful. Checking partner approval…');await window.location.reload()}catch(e){authMsg('Login failed: '+e.message)}});
- const uploadPartnerFile=async(bucket,userId,kind,file)=>{const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];if(!ext||!file.size||file.size>(kind==='profile'?3:2)*1024*1024)throw Error(kind==='profile'?'Profile photo must be JPG/PNG/WEBP and ≤3 MB.':'UPI QR must be JPG/PNG/WEBP and ≤2 MB.');const path=userId+'/'+kind+'_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path;};
+ const compressPartnerProfilePhoto=async(file)=>{
+  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size<=0||file.size>10*1024*1024)throw Error('Choose a JPG/PNG/WEBP profile photo up to 10 MB.');
+  const targetBytes=950*1024;
+  if(file.size<=targetBytes)return file;
+  if(typeof createImageBitmap!=='function')throw Error('This browser cannot compress the photo. Please choose an image under 950 KB.');
+  const bitmap=await createImageBitmap(file);
+  try{
+   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+   if(!ctx)throw Error('Photo compression is unavailable in this browser.');
+   let scale=Math.min(1,1440/Math.max(bitmap.width,bitmap.height)),blob=null;
+   for(let attempt=0;attempt<10;attempt++){
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const quality=[0.86,0.80,0.74,0.68,0.62,0.56,0.50,0.46,0.42,0.38][attempt];
+    blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+    if(blob&&blob.size<=targetBytes)return new File([blob],(file.name||'profile').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
+    scale*=0.82;
+   }
+   throw Error('Photo could not be compressed below 950 KB. Please choose a smaller image.');
+  }finally{if(typeof bitmap.close==='function')bitmap.close()}
+ };
+ const uploadPartnerFile=async(bucket,userId,kind,file)=>{const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];if(!ext||!file.size||file.size>(kind==='profile'?1024*1024:2*1024*1024))throw Error(kind==='profile'?'Compressed profile photo must be JPG/PNG/WEBP and ≤1 MB.':'UPI QR must be JPG/PNG/WEBP and ≤2 MB.');const path=userId+'/'+kind+'_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path;};
  document.getElementById('dpRegister').addEventListener('click',async()=>{const btn=document.getElementById('dpRegister');btn.disabled=true;try{
  const user=await verifyOtp(),name=document.getElementById('dpRegName').value.trim(),photo=document.getElementById('dpRegPhoto').files[0],aadhaarFile=document.getElementById('dpRegAadhaar').files[0],licenseFile=document.getElementById('dpRegLicense').files[0],rcFile=document.getElementById('dpRegRC').files[0],aadhaar=digits('dpRegAadhaarNumber'),licenseNo=document.getElementById('dpRegLicenseNumber').value.trim(),experience=Number(document.getElementById('dpRegExperience').value),vehicleType=document.getElementById('dpRegVehicleType').value,vehicleCompany=document.getElementById('dpRegVehicleCompany').value.trim(),vehicleModel=document.getElementById('dpRegVehicleModel').value.trim(),vehicleNumber=document.getElementById('dpRegVehicleNumber').value.trim();
  if(!name||!photo||!aadhaarFile||!/^\d{12}$/.test(aadhaar)||!Number.isFinite(experience)||experience<0||!vehicleType||!vehicleCompany||!vehicleModel||!vehicleNumber||!document.getElementById('dpRegTerms').checked)throw Error('Complete the required rider, Aadhaar and vehicle details, upload Aadhaar and accept Terms.');
- const photoPath=await uploadPartnerFile('driver-profile-photos',user.id,'profile',photo);
+ const optimizedPhoto=await compressPartnerProfilePhoto(photo);const photoPath=await uploadPartnerFile('driver-profile-photos',user.id,'profile',optimizedPhoto);
  const uploadDoc=async(kind,file)=>{const allowed=['image/jpeg','image/png','image/webp','application/pdf'];if(!allowed.includes(file.type)||!file.size||file.size>2*1024*1024)throw Error(kind+' document must be JPG/PNG/WEBP/PDF up to 2 MB.');const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'})[file.type];const path=user.id+'/'+kind+'_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from('driver-kyc-documents').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path;};
  const licensePath=licenseFile?await uploadDoc('driving_license',licenseFile):null,aadhaarPath=await uploadDoc('aadhaar',aadhaarFile),rcPath=rcFile?await uploadDoc('vehicle_rc',rcFile):null;
  const profile={id:user.id,full_name:name,phone:'+91'+digits('dpAuthPhone'),address:null,vehicle_type:vehicleType,vehicle_company:vehicleCompany,vehicle_model:vehicleModel,vehicle_number:vehicleNumber,driver_license_number:licenseNo||null,driver_aadhaar_number:aadhaar,driving_experience_years:experience,driver_profile_photo_path:photoPath,driving_license_document_path:licensePath,driver_aadhaar_document_path:aadhaarPath,vehicle_rc_document_path:rcPath};
@@ -399,7 +420,7 @@ async function loadPartnerProfile(){
    const save=document.getElementById('saveProfilePhoto'),status=document.getElementById('profilePhotoStatus');
    if(profilePhotoPreviewUrl){URL.revokeObjectURL(profilePhotoPreviewUrl);profilePhotoPreviewUrl=null}
    if(!file){save.disabled=true;status.textContent='Choose a photo to preview it here.';return}
-   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3*1024*1024){save.disabled=true;status.textContent='Please choose JPG, PNG or WEBP under 3 MB.';return}
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){save.disabled=true;status.textContent='Please choose JPG, PNG or WEBP up to 10 MB.';return}
    profilePhotoFile=file;profilePhotoPreviewUrl=URL.createObjectURL(file);
    document.getElementById('partnerAvatar').src=profilePhotoPreviewUrl;
    status.textContent='Preview ready: '+file.name;save.disabled=false;
@@ -411,10 +432,12 @@ async function loadPartnerProfile(){
    const isDriver=String(currentProfile?.role||'').toLowerCase()==='driver';
    const bucket=isDriver?'driver-profile-photos':'partner-profile-photos';
    const column=isDriver?'driver_profile_photo_path':'partner_profile_photo_path';
-   const ext=profilePhotoFile.type==='image/png'?'png':profilePhotoFile.type==='image/webp'?'webp':'jpg';
+   button.disabled=true;button.textContent='Compressing…';status.textContent='Optimizing your photo to under 1 MB…';
+   let optimizedPhoto;try{optimizedPhoto=await compressPartnerProfilePhoto(profilePhotoFile)}catch(error){status.textContent=error.message;button.disabled=false;button.textContent='Save profile photo';return}
+   const ext=optimizedPhoto.type==='image/png'?'png':optimizedPhoto.type==='image/webp'?'webp':'jpg';
    const path=user.id+'/profile-'+Date.now()+'.'+ext;
-   button.disabled=true;button.textContent='Uploading…';status.textContent='Uploading your profile photo securely…';
-   const upload=await client.storage.from(bucket).upload(path,profilePhotoFile,{contentType:profilePhotoFile.type,cacheControl:'3600',upsert:false});
+   button.textContent='Uploading…';status.textContent='Uploading compressed profile photo securely…';
+   const upload=await client.storage.from(bucket).upload(path,optimizedPhoto,{contentType:optimizedPhoto.type,cacheControl:'3600',upsert:false});
    if(upload.error){status.textContent='Upload failed: '+upload.error.message;button.disabled=false;button.textContent='Save profile photo';return}
    const update=await client.from('profiles').update({[column]:path}).eq('id',user.id);
    if(update.error){status.textContent='Photo uploaded, but profile update failed: '+update.error.message;button.disabled=false;button.textContent='Save profile photo';return}
