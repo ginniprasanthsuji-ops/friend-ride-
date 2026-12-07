@@ -32,6 +32,8 @@ jobs:
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
+      - name: Run Delivery Partner Portal Playwright tests
+        run: npm run test:delivery-partner-e2e
 
       - name: Run Playwright regression suite
         run: npm test
