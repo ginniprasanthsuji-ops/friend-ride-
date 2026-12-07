@@ -199,7 +199,7 @@ test('Delivery Partner Portal advances Cycle Delivery using its existing status 
 test('Delivery Partner Portal accepts Grocery offers and completes pickup, dispatch and customer-code verification', async ({ page }) => {
   let groceryClaimed = false;
   let groceryStatus = 'accepted';
-  const groceryMock = \`
+  const groceryMock = `
   window.supabase = {
     createClient: () => ({
       auth: {
@@ -235,7 +235,7 @@ test('Delivery Partner Portal accepts Grocery offers and completes pickup, dispa
       }
     })
   };
-  \`;
+  `;
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
     route.fulfill({ status: 200, contentType: 'application/javascript', body: groceryMock })
   );
