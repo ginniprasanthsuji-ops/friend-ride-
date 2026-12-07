@@ -56,7 +56,8 @@ const tests=[
  ['customer order refresh removes stale code cards only for successfully loaded service types',customerHtml.includes("loadedTypes.has(card.dataset.serviceType)&&!activeKeys.has(key)")],
  ['new ride booking does not expose a completion code before driver starts the ride',(()=>{const start=customerHtml.indexOf('async function saveRideRequest');const end=customerHtml.indexOf('function validateSchedule',start);return start>=0&&end>start&&!customerHtml.slice(start,end).includes('fr_customer_issue_service_completion_code');})()],
  ['partner completion code entry states match server-supported finalization states',html.includes("GOODS:['out_for_delivery']")&&html.includes("ERS_RRS:['assigned']")&&html.includes("STATION:['assigned']")&&html.includes("CYCLE:['on the way','on_the_way']")],
- ['partner completion code requires six digits and retries safely on failed verification',html.includes("!/^\\\\d{6}$/.test(otp.value.trim())")&&html.includes("verify.disabled=true;verify.textContent='Verifying…'")&&html.includes("verify.textContent='Retry verification'")]
+ ['Aadhaar validation accepts exactly 12 digits',html.includes("!/^\\d{12}$/.test(aadhaar)")],
+ ['partner completion code requires six digits and retries safely on failed verification',html.includes("!/^\\d{6}$/.test(otp.value.trim())")&&html.includes("verify.disabled=true;verify.textContent='Verifying…'")&&html.includes("verify.textContent='Retry verification'")]
 ];
 for(const [name,ok] of tests){assert.ok(ok,'Delivery partner regression failed: '+name);console.log('PASS '+name)}
 console.log('Delivery Partner Portal static regression: '+tests.length+'/'+tests.length+' PASS');
