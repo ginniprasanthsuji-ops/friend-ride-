@@ -31,6 +31,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run Cycle Delivery SQL draft regression
         run: npm run test:sql-regression
+      - name: Run Delivery Partner Portal Playwright tests
+        run: npm run test:delivery-partner-e2e
       - name: Run Playwright regression
         run: npm test
       - name: Upload Playwright report and traces
