@@ -195,6 +195,66 @@ test('Delivery Partner Portal advances Cycle Delivery using its existing status 
   await expect(cycleCard).toContainText('Delivered');
 });
 
+
+test('Delivery Partner Portal accepts Grocery offers and completes pickup, dispatch and customer-code verification', async ({ page }) => {
+  let groceryClaimed = false;
+  let groceryStatus = 'accepted';
+  const groceryMock = \`
+  window.supabase = {
+    createClient: () => ({
+      auth: {
+        getSession: async () => ({ data: { session: { user: { id: 'partner-1', email: 'grocery-partner@example.test' } } }, error: null }),
+        getUser: async () => ({ data: { user: { id: 'partner-1', email: 'grocery-partner@example.test' } } })
+      },
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
+        id: 'partner-1', full_name: 'Grocery Partner', phone: '9000000001', role: 'driver',
+        delivery_partner_code: 'FR005', driver_approval_status: 'approved'
+      }, error: null }) }) }) }),
+      rpc: async (name, args) => {
+        if (name === 'fr_delivery_partner_portal_my_earnings') return { data: [], error: null };
+        if (name === 'fr_delivery_partner_portal_my_batch') return { data: {
+          batch_number: 1, completed_in_batch: 0, active_orders: groceryClaimed ? 1 : 0, remaining_acceptances: groceryClaimed ? 9 : 10
+        }, error: null };
+        if (name === 'fr_delivery_partner_portal_list_slots') return { data: [], error: null };
+        if (name === 'fr_delivery_partner_portal_list_jobs') return { data: groceryClaimed ? [{
+          source_type: 'GROCERY', source_id: 'grocery-order-1', reference_code: 'GRO-1001',
+          status: groceryStatus, pickup_label: 'Store pickup', drop_label: 'Customer drop'
+        }] : [], error: null };
+        if (name === 'fr_delivery_partner_list_available_grocery') return { data: groceryClaimed ? [] : [{
+          assignment_id: 'grocery-assignment-1', order_id: 'grocery-order-1',
+          order_number: 'GRO-1001', created_at: '2026-12-07T08:00:00Z', amount: 450
+        }], error: null };
+        if (name === 'fr_delivery_partner_claim_grocery') { groceryClaimed = true; return { data: { ok: true }, error: null }; }
+        if (name === 'fr_delivery_partner_update_grocery_status') {
+          groceryStatus = args.p_status; return { data: { ok: true, status: groceryStatus }, error: null };
+        }
+        if (name === 'fr_partner_verify_service_completion_code') {
+          groceryStatus = 'delivered'; return { data: true, error: null };
+        }
+        return { data: [], error: null };
+      }
+    })
+  };
+  \`;
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: groceryMock })
+  );
+  await page.goto('/delivery-partner.html');
+  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await page.locator('[data-tab="assignments"]').click();
+  await expect(page.locator('#availableJobs')).toContainText('GROCERY · GRO-1001');
+  await page.getByRole('button', { name: 'Accept grocery order' }).click();
+  const groceryCard = page.locator('#assignedJobs').filter({ hasText: 'GROCERY · GRO-1001' });
+  await expect(groceryCard).toContainText('accepted');
+  await groceryCard.getByRole('button', { name: 'Confirm pickup' }).click();
+  await expect(groceryCard).toContainText('picked_up');
+  await groceryCard.getByRole('button', { name: 'Start delivery' }).click();
+  await expect(groceryCard).toContainText('out_for_delivery');
+  await groceryCard.getByLabel('Customer random delivery code').fill('123456');
+  await groceryCard.getByRole('button', { name: 'Confirm Delivery with Random Code' }).click();
+  await expect(groceryCard).toContainText('delivered');
+});
+
 test('Delivery Partner Portal preserves Parcel COD and recipient OTP verification sequence', async ({ page }) => {
   let parcelStatus = 'accepted';
   const parcelMock = `
