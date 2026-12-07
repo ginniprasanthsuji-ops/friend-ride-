@@ -484,6 +484,20 @@ async function loadPartnerProfile(){
        mapCell.appendChild(mapBox);tr.appendChild(mapCell);
        const statusCell=document.createElement('td'),status=document.createElement('strong');status.textContent=value(j,['status'],'Assigned');statusCell.appendChild(status);
        if(j.source_type==='GOODS'){const next={accepted:'picked_up',picked_up:'out_for_delivery'}[String(j.status||'').toLowerCase()];if(next){const action=document.createElement('button');action.className='btn';action.textContent=({picked_up:'Confirm pickup',out_for_delivery:'Confirm payment & dispatch',delivered:'Mark delivered'})[next];action.addEventListener('click',async()=>{action.disabled=true;action.textContent='Updating…';const result=await client.rpc('fr_driver_update_goods_status',{p_goods_id:j.source_id,p_new_status:next,p_payment_collected:next==='out_for_delivery'});if(result.error||result.data?.ok!==true){alert('Goods status update failed: '+(result.error?.message||'Server did not confirm.'));action.disabled=false;action.textContent='Retry';return}await loadJobs()});statusCell.appendChild(action)}}
+       if(String(j.source_type||'').toUpperCase()==='GROCERY'){
+        const groceryStatus=String(j.status||'').toLowerCase();
+        const next=groceryStatus==='picked_up'?'out_for_delivery':['accepted','preparing','ready'].includes(groceryStatus)?'picked_up':null;
+        if(next){
+         const action=document.createElement('button');action.className='btn';action.textContent=next==='picked_up'?'Confirm pickup':'Start delivery';
+         action.addEventListener('click',async()=>{
+          action.disabled=true;action.textContent='Updating…';
+          const result=await client.rpc('fr_delivery_partner_update_grocery_status',{p_order_id:j.source_id,p_status:next});
+          if(result.error||result.data?.ok!==true){alert('Grocery status update failed: '+(result.error?.message||result.data?.code||'Server did not confirm.'));action.disabled=false;action.textContent='Retry';return}
+          await loadJobs();
+         });
+         statusCell.appendChild(action);
+        }
+       }
        if(j.source_type==='CYCLE'){const next={'Accepted':'Pickup Completed','Pickup Completed':'On the Way'}[j.status];if(next){const action=document.createElement('button');action.className='btn';action.textContent=({'Pickup Completed':'Confirm pickup','On the Way':'Start delivery','Delivered':'Confirm delivered'})[next];action.addEventListener('click',async()=>{action.disabled=true;const result=await client.rpc('fr_cycle_delivery_update_status',{p_order_id:j.source_id,p_next_status:next});if(result.error||!result.data?.id){alert('Cycle status update failed: '+(result.error?.message||'Not confirmed'));action.disabled=false;return}await loadJobs()});statusCell.appendChild(action)}}
        if(String(j.source_type||'').toUpperCase()==='LAUNDRY'){
         const laundryStatus=String(j.status||'').toLowerCase();
@@ -529,23 +543,26 @@ async function loadPartnerProfile(){
 
  async function loadAvailableJobs(){
    const target=document.getElementById('availableJobs');target.replaceChildren();
-   const [parcelResult,cycleResult,shopResult,foodResult,goodsResult]=await Promise.all([
+   const [parcelResult,cycleResult,shopResult,foodResult,goodsResult,groceryResult]=await Promise.all([
      client.rpc('fr_delivery_partner_portal_list_available_parcels'),
      client.rpc('fr_cycle_delivery_list_available_orders'),
      client.rpc('fr_delivery_partner_portal_list_shop_offers'),
      client.rpc('fr_delivery_partner_portal_list_available_food'),
-     client.rpc('fr_delivery_partner_list_available_goods')
+     client.rpc('fr_delivery_partner_list_available_goods'),
+     client.rpc('fr_delivery_partner_list_available_grocery')
    ]);
    const jobs=[];
    const sourceErrors=[
      ['Parcel',parcelResult.error],['Cycle Delivery',cycleResult.error],
-     ['Shop / Friend Mart offers',shopResult.error],['Food Delivery',foodResult.error],['Goods Delivery',goodsResult.error]
+     ['Shop / Friend Mart offers',shopResult.error],['Food Delivery',foodResult.error],
+     ['Goods Delivery',goodsResult.error],['Grocery Delivery',groceryResult.error]
    ].filter(([,error])=>error);
    if(!parcelResult.error)(parcelResult.data||[]).forEach(x=>jobs.push({kind:'PARCEL',id:x.id,ref:x.tracking_id||'Parcel',detail:x.weight_kg?('Weight: '+x.weight_kg+' kg'):'Ready for pickup'}));
    if(!cycleResult.error)(cycleResult.data||[]).forEach(x=>jobs.push({kind:'CYCLE',id:x.id,ref:x.order_code||'Cycle order',detail:(x.service_type||'Cycle delivery')+(x.scheduled_at?' · '+new Date(x.scheduled_at).toLocaleString():'')}));
    if(!goodsResult.error)(goodsResult.data||[]).forEach(x=>jobs.push({kind:'GOODS',id:x.id,ref:x.tracking_id||'Goods order',detail:(x.weight_kg?'Weight: '+x.weight_kg+' kg':'Goods pickup')+' · '+new Date(x.created_at).toLocaleString()}));
    const offers=shopResult.error?[]:(shopResult.data||[]);
    const foods=foodResult.error?[]:(foodResult.data||[]);
+   const groceries=groceryResult.error?[]:(groceryResult.data||[]);
    sourceErrors.forEach(([source,error])=>{
      const card=document.createElement('div');card.className='notice';card.style.borderColor='#efc7c7';card.style.background='#fff7f7';
      const heading=document.createElement('b');heading.textContent=source+' feed error';
@@ -586,8 +603,27 @@ async function loadPartnerProfile(){
        card.append(title,detail,accept);target.appendChild(card);
      });
    }
-   if(!jobs.length && !offers.length && !foods.length && !sourceErrors.length){const p=document.createElement('p');p.className='muted';p.textContent='No available jobs for this account. Check partner approval and refresh later.';target.appendChild(p);return}
-   if(!jobs.length && !offers.length && !foods.length && sourceErrors.length){const p=document.createElement('p');p.className='muted';p.textContent='Some dispatch feeds failed. Review the source errors above; available jobs may be incomplete.';target.appendChild(p);return}
+   if(groceries.length){
+     const heading=document.createElement('h3');heading.textContent='Grocery delivery offers';target.appendChild(heading);
+     groceries.forEach(grocery=>{
+       const card=document.createElement('div');card.className='slot';
+       const title=document.createElement('b');title.textContent='GROCERY · '+(grocery.order_number||'Grocery order');
+       const detail=document.createElement('p');detail.className='muted';
+       detail.textContent='Order amount ₹'+Number(grocery.amount||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+' · '+new Date(grocery.created_at).toLocaleString();
+       const accept=document.createElement('button');accept.className='btn';accept.textContent='Accept grocery order';
+       accept.addEventListener('click',async()=>{
+         accept.disabled=true;accept.textContent='Accepting…';
+         const result=await client.rpc('fr_delivery_partner_claim_grocery',{p_assignment_id:grocery.assignment_id});
+         if(result.error){alert('Grocery acceptance failed: '+result.error.message);accept.disabled=false;accept.textContent='Accept grocery order';return}
+         if(!result.data?.ok){alert('Grocery order unavailable: '+(result.data?.code||'Refresh and try again'));await loadAvailableJobs();return}
+         alert('Grocery delivery assigned successfully.');await loadJobs();
+       });
+       card.append(title,detail,accept);target.appendChild(card);
+     });
+   }
+   document.getElementById('availableDispatchCount').textContent=String(jobs.length+offers.length+foods.length+groceries.length);
+   if(!jobs.length && !offers.length && !foods.length && !groceries.length && !sourceErrors.length){const p=document.createElement('p');p.className='muted';p.textContent='No available jobs for this account. Check partner approval and refresh later.';target.appendChild(p);return}
+   if(!jobs.length && !offers.length && !foods.length && !groceries.length && sourceErrors.length){const p=document.createElement('p');p.className='muted';p.textContent='Some dispatch feeds failed. Review the source errors above; available jobs may be incomplete.';target.appendChild(p);return}
    jobs.forEach(job=>{
      const card=document.createElement('div');card.className='slot';
      const title=document.createElement('b');title.textContent=job.kind+' · '+job.ref;
@@ -609,7 +645,6 @@ async function loadPartnerProfile(){
      card.append(title,detail,action);target.appendChild(card);
    });
  }
-
  client.auth.getSession().then(async({data,error})=>{
    const state=document.getElementById('connectionState'),profile=document.getElementById('profileState');
    await refreshPartnerSession();
