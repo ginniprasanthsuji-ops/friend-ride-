@@ -6211,6 +6211,37 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
 </style>
 
 
+<!-- FRIEND RIDE service-card click routing hardening: capture taps before legacy inline handlers -->
+<script id="fr-service-card-click-router">
+(function(){
+ 'use strict';
+ const selector='#frFeatureLaunchCards .fr-feature-launch-card, .fr-feature-explore-card .fr-feature-launch-card';
+ function openFeature(card){
+  const label=(card.innerText||card.textContent||'').toLowerCase();
+  let action=null;
+  if(label.includes('cycle delivery')) action=window.frOpenCycleCustomerBooking||window.frOpenCycleDeliveryFeature||(()=>window.frOpenAddedService&&window.frOpenAddedService('Cycle Delivery'));
+  else if(label.includes('tasko')) action=window.frOpenTaskoFeature||window.ufr21OpenTask;
+  else if(label.includes('vidyalaya')) action=window.frOpenVidyalaya||window.frOpenVidyalayaFeature||window.ufr21OpenSchool;
+  else if(label.includes('smart grocery')) action=window.ufr21OpenSmartGroceryEMI;
+  if(typeof action!=='function'){
+   console.error('[FR service cards] Launcher unavailable for:',label);
+   alert('This service is still loading. Please refresh the app once and try again.');
+   return;
+  }
+  try{action();}
+  catch(error){console.error('[FR service cards] Open failed:',label,error);alert('Could not open this service: '+(error&&error.message?error.message:'Please refresh and retry.'));}
+ }
+ document.addEventListener('click',function(event){
+  const card=event.target&&event.target.closest?event.target.closest(selector):null;
+  if(!card)return;
+  event.preventDefault();
+  event.stopPropagation();
+  if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+  openFeature(card);
+ },true);
+})();
+</script>
+
 <!-- FRIEND RIDE legacy icon-only final cascade -->
 <style id="fr-legacy-icon-only-final-cascade">
 /* Beat older photo-art selectors so the original emoji/icon tiles remain visible. */
