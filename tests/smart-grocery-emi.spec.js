@@ -25,6 +25,14 @@ test('All four More Services cards launch their intended customer screens withou
   page.on('dialog', dialog => { dialogs.push(dialog.message()); dialog.dismiss(); });
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/');
+  const launcherState = await page.evaluate(() => ({
+    router: typeof window.frOpenMoreService,
+    cycle: typeof window.frOpenCycleDeliveryFeature,
+    task: typeof window.frOpenTaskoFeature,
+    school: typeof window.frOpenVidyalayaFeature,
+    emi: typeof window.ufr21OpenSmartGroceryEMI
+  }));
+  expect(launcherState).toEqual({ router: 'function', cycle: 'function', task: 'function', school: 'function', emi: 'function' });
   const cards = page.locator('#frFeatureLaunchCards .fr-feature-launch-card');
   await expect(cards).toHaveCount(4);
 
