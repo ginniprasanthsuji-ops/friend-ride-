@@ -53,18 +53,12 @@
  }
  function addMenu(){
   const drawer=document.querySelector('.drawer');
-  if(drawer&&!drawer.querySelector('[data-fr-vidyalaya-dashboard]')){
-   const head=drawer.querySelector('.drawer-head');
-   const group=document.createElement('div');group.innerHTML='<div class="menu-label">LEARNING</div><button class="menu-item" data-fr-vidyalaya-dashboard><span class="mi">🎓</span>Vidyalaya Dashboard</button><button class="menu-item" data-fr-vidyalaya-leads><span class="mi">📝</span>Vidyalaya Enquiry / Partner</button><button class="menu-item" data-fr-vidyalaya-admin><span class="mi">📋</span>Vidyalaya Lead Inbox (Admin)</button>';
-   (head?.nextSibling?drawer.insertBefore(group,head.nextSibling):drawer.appendChild(group));
-   group.querySelector('[data-fr-vidyalaya-dashboard]').onclick=()=>{if(window.frOpenVidyalaya)window.frOpenVidyalaya();else if(window.frVSchoolStart)window.frVSchoolStart();};
-   group.querySelector('[data-fr-vidyalaya-leads]').onclick=openLeadForm;
-   group.querySelector('[data-fr-vidyalaya-admin]').onclick=openAdminLeads;
-  }
-  const launch=document.querySelector('#frFeatureLaunchCards .fr-feature-launch-grid');
-  if(launch&&!launch.querySelector('[data-fr-vidyalaya-enquiry]')){
-   const b=document.createElement('button');b.type='button';b.className='fr-feature-launch-card';b.dataset.frVidyalayaEnquiry='1';b.innerHTML='<span class="fr-feature-launch-art fr-art-vidyalaya">📝</span><b>Vidyalaya Enquiry</b><small>School partner • Parent • Student</small>';b.onclick=openLeadForm;launch.appendChild(b);
-  }
+  if(!drawer||drawer.querySelector('[data-fr-vidyalaya-dashboard]'))return;
+  const home=[...drawer.querySelectorAll('.menu-item')].find(b=>(b.textContent||'').trim().toLowerCase()==='home');
+  if(!home)return;
+  const b=document.createElement('button');b.type='button';b.className='menu-item';b.dataset.frVidyalayaDashboard='1';b.innerHTML='<span class="mi">🎓</span>Vidyalaya Dashboard';
+  b.onclick=()=>{if(window.closeDrawer)closeDrawer();if(window.frOpenVidyalaya)window.frOpenVidyalaya();};
+  home.insertAdjacentElement('afterend',b);
  }
  window.frOpenVidyalayaEnquiry=openLeadForm;
  window.frOpenVidyalayaAdminLeads=openAdminLeads;
