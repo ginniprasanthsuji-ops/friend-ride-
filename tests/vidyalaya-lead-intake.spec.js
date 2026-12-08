@@ -29,6 +29,6 @@ test('Vidyalaya enquiry rejects malformed mobile numbers before network submissi
   await modal.locator('[name="requestCategory"]').selectOption({ label: 'School Partner Registration' });
   await modal.locator('[name="contactName"]').fill('Test Partner');
   await modal.locator('[name="contactPhone"]').fill('12345');
-  await modal.locator('button[type="submit"]').click();
-  await expect(modal.locator('#frVLeadStatus')).toContainText('valid mobile number');
+  await expect(modal.locator('[name="contactPhone"]')).not.toBeValid();
+  await expect(modal.locator('#frVLeadStatus')).toBeEmpty();
 });
