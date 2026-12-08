@@ -297,6 +297,8 @@ test('Smart Grocery EMI basket migration validates the selected approved store a
   expect(migration).toContain('partner_approval_status');
   expect(migration).toContain("in ('local_store','vegetables')");
   expect(migration).toContain('fr_partner_catalogue_items');
+  expect(migration).toContain("catalogue_item_id");
+  expect(readFileSync('index.html', 'utf8')).toContain('catalogue_item_id:String(id)');
   expect(migration).toContain('available = true');
   expect(migration).toContain('prescription_required');
   expect(migration).toContain('v_total <> new.selected_basket_total_paise');
