@@ -115,3 +115,69 @@ test('Smart Grocery EMI migrations enforce owner RLS, column grants and lender-b
   expect(rpc).toContain('private.fr_admin_review_smart_grocery_emi_internal');
   expect(rpc).toContain('revoke all on function public.fr_admin_review_smart_grocery_emi');
 });
+
+
+test('Smart Grocery EMI loads only approved grocery stores and their own live catalogue', async ({ page }) => {
+  const storeA = '11111111-1111-4111-8111-111111111111';
+  const storeB = '22222222-2222-4222-8222-222222222222';
+  const calls = [];
+  const mock = `
+    window.__emiRpcCalls = [];
+    window.supabase = {
+      createClient: () => ({
+        auth: {
+          getSession: async () => ({ data: { session: null }, error: null }),
+          getUser: async () => ({ data: { user: null }, error: null }),
+          onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+          signOut: async () => ({ error: null })
+        },
+        from: () => ({ select: () => ({ eq: () => ({
+          maybeSingle: async () => ({ data: null, error: null }),
+          single: async () => ({ data: null, error: null })
+        }) }) }),
+        rpc: async (name, args) => {
+          window.__emiRpcCalls.push({ name, args });
+          if (name === 'fr_customer_list_approved_stores_geo') return { data: [
+            { id: '${storeA}', business_name: 'Sri Lakshmi Kirana', partner_category: 'local_store', address: 'Main Road' },
+            { id: '${storeB}', business_name: 'Fresh Basket Vegetables', partner_category: 'vegetables', address: 'Market Street' },
+            { id: '33333333-3333-4333-8333-333333333333', business_name: 'Cafe Example', partner_category: 'restaurant', address: 'Town' }
+          ], error: null };
+          if (name === 'fr_customer_list_partner_catalogue' && args.p_store_id === '${storeA}') return { data: [
+            { id: 'a-item-1', item_name: 'Rice 5 kg', category: 'Rice', unit: 'bag', price_paise: 32000, offer_price_paise: 30000, available: true }
+          ], error: null };
+          if (name === 'fr_customer_list_partner_catalogue' && args.p_store_id === '${storeB}') return { data: [
+            { id: 'b-item-1', item_name: 'Tomatoes 1 kg', category: 'Vegetables', unit: 'kg', price_paise: 4500, offer_price_paise: null, available: true }
+          ], error: null };
+          return { data: [], error: null };
+        }
+      })
+    };
+  `;
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: mock })
+  );
+  await page.goto('/');
+  await page.evaluate(() => {
+    currentUser = { id: 'emi-customer-1' };
+    window.ufr21OpenSmartGroceryEMI();
+  });
+
+  const modal = page.locator('#ufr21WorkflowModal');
+  const stores = modal.locator('#ufr21EmiStoreSelect');
+  await expect(stores.locator('option')).toHaveCount(3);
+  await expect(stores).toContainText('Sri Lakshmi Kirana');
+  await expect(stores).toContainText('Fresh Basket Vegetables');
+  await expect(stores).not.toContainText('Cafe Example');
+
+  await stores.selectOption(storeA);
+  await expect(modal.locator('#ufr21EmiProducts')).toContainText('Rice 5 kg');
+  await modal.locator('[data-emi-catalogue-id="a-item-1"]').click();
+  await expect(modal.locator('#ufr21EmiCartRows')).toContainText('Rice 5 kg');
+
+  await stores.selectOption(storeB);
+  await expect(modal.locator('#ufr21EmiProducts')).toContainText('Tomatoes 1 kg');
+  await expect(modal.locator('#ufr21EmiProducts')).not.toContainText('Rice 5 kg');
+  await expect(modal.locator('#ufr21EmiCartRows')).not.toContainText('Rice 5 kg');
+  const catalogueCalls = await page.evaluate(() => window.__emiRpcCalls.filter(x => x.name === 'fr_customer_list_partner_catalogue').map(x => x.args.p_store_id));
+  expect(catalogueCalls).toEqual([storeA, storeB]);
+});
