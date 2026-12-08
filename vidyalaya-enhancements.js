@@ -11,7 +11,11 @@
   document.body.appendChild(m);
   m.querySelector('#frVLeadClose').onclick=()=>m.style.display='none';
   m.addEventListener('click',e=>{if(e.target===m)m.style.display='none'});
-  m.querySelector('#frVLeadForm').addEventListener('submit',submitLead);
+  const leadForm=m.querySelector('#frVLeadForm');
+  const category=leadForm.querySelector('[name="requestCategory"]'),schoolName=leadForm.querySelector('[name="schoolName"]');
+  const syncSchoolRequired=()=>{schoolName.required=category.value==='School Partner Registration';};
+  category.addEventListener('change',syncSchoolRequired);syncSchoolRequired();
+  leadForm.addEventListener('submit',submitLead);
   return m;
  }
  function openLeadForm(){const m=ensureModal();m.style.display='flex';}
