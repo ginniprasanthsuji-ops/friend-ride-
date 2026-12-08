@@ -4551,28 +4551,49 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
  'use strict';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const root=()=>document.getElementById('frVSchoolContent');
- let school=null,member=null,tab='dashboard',classFilter='all',sectionFilter='all';
+ let school=null,member=null,tab='dashboard',classFilter='all',sectionFilter='all',selectedRole='student';
  const msg=t=>'<div class="fr-vschool-message">'+esc(t)+'</div>';
  const open=()=>document.getElementById('frVSchoolOverlay')?.classList.add('open');
  window.frVSchoolClose=()=>document.getElementById('frVSchoolOverlay')?.classList.remove('open');
- function login(){if(!window.currentUser?.id||!window.sb){root().innerHTML='<div class="fr-vschool-card"><h3>Login required</h3><p>Login to FRIEND RIDE and open Vidyalaya again.</p></div>';return false;}return true;}
- function start(){if(!login())return;open();load();}
+ function start(){open();renderLogin();}
  window.frVSchoolStart=start;
+ function renderLogin(note=''){
+  root().innerHTML='<div class="fr-vschool-card"><div style="text-align:center"><div style="font-size:42px">🎓</div><h2 style="margin:4px 0">Vidyalaya</h2><p>School Management & Learning Platform</p><b>Learn · Track · Communicate · Grow</b></div><h3 style="margin-top:18px">Select your role</h3><div class="fr-vschool-nav"><button type="button" onclick="frVSchoolChooseRole(\'student\')">🎒 Student</button><button type="button" onclick="frVSchoolChooseRole(\'teacher\')">👩‍🏫 Teacher</button><button type="button" onclick="frVSchoolChooseRole(\'parent\')">👨‍👩‍👧 Parent</button><button type="button" onclick="frVSchoolChooseRole(\'admin\')">🛡️ Admin</button></div><div class="fr-vschool-chip" id="frVSchoolRoleLabel">Selected: STUDENT</div><label>Registered mobile number</label><input id="frVSchoolPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit mobile number"><label>PIN / Password</label><input id="frVSchoolPassword" type="password" autocomplete="current-password" minlength="6" maxlength="72" placeholder="Enter your PIN or password"><button class="fr-vschool-btn" style="width:100%;margin-top:12px" onclick="frVSchoolPasswordLogin()">Login securely</button><button class="fr-vschool-btn secondary" style="width:100%;margin-top:8px" onclick="frVSchoolRegister()">Create account / Register</button><div id="frVSchoolAuthMsg">'+(note?msg(note):'')+'</div><div class="fr-vschool-card" style="margin-top:16px"><h3>School / Admission Enquiry</h3><p>For school partnership, admission, tuition, homework support or teacher registration.</p><button class="fr-vschool-btn secondary" onclick="frOpenVidyalayaEnquiry()">Open Enquiry Form</button></div><p style="font-size:11px;color:#68758a">No repeated OTP. Use your registered mobile number and your own PIN/password. Keep your password private.</p></div>';
+ }
+ window.frVSchoolChooseRole=role=>{if(!['student','teacher','parent','admin'].includes(role))return;selectedRole=role;const x=document.getElementById('frVSchoolRoleLabel');if(x)x.textContent='Selected: '+role.toUpperCase();};
+ function normalizePhone(v){const d=String(v||'').replace(/\\D/g,'');if(!/^[6-9][0-9]{9}$/.test(d))throw Error('Enter a valid 10-digit Indian mobile number.');return '+91'+d;}
+ window.frVSchoolPasswordLogin=async()=>{
+  const box=document.getElementById('frVSchoolAuthMsg');try{const phone=normalizePhone(document.getElementById('frVSchoolPhone')?.value),password=document.getElementById('frVSchoolPassword')?.value||'';if(password.length<6)throw Error('PIN/password must contain at least 6 characters.');if(!window.sb)throw Error('Secure connection is unavailable.');if(box)box.textContent='Signing in…';
+   const {data,error}=await sb.auth.signInWithPassword({phone,password});if(error)throw error;
+   if(data?.session)await frRestoreAuthSession(data.session,'vidyalaya-password-login');
+   if(!currentUser?.id)currentUser=data.user;
+   await load();
+  }catch(e){if(box)box.innerHTML=msg(e.message||'Login failed. Check your mobile number and PIN/password.');}
+ };
+ window.frVSchoolRegister=async()=>{
+  const box=document.getElementById('frVSchoolAuthMsg');try{const phone=normalizePhone(document.getElementById('frVSchoolPhone')?.value),password=document.getElementById('frVSchoolPassword')?.value||'';if(password.length<8)throw Error('For new accounts, use a password with at least 8 characters.');if(!window.sb)throw Error('Secure connection is unavailable.');if(box)box.textContent='Creating your account…';
+   const {data,error}=await sb.auth.signUp({phone,password});if(error)throw error;
+   if(!data?.session){throw Error('Your Supabase Auth project is still requiring phone confirmation. To keep Vidyalaya OTP-free, the administrator must disable Confirm phone in Supabase Auth settings; no OTP has been sent by this Vidyalaya screen.');}
+   await frRestoreAuthSession(data.session,'vidyalaya-register');if(!currentUser?.id)currentUser=data.user;await load();
+  }catch(e){if(box)box.innerHTML=msg(e.message||'Account registration failed.');}
+ };
  async function load(){
   root().innerHTML='<div class="fr-vschool-card">Loading school workspace…</div>';
   try{
    const {data:members,error}=await sb.from('fr_vschool_members').select('school_id,school_role,class_name,section,subjects,display_name').eq('user_id',currentUser.id);
    if(error)throw error;
-   if(!members?.length){school=null;member=null;renderCreate();return;}
-   const {data:schools,error:e2}=await sb.from('fr_vschools').select('*').in('id',members.map(m=>m.school_id));
+   const roleMembers=(members||[]).filter(m=>m.school_role===selectedRole);
+   if(!roleMembers.length){school=null;member=null;root().innerHTML='<div class="fr-vschool-card"><h3>Account not linked yet</h3><p>This mobile account is signed in, but it is not yet linked to a Vidyalaya '+esc(selectedRole)+' profile. Ask your school administrator to add your registered mobile number and role.</p><button class="fr-vschool-btn secondary" onclick="frVSchoolLogout()">Switch account</button></div>';return;}
+   const {data:schools,error:e2}=await sb.from('fr_vschools').select('*').in('id',roleMembers.map(m=>m.school_id));
    if(e2)throw e2;
-   school=schools?.[0]||null;member=members.find(m=>m.school_id===school?.id)||members[0];
-   if(!school){renderCreate();return;} render();
+   school=schools?.[0]||null;member=roleMembers.find(m=>m.school_id===school?.id)||roleMembers[0];
+   if(!school){renderCreate();return;}tab='dashboard';render();
   }catch(e){root().innerHTML='<div class="fr-vschool-card"><h3>Dashboard load failed</h3>'+msg(e.message||e)+'<button class="fr-vschool-btn" onclick="frVSchoolReload()">Retry</button></div>';}
  }
- window.frVSchoolReload=load;
+ window.frVSchoolReload=load;\n window.frVSchoolLogout=async()=>{try{await sb.auth.signOut();currentUser=null;currentProfile=null;}catch(e){}school=null;member=null;renderLogin('Signed out of Vidyalaya.');};
  function renderCreate(){
-  root().innerHTML='<div class="fr-vschool-card"><h3>🏫 Create School Workspace</h3><p>School Admin creates the workspace, then adds teacher and student FRIEND RIDE accounts.</p><div class="fr-vschool-row"><div><label>School name</label><input id="frVSchoolName" placeholder="School name"></div><div><label>Academic year</label><input id="frVSchoolYear" value="2026-27"></div></div><button class="fr-vschool-btn" onclick="frVSchoolCreate()">Create School</button></div>';
+  if(member?.school_role!=='admin'){root().innerHTML='<div class="fr-vschool-card"><h3>School profile not linked</h3><p>Please contact the school administrator.</p></div>';return;}
+  root().innerHTML='<div class="fr-vschool-card"><h3>🏫 Create School Workspace</h3><p>School Admin creates the workspace, then adds teacher, student and parent accounts.</p><div class="fr-vschool-row"><div><label>School name</label><input id="frVSchoolName" placeholder="School name"></div><div><label>Academic year</label><input id="frVSchoolYear" value="2026-27"></div></div><button class="fr-vschool-btn" onclick="frVSchoolCreate()">Create School</button></div>';
  }
  window.frVSchoolCreate=async()=>{try{const name=document.getElementById('frVSchoolName').value.trim(),year=document.getElementById('frVSchoolYear').value.trim();if(name.length<2)throw Error('Enter school name.');const {error}=await sb.rpc('fr_vschool_create',{p_name:name,p_academic_year:year});if(error)throw error;await load();}catch(e){root().insertAdjacentHTML('beforeend',msg(e.message||e));}};
  async function fetchData(){
