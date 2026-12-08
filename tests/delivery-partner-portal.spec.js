@@ -209,6 +209,8 @@ test('Delivery Partner Portal accepts Grocery offers and completes pickup, dispa
   window.supabase = {
     createClient: () => ({
       auth: {
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+        signOut: async () => ({ error: null }),
         getSession: async () => ({ data: { session: { user: { id: 'partner-1', email: 'grocery-partner@example.test' } } }, error: null }),
         getUser: async () => ({ data: { user: { id: 'partner-1', email: 'grocery-partner@example.test' } } })
       },
