@@ -4786,6 +4786,11 @@ function openSmartGroceryEMI(){
 <button class="btn ufr21-emi-submit" type="submit">Check my eligibility →</button>
 </form>
 <div id="ufr21EmiStatus" class="notice" style="margin-top:10px">Application review and credit scoring will be connected in the next backend phase.</div>
+<div class="ufr21-emi-section"><i>📋</i> My application status</div>
+<div id="ufr21EmiApplications" style="display:grid;gap:8px">
+ <div class="ufr21-emi-lock">No application drafts saved on this device yet.</div>
+</div>
+<p style="font-size:10px;color:#718395;margin:6px 0">Application history shown here is stored only on this device. It is not a lender decision or a server-synchronised status.</p>
 <div class="ufr21-emi-section"><i>🥬</i> Grocery categories you can shop</div>
 <div class="ufr21-emi-products">
 <article class="ufr21-emi-product"><img loading="lazy" alt="Rice and grains" src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=640&q=80"><div><b>Rice & Grains</b><small>Rice, atta, rava and more</small><button type="button" data-emi-add="Rice & Grains" data-emi-price="80">Add to basket · ₹80*</button></div></article>
@@ -4818,10 +4823,26 @@ function openSmartGroceryEMI(){
   all.unshift(item);safeSave(all);
   const status=content.querySelector('#ufr21EmiStatus');
   status.textContent='Application draft saved on this device. Automatic credit scoring and lender approval are not connected yet. No credit limit has been approved. Reference: '+item.id;
+  renderEmiApplications();
   form.querySelector('[type="submit"]').disabled=true;
   form.querySelector('[type="submit"]').textContent='Application draft saved ✓';
  });
 
+ function renderEmiApplications(){
+  const host=content.querySelector('#ufr21EmiApplications');
+  const applications=safeGet().filter(x=>x&&x.type==='SMART_GROCERY_EMI').slice(0,5);
+  host.innerHTML='';
+  if(!applications.length){const empty=document.createElement('div');empty.className='ufr21-emi-lock';empty.textContent='No application drafts saved on this device yet.';host.append(empty);return;}
+  applications.forEach(app=>{
+   const card=document.createElement('div');card.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid #dce8ef;border-radius:13px;background:#fff';
+   const info=document.createElement('div');
+   const ref=document.createElement('b');ref.style.cssText='display:block;color:#23435b;font-size:11px';ref.textContent=app.id||'Application draft';
+   const date=document.createElement('small');date.style.cssText='display:block;color:#718395;font-size:10px;margin-top:4px';date.textContent=app.createdAt?new Date(app.createdAt).toLocaleDateString('en-IN'):'Date unavailable';
+   const status=document.createElement('span');status.style.cssText='flex-shrink:0;padding:6px 9px;border-radius:20px;background:#fff3dc;color:#8a5b14;font-size:10px;font-weight:900';status.textContent='DRAFT · NOT SUBMITTED';
+   info.append(ref,date);card.append(info,status);host.append(card);
+  });
+ }
+ renderEmiApplications();
  const emiCart=new Map();
  const money=v=>'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:2});
  function renderEmiCart(){
