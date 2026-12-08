@@ -4920,7 +4920,7 @@ function openSmartGroceryEMI(){
    const product=emiCatalogue.find(x=>String(x.id)===String(id));
    if(!product||String(item.storeId)!==String(emiSelectedStoreId))return null;
    const unitPricePaise=Math.round(Number(item.price)*100);
-   return {catalogue_item_id:String(id),item_name:String(item.name),category:String(product.category||'Grocery'),unit:String(product.unit||''),quantity:Number(item.qty),unit_price_paise:unitPricePaise,line_total_paise:unitPricePaise*Number(item.qty)};
+   return {item_id:String(id),item_name:String(item.name),category:String(product.category||'Grocery'),unit:String(product.unit||''),quantity:Number(item.qty),unit_price_paise:unitPricePaise,line_total_paise:unitPricePaise*Number(item.qty)};
   });
   if(selectedItems.some(x=>!x)||!selectedItems.length||selectedItems.some(x=>!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>999||!Number.isSafeInteger(x.line_total_paise)||x.line_total_paise<=0)){
    status.textContent='Your basket contains an invalid or unavailable item. Please refresh the store catalogue and try again.';return;
