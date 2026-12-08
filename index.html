@@ -4926,7 +4926,7 @@ function openSmartGroceryEMI(){
   const loading=document.createElement('div');loading.className='ufr21-emi-lock';loading.textContent='Loading your applications…';host.append(loading);
   try{
    const {data,error}=await sb.from('fr_smart_grocery_emi_applications')
-    .select('id,status,credit_limit,created_at,reviewed_at,decision_reason')
+    .select('id,status,credit_limit,created_at,reviewed_at')
     .eq('customer_id',currentUser.id).order('created_at',{ascending:false}).limit(5);
    if(error)throw error;
    host.innerHTML='';
@@ -4938,7 +4938,6 @@ function openSmartGroceryEMI(){
     const date=document.createElement('small');date.style.cssText='display:block;color:#718395;font-size:10px;margin-top:4px';date.textContent=app.created_at?new Date(app.created_at).toLocaleDateString('en-IN'):'Date unavailable';
     info.append(ref,date);
     if(app.status==='approved'&&app.credit_limit){const limit=document.createElement('strong');limit.style.cssText='display:block;color:#14764f;font-size:12px;margin-top:6px';limit.textContent='Lender-approved limit: ₹'+Number(app.credit_limit).toLocaleString('en-IN');info.append(limit);}
-    if(app.decision_reason){const reason=document.createElement('small');reason.style.cssText='display:block;color:#637c90;font-size:10px;margin-top:5px';reason.textContent=app.decision_reason;info.append(reason);}
     const badge=document.createElement('span');badge.style.cssText='flex-shrink:0;padding:6px 9px;border-radius:20px;background:#fff3dc;color:#8a5b14;font-size:10px;font-weight:900';badge.textContent=String(app.status||'submitted').replaceAll('_',' ').toUpperCase();
     card.append(info,badge);host.append(card);
    });
