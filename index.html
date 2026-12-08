@@ -4582,8 +4582,9 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
   const {data:subs,error:sErr}=await sb.from('fr_vschool_submissions').select('*').in('homework_id',(hw||[]).map(x=>x.id));if(sErr&&hw.length)throw sErr;
   const {data:attendance,error:aErr}=await sb.from('fr_vschool_attendance').select('*').eq('school_id',school.id).order('attendance_date',{ascending:false}).limit(250);if(aErr)throw aErr;
   const {data:timetable,error:ttErr}=await sb.from('fr_vschool_timetable').select('*').eq('school_id',school.id).order('day_of_week',{ascending:true}).order('period_number',{ascending:true});if(ttErr)throw ttErr;
+  const {data:dailyProgress,error:dpErr}=await sb.from('fr_vschool_daily_progress').select('*').eq('school_id',school.id).order('progress_date',{ascending:false}).limit(250);if(dpErr)throw dpErr;
   const {data:parentLinks,error:pErr}=await sb.from('fr_vschool_parent_links').select('*').eq('school_id',school.id).eq('status','active');if(pErr&&member.school_role==='parent')throw pErr;
-  return {members:members||[],hw:hw||[],notifications:notifications||[],subs:subs||[],attendance:attendance||[],timetable:timetable||[],parentLinks:parentLinks||[]};
+  return {members:members||[],hw:hw||[],notifications:notifications||[],subs:subs||[],attendance:attendance||[],timetable:timetable||[],dailyProgress:dailyProgress||[],parentLinks:parentLinks||[]};
  }
  async function render(){
   try{
@@ -4600,8 +4601,8 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
    const completion=assigned?Math.round((studentView?visibleSubs.filter(s=>s.checklist_done||s.status==='submitted'||s.status==='checked').length:d.subs.filter(s=>s.checklist_done||s.status==='submitted'||s.status==='checked').length)/(studentView?assigned:assigned* Math.max(1,students.length))*100):0;
    const stat=(label,n,icon)=>'<div class="fr-vschool-stat">'+icon+' '+label+'<span><b>'+n+'</b></span></div>';
    const stats='<div class="fr-vschool-grid">'+stat('Students',students.length,'👨‍🎓')+stat('Teachers',teachers.length,'👩‍🏫')+stat('Homework',visibleHw.length,'📝')+stat('Unread',d.notifications.filter(n=>!n.read_at).length,'🔔')+stat('Academic Year',esc(school.academic_year),'📅')+'</div>';
-   const nav=['dashboard','homework','notifications','progress','timetable'];if(member.school_role==='teacher')nav.push('payment');if(member.school_role==='admin')nav.push('members');if(['teacher','admin'].includes(member.school_role))nav.push('attendance');if(studentView)nav.push('myattendance');if(parentView)nav.push('parent');
-   const navHtml='<div class="fr-vschool-nav">'+nav.map(x=>'<button class="'+(tab===x?'active':'')+'" onclick="frVSchoolTab(\''+x+'\')">'+({dashboard:'Dashboard',homework:'Homework & Checklist',notifications:'Notifications',progress:'Progress Report',timetable:'Class Timetable',members:'Members',payment:'UPI & QR Payment',attendance:'Daily Attendance',myattendance:'My Attendance',parent:'Child Dashboard'}[x])+'</button>').join('')+'</div>';
+   const nav=['dashboard','homework','notifications','progress','timetable','dailyprogress'];if(member.school_role==='teacher')nav.push('payment');if(member.school_role==='admin')nav.push('members');if(['teacher','admin'].includes(member.school_role))nav.push('attendance');if(studentView)nav.push('myattendance');if(parentView)nav.push('parent');
+   const navHtml='<div class="fr-vschool-nav">'+nav.map(x=>'<button class="'+(tab===x?'active':'')+'" onclick="frVSchoolTab(\''+x+'\')">'+({dashboard:'Dashboard',homework:'Homework & Checklist',notifications:'Notifications',progress:'Progress Report',timetable:'Class Timetable',dailyprogress:'Daily Improvement',members:'Members',payment:'UPI & QR Payment',attendance:'Daily Attendance',myattendance:'My Attendance',parent:'Child Dashboard'}[x])+'</button>').join('')+'</div>';
    root().innerHTML='<div class="fr-vschool-card"><b>'+esc(school.name)+'</b> · '+esc(member.display_name)+' <span class="fr-vschool-chip">'+esc(member.school_role.toUpperCase())+'</span> '+(member.class_name?'<span class="fr-vschool-chip">Class '+esc(member.class_name)+' '+esc(member.section||'')+'</span>':'')+'<button class="fr-vschool-btn secondary" style="float:right" onclick="frVSchoolReload()">Refresh</button></div>'+stats+navHtml+'<div id="frVSchoolTabPanel"></div>';
    const panel=document.getElementById('frVSchoolTabPanel');
    if(tab==='notifications')renderNotifications(d.notifications);
@@ -4610,7 +4611,7 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
    else if(tab==='members')renderMembers(d.members);else if(tab==='payment')renderTeacherPayment();
    else if(tab==='attendance')renderAttendance(d.members,d.attendance);
    else if(tab==='myattendance')renderStudentAttendance(d.attendance);
-   else if(tab==='parent')renderParent(childMembers,visibleHw,visibleSubs,d.attendance,d.notifications);else if(tab==='timetable')renderTimetable(d.timetable);
+   else if(tab==='parent')renderParent(childMembers,visibleHw,visibleSubs,d.attendance,d.notifications);else if(tab==='timetable')renderTimetable(d.timetable);else if(tab==='dailyprogress')renderDailyProgress(d.dailyProgress,d.members,d.parentLinks);
    else renderOverview(d,visibleHw,students,teachers,pending,submitted,checked,revision,completion);
   }catch(e){root().innerHTML='<div class="fr-vschool-card"><h3>Dashboard error</h3>'+msg(e.message||e)+'<button class="fr-vschool-btn" onclick="frVSchoolReload()">Retry</button></div>';}
  }
@@ -4644,6 +4645,27 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
     const {error}=await sb.from('fr_vschool_teacher_payment_profiles').upsert({teacher_id:currentUser.id,upi_id:upi,qr_path:qrPath,updated_at:new Date().toISOString()},{onConflict:'teacher_id'});if(error)throw error;
     status.innerHTML=msg('UPI ID and QR Code saved securely.');await renderTeacherPayment();
    }catch(e){if(uploadedPath)await sb.storage.from('provider-payment-qr').remove([uploadedPath]);if(status)status.innerHTML=msg(e.message||e);}
+  };
+  function renderDailyProgress(records,members,parentLinks){
+   const students=members.filter(m=>m.school_role==='student'&&(member.school_role!=='teacher'||(m.class_name===member.class_name&&String(m.section||'')===String(member.section||''))));
+   const childIds=member.school_role==='parent'?parentLinks.filter(l=>l.parent_id===currentUser.id).map(l=>l.student_id):[];
+   const visible=records.filter(r=>member.school_role==='admin'||member.school_role==='teacher'||(member.school_role==='student'&&r.student_id===currentUser.id)||(member.school_role==='parent'&&childIds.includes(r.student_id)));
+   const form=['admin','teacher'].includes(member.school_role)?'<div class="fr-vschool-card"><h3>📈 Record Daily Student Improvement</h3><label>Student</label><select id="frVDPStudent">'+students.map(st=>'<option value="'+esc(st.user_id)+'">'+esc(st.display_name)+' · '+esc(st.class_name||'')+' '+esc(st.section||'')+'</option>').join('')+'</select><div class="fr-vschool-row"><div><label>Date</label><input id="frVDPDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div><label>Subject</label><input id="frVDPSubject" placeholder="Mathematics"></div><div><label>Score / Progress % (optional)</label><input id="frVDPScore" type="number" min="0" max="100" step="0.01" placeholder="85"></div></div><label>Learning objective</label><input id="frVDPObjective" placeholder="What the student practised or learned"><label>Daily improvement / teacher observation *</label><textarea id="frVDPNote" maxlength="2000" placeholder="Strengths, improvement, participation, areas to work on"></textarea><label>Next step / practice plan</label><textarea id="frVDPNext" maxlength="1000" placeholder="Recommended practice or follow-up"></textarea><button class="fr-vschool-btn" onclick="frVSchoolSaveDailyProgress()">Save Daily Progress</button><div id="frVDPMsg"></div></div>':'';
+   const rows=visible.map(r=>{const st=members.find(m=>m.user_id===r.student_id);return '<div class="fr-vschool-item"><div style="flex:1"><b>'+esc(st?.display_name||'Student')+' · '+esc(r.subject||'General')+'</b><small>'+esc(r.progress_date)+' · '+esc(r.learning_objective||'Learning update')+'</small><p>'+esc(r.performance_note)+'</p>'+(r.next_step?'<small>Next: '+esc(r.next_step)+'</small>':'')+'</div>'+(r.score_percent!=null?'<span class="fr-vschool-chip">'+esc(r.score_percent)+'%</span>':'')+'</div>';}).join('')||'<p>No daily improvement notes have been recorded yet.</p>';
+   document.getElementById('frVSchoolTabPanel').innerHTML=form+'<div class="fr-vschool-card"><h3>📊 Day-by-day Improvement History</h3>'+rows+'</div>';
+  }
+  window.frVSchoolSaveDailyProgress=async()=>{
+   const val=id=>document.getElementById(id)?.value.trim()||'';
+   const status=document.getElementById('frVDPMsg');
+   try{
+    const note=val('frVDPNote');if(note.length<2)throw Error('Enter the daily improvement note.');
+    const score=val('frVDPScore');
+    const row={school_id:school.id,student_id:val('frVDPStudent'),recorded_by:currentUser.id,progress_date:val('frVDPDate'),subject:val('frVDPSubject')||'General',learning_objective:val('frVDPObjective')||null,performance_note:note,score_percent:score===''?null:Number(score),next_step:val('frVDPNext')||null};
+    if(!row.student_id)throw Error('Add a student to the school first.');
+    if(row.score_percent!==null&&(!Number.isFinite(row.score_percent)||row.score_percent<0||row.score_percent>100))throw Error('Progress score must be from 0 to 100.');
+    const {error}=await sb.from('fr_vschool_daily_progress').insert(row);if(error)throw error;
+    if(status)status.innerHTML=msg('Daily progress saved. Student and linked parent can view this update.');await render();
+   }catch(e){if(status)status.innerHTML=msg('Could not save progress: '+(e.message||e));}
   };
   function renderTimetable(rows){
    const days=['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
