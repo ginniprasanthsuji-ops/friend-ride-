@@ -18,8 +18,8 @@
  async function submitLead(e){
   e.preventDefault();
   const form=e.currentTarget,status=form.querySelector('#frVLeadStatus'),v=Object.fromEntries(new FormData(form).entries());
-  const phone=String(v.contactPhone||'').replace(/[\s()-]/g,'');
-  if(!/^\+?[0-9]{10,13}$/.test(phone)){status.textContent='Enter a valid mobile number (10–13 digits, optional +country code).';return;}
+  const phone=String(v.contactPhone||'').replace(/\D/g,'');
+  if(!/^[6-9][0-9]{9}$/.test(phone)){status.textContent='Enter a valid Indian 10-digit mobile number.';return;}
   if(!window.sb){status.textContent='Connection unavailable. Please retry when the app is online.';return;}
   status.textContent='Submitting your enquiry…';
   const payload={
