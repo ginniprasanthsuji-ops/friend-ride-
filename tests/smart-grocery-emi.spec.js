@@ -262,7 +262,7 @@ test('Smart Grocery EMI submission persists the selected approved store and exac
   expect(payload.customer_id).toBe('emi-customer-123');
   expect(payload.selected_store_name).toBe('Sri Lakshmi Kirana');
   expect(payload.selected_items).toEqual([{
-    item_id: itemId,
+    catalogue_item_id: itemId,
     item_name: 'Rice 5 kg',
     category: 'Rice',
     unit: 'bag',
