@@ -4805,8 +4805,8 @@ function attachWorkflowButtons(){
   btns.forEach(b=>{const txt=b.textContent.toLowerCase();if(txt.includes('cycle delivery'))b.onclick=()=>window.frOpenAddedService('Cycle Delivery');else if(txt.includes('tasko'))b.onclick=()=>openWorkflow('task');else if(txt.includes('vidyalaya'))b.onclick=()=>window.frOpenVidyalaya();});
  }
 }
-/* Smart Grocery EMI Phase 1 UI: frontend-only application, approval preview and grocery catalogue.
-   No credit decision is fabricated; live scoring, lender approval, checkout and EMI collection are future backend phases. */
+/* Smart Grocery EMI Phase 1: secure application submission, customer status, admin review queue and sample grocery basket.
+   Credit scoring, lender decision integration, checkout and EMI collection remain future phases. */
 function openSmartGroceryEMI(){
  const modal=createModal(),content=modal.querySelector('#ufr21WorkflowContent');
  content.innerHTML=\`<style id="ufr21EmiDesignStyle">
@@ -4847,7 +4847,7 @@ function openSmartGroceryEMI(){
 @media(min-width:560px){.ufr21-emi-products{grid-template-columns:repeat(3,minmax(0,1fr))}.ufr21-emi-product img{height:130px}}
 @media(max-width:390px){#ufr21WorkflowModal .ufr21-workflow-panel{padding:11px!important}.ufr21-emi-hero{padding:18px}.ufr21-emi-hero h2{font-size:22px}}
 </style>
-<div class="ufr21-emi-hero"><div class="ufr21-emi-kicker">FRIEND RIDE • SMART GROCERY</div><h2>Monthly groceries,<br>made easier.</h2><p>Apply once. Get an eligible credit limit and shop for everyday family essentials.</p></div>
+<div class="ufr21-emi-hero"><div class="ufr21-emi-kicker">FRIEND RIDE • SMART GROCERY</div><h2>Monthly groceries,<br>made easier.</h2><p>Apply once. If eligible, a verified lending partner may offer a credit limit for everyday family essentials.</p></div>
 <div class="ufr21-emi-trust"><span>✓ Score-based eligibility</span><span>✓ 3 payments per month</span><span>✓ Shop essentials</span></div>
 <div class="ufr21-emi-section"><i>📝</i> Apply for grocery credit</div>
 <form class="ufr21-emi-form" id="ufr21EmiForm">
@@ -4858,9 +4858,9 @@ function openSmartGroceryEMI(){
 <label>Credit score availability<select name="scoreAvailability" required><option value="CONSENT_CHECK">Allow eligible partner to check with my consent</option><option value="NO_HISTORY">I have no credit history / score</option><option value="UNKNOWN">I am not sure</option></select></label>
 <div class="ufr21-emi-info">Your credit limit is not selected by you. It will be determined only after a permitted, consent-based eligibility assessment. No approval is guaranteed at application time.</div>
 <label style="display:flex;grid-template-columns:18px 1fr;align-items:start;gap:8px;font-weight:650"><input name="consent" type="checkbox" required style="width:18px;min-height:18px;margin-top:2px">I consent to the application review and relevant eligibility checks by the authorised lending partner, subject to its privacy notice and terms.</label>
-<button class="btn ufr21-emi-submit" type="submit">Check my eligibility →</button>
+<button class="btn ufr21-emi-submit" type="submit">Submit application →</button>
 </form>
-<div id="ufr21EmiStatus" class="notice" style="margin-top:10px">Application review and credit scoring will be connected in the next backend phase.</div>
+<div id="ufr21EmiStatus" class="notice" style="margin-top:10px">Application status is securely saved. Credit scoring and lender decision integration are still pending.</div>
 <div class="ufr21-emi-section"><i>📋</i> My application status</div>
 <div id="ufr21EmiApplications" style="display:grid;gap:8px">
  <div class="ufr21-emi-lock">No application drafts saved on this device yet.</div>
