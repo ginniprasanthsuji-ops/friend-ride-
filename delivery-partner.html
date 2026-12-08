@@ -553,8 +553,8 @@ async function loadPartnerProfile(){
    const rideSources=new Set(['RIDE','ERS_RRS']);
    const trips=jobs.filter(j=>rideSources.has(String(j.source_type||'').toUpperCase()));
    const deliveries=jobs.filter(j=>!rideSources.has(String(j.source_type||'').toUpperCase()));
-   render(delivery,jobs,'No assigned delivery or ride bookings yet.');
-   rides.replaceChildren();
+   render(delivery,deliveries,'No assigned delivery assignments yet.');
+   render(rides,trips,'No assigned ride bookings yet.');
    const terminal=new Set(['completed','delivered','cancelled','canceled','rejected','failed']);
    const activeDeliveries=deliveries.filter(j=>!terminal.has(String(j.status||'').toLowerCase())).length;
    const activeRides=trips.filter(j=>!terminal.has(String(j.status||'').toLowerCase())).length;
