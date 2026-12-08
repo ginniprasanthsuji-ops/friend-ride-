@@ -6215,24 +6215,19 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
 <script id="fr-service-card-click-router">
 (function(){
  'use strict';
- const selector='#frFeatureLaunchCards .fr-feature-launch-card, .fr-feature-explore-card .fr-feature-launch-card';
+ const selector='#frFeatureLaunchCards .fr-feature-launch-card';
  const launchers={
-  cycle:()=>window.frOpenCycleCustomerBooking||window.frOpenCycleDeliveryFeature,
-  task:()=>window.ufr21OpenTask||window.frOpenTaskoFeature,
-  school:()=>window.ufr21OpenSchool||window.frOpenVidyalayaFeature,
+  cycle:()=>window.frOpenCycleDeliveryFeature,
+  task:()=>window.frOpenTaskoFeature,
+  school:()=>window.frOpenVidyalayaFeature,
   emi:()=>window.ufr21OpenSmartGroceryEMI
  };
  window.frOpenMoreService=function(key){
   const get=launchers[key];
   const action=typeof get==='function'?get():null;
   if(typeof action!=='function'){
-   console.error('[FR More Services] Launcher not available:',key,{
-    cycle:typeof window.frOpenCycleCustomerBooking,
-    task:typeof window.ufr21OpenTask,
-    school:typeof window.ufr21OpenSchool,
-    emi:typeof window.ufr21OpenSmartGroceryEMI
-   });
-   alert('This service did not load correctly. Please contact FRIEND RIDE support.');
+   console.error('[FR More Services] Exact card launcher unavailable:',key);
+   alert('This service is not ready yet. Please refresh and try again.');
    return false;
   }
   try{action();return true;}
