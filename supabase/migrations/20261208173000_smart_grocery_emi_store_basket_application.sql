@@ -85,7 +85,7 @@ begin
     raise exception 'Basket must contain between 1 and 100 items' using errcode = '22023';
   end if;
 
-  select count(distinct (value->>'item_id'))
+  select count(distinct (value->>'catalogue_item_id'))
   into v_distinct_count
   from jsonb_array_elements(new.selected_items);
   if v_distinct_count <> jsonb_array_length(new.selected_items) then
@@ -94,7 +94,7 @@ begin
 
   for v_item in select value from jsonb_array_elements(new.selected_items)
   loop
-    v_item_id := (v_item->>'item_id')::uuid;
+    v_item_id := (v_item->>'catalogue_item_id')::uuid;
     v_quantity := (v_item->>'quantity')::integer;
 
     if v_quantity is null or v_quantity < 1 or v_quantity > 999 then
