@@ -32,10 +32,13 @@ jobs:
       - name: Run Cycle Delivery SQL draft regression
         run: npm run test:sql-regression
       - name: Run Smart Grocery EMI Playwright regression
-        run: npx playwright test tests/smart-grocery-emi.spec.js
+        timeout-minutes: 7
+        run: npx playwright test tests/smart-grocery-emi.spec.js --retries=0 --timeout=30000
       - name: Run Delivery Partner Portal Playwright tests
+        timeout-minutes: 7
         run: npm run test:delivery-partner-e2e
       - name: Run Playwright regression
+        timeout-minutes: 7
         run: npm test
       - name: Upload Playwright report and traces
         if: always()
