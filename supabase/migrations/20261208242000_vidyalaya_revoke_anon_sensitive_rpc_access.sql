@@ -1,0 +1,12 @@
+revoke all on function public.fr_vschool_create(text,text) from public,anon;
+grant execute on function public.fr_vschool_create(text,text) to authenticated;
+revoke all on function public.fr_vschool_assign_homework(uuid,text,text,text,text,text,timestamptz,text) from public,anon;
+grant execute on function public.fr_vschool_assign_homework(uuid,text,text,text,text,text,timestamptz,text) to authenticated;
+revoke all on function public.fr_vschool_review_submission(uuid,text,numeric,text) from public,anon;
+grant execute on function public.fr_vschool_review_submission(uuid,text,numeric,text) to authenticated;
+revoke all on function public.fr_vschool_link_parent(uuid,uuid,uuid,text) from public,anon;
+grant execute on function public.fr_vschool_link_parent(uuid,uuid,uuid,text) to authenticated;
+revoke all on function public.fr_vschool_role(uuid,text[]) from public,anon;
+grant execute on function public.fr_vschool_role(uuid,text[]) to authenticated;
+revoke all on function public.fr_vschool_is_member(uuid) from public,anon;
+grant execute on function public.fr_vschool_is_member(uuid) to authenticated;
