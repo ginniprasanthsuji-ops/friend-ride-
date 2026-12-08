@@ -4,11 +4,11 @@ import { parse } from 'acorn';
 
 test('Every inline index script parses before service cards are wired', async () => {
   const html = readFileSync('index.html', 'utf8');
-  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   const failures = [];
   for (const match of scripts) {
-    if (/\\bsrc\\s*=/.test(match[1])) continue;
-    const id = (match[1].match(/\\bid=["']([^"']+)["']/i) || [])[1] || 'anonymous inline script';
+    if (/\bsrc\s*=/.test(match[1])) continue;
+    const id = (match[1].match(/\bid=["']([^"']+)["']/i) || [])[1] || 'anonymous inline script';
     try {
       parse(match[2], { ecmaVersion: 'latest', sourceType: 'script', allowHashBang: true });
     } catch (error) {
