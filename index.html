@@ -5319,7 +5319,7 @@ async function frAdminUpdateSupportTicket(id,status){
   const notice=root.querySelector('#frCyclePartnerNotice');
   const status=root.querySelector('#frCyclePartnerStatus');
   const workspace=root.querySelector('#frCyclePartnerWorkspace');
-  let partner=null,available=[],assigned=[];
+  let partner=null,available=[],assigned=[],earningsWarning='';
   const setNotice=(msg,bad=false)=>{notice.textContent=msg;notice.style.color=bad?'#a11':' ';};
   async function requireBackend(){
    const client=window.frUnifiedSb||sb;
@@ -5350,9 +5350,10 @@ async function frAdminUpdateSupportTicket(id,status){
    root.querySelector('#frCycleAvailableCount').textContent=String(available.length);
    root.querySelector('#frCycleActiveCount').textContent=String(assigned.filter(o=>['Accepted','Pickup Completed','On the Way'].includes(o.status)).length);
    const earningsNode=root.querySelector('#frCycleEarnings');
+   earningsWarning='';
    if(approved){
     const earnings=await client.rpc('fr_delivery_partner_portal_my_earnings');
-    if(earnings.error){earningsNode.textContent='Unavailable';setNotice('Live orders loaded, but earnings could not be retrieved: '+earnings.error.message,true);}
+    if(earnings.error){earningsNode.textContent='Unavailable';earningsWarning=' Earnings unavailable: '+earnings.error.message;}
     else{
      const todayKey=new Date().toDateString();
      const todayPaise=(earnings.data||[]).reduce((sum,row)=>row.created_at&&new Date(row.created_at).toDateString()===todayKey?sum+Number(row.earning_amount_paise||0):sum,0);
@@ -5365,7 +5366,7 @@ async function frAdminUpdateSupportTicket(id,status){
    onlineBtn.disabled=!approved;
    onlineBtn.textContent=online?'Go Offline':'Go Online';
    onlineBtn.dataset.online=online?'true':'false';
-   setNotice(approved?(online?'You are approved and online. Available orders are refreshed from the live backend.':'Your partner account is approved. Go Online to receive eligible delivery requests.'):'Your Cycle Delivery account is not yet approved. Online mode and order acceptance remain locked until admin approval.');
+   setNotice((approved?(online?'You are approved and online. Available orders are refreshed from the live backend.':'Your partner account is approved. Go Online to receive eligible delivery requests.'):'Your Cycle Delivery account is not yet approved. Online mode and order acceptance remain locked until admin approval.')+earningsWarning,!!earningsWarning);
    render();
   }
   function card(o,actions=''){
@@ -5418,9 +5419,9 @@ async function frAdminUpdateSupportTicket(id,status){
   }));
   workspace.addEventListener('click',e=>{
    const accept=e.target.closest('[data-cycle-accept]');
-   if(accept){const id=accept.dataset.cycleAccept;act(async()=>{const {error}=await sb.rpc('fr_cycle_delivery_accept_order',{p_order_id:id});if(error)throw error;setNotice('Delivery accepted successfully.');});return;}
+   if(accept){const id=accept.dataset.cycleAccept;act(async()=>{const client=window.frUnifiedSb||sb;const {error}=await client.rpc('fr_cycle_delivery_accept_order',{p_order_id:id});if(error)throw error;setNotice('Delivery accepted successfully.');});return;}
    const update=e.target.closest('[data-cycle-status]');
-   if(update){const id=update.dataset.cycleOrder,next=update.dataset.cycleStatus;act(async()=>{const {error}=await sb.rpc('fr_cycle_delivery_update_status',{p_order_id:id,p_next_status:next});if(error)throw error;setNotice('Delivery status updated: '+next);});}
+   if(update){const id=update.dataset.cycleOrder,next=update.dataset.cycleStatus;act(async()=>{const client=window.frUnifiedSb||sb;const {error}=await client.rpc('fr_cycle_delivery_update_status',{p_order_id:id,p_next_status:next});if(error)throw error;setNotice('Delivery status updated: '+next);});}
   });
   loadData().catch(e=>{const message=e.message||String(e);status.textContent=/sign in again|profile could not be loaded/i.test(message)?'Sign-in required':'Backend connection error';const signIn=root.querySelector('#frCycleSignIn');if(signIn)signIn.hidden=!/sign in again|profile could not be loaded/i.test(message);setNotice('Could not load live Cycle Delivery data: '+message,true);workspace.innerHTML='<b>Backend connection failed</b><p>'+(signIn&&!signIn.hidden?'Use Sign in again, then refresh this dashboard.':'Use Refresh data after checking your connection.')+' No demo data is displayed.</p>';});
   refreshTimer=setInterval(()=>{if(m.classList.contains('open')&&!busy)loadData().catch(e=>setNotice('Live refresh failed: '+e.message,true));else if(!m.classList.contains('open')&&refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}},25000);
