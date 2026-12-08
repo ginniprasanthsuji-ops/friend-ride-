@@ -1619,7 +1619,12 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 <section id="referrals" class="page"><div class="card"><h2>Partner Referral Program</h2><div class="kpi-grid"><div class="kpi"><strong id="referralCode">FR-PARTNER</strong><span>Referral Code</span></div><div class="kpi"><strong>0</strong><span>Joined Partners</span></div><div class="kpi"><strong>₹0</strong><span>Rewards</span></div><div class="kpi"><strong>0</strong><span>Pending</span></div></div><button class="btn purple" onclick="sharePartnerReferral()">Share Referral</button><div class="notice">Reward eligibility and payouts require server-side validation.</div></div></section>
 <section id="partnerReports" class="page"><div class="card"><h2>Partner Reports</h2><div class="kpi-grid"><div class="kpi"><strong>₹0</strong><span>Gross Sales</span></div><div class="kpi"><strong>₹0</strong><span>Commission</span></div><div class="kpi"><strong>₹0</strong><span>Net Settlement</span></div><div class="kpi"><strong>0</strong><span>Completed Orders</span></div></div><div class="notice">Sales and settlement reports load from verified order/payment records after schema mapping.</div></div></section>
 <section id="adminDashboard" class="page"><div class="card hero"><div class="eyebrow">SUPER CONTROL PANEL</div><h1>Admin Dashboard</h1><p>Authorised platform administration</p></div>
-<div class="card"><h3>🎓 Vidyalaya · School Management</h3><p>School enquiries, student/teacher accounts, attendance, homework and learning progress.</p><button class="btn primary" type="button" onclick="window.frVSchoolOpenAdminLeads?.()">Open Vidyalaya Admin Inbox & Dashboard</button></div>
+<div class="card fr-admin-vschool-card" id="frAdminVidyalayaInbox">
+ <div class="fr-admin-vschool-head"><div><div class="eyebrow">SCHOOL CONNECT · PRIVATE ADMIN AREA</div><h3>🎓 Vidyalaya Registration Inbox</h3><p class="muted">Student, teacher and parent registrations, plus school and admission enquiries.</p></div><button class="btn purple" type="button" onclick="frAdminLoadVidyalayaInbox()">↻ Refresh Inbox</button></div>
+ <div class="fr-admin-vschool-stats"><div><b id="frAdminVTotalLeads">—</b><span>Total Enquiries</span></div><div><b id="frAdminVNewLeads">—</b><span>New Enquiries</span></div><div><b id="frAdminVStudents">—</b><span>Student Accounts</span></div><div><b id="frAdminVTeachers">—</b><span>Teacher Accounts</span></div><div><b id="frAdminVParents">—</b><span>Parent Accounts</span></div></div>
+ <div class="fr-admin-vschool-tabs"><button type="button" class="active" data-vschool-filter="all" onclick="frAdminFilterVidyalaya('all')">All</button><button type="button" data-vschool-filter="student" onclick="frAdminFilterVidyalaya('student')">Students</button><button type="button" data-vschool-filter="teacher" onclick="frAdminFilterVidyalaya('teacher')">Teachers</button><button type="button" data-vschool-filter="parent" onclick="frAdminFilterVidyalaya('parent')">Parents</button><button type="button" data-vschool-filter="enquiry" onclick="frAdminFilterVidyalaya('enquiry')">Enquiries</button></div>
+ <div id="frAdminVidyalayaInboxContent" class="fr-admin-vschool-list" aria-live="polite"><div class="notice">Open Admin Dashboard to load the protected Vidyalaya inbox.</div></div>
+</div>
 <div class="card" id="frAdminSmartGroceryCreditReview">
  <h3>🛒 Smart Grocery EMI · Credit Review</h3>
  <p class="muted">Secure admin queue. Customer applications are visible only to authorised admins. Credit decisions must come from a verified lending partner; this panel does not calculate credit scores.</p>
@@ -1681,7 +1686,7 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)closeDrawer()"><aside class="drawer">
  <div class="drawer-head"><button class="close" style="float:right" onclick="closeDrawer()">✕</button><div class="logo"><img src="./friendride-logo.svg?v=4" alt="FRIEND RIDE logo"></div><b>FRIEND RIDE ULTIMATE</b><br><small id="drawerUser">One app. Every local need.</small></div>
  <button class="menu-item" onclick="menuGo('home')"><span class="mi">🏠</span>Home</button>
- <button class="menu-item" data-fr-vidyalaya-dashboard="1" type="button" onclick="closeDrawer();window.frOpenVidyalaya?.()"><span class="mi">🎓</span>Vidyalaya Dashboard</button>
+ <button class="menu-item" data-fr-vidyalaya-dashboard="1" type="button" onclick="closeDrawer();window.frOpenVidyalaya?.()"><span class="mi">🎓</span>Vidyalaya</button>
  <div class="menu-label">Dashboards</div>
  <button class="menu-item" onclick="menuGo('customerDashboard')"><span class="mi">👤</span>Customer Dashboard</button>
  <button class="menu-item" onclick="menuGo('driverDashboard')"><span class="mi">🚗</span>Driver Dashboard</button>
@@ -1870,6 +1875,7 @@ function showPage(id){
  if(id==='customerDashboard')frCustomerDashboardRefresh();
  if(id==='cashRewardApprovals')frAdminLoadCustomerRewardPayouts();
  if(id==='adminDashboard'&&typeof window.frAdminLoadSmartGroceryEmiApplications==='function')window.frAdminLoadSmartGroceryEmiApplications();
+ if(id==='adminDashboard'&&typeof window.frAdminLoadVidyalayaInbox==='function')window.frAdminLoadVidyalayaInbox();
 }
 window.frAdminLoadSmartGroceryEmiApplications=async function(){
  const host=document.getElementById('frAdminSmartGroceryEmiQueue');
@@ -5731,6 +5737,89 @@ async function frAdminUpdateSupportTicket(id,status){
 
 <script src="./vidyalaya-enhancements.js"></script>
 <!-- Vidyalaya portal release: role login, enquiries, marks and parent communication -->
+
+<style id="fr-admin-vschool-inbox-styles">
+.fr-admin-vschool-card{border:1px solid #dce7f5!important;border-radius:22px!important;background:linear-gradient(145deg,#fff 0%,#f6f9ff 100%)!important;box-shadow:0 12px 34px rgba(34,67,120,.08)!important}
+.fr-admin-vschool-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.fr-admin-vschool-head h3{margin:5px 0;font-size:20px;color:#172b4d}
+.fr-admin-vschool-head .eyebrow{font-size:10px;letter-spacing:1.1px;font-weight:800;color:#6650bd}
+.fr-admin-vschool-head p{margin:4px 0 12px}
+.fr-admin-vschool-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:14px 0}
+.fr-admin-vschool-stats>div{padding:13px 10px;border:1px solid #e1e8f5;border-radius:15px;background:#fff;min-width:0}
+.fr-admin-vschool-stats b{display:block;font-size:23px;color:#4f2bb5;line-height:1.2}
+.fr-admin-vschool-stats span{display:block;font-size:11px;color:#60718b;margin-top:5px}
+.fr-admin-vschool-tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}
+.fr-admin-vschool-tabs button{border:1px solid #dbe4f2;background:#edf3ff;color:#344968;border-radius:999px;padding:9px 14px;font-weight:750;white-space:nowrap}
+.fr-admin-vschool-tabs button.active{background:#5528b8;border-color:#5528b8;color:#fff}
+.fr-admin-vschool-list{display:grid;gap:9px}
+.fr-admin-vschool-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:13px;border:1px solid #e4eaf3;border-radius:15px;background:#fff}
+.fr-admin-vschool-row strong{display:block;color:#1c2e49;font-size:14px}
+.fr-admin-vschool-row p{margin:5px 0;color:#526783;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.fr-admin-vschool-row small{color:#78869b;font-size:11px}
+.fr-admin-vschool-row a{color:#4e2bb2;font-weight:700}
+.fr-admin-vschool-row select{max-width:125px;border:1px solid #d7e0ef;border-radius:10px;padding:8px;background:#f8faff;color:#243957}
+.fr-admin-vschool-row button{margin-top:7px}
+@media(max-width:650px){.fr-admin-vschool-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fr-admin-vschool-head .btn{width:100%}.fr-admin-vschool-row{flex-direction:column}.fr-admin-vschool-row>div:last-child{width:100%;display:flex;gap:8px;align-items:center}.fr-admin-vschool-row select{flex:1;max-width:none}.fr-admin-vschool-row button{margin:0}}
+</style>
+<script id="fr-admin-vschool-inbox-runtime">
+(function(){
+ 'use strict';
+ let vRows=[],vFilter='all',vBusy=false;
+ const byId=id=>document.getElementById(id);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const statusLabel=s=>String(s||'new').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+ function setCount(id,n){const el=byId(id);if(el)el.textContent=String(n);}
+ function render(){
+  const host=byId('frAdminVidyalayaInboxContent');if(!host)return;
+  const rows=vRows.filter(r=>vFilter==='all'||(vFilter==='enquiry'?r.kind==='enquiry':r.kind==='registration'&&r.role===vFilter));
+  if(!rows.length){host.innerHTML='<div class="notice">No '+(vFilter==='all'?'Vidyalaya registrations or enquiries':esc(vFilter==='enquiry'?'enquiries':vFilter+' registrations'))+' found.</div>';return;}
+  host.innerHTML=rows.map(r=>{
+   if(r.kind==='registration')return '<article class="fr-admin-vschool-row"><div><strong>'+esc(r.name||'Registered member')+' · '+esc(statusLabel(r.role))+'</strong><p>'+esc(r.school||'School workspace')+' · '+esc(r.class_name||'Class not provided')+(r.section?' / '+esc(r.section):'')+'</p><small>Account ID: '+esc(r.user_id||'')+'</small></div><div><span class="status ok">Registered</span></div></article>';
+   return '<article class="fr-admin-vschool-row"><div><strong>'+esc(r.contact_name||'New enquiry')+' · '+esc(r.request_category||'General enquiry')+'</strong><p>'+esc(r.lead_type||'')+' · <a href="tel:'+esc(r.contact_phone||'')+'">'+esc(r.contact_phone||'No phone provided')+'</a></p><p>'+esc([r.school_name,r.student_name,r.class_section].filter(Boolean).join(' · '))+'</p>'+(r.request_details?'<p>'+esc(r.request_details)+'</p>':'')+'<small>'+esc(r.lead_source||'Vidyalaya')+' · '+(r.created_at?new Date(r.created_at).toLocaleString():'Date unavailable')+'</small></div><div><select aria-label="Enquiry status" data-vlead-status="'+esc(r.id)+'">'+['new','contacted','qualified','closed'].map(x=>'<option value="'+x+'" '+(String(r.status||'new')===x?'selected':'')+'>'+statusLabel(x)+'</option>').join('')+'</select><button class="btn light" type="button" data-vlead-save="'+esc(r.id)+'">Save</button></div></article>';
+  }).join('');
+  host.querySelectorAll('[data-vlead-save]').forEach(btn=>btn.addEventListener('click',()=>updateLead(btn.dataset.vleadSave)));
+ }
+ function hostStatus(id){return byId('frAdminVidyalayaInboxContent')?.querySelector('[data-vlead-status="'+CSS.escape(id)+'"]')?.value||'';}
+ async function updateLead(id){
+  try{
+   if(!currentUser?.id)throw Error('Admin login required.');
+   const admin=await sb.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();
+   if(admin.error)throw admin.error;if(!admin.data)throw Error('Admin access only.');
+   const status=hostStatus(id);if(!['new','contacted','qualified','closed'].includes(status))throw Error('Invalid enquiry status.');
+   const {error}=await sb.from('fr_vschool_leads').update({status}).eq('id',id);if(error)throw error;
+   await window.frAdminLoadVidyalayaInbox();
+  }catch(e){alert('Could not update Vidyalaya enquiry: '+(e.message||e));}
+ }
+ window.frAdminFilterVidyalaya=function(filter){
+  vFilter=['all','student','teacher','parent','enquiry'].includes(filter)?filter:'all';
+  document.querySelectorAll('[data-vschool-filter]').forEach(b=>b.classList.toggle('active',b.dataset.vschoolFilter===vFilter));render();
+ };
+ window.frAdminLoadVidyalayaInbox=async function(){
+  const host=byId('frAdminVidyalayaInboxContent');if(!host||vBusy)return;
+  if(!currentUser?.id||selectedRole!=='admin'){host.innerHTML='<div class="notice">Please sign in with your authorised Admin account to view Vidyalaya registrations and enquiries.</div>';return;}
+  vBusy=true;host.innerHTML='<div class="notice">Loading protected Vidyalaya registrations and enquiries…</div>';
+  try{
+   const {data:admin,error:adminError}=await sb.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();
+   if(adminError)throw adminError;if(!admin)throw Error('Admin access only.');
+   const [leadResult,memberResult,schoolResult]=await Promise.all([
+    sb.from('fr_vschool_leads').select('id,lead_type,request_category,contact_name,contact_phone,school_name,student_name,class_section,request_details,lead_source,status,created_at').order('created_at',{ascending:false}).limit(200),
+    sb.from('fr_vschool_members').select('school_id,user_id,school_role,class_name,section,display_name').limit(500),
+    sb.from('fr_vschools').select('id,name').limit(200)
+   ]);
+   if(leadResult.error)throw leadResult.error;
+   const schools=new Map((schoolResult.data||[]).map(x=>[x.id,x.name]));
+   const leads=(leadResult.data||[]).map(x=>({...x,kind:'enquiry'}));
+   const members=memberResult.error?[]:(memberResult.data||[]).filter(x=>['student','teacher','parent'].includes(x.school_role)).map(x=>({kind:'registration',role:x.school_role,name:x.display_name,user_id:x.user_id,class_name:x.class_name,section:x.section,school:schools.get(x.school_id)||'School workspace'}));
+   vRows=[...leads,...members];
+   setCount('frAdminVTotalLeads',leads.length);setCount('frAdminVNewLeads',leads.filter(x=>['new',''].includes(x.status||'new')).length);
+   setCount('frAdminVStudents',members.filter(x=>x.role==='student').length);setCount('frAdminVTeachers',members.filter(x=>x.role==='teacher').length);setCount('frAdminVParents',members.filter(x=>x.role==='parent').length);
+   render();
+   if(memberResult.error){const note=document.createElement('p');note.className='notice';note.textContent='Registration accounts are protected by school-level access rules and could not be loaded for this Admin account. Enquiry inbox is available below.';host.prepend(note);}
+  }catch(e){host.innerHTML='<div class="notice">Vidyalaya inbox could not be loaded: '+esc(e.message||e)+'</div>';}
+  finally{vBusy=false;}
+ };
+})();
+</script>
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
