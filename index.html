@@ -5955,7 +5955,7 @@ async function frAdminUpdateSupportTicket(id,status){
      if(!v('frVRegGender')||!v('frVRegAddress'))throw Error('Complete gender and address.');
      if(!window.sb)throw Error('Secure connection is unavailable. Please retry.');
      const teacher=role==='teacher',student=role==='student';
-     if(!v('frVRegQualification')||!v('frVRegSubjects'))throw Error(teacher?'Enter your highest qualification and teaching subjects.':'Enter your current class and subjects.');
+     if((teacher||student)&&(!v('frVRegQualification')||!v('frVRegSubjects')))throw Error(teacher?'Enter your highest qualification and teaching subjects.':'Enter your current class and subjects.');if(!teacher&&!student&&!v('frVRegStudent'))throw Error('Enter the student / child name.');
      if(teacher&&(!v('frVRegEducation')||!v('frVRegExperience')||!v('frVRegClasses')))throw Error('Enter your degree / specialisation, teaching experience and classes you can teach.');
      const modes=teacher?[...document.querySelectorAll('input[name="frVRegMode"]:checked')].map(x=>x.value):[v('frVRegMode')].filter(Boolean);
      if(teacher&&!modes.length)throw Error('Select at least one teaching mode.');
