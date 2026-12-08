@@ -5005,7 +5005,7 @@ function openSmartGroceryEMI(){
   emiProducts.innerHTML='<div class="ufr21-emi-lock" style="grid-column:1/-1">Loading this store’s published products and prices…</div>';
   try{
    const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:storeId});if(error)throw error;
-   emiCatalogue=(data||[]).filter(x=>x.available===true).map(x=>({id:x.id,name:x.item_name,category:x.category||'Grocery',unit:x.unit||'',pricePaise:x.offer_price_paise??x.price_paise,imageUrl:x.image_url||''}));
+   emiCatalogue=(data||[]).filter(x=>x.available===true&&x.prescription_required!==true).map(x=>({id:x.id,name:x.item_name,category:x.category||'Grocery',unit:x.unit||'',pricePaise:x.offer_price_paise??x.price_paise,imageUrl:x.image_url||''}));
    if(!emiCatalogue.length){emiProducts.innerHTML='<div class="ufr21-emi-lock" style="grid-column:1/-1">This store has not published any available products yet. Please choose another approved store or check back later.</div>';emiStoreStatus.textContent='No available published products found for this store.';return;}
    emiProducts.innerHTML=emiCatalogue.map(x=>{
     const price=x.pricePaise==null?null:Number(x.pricePaise)/100;
