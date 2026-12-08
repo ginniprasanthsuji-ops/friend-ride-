@@ -4347,10 +4347,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const file=id=>document.getElementById(id)?.files?.[0]||null;
   const phone=val('frPRPhone'),phonepe=val('frPRPhonePe'),upi=val('frPRUpi');
   const profilePhoto=file('frPRPhoto'),aadhaarFront=file('frPRAadhaarFront'),aadhaarBack=file('frPRAadhaarBack'),cyclePhoto=file('frPRCyclePhoto');
-  if(!val('frPRName')||!/^\\d{10}$/.test(phone)||val('frPRAddress').length<5||val('frPRCity').length<2||!val('frPRCycleType')||!val('frPRArea')||!upi||!/^\\d{10}$/.test(phonepe)||!profilePhoto||!aadhaarFront||!aadhaarBack||!cyclePhoto){
+  if(!val('frPRName')||!/^\d{10}$/.test(phone)||val('frPRAddress').length<5||val('frPRCity').length<2||!val('frPRCycleType')||!val('frPRArea')||!upi||!/^\d{10}$/.test(phonepe)||!profilePhoto||!aadhaarFront||!aadhaarBack||!cyclePhoto){
    status.textContent='Complete all required fields and choose all four required files.';status.style.color='#b45309';return;
   }
-  if(!/^[6-9]\\d{9}$/.test(phonepe)||upi.indexOf('@')<2){status.textContent='Enter a valid UPI ID and 10-digit PhonePe mobile number.';status.style.color='#b45309';return;}
+  if(!/^[6-9]\d{9}$/.test(phonepe)||upi.indexOf('@')<2){status.textContent='Enter a valid UPI ID and 10-digit PhonePe mobile number.';status.style.color='#b45309';return;}
   const allowedImages=['image/jpeg','image/png','image/webp'];
   const allowedDocs=[...allowedImages,'application/pdf'];
   if(!allowedImages.includes(profilePhoto.type)||profilePhoto.size>3*1024*1024||!allowedDocs.includes(aadhaarFront.type)||aadhaarFront.size>5*1024*1024||!allowedDocs.includes(aadhaarBack.type)||aadhaarBack.size>5*1024*1024||!allowedImages.includes(cyclePhoto.type)||cyclePhoto.size>5*1024*1024){
