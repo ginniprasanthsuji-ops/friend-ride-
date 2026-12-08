@@ -4735,77 +4735,112 @@ function openSmartGroceryEMI(){
  const modal=createModal(), content=modal.querySelector('#ufr21WorkflowContent');
  content.innerHTML=`<style id="ufr21EmiDesignStyle">
 #ufr21WorkflowModal{padding:12px!important;align-items:flex-start!important;overflow-y:auto!important;background:rgba(12,18,43,.72)!important;backdrop-filter:blur(7px)}
-#ufr21WorkflowModal .ufr21-workflow-panel{width:min(100%,620px)!important;max-height:none!important;margin:16px auto!important;padding:18px!important;border:1px solid #e6e9f5!important;border-radius:28px!important;background:#fff!important;box-shadow:0 22px 70px #08183c40!important}
-#ufr21WorkflowModal #ufr21Close{width:100%;border:0!important;border-radius:15px!important;background:#eef4ff!important;color:#193b72!important;font-weight:800!important;padding:13px!important;margin-bottom:14px}
-.ufr21-emi-hero{position:relative;overflow:hidden;padding:20px;border-radius:22px;background:linear-gradient(125deg,#123b79 0%,#285bb5 58%,#6a45b7 100%);color:#fff;margin-bottom:16px}
-.ufr21-emi-hero:after{content:"🛒";position:absolute;right:16px;bottom:4px;font-size:68px;opacity:.2}
-.ufr21-emi-kicker{font-size:11px;letter-spacing:1.6px;font-weight:800;color:#d7e6ff}
-.ufr21-emi-hero h2{font-size:25px;line-height:1.2;margin:7px 0 8px;color:#fff}
-.ufr21-emi-hero p{font-size:13px;line-height:1.55;margin:0;max-width:88%;color:#edf4ff}
-.ufr21-emi-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
-.ufr21-emi-benefits span{padding:10px 7px;border:1px solid #e1eafa;border-radius:13px;background:#f4f8ff;text-align:center;font-size:11px;font-weight:700;color:#284875}
-.ufr21-form#ufr21EmiForm{display:grid;gap:13px}
-.ufr21-form#ufr21EmiForm>label{display:grid;gap:7px;color:#253452;font-size:14px;font-weight:700}
-.ufr21-form#ufr21EmiForm input,.ufr21-form#ufr21EmiForm textarea,.ufr21-form#ufr21EmiForm select{box-sizing:border-box;width:100%;min-height:48px;padding:12px 14px;border:1px solid #d9e2ef;border-radius:13px;background:#fbfdff;color:#1b2942;font:inherit;outline:none}
-.ufr21-form#ufr21EmiForm input:focus,.ufr21-form#ufr21EmiForm textarea:focus,.ufr21-form#ufr21EmiForm select:focus{border-color:#3975d7;box-shadow:0 0 0 3px #3975d71c}
-.ufr21-emi-section-title{display:flex;align-items:center;gap:9px;margin:17px 0 9px;color:#1b3158;font-weight:800;font-size:16px}
-.ufr21-emi-section-title span{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#eaf2ff}
-.ufr21-emi-calculator{padding:15px;border-radius:20px;background:linear-gradient(145deg,#f0f6ff,#f5f0ff);border:1px solid #dce7fa}
-.ufr21-emi-calc-head{display:flex;flex-direction:column;gap:4px;padding:4px 4px 12px}
-.ufr21-emi-calc-head>span{font-size:10px;letter-spacing:1.4px;font-weight:900;color:#4d6090}
-.ufr21-emi-calc-head strong{font-size:30px;color:#183d78;line-height:1.15}
-.ufr21-emi-calc-head small{font-size:11px;color:#65738d}
-.ufr21-emi-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.ufr21-emi-keypad button{min-height:45px;border:1px solid #d8e2f1;border-radius:12px;background:#fff;color:#233b62;font-size:18px;font-weight:700;box-shadow:0 2px 4px #1c37630d}
-.ufr21-emi-keypad button[data-emi-key="C"],.ufr21-emi-keypad button[data-emi-key="⌫"]{background:#fff0eb;color:#b94c34;border-color:#f6d5ca}
-.ufr21-emi-keypad .ufr21-emi-use{grid-column:1/-1;min-height:47px;background:linear-gradient(90deg,#16458c,#5542a8);color:#fff;border:0;font-size:14px}
-#ufr21EmiCatalogSearch{margin-bottom:8px}
-#ufr21EmiCatalogList{max-height:300px!important;overflow:auto!important;display:grid;gap:8px;padding:8px!important;border:0!important;border-radius:15px!important;background:#f6f8fc}
-.ufr21-emi-product{display:grid;grid-template-columns:28px minmax(0,1fr) 64px;align-items:center;gap:9px;padding:11px;border:1px solid #e0e7f1;border-radius:14px;background:#fff}
-.ufr21-emi-product input[type=checkbox]{width:20px!important;height:20px!important;min-height:20px!important;accent-color:#2865c7}
-.ufr21-emi-product-name{font-size:13px;font-weight:800;color:#253754;line-height:1.35}
-.ufr21-emi-product-meta{display:block;margin-top:3px;font-size:10px;color:#75839a;font-weight:500}
-.ufr21-emi-product input[type=number]{width:64px!important;min-height:40px!important;padding:7px!important;text-align:center}
-.ufr21-emi-note{padding:11px 13px;border-radius:13px;background:#fff8e8;color:#76521a;font-size:12px;line-height:1.5}
-.ufr21-emi-submit{width:100%;min-height:52px;border:0!important;border-radius:15px!important;background:linear-gradient(100deg,#1761bd,#6947b8)!important;color:#fff!important;font-size:15px!important;font-weight:800!important;box-shadow:0 8px 18px #315bb32b}
-#ufr21EmiStatus{padding:12px;border-radius:13px;line-height:1.5;overflow-wrap:anywhere}
-@media(max-width:390px){#ufr21WorkflowModal .ufr21-workflow-panel{padding:14px!important}.ufr21-emi-benefits{gap:5px}.ufr21-emi-benefits span{font-size:10px;padding:9px 4px}}
+#ufr21WorkflowModal .ufr21-workflow-panel{width:min(100%,580px)!important;max-height:none!important;margin:16px auto!important;padding:18px!important;border:1px solid #e6e9f5!important;border-radius:26px!important;background:#fff!important;box-shadow:0 22px 70px #08183c40!important}
+#ufr21WorkflowModal #ufr21Close{width:100%;border:0!important;border-radius:14px!important;background:#eef4ff!important;color:#193b72!important;font-weight:800!important;padding:12px!important;margin-bottom:13px}
+.ufr21-credit-hero{padding:22px;border-radius:22px;background:linear-gradient(125deg,#123b79,#285bb5 58%,#7149bb);color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
+.ufr21-credit-hero:after{content:"₹";position:absolute;right:22px;bottom:-24px;font-size:118px;font-weight:900;color:#fff;opacity:.12}
+.ufr21-credit-kicker{font-size:10px;letter-spacing:1.7px;font-weight:900;color:#dceaff}
+.ufr21-credit-hero h2{font-size:25px;margin:8px 0;color:#fff}
+.ufr21-credit-hero p{font-size:13px;line-height:1.5;margin:0;color:#edf4ff;max-width:85%}
+.ufr21-credit-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:13px 0 18px}
+.ufr21-credit-steps span{background:#f1f6ff;border:1px solid #e1eafa;border-radius:12px;padding:10px 5px;text-align:center;font-size:11px;font-weight:800;color:#294a7b}
+.ufr21-credit-section{display:flex;align-items:center;gap:9px;margin:18px 0 10px;font-weight:850;color:#1c345b;font-size:15px}
+.ufr21-credit-section b{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#eaf2ff}
+.ufr21-credit-form{display:grid;gap:12px}
+.ufr21-credit-form label{display:grid;gap:7px;font-size:13px;font-weight:750;color:#2b3c58}
+.ufr21-credit-form input,.ufr21-credit-form select{box-sizing:border-box;width:100%;min-height:47px;padding:11px 13px;border:1px solid #d9e2ef;border-radius:12px;background:#fbfdff;color:#1b2942;font:inherit}
+.ufr21-credit-form input:focus,.ufr21-credit-form select:focus{outline:none;border-color:#3975d7;box-shadow:0 0 0 3px #3975d71c}
+.ufr21-credit-amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ufr21-credit-amount{border:1px solid #dce5f3;border-radius:13px;background:#f8faff;padding:12px 5px;color:#28436c;font-size:14px;font-weight:850}
+.ufr21-credit-amount.active{background:#eaf2ff;border:2px solid #3474d2;color:#16478c}
+.ufr21-credit-summary{padding:16px;border-radius:18px;background:linear-gradient(140deg,#eff6ff,#f6f0ff);border:1px solid #dce7fa}
+.ufr21-credit-summary small{font-size:10px;letter-spacing:1.2px;font-weight:900;color:#627497}
+.ufr21-credit-summary strong{display:block;font-size:29px;color:#183d78;margin:4px 0}
+.ufr21-credit-summary p{font-size:11px;line-height:1.45;color:#66758f;margin:5px 0 0}
+.ufr21-credit-tenures{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.ufr21-credit-tenure{padding:11px 3px;border:1px solid #dce5f3;border-radius:12px;background:#fff;color:#304968;font-weight:800;font-size:12px}
+.ufr21-credit-tenure.active{background:#eaf2ff;border:2px solid #3474d2;color:#16478c}
+.ufr21-credit-note{padding:12px;border-radius:13px;background:#fff8e8;color:#76521a;font-size:11px;line-height:1.5}
+.ufr21-credit-submit{width:100%;min-height:51px;border:0!important;border-radius:14px!important;background:linear-gradient(100deg,#1761bd,#6947b8)!important;color:#fff!important;font-size:15px!important;font-weight:850!important}
+#ufr21EmiStatus{padding:12px;border-radius:13px;line-height:1.5;overflow-wrap:anywhere;font-size:13px}
+@media(max-width:390px){#ufr21WorkflowModal .ufr21-workflow-panel{padding:13px!important}.ufr21-credit-amounts{gap:5px}.ufr21-credit-amount{font-size:12px}.ufr21-credit-tenures{gap:5px}}
 </style>
-<div class="ufr21-emi-hero"><div class="ufr21-emi-kicker">FRIEND RIDE • SMART FINANCE</div><h2>🛒 Smart Grocery EMI</h2><p>Apply for a grocery spending limit and select essentials from the existing store catalogue.</p></div>
-<div class="ufr21-emi-benefits"><span>🧾 Simple application</span><span>📊 CIBIL optional</span><span>🏪 Store quote</span></div>
-<form class="ufr21-form" id="ufr21EmiForm">
-<div class="ufr21-emi-section-title"><span>👤</span> Customer details</div>
-<label>Customer name<input name="name" autocomplete="name" required placeholder="Enter full name"></label>
-<label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Enter mobile number"></label>
-<label>Delivery address<textarea name="address" autocomplete="street-address" required rows="2" placeholder="House number, street, village / area"></textarea></label>
-<div class="ufr21-emi-section-title"><span>💳</span> Requested EMI limit</div>
-<label>Requested EMI limit (₹)<input name="requestedLimit" type="number" min="1" required placeholder="Enter amount or use calculator"></label>
-<label>CIBIL score (if available)<input name="cibilScore" type="number" min="300" max="900" inputmode="numeric" placeholder="Leave blank if unavailable"></label>
-<label>CIBIL status<select name="cibilStatus"><option value="AVAILABLE">Score available</option><option value="UNAVAILABLE">Unavailable / no score</option><option value="NOT_CHECKED">Not checked yet</option></select></label>
-<div class="ufr21-emi-note">CIBIL score is optional. If it is unavailable, the application can be considered for manual admin review.</div>
-<div class="ufr21-emi-section-title"><span>🧮</span> EMI limit calculator</div>
-<label>Search existing grocery catalogue<input id="ufr21EmiCatalogSearch" type="search" placeholder="Search rice, dal, oil, etc."></label>
-<div class="ufr21-emi-section-title"><span>🛍️</span> Select grocery items</div>
-<div id="ufr21EmiCatalogList"></div>
-<label>Additional quotation notes<textarea name="quotation" rows="3" placeholder="Store quotation, estimated amount or extra notes"></textarea></label>
-<button class="btn purple ufr21-emi-submit" type="submit">Submit application & grocery list draft →</button>
+<div class="ufr21-credit-hero"><div class="ufr21-credit-kicker">FRIEND RIDE • SMART FINANCE</div><h2>Smart Grocery Credit</h2><p>Check your requested shopping credit limit and choose a repayment period. No need to select grocery products now.</p></div>
+<div class="ufr21-credit-steps"><span>① Choose limit</span><span>② Select tenure</span><span>③ Apply</span></div>
+<form class="ufr21-credit-form" id="ufr21EmiForm">
+<div class="ufr21-credit-section"><b>👤</b> Basic details</div>
+<label>Full name<input name="name" autocomplete="name" required placeholder="Enter your full name"></label>
+<label>Mobile number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[0-9]{10}" minlength="10" maxlength="10" required placeholder="10-digit mobile number"></label>
+<div class="ufr21-credit-section"><b>💳</b> Choose your credit limit</div>
+<div class="ufr21-credit-amounts" id="ufr21EmiAmounts">
+<button class="ufr21-credit-amount" type="button" data-limit="5000">₹5,000</button>
+<button class="ufr21-credit-amount active" type="button" data-limit="10000">₹10,000</button>
+<button class="ufr21-credit-amount" type="button" data-limit="15000">₹15,000</button>
+<button class="ufr21-credit-amount" type="button" data-limit="20000">₹20,000</button>
+<button class="ufr21-credit-amount" type="button" data-limit="25000">₹25,000</button>
+<button class="ufr21-credit-amount" type="button" data-limit="50000">₹50,000</button>
+</div>
+<label>Or enter another amount (₹)<input name="requestedLimit" id="ufr21RequestedLimit" type="number" min="1000" max="50000" step="500" value="10000" required inputmode="numeric"></label>
+<div class="ufr21-credit-section"><b>📅</b> Choose repayment period</div>
+<div class="ufr21-credit-tenures" id="ufr21EmiTenures">
+<button class="ufr21-credit-tenure active" type="button" data-months="3">3 months</button>
+<button class="ufr21-credit-tenure" type="button" data-months="6">6 months</button>
+<button class="ufr21-credit-tenure" type="button" data-months="9">9 months</button>
+<button class="ufr21-credit-tenure" type="button" data-months="12">12 months</button>
+</div>
+<div class="ufr21-credit-summary"><small>ILLUSTRATIVE MONTHLY REPAYMENT</small><strong id="ufr21EmiMonthly">₹3,333</strong><p id="ufr21EmiBreakdown">₹10,000 ÷ 3 months. This is a simple principal-only estimate, not a lender quote.</p></div>
+<div class="ufr21-credit-section"><b>📋</b> Eligibility information</div>
+<label>Occupation<select name="occupation" required><option value="">Select occupation</option><option value="SALARIED">Salaried</option><option value="SELF_EMPLOYED">Self-employed / Business</option><option value="DAILY_WAGE">Daily wage / Contract work</option><option value="HOMEMAKER">Homemaker</option><option value="STUDENT">Student</option><option value="OTHER">Other</option></select></label>
+<label>Monthly household income (₹)<select name="incomeRange" required><option value="">Select income range</option><option value="BELOW_10000">Below ₹10,000</option><option value="10000_20000">₹10,000 – ₹20,000</option><option value="20000_30000">₹20,000 – ₹30,000</option><option value="30000_50000">₹30,000 – ₹50,000</option><option value="ABOVE_50000">Above ₹50,000</option></select></label>
+<label>CIBIL status<select name="cibilStatus"><option value="NOT_CHECKED">Not checked / Not sure</option><option value="AVAILABLE">I have a score</option><option value="UNAVAILABLE">No credit history / score unavailable</option></select></label>
+<label>CIBIL score (optional)<input name="cibilScore" type="number" min="300" max="900" inputmode="numeric" placeholder="Enter only if you know it"></label>
+<div class="ufr21-credit-note">The amount and repayment options shown are only your request and an illustrative estimate. They are not an approval or a confirmed EMI offer. Final eligibility, interest, fees, repayment schedule and lender terms must be disclosed and accepted before any credit is provided.</div>
+<label style="display:flex;grid-template-columns:20px 1fr;align-items:start;gap:9px;font-weight:600"><input name="consent" type="checkbox" required style="width:18px;min-height:18px;margin-top:2px">I agree that FRIEND RIDE may contact me about this credit-limit application and review the details I submit.</label>
+<button class="btn purple ufr21-credit-submit" type="submit">Continue to eligibility review →</button>
 </form>
 <div id="ufr21EmiStatus" class="notice" style="margin-top:10px"></div>`;
- const form=content.querySelector('#ufr21EmiForm'), catalogList=content.querySelector('#ufr21EmiCatalogList'), search=content.querySelector('#ufr21EmiCatalogSearch');
- const limitField=form.querySelector('[name="requestedLimit"]');
- const calculator=document.createElement('section');
- calculator.className='ufr21-emi-calculator';
- calculator.setAttribute('aria-label','Digital grocery EMI calculator');
- calculator.innerHTML='<div class="ufr21-emi-calc-head"><span>GROCERY EMI LIMIT</span><strong>₹ <output id="ufr21EmiCalcDisplay">0</output></strong><small>Tap numbers to enter your requested limit</small></div><div class="ufr21-emi-keypad">'+['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>'<button type="button" data-emi-key="'+k+'">'+k+'</button>').join('')+'<button type="button" class="ufr21-emi-use" data-emi-use>✓ Use this amount</button></div>';
- limitField.closest('label').insertAdjacentElement('beforebegin',calculator);
- const calcDisplay=calculator.querySelector('#ufr21EmiCalcDisplay');let calcValue='';
- calculator.addEventListener('click',e=>{const key=e.target.closest('[data-emi-key]');if(key){const k=key.dataset.emiKey;if(k==='C')calcValue='';else if(k==='⌫')calcValue=calcValue.slice(0,-1);else if(calcValue.length<9)calcValue+=k;calcDisplay.textContent=calcValue||'0';return;}if(e.target.closest('[data-emi-use]')){if(calcValue&&Number(calcValue)>0){limitField.value=String(Number(calcValue));limitField.dispatchEvent(new Event('input',{bubbles:true}));limitField.dispatchEvent(new Event('change',{bubbles:true}));limitField.focus();}}});
- limitField.addEventListener('input',()=>{if(document.activeElement===limitField){calcValue=limitField.value.replace(/\\D/g,'').slice(0,9);calcDisplay.textContent=calcValue||'0';}});
-
- const items=Array.isArray(FRIEND_MASTER_ITEMS)?FRIEND_MASTER_ITEMS.filter(x=>x.businessType==='local_store'):[];
- function renderCatalog(){const q=(search.value||'').toLowerCase();const list=items.filter(x=>(x.name+' '+x.category+' '+x.baseName).toLowerCase().includes(q)).slice(0,60);catalogList.innerHTML=list.map(x=>'<div class="ufr21-emi-product"><input type="checkbox" data-emi-item="'+x.id+'" aria-label="Select '+x.name+'"><div><span class="ufr21-emi-product-name">'+x.name+'</span><small class="ufr21-emi-product-meta">'+x.category+' · Store price confirmation required</small></div><input type="number" min="1" max="99" value="1" data-emi-qty="'+x.id+'" aria-label="Quantity for '+x.name+'"></div>').join('')||'<small>No catalogue items matched.</small>';}
- renderCatalog();search.addEventListener('input',renderCatalog);
- form.addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());data.catalogItems=[...catalogList.querySelectorAll('[data-emi-item]:checked')].map(c=>{const it=items.find(x=>x.id===c.dataset.emiItem);const qty=catalogList.querySelector('[data-emi-qty="'+c.dataset.emiItem+'"]')?.value||1;return {catalogId:it?.id,name:it?.name,category:it?.category,unit:it?.unit,quantity:Number(qty),pricingStatus:'STORE_QUOTE_REQUIRED'};});if(!data.catalogItems.length){content.querySelector('#ufr21EmiStatus').textContent='Please select at least one existing grocery catalogue item.';return;}const all=safeGet();const item={id:'UFR21-EMI-'+Date.now(),type:'SMART_GROCERY_EMI',status:'ADMIN_REVIEW_PENDING',createdAt:new Date().toISOString(),data};all.unshift(item);safeSave(all);const status=content.querySelector('#ufr21EmiStatus');status.textContent='Application and selected catalogue items saved as local draft: '+item.id+'. Store prices, CIBIL verification, admin approval, and backend order checkout are not connected yet.';let next=content.querySelector('#ufr21EmiNextStep');if(!next){next=document.createElement('button');next.id='ufr21EmiNextStep';next.type='button';next.className='btn purple';next.style.marginTop='10px';next.textContent='Browse Existing Stores & Catalogue';next.addEventListener('click',()=>{modal.classList.remove('open');showPage('shops');});status.insertAdjacentElement('afterend',next);}});
+ const form=content.querySelector('#ufr21EmiForm');
+ const amountField=form.querySelector('[name="requestedLimit"]');
+ const monthsWrap=content.querySelector('#ufr21EmiTenures');
+ let months=3;
+ function updateEstimate(){
+  const amount=Math.max(0,Number(amountField.value)||0);
+  const monthly=months?Math.ceil(amount/months):0;
+  content.querySelector('#ufr21EmiMonthly').textContent='₹'+monthly.toLocaleString('en-IN');
+  content.querySelector('#ufr21EmiBreakdown').textContent='₹'+amount.toLocaleString('en-IN')+' ÷ '+months+' months. Principal-only estimate; interest, fees and lender terms are not included.';
+ }
+ content.querySelector('#ufr21EmiAmounts').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-limit]');if(!btn)return;
+  amountField.value=btn.dataset.limit;
+  content.querySelectorAll('[data-limit]').forEach(x=>x.classList.toggle('active',x===btn));
+  updateEstimate();
+ });
+ amountField.addEventListener('input',()=>{
+  content.querySelectorAll('[data-limit]').forEach(x=>x.classList.toggle('active',Number(x.dataset.limit)===Number(amountField.value)));
+  updateEstimate();
+ });
+ monthsWrap.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-months]');if(!btn)return;
+  months=Number(btn.dataset.months);
+  monthsWrap.querySelectorAll('[data-months]').forEach(x=>x.classList.toggle('active',x===btn));
+  updateEstimate();
+ });
+ updateEstimate();
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!form.reportValidity())return;
+  const data=Object.fromEntries(new FormData(form).entries());
+  data.repaymentMonths=months;
+  data.catalogItems=[];
+  data.requestType='CREDIT_LIMIT_ONLY';
+  const all=safeGet();
+  const item={id:'UFR21-EMI-'+Date.now(),type:'SMART_GROCERY_EMI',status:'ADMIN_REVIEW_PENDING',createdAt:new Date().toISOString(),data};
+  all.unshift(item);safeSave(all);
+  const status=content.querySelector('#ufr21EmiStatus');
+  status.textContent='Your credit-limit request has been saved for admin review. Reference: '+item.id+'. No credit has been approved or disbursed.';
+  form.querySelector('[type="submit"]').disabled=true;
+  form.querySelector('[type="submit"]').textContent='Application submitted ✓';
+ });
  modal.classList.add('open');
 }
 window.ufr21OpenSmartGroceryEMI=openSmartGroceryEMI;
