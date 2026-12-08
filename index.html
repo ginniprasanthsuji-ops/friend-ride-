@@ -4733,7 +4733,7 @@ function attachWorkflowButtons(){
 /* Smart Grocery EMI: additive local application draft; no fake CIBIL data or backend approval */
 function openSmartGroceryEMI(){
  const modal=createModal(), content=modal.querySelector('#ufr21WorkflowContent');
- content.innerHTML='<style id="ufr21EmiDesignStyle">
+ content.innerHTML=`<style id="ufr21EmiDesignStyle">
 #ufr21WorkflowModal{padding:12px!important;align-items:flex-start!important;overflow-y:auto!important;background:rgba(12,18,43,.72)!important;backdrop-filter:blur(7px)}
 #ufr21WorkflowModal .ufr21-workflow-panel{width:min(100%,620px)!important;max-height:none!important;margin:16px auto!important;padding:18px!important;border:1px solid #e6e9f5!important;border-radius:28px!important;background:#fff!important;box-shadow:0 22px 70px #08183c40!important}
 #ufr21WorkflowModal #ufr21Close{width:100%;border:0!important;border-radius:15px!important;background:#eef4ff!important;color:#193b72!important;font-weight:800!important;padding:13px!important;margin-bottom:14px}
@@ -4790,7 +4790,7 @@ function openSmartGroceryEMI(){
 <label>Additional quotation notes<textarea name="quotation" rows="3" placeholder="Store quotation, estimated amount or extra notes"></textarea></label>
 <button class="btn purple ufr21-emi-submit" type="submit">Submit application & grocery list draft →</button>
 </form>
-<div id="ufr21EmiStatus" class="notice" style="margin-top:10px"></div>';
+<div id="ufr21EmiStatus" class="notice" style="margin-top:10px"></div>`;
  const form=content.querySelector('#ufr21EmiForm'), catalogList=content.querySelector('#ufr21EmiCatalogList'), search=content.querySelector('#ufr21EmiCatalogSearch');
  const limitField=form.querySelector('[name="requestedLimit"]');
  const calculator=document.createElement('section');
