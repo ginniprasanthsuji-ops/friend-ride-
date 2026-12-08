@@ -1680,6 +1680,7 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)closeDrawer()"><aside class="drawer">
  <div class="drawer-head"><button class="close" style="float:right" onclick="closeDrawer()">✕</button><div class="logo"><img src="./friendride-logo.svg?v=4" alt="FRIEND RIDE logo"></div><b>FRIEND RIDE ULTIMATE</b><br><small id="drawerUser">One app. Every local need.</small></div>
  <button class="menu-item" onclick="menuGo('home')"><span class="mi">🏠</span>Home</button>
+ <button class="menu-item" type="button" onclick="closeDrawer();window.frOpenVidyalaya?.()"><span class="mi">🎓</span>Vidyalaya Dashboard</button>
  <div class="menu-label">Dashboards</div>
  <button class="menu-item" onclick="menuGo('customerDashboard')"><span class="mi">👤</span>Customer Dashboard</button>
  <button class="menu-item" onclick="menuGo('driverDashboard')"><span class="mi">🚗</span>Driver Dashboard</button>
@@ -4605,7 +4606,8 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
   const {data:timetable,error:ttErr}=await sb.from('fr_vschool_timetable').select('*').eq('school_id',school.id).order('day_of_week',{ascending:true}).order('period_number',{ascending:true});if(ttErr)throw ttErr;
   const {data:dailyProgress,error:dpErr}=await sb.from('fr_vschool_daily_progress').select('*').eq('school_id',school.id).order('progress_date',{ascending:false}).limit(250);if(dpErr)throw dpErr;
   const {data:parentLinks,error:pErr}=await sb.from('fr_vschool_parent_links').select('*').eq('school_id',school.id).eq('status','active');if(pErr&&member.school_role==='parent')throw pErr;
-  return {members:members||[],hw:hw||[],notifications:notifications||[],subs:subs||[],attendance:attendance||[],timetable:timetable||[],dailyProgress:dailyProgress||[],parentLinks:parentLinks||[]};
+  let leads=[];if(member.school_role==='admin'){const {data:leadRows,error:lErr}=await sb.from('fr_vschool_leads').select('*').order('created_at',{ascending:false}).limit(100);if(lErr)throw lErr;leads=leadRows||[];}
+  return {members:members||[],hw:hw||[],notifications:notifications||[],subs:subs||[],attendance:attendance||[],timetable:timetable||[],dailyProgress:dailyProgress||[],parentLinks:parentLinks||[],leads};
  }
  async function render(){
   try{
@@ -4622,14 +4624,14 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
    const completion=assigned?Math.round((studentView?visibleSubs.filter(s=>s.checklist_done||s.status==='submitted'||s.status==='checked').length:d.subs.filter(s=>s.checklist_done||s.status==='submitted'||s.status==='checked').length)/(studentView?assigned:assigned* Math.max(1,students.length))*100):0;
    const stat=(label,n,icon)=>'<div class="fr-vschool-stat">'+icon+' '+label+'<span><b>'+n+'</b></span></div>';
    const stats='<div class="fr-vschool-grid">'+stat('Students',students.length,'👨‍🎓')+stat('Teachers',teachers.length,'👩‍🏫')+stat('Homework',visibleHw.length,'📝')+stat('Unread',d.notifications.filter(n=>!n.read_at).length,'🔔')+stat('Academic Year',esc(school.academic_year),'📅')+'</div>';
-   const nav=['dashboard','homework','notifications','progress','timetable','dailyprogress'];if(member.school_role==='teacher')nav.push('payment');if(member.school_role==='admin')nav.push('members');if(['teacher','admin'].includes(member.school_role))nav.push('attendance');if(studentView)nav.push('myattendance');if(parentView)nav.push('parent');
-   const navHtml='<div class="fr-vschool-nav">'+nav.map(x=>'<button class="'+(tab===x?'active':'')+'" onclick="frVSchoolTab(\''+x+'\')">'+({dashboard:'Dashboard',homework:'Homework & Checklist',notifications:'Notifications',progress:'Progress Report',timetable:'Class Timetable',dailyprogress:'Daily Improvement',members:'Members',payment:'UPI & QR Payment',attendance:'Daily Attendance',myattendance:'My Attendance',parent:'Child Dashboard'}[x])+'</button>').join('')+'</div>';
+   const nav=['dashboard','homework','notifications','progress','timetable','dailyprogress'];if(member.school_role==='teacher')nav.push('payment');if(member.school_role==='admin')nav.push('members','leads');if(['teacher','admin'].includes(member.school_role))nav.push('attendance');if(studentView)nav.push('myattendance');if(parentView)nav.push('parent');
+   const navHtml='<div class="fr-vschool-nav">'+nav.map(x=>'<button class="'+(tab===x?'active':'')+'" onclick="frVSchoolTab(\''+x+'\')">'+({dashboard:'Dashboard',homework:'Homework & Checklist',notifications:'Notifications',progress:'Progress Report',timetable:'Class Timetable',dailyprogress:'Daily Improvement',members:'Members',leads:'Enquiry Inbox',payment:'UPI & QR Payment',attendance:'Daily Attendance',myattendance:'My Attendance',parent:'Child Dashboard'}[x])+'</button>').join('')+'</div>';
    root().innerHTML='<div class="fr-vschool-card"><b>'+esc(school.name)+'</b> · '+esc(member.display_name)+' <span class="fr-vschool-chip">'+esc(member.school_role.toUpperCase())+'</span> '+(member.class_name?'<span class="fr-vschool-chip">Class '+esc(member.class_name)+' '+esc(member.section||'')+'</span>':'')+'<button class="fr-vschool-btn secondary" style="float:right" onclick="frVSchoolReload()">Refresh</button></div>'+stats+navHtml+'<div id="frVSchoolTabPanel"></div>';
    const panel=document.getElementById('frVSchoolTabPanel');
    if(tab==='notifications')renderNotifications(d.notifications);
    else if(tab==='homework')renderHomework(visibleHw,visibleSubs,d.members);
    else if(tab==='progress')renderProgress(visibleHw,visibleSubs,d.members);
-   else if(tab==='members')renderMembers(d.members);else if(tab==='payment')renderTeacherPayment();
+   else if(tab==='members')renderMembers(d.members);else if(tab==='leads')renderAdminLeads(d.leads||[]);else if(tab==='payment')renderTeacherPayment();
    else if(tab==='attendance')renderAttendance(d.members,d.attendance);
    else if(tab==='myattendance')renderStudentAttendance(d.attendance);
    else if(tab==='parent')renderParent(childMembers,visibleHw,visibleSubs,d.attendance,d.notifications);else if(tab==='timetable')renderTimetable(d.timetable);else if(tab==='dailyprogress')renderDailyProgress(d.dailyProgress,d.members,d.parentLinks);
@@ -4723,6 +4725,11 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
   document.getElementById('frVSchoolTabPanel').innerHTML='<div class="fr-vschool-card"><h3>📅 Daily Attendance · '+date+'</h3><p>Save attendance to update student records and send parent inbox notifications.</p>'+rows+'<button class="fr-vschool-btn" onclick="frVSchoolSaveAttendance()">Save Attendance</button><div id="frVAttendanceMsg"></div></div>';
  }
  window.frVSchoolSaveAttendance=async()=>{const status=document.getElementById('frVAttendanceMsg');try{const date=new Date().toISOString().slice(0,10),items=[...document.querySelectorAll('[data-fr-vattendance]')];for(const el of items){const st=el.dataset.frVattendance,student=el.closest('.fr-vschool-item');const label=student?.querySelector('b')?.textContent||'';const row={school_id:school.id,student_id:st,class_name:student?.dataset.class||'',section:student?.dataset.section||null,attendance_date:date,attendance_status:el.value,marked_by:currentUser.id,updated_at:new Date().toISOString()};const {error}=await sb.from('fr_vschool_attendance').upsert(row,{onConflict:'student_id,attendance_date'});if(error)throw error;}if(status)status.innerHTML=msg('Attendance saved. Linked parents receive an in-app notification.');await render();}catch(e){if(status)status.innerHTML=msg('Attendance save failed: '+(e.message||e));}};
+ function renderAdminLeads(rows){
+  const html=rows.map(x=>'<article class="fr-vschool-card"><b>'+esc(x.request_category||x.lead_type)+'</b><span class="fr-vschool-chip">'+esc(x.status||'new')+'</span><p>'+esc(x.contact_name)+' · <a href="tel:'+esc(x.contact_phone)+'">'+esc(x.contact_phone)+'</a></p><p>'+esc(x.school_name||'')+' · '+esc(x.student_name||'')+' · '+esc(x.class_section||'')+'</p><p>'+esc(x.request_details||'')+'</p><small>Source: '+esc(x.lead_source||'')+' · '+(x.created_at?new Date(x.created_at).toLocaleString():'')+'</small><label>Lead status<select data-fr-vlead="'+esc(x.id)+'"><option value="new" '+(x.status==='new'?'selected':'')+'>New</option><option value="contacted" '+(x.status==='contacted'?'selected':'')+'>Contacted</option><option value="qualified" '+(x.status==='qualified'?'selected':'')+'>Qualified</option><option value="closed" '+(x.status==='closed'?'selected':'')+'>Closed</option></select></label></article>').join('')||'<div class="fr-vschool-card">No enquiries received yet.</div>';
+  document.getElementById('frVSchoolTabPanel').innerHTML='<div class="fr-vschool-card"><h3>📥 Vidyalaya Enquiry Inbox</h3><p>School partner, parent, student and teacher enquiries are managed here.</p>'+html+'</div>';
+  document.querySelectorAll('[data-fr-vlead]').forEach(el=>el.addEventListener('change',async()=>{try{const {error}=await sb.from('fr_vschool_leads').update({status:el.value}).eq('id',el.dataset.frVlead);if(error)throw error;}catch(e){alert('Could not update lead status: '+(e.message||e));}}));
+ }
  function renderMembers(members){
   window.frVSchoolCurrentMembers=members;
   const rows=members.map(m=>'<div class="fr-vschool-item"><div><b>'+esc(m.display_name)+'</b><div>'+esc(m.school_role)+' · '+esc(m.class_name||'')+' '+esc(m.section||'')+'</div><small>Account UUID: '+esc(m.user_id)+'</small></div></div>').join('');
