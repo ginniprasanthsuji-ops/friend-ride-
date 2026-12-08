@@ -5436,7 +5436,39 @@ async function frAdminUpdateSupportTicket(id,status){
   function card(o,actions=''){
    return '<article class="fr-cycle-order-card" style="border:1px solid #e5deef;border-radius:14px;padding:13px;margin:10px 0;background:#fff"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(o.order_code||'Delivery order')+'</b><span>'+esc(o.status||'Pending')+'</span></div><p><b>Service:</b> '+esc(o.service_type||'Cycle delivery')+' · <b>Qty:</b> '+esc(o.quantity??'—')+'</p><p><b>Pickup:</b> '+esc(o.pickup_address||'Address shown after assignment')+'</p><p><b>Drop:</b> '+esc(o.drop_address||'Address shown after assignment')+'</p><small>'+esc(fmtDate(o.scheduled_at||o.created_at))+'</small>'+actions+'</article>';
   }
-  function render(){
+  let activeChatOrderId=null,chatLoading=false;
+  async function loadCycleChat(){
+   const list=root.querySelector('#frCycleChatMessages'),orderSelect=root.querySelector('#frCycleChatOrder');
+   if(!list||!orderSelect)return;
+   const orderId=orderSelect.value;
+   activeChatOrderId=orderId||null;
+   if(!orderId){list.innerHTML='<div class="fr-cycle-partner-empty"><strong>No assigned orders yet</strong><small>Customer chat becomes available after a customer order is assigned to your account.</small></div>';return;}
+   list.innerHTML='<p>Loading private messages…</p>';
+   try{
+    const client=await requireBackend();
+    const {data,error}=await client.rpc('fr_cycle_delivery_chat_list',{p_order_id:orderId});
+    if(error)throw error;
+    const messages=data||[];
+    list.innerHTML=messages.length?messages.map(msg=>'<div style="display:flex;justify-content:'+(msg.sender_user_id===currentUser.id?'flex-end':'flex-start')+';margin:8px 0"><div style="max-width:86%;padding:10px 12px;border-radius:14px;background:'+(msg.sender_user_id===currentUser.id?'#eee5ff':'#f3f4f6')+'"><small><b>'+(msg.sender_user_id===currentUser.id?'You':(msg.sender_role==='customer'?'Customer':'Partner'))+'</b> · '+esc(fmtDate(msg.created_at))+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(msg.body)+'</div></div></div>').join(''):'<div class="fr-cycle-partner-empty"><strong>No messages yet</strong><small>Send a message to start this order-linked conversation.</small></div>';
+    list.scrollTop=list.scrollHeight;
+   }catch(e){list.innerHTML='<div class="fr-cycle-partner-empty"><strong>Could not load messages</strong><small>'+esc(e.message||'Please refresh and try again.')+'</small></div>';}
+  }
+  async function sendCycleChat(){
+   if(chatLoading)return;
+   const orderSelect=root.querySelector('#frCycleChatOrder'),input=root.querySelector('#frCycleChatInput'),send=root.querySelector('#frCycleChatSend');
+   const orderId=orderSelect?.value,body=String(input?.value||'').trim();
+   if(!orderId){setNotice('Select an assigned order before sending a message.',true);return;}
+   if(!body){setNotice('Type a message before sending.',true);return;}
+   chatLoading=true;if(send)send.disabled=true;
+   try{
+    const client=await requireBackend();
+    const {error}=await client.rpc('fr_cycle_delivery_chat_send',{p_order_id:orderId,p_body:body});
+    if(error)throw error;
+    input.value='';await loadCycleChat();
+   }catch(e){setNotice(e.message||'Message was not sent. Please retry.',true);}
+   finally{chatLoading=false;if(send)send.disabled=false;}
+  }
+  function render(){ 
    if(!workspace.isConnected)return;
    let html='<b>'+esc(sections[selected][0])+'</b><p>'+esc(sections[selected][1])+'</p>';
    if(selected===0){
@@ -5464,11 +5496,13 @@ async function frAdminUpdateSupportTicket(id,status){
    }else if(selected===7){
     html+='<div class="fr-cycle-partner-empty"><strong>Availability controls</strong><small>Use Go Online / Go Offline after admin approval. Scheduled working hours are not yet stored in the current backend schema.</small></div>';
    }else if(selected===8){
-    html+='<div class="fr-cycle-partner-empty"><strong>Customer chat backend not configured</strong><small>No private order-linked Cycle Delivery messaging table or RPC was found. Customer phone numbers are not exposed in this dashboard.</small></div>';
+    const chatOrders=assigned.filter(o=>o.id);
+    html+='<div style="border:1px solid #e5deef;border-radius:14px;padding:12px;background:#fff"><label for="frCycleChatOrder"><b>Delivery order</b></label><select id="frCycleChatOrder" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:8px 0">'+(chatOrders.length?chatOrders.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===activeChatOrderId?'selected':'')+'>'+esc(o.order_code||'Delivery order')+' · '+esc(o.status||'')+'</option>').join(''):'<option value="">No assigned orders</option>')+'</select><div id="frCycleChatMessages" aria-live="polite" style="height:300px;overflow:auto;border:1px solid #eee;border-radius:10px;padding:10px;background:#faf9fd"></div><div style="display:flex;gap:8px;margin-top:10px"><input id="frCycleChatInput" maxlength="2000" placeholder="Type a private order message…" style="min-width:0;flex:1;padding:11px;border:1px solid #ddd;border-radius:10px"><button id="frCycleChatSend" type="button" class="btn purple">Send</button></div><small style="display:block;margin-top:8px;color:#777">Private chat is limited to the customer and assigned delivery partner. Customer phone numbers are not displayed.</small></div>';
    }else{
     html+='<div class="fr-cycle-partner-empty"><strong>Help & Support</strong><small>For delivery issues, contact FRIEND RIDE support through the app help section.</small></div>';
    }
    workspace.innerHTML=html;
+   if(selected===8)loadCycleChat();
   }
   async function act(fn){
    if(busy)return;busy=true;
@@ -5486,11 +5520,13 @@ async function frAdminUpdateSupportTicket(id,status){
    const {error}=await client.rpc('fr_cycle_delivery_set_availability',{p_online:online});if(error)throw error;
   }));
   workspace.addEventListener('click',e=>{
+   if(e.target.closest('#frCycleChatSend')){sendCycleChat();return;}
    const accept=e.target.closest('[data-cycle-accept]');
    if(accept){const id=accept.dataset.cycleAccept;act(async()=>{const client=window.frUnifiedSb||sb;const {error}=await client.rpc('fr_cycle_delivery_accept_order',{p_order_id:id});if(error)throw error;setNotice('Delivery accepted successfully.');});return;}
    const update=e.target.closest('[data-cycle-status]');
    if(update){const id=update.dataset.cycleOrder,next=update.dataset.cycleStatus;act(async()=>{const client=window.frUnifiedSb||sb;const {error}=await client.rpc('fr_cycle_delivery_update_status',{p_order_id:id,p_next_status:next});if(error)throw error;setNotice('Delivery status updated: '+next);});}
   });
+  workspace.addEventListener('change',e=>{if(e.target?.id==='frCycleChatOrder')loadCycleChat();});
   loadData().catch(e=>{const message=e.message||String(e);const needsSignIn=/sign in again|profile could not be loaded/i.test(message);status.textContent=needsSignIn?'Sign-in required':'Backend connection error';const signIn=root.querySelector('#frCycleSignIn');if(signIn)signIn.hidden=!needsSignIn;const earningsNode=root.querySelector('#frCycleEarnings');if(earningsNode)earningsNode.textContent=needsSignIn?'Sign in required':'Unavailable';setNotice('Could not load live Cycle Delivery data: '+message,true);workspace.innerHTML='<b>Backend connection failed</b><p>'+(signIn&&!signIn.hidden?'Use Sign in again, then refresh this dashboard.':'Use Refresh data after checking your connection.')+' No demo data is displayed.</p>';});
   refreshTimer=setInterval(()=>{if(m.classList.contains('open')&&!busy)loadData().catch(e=>setNotice('Live refresh failed: '+e.message,true));else if(!m.classList.contains('open')&&refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}},25000);
  }
