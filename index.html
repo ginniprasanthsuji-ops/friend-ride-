@@ -4557,7 +4557,7 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
  const msg=t=>'<div class="fr-vschool-message">'+esc(t)+'</div>';
  const open=()=>document.getElementById('frVSchoolOverlay')?.classList.add('open');
  window.frVSchoolClose=()=>document.getElementById('frVSchoolOverlay')?.classList.remove('open');
- function start(role='student',initialTab='dashboard'){selectedRole=['student','teacher','parent','admin'].includes(role)?role:'student';tab=initialTab;open();renderLogin();}
+ function start(role='student',initialTab='dashboard'){selectedRole=['student','teacher','parent','admin'].includes(role)?role:'student';tab=initialTab;open();if(selectedRole==='admin'&&tab==='leads'&&currentUser?.id){renderAdminInboxDirect();return;}renderLogin();}
  window.frVSchoolOpenAdminLeads=()=>start('admin','leads');
  window.frVSchoolStart=start;
  function renderLogin(note=''){
@@ -4584,14 +4584,14 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
    const {data,error}=await sb.auth.signInWithPassword({phone,password});if(error)throw error;
    if(data?.session)await frRestoreAuthSession(data.session,'vidyalaya-password-login');
    if(!currentUser?.id)currentUser=data.user;
-   await load();
+   if(selectedRole==='admin'&&tab==='leads'){await renderAdminInboxDirect();return;}await load();
   }catch(e){if(box)box.innerHTML=msg(e.message||'Login failed. Check your mobile number and PIN/password.');}
  };
  window.frVSchoolRegister=async()=>{
   const box=document.getElementById('frVSchoolAuthMsg');try{const phone=normalizePhone(document.getElementById('frVSchoolPhone')?.value),password=document.getElementById('frVSchoolPassword')?.value||'';if(password.length<8)throw Error('For new accounts, use a password with at least 8 characters.');if(!window.sb)throw Error('Secure connection is unavailable.');if(box)box.textContent='Creating your account…';
    const {data,error}=await sb.auth.signUp({phone,password});if(error)throw error;
    if(!data?.session){throw Error('Your Supabase Auth project is still requiring phone confirmation. To keep Vidyalaya OTP-free, the administrator must disable Confirm phone in Supabase Auth settings; no OTP has been sent by this Vidyalaya screen.');}
-   await frRestoreAuthSession(data.session,'vidyalaya-register');if(!currentUser?.id)currentUser=data.user;await load();
+   await frRestoreAuthSession(data.session,'vidyalaya-register');if(!currentUser?.id)currentUser=data.user;if(selectedRole==='admin'&&tab==='leads'){await renderAdminInboxDirect();return;}await load();
   }catch(e){if(box)box.innerHTML=msg(e.message||'Account registration failed.');}
  };
  async function load(){
@@ -4600,7 +4600,7 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
    const {data:members,error}=await sb.from('fr_vschool_members').select('school_id,school_role,class_name,section,subjects,display_name').eq('user_id',currentUser.id);
    if(error)throw error;
    const roleMembers=(members||[]).filter(m=>m.school_role===selectedRole);
-   if(!roleMembers.length){school=null;member=null;if(selectedRole==='admin'){renderCreate();return;}root().innerHTML='<div class="fr-vschool-card"><h3>Account not linked yet</h3><p>This mobile account is signed in, but it is not yet linked to a Vidyalaya '+esc(selectedRole)+' profile. Ask your school administrator to add your registered mobile number and role.</p><button class="fr-vschool-btn secondary" onclick="frVSchoolLogout()">Switch account</button></div>';return;}
+   if(!roleMembers.length){school=null;member=null;if(selectedRole==='admin'&&tab==='leads'){await renderAdminInboxDirect();return;}if(selectedRole==='admin'){renderCreate();return;}root().innerHTML='<div class="fr-vschool-card"><h3>Account not linked yet</h3><p>This mobile account is signed in, but it is not yet linked to a Vidyalaya '+esc(selectedRole)+' profile. Ask your school administrator to add your registered mobile number and role.</p><button class="fr-vschool-btn secondary" onclick="frVSchoolLogout()">Switch account</button></div>';return;}
    const {data:schools,error:e2}=await sb.from('fr_vschools').select('*').in('id',roleMembers.map(m=>m.school_id));
    if(e2)throw e2;
    school=schools?.[0]||null;member=roleMembers.find(m=>m.school_id===school?.id)||roleMembers[0];
@@ -4756,10 +4756,17 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
  }
  window.frVSchoolLinkParent=async()=>{try{const p=document.getElementById('frVParentPhone').value.trim(),c=document.getElementById('frVChildPhone').value.trim(),r=document.getElementById('frVRelationship').value;if(!p||!c)throw Error('Enter both parent and student registered mobile numbers.');const {error}=await sb.rpc('fr_vschool_admin_link_parent_by_phone',{p_school:school.id,p_parent_phone:p,p_student_phone:c,p_relationship:r});if(error)throw error;document.getElementById('frVParentLinkMsg').innerHTML=msg('Parent linked successfully.');await render();}catch(e){document.getElementById('frVParentLinkMsg').innerHTML=msg(e.message||e);}};
  window.frVSchoolAddMember=async()=>{const v=id=>document.getElementById(id)?.value.trim()||'';try{if(member.school_role!=='admin')throw Error('School Admin only.');if(!v('frVMemberPhone')||!v('frVMemberName'))throw Error('Mobile number and name are required.');const phone=v('frVMemberPhone').replace(/\\D/g,'');const {data,error}=await sb.rpc('fr_vschool_admin_link_member_by_phone',{p_school:school.id,p_phone:phone,p_role:v('frVMemberRole'),p_display_name:v('frVMemberName'),p_class_name:v('frVMemberClass')||null,p_section:v('frVMemberSection')||null,p_subjects:v('frVMemberSubjects').split(',').map(x=>x.trim()).filter(Boolean)});if(error)throw error;document.getElementById('frVSchoolMemberMsg').innerHTML=msg('Member linked successfully.');await render();}catch(e){document.getElementById('frVSchoolMemberMsg').innerHTML=msg(e.message||e);}};
- function renderAdminLeads(leads){
-  const rows=leads.map(l=>'<div class="fr-vschool-item"><div style="flex:1"><b>'+esc(l.contact_name)+' · '+esc(l.request_category)+'</b><p>'+esc(l.lead_type)+' · '+esc(l.contact_phone)+'</p><small>'+esc(l.school_name||'')+' · '+esc(l.student_name||'')+' · '+esc(l.class_section||'')+'</small>'+(l.request_details?'<p>'+esc(l.request_details)+'</p>':'')+'<small>Source: '+esc(l.lead_source||'Vidyalaya')+' · '+new Date(l.created_at).toLocaleString()+'</small></div><span class="fr-vschool-chip">'+esc(l.status||'new')+'</span></div>').join('')||'<p>No enquiries received yet.</p>';
-  document.getElementById('frVSchoolTabPanel').innerHTML='<div class="fr-vschool-card"><h3>📥 Vidyalaya Enquiry Inbox</h3><p>New school, parent/student and teacher enquiries.</p>'+rows+'</div>';
+ async function renderAdminInboxDirect(){
+  root().innerHTML='<div class="fr-vschool-card">Loading Vidyalaya enquiries…</div>';
+  try{if(!currentUser?.id)throw Error('Admin login required.');const {data,error}=await sb.from('fr_vschool_leads').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;renderAdminLeads(data||[],true);}
+  catch(e){root().innerHTML='<div class="fr-vschool-card"><h3>Vidyalaya Admin Inbox</h3>'+msg(e.message||'Admin access required.')+'<button class="fr-vschool-btn secondary" onclick="frVSchoolStart(\'admin\',\'leads\')">Retry</button></div>';}
  }
+ function renderAdminLeads(leads,direct=false){
+  const rows=leads.map(l=>'<div class="fr-vschool-item"><div style="flex:1"><b>'+esc(l.contact_name)+' · '+esc(l.request_category)+'</b><p>'+esc(l.lead_type)+' · <a href="tel:'+esc(l.contact_phone)+'">'+esc(l.contact_phone)+'</a></p><small>'+esc(l.school_name||'')+' · '+esc(l.student_name||'')+' · '+esc(l.class_section||'')+'</small>'+(l.request_details?'<p>'+esc(l.request_details)+'</p>':'')+'<small>Source: '+esc(l.lead_source||'Vidyalaya')+' · '+new Date(l.created_at).toLocaleString()+'</small></div><div><select id="frVLeadStatus_'+l.id+'" style="max-width:130px"><option value="new" '+(l.status==='new'?'selected':'')+'>New</option><option value="contacted" '+(l.status==='contacted'?'selected':'')+'>Contacted</option><option value="qualified" '+(l.status==='qualified'?'selected':'')+'>Qualified</option><option value="closed" '+(l.status==='closed'?'selected':'')+'>Closed</option></select><button class="fr-vschool-btn secondary" onclick="frVSchoolUpdateLead(\''+l.id+'\')">Save</button></div></div>').join('')||'<p>No enquiries received yet.</p>';
+  const target=direct?root():document.getElementById('frVSchoolTabPanel');
+  target.innerHTML='<div class="fr-vschool-card"><h3>📥 Vidyalaya Enquiry Inbox</h3><p>New school, parent/student and teacher enquiries. Contact details are visible to authorised admins only.</p>'+rows+'</div>';
+ }
+ window.frVSchoolUpdateLead=async id=>{try{const status=document.getElementById('frVLeadStatus_'+id)?.value;if(!['new','contacted','qualified','closed'].includes(status))throw Error('Invalid lead status.');const {error}=await sb.from('fr_vschool_leads').update({status}).eq('id',id);if(error)throw error;if(tab==='leads'&&!member){await renderAdminInboxDirect();}else{await load();}}catch(e){alert('Could not update enquiry: '+(e.message||e));}};
  function renderMessages(messages,members){
   const recipients=members.filter(m=>m.user_id!==currentUser.id);
   const options=recipients.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.display_name)+' · '+esc(m.school_role)+' · '+esc(m.class_name||'')+' '+esc(m.section||'')+'</option>').join('');
