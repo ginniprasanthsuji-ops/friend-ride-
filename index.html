@@ -4790,7 +4790,7 @@ function openSmartGroceryEMI(){
 <div id="ufr21EmiApplications" style="display:grid;gap:8px">
  <div class="ufr21-emi-lock">No application drafts saved on this device yet.</div>
 </div>
-<p style="font-size:10px;color:#718395;margin:6px 0">Application history shown here is stored only on this device. It is not a lender decision or a server-synchronised status.</p>
+<p style="font-size:10px;color:#718395;margin:6px 0">Only a local reference and date are stored on this device. Personal application details are not retained, sent to a lender or synced to a server.</p>
 <div class="ufr21-emi-section"><i>🥬</i> Grocery categories you can shop</div>
 <div class="ufr21-emi-products">
 <article class="ufr21-emi-product"><img loading="lazy" alt="Rice and grains" src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=640&q=80"><div><b>Rice & Grains</b><small>Rice, atta, rava and more</small><button type="button" data-emi-add="Rice & Grains" data-emi-price="80">Add to basket · ₹80*</button></div></article>
@@ -4816,13 +4816,13 @@ function openSmartGroceryEMI(){
  const form=content.querySelector('#ufr21EmiForm');
  form.addEventListener('submit',e=>{
   e.preventDefault();if(!form.reportValidity())return;
-  const data=Object.fromEntries(new FormData(form).entries());
-  data.requestType='CREDIT_LIMIT_APPLICATION';data.repaymentFrequency=3;data.requestedCreditLimit=null;data.catalogItems=[];
+  // Phase 1 privacy guard: do not retain name, phone, income, occupation or consent data in browser storage.
+  // Only a local reference and timestamp are kept; nothing is submitted to a lender or backend.
   const all=safeGet();
-  const item={id:'UFR21-EMI-'+Date.now(),type:'SMART_GROCERY_EMI',status:'FRONTEND_DRAFT_ONLY',createdAt:new Date().toISOString(),data};
+  const item={id:'UFR21-EMI-'+Date.now(),type:'SMART_GROCERY_EMI',status:'LOCAL_DRAFT_ONLY',createdAt:new Date().toISOString()};
   all.unshift(item);safeSave(all);
   const status=content.querySelector('#ufr21EmiStatus');
-  status.textContent='Application draft saved on this device. Automatic credit scoring and lender approval are not connected yet. No credit limit has been approved. Reference: '+item.id;
+  status.textContent='Local reference created only. Your personal details were not submitted or saved. Credit scoring, lender review and approval are not connected yet. Reference: '+item.id;
   renderEmiApplications();
   form.querySelector('[type="submit"]').disabled=true;
   form.querySelector('[type="submit"]').textContent='Application draft saved ✓';
@@ -4838,7 +4838,7 @@ function openSmartGroceryEMI(){
    const info=document.createElement('div');
    const ref=document.createElement('b');ref.style.cssText='display:block;color:#23435b;font-size:11px';ref.textContent=app.id||'Application draft';
    const date=document.createElement('small');date.style.cssText='display:block;color:#718395;font-size:10px;margin-top:4px';date.textContent=app.createdAt?new Date(app.createdAt).toLocaleDateString('en-IN'):'Date unavailable';
-   const status=document.createElement('span');status.style.cssText='flex-shrink:0;padding:6px 9px;border-radius:20px;background:#fff3dc;color:#8a5b14;font-size:10px;font-weight:900';status.textContent='DRAFT · NOT SUBMITTED';
+   const status=document.createElement('span');status.style.cssText='flex-shrink:0;padding:6px 9px;border-radius:20px;background:#fff3dc;color:#8a5b14;font-size:10px;font-weight:900';status.textContent='LOCAL DRAFT ONLY';
    info.append(ref,date);card.append(info,status);host.append(card);
   });
  }
