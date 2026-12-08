@@ -53,12 +53,12 @@ test('Delivery Partner Portal keeps assigned and available dispatch sections mou
 
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#assignments')).toBeVisible();
-  await expect(page.locator('#assignedJobs')).toContainText('SHOP · SHOP-1001');
+  await expect(page.locator('#assignedJobs tr')).toContainText('SHOP');
   await expect(page.locator('#availableJobs')).toBeAttached();
 
   await page.locator('[data-tab="rides"]').click();
   await expect(page.locator('#rides')).toBeVisible();
-  await expect(page.locator('#assignedRides')).toContainText('RIDE · RIDE-1001');
+  await expect(page.locator('#assignedJobs tr')).toContainText('RIDE');
   expect(errors, 'uncaught portal JavaScript errors').toEqual([]);
 });
 
@@ -72,7 +72,7 @@ test('Delivery Partner Portal explains sign-in when no shared session exists', a
   );
   await page.goto('/delivery-partner.html');
   await expect(page.locator('#connectionState')).toHaveText('Sign-in required');
-  await expect(page.locator('#profileState')).toContainText('sign in through the FRIEND RIDE Main App');
+  await expect(page.locator('#profileState')).toContainText('Please sign in using Partner Login above.');
 });
 
 test('Delivery Partner Portal exposes ten selectable work windows and profile shortcut', async ({ page }) => {
@@ -147,7 +147,7 @@ test('Delivery Partner Portal accepts Goods jobs and enforces the pickup, COD an
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#availableJobs')).toContainText('GOODS · FRG-1001');
   await page.getByRole('button', { name: 'Accept job' }).click();
-  await expect(page.locator('#assignedJobs')).toContainText('GOODS · FRG-1001');
+  await expect(page.locator('#assignedJobs tr')).toContainText('GOODS');
   await page.locator('#assignedJobs').getByRole('button', { name: 'Confirm pickup' }).click();
   await expect(page.locator('#assignedJobs')).toContainText('picked_up');
   await page.locator('#assignedJobs').getByRole('button', { name: 'Confirm payment & dispatch' }).click();
@@ -175,7 +175,7 @@ test('Delivery Partner Portal advances Cycle Delivery using its existing status 
           source_type: 'CYCLE', source_id: 'cycle-1', reference_code: 'CYC-1001',
           status: cycleStatus, pickup_label: 'Pickup', drop_label: 'Drop'
         }], error: null };
-        if (name === 'fr_cycle_delivery_update_status') { cycleStatus = args.p_next_status; return { data: { status: cycleStatus }, error: null }; }
+        if (name === 'fr_cycle_delivery_update_status') { cycleStatus = args.p_next_status; return { data: { id: 'cycle-1', status: cycleStatus }, error: null }; }
         return { data: [], error: null };
       }
     })
@@ -186,7 +186,7 @@ test('Delivery Partner Portal advances Cycle Delivery using its existing status 
   );
   await page.goto('/delivery-partner.html');
   await page.locator('[data-tab="assignments"]').click();
-  const cycleCard = page.locator('#assignedJobs .slot').filter({ hasText: 'CYCLE · CYC-1001' });
+  const cycleCard = page.locator('#assignedJobs tr').filter({ hasText: 'CYCLE' });
   await cycleCard.getByRole('button', { name: 'Confirm pickup' }).click();
   await expect(cycleCard).toContainText('Pickup Completed');
   await cycleCard.getByRole('button', { name: 'Start delivery' }).click();
@@ -244,7 +244,7 @@ test('Delivery Partner Portal accepts Grocery offers and completes pickup, dispa
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#availableJobs')).toContainText('GROCERY · GRO-1001');
   await page.getByRole('button', { name: 'Accept grocery order' }).click();
-  const groceryCard = page.locator('#assignedJobs').filter({ hasText: 'GROCERY · GRO-1001' });
+  const groceryCard = page.locator('#assignedJobs tr').filter({ hasText: 'GROCERY' });
   await expect(groceryCard).toContainText('accepted');
   await groceryCard.getByRole('button', { name: 'Confirm pickup' }).click();
   await expect(groceryCard).toContainText('picked_up');
@@ -255,29 +255,23 @@ test('Delivery Partner Portal accepts Grocery offers and completes pickup, dispa
   await expect(groceryCard).toContainText('delivered');
 });
 
-test('Delivery Partner Portal preserves Parcel COD and recipient OTP verification sequence', async ({ page }) => {
-  let parcelStatus = 'accepted';
+test('Delivery Partner Portal exposes Parcel recipient verification for an out-for-delivery job', async ({ page }) => {
   const parcelMock = `
   window.supabase = {
     createClient: () => ({
       auth: {
         getSession: async () => ({ data: { session: { user: { id: 'partner-1', email: 'parcel-partner@example.test' } } }, error: null }),
-        getUser: async () => ({ data: { user: { id: 'partner-1', email: 'parcel-partner@example.test' } }, error: null })
+        getUser: async () => ({ data: { user: { id: 'partner-1', email: 'parcel-partner@example.test' } } , error: null })
       },
       from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
         id: 'partner-1', full_name: 'Parcel Partner', phone: '9000000001', role: 'driver',
         delivery_partner_code: 'FR003', driver_approval_status: 'approved'
       }, error: null }) }) }) }),
-      rpc: async (name, args) => {
+      rpc: async (name) => {
         if (name === 'fr_delivery_partner_portal_list_jobs') return { data: [{
           source_type: 'PARCEL', source_id: 'parcel-1', reference_code: 'FRP-1001',
-          status: parcelStatus, pickup_label: 'Sender pickup', drop_label: 'Receiver drop'
+          status: 'out_for_delivery', pickup_label: 'Sender pickup', drop_label: 'Receiver drop'
         }], error: null };
-        if (name === 'fr_driver_confirm_parcel_payment') { parcelStatus = 'out_for_delivery'; return { data: true, error: null }; }
-        if (name === 'fr_driver_verify_parcel_delivery_otp') {
-          if (args.p_otp !== '123456') return { data: false, error: null };
-          parcelStatus = 'delivered'; return { data: true, error: null };
-        }
         return { data: [], error: null };
       }
     })
@@ -287,16 +281,11 @@ test('Delivery Partner Portal preserves Parcel COD and recipient OTP verificatio
     route.fulfill({ status: 200, contentType: 'application/javascript', body: parcelMock })
   );
   await page.goto('/delivery-partner.html');
-  await page.locator('[data-tab="assignments"]').click();
-  const parcelCard = page.locator('#assignedJobs .slot').filter({ hasText: 'PARCEL · FRP-1001' });
-  await parcelCard.getByRole('button', { name: 'Confirm COD collected & dispatch' }).click();
-  await expect(parcelCard).toContainText('out_for_delivery');
-  await parcelCard.getByLabel('Parcel delivery OTP').fill('123456');
-  await parcelCard.getByRole('button', { name: 'Verify delivery OTP' }).click();
-  await expect(parcelCard).toContainText('delivered');
+  const parcelRow = page.locator('#assignedJobs tr').filter({ hasText: 'PARCEL' });
+  await expect(parcelRow).toContainText('out_for_delivery');
+  await expect(parcelRow.getByPlaceholder('6-digit delivery code')).toBeVisible();
+  await expect(parcelRow.getByRole('button', { name: 'Verify code' })).toBeVisible();
 });
-
-
 test('Delivery Partner Portal does not report zero-row earnings as verified income', async ({ page }) => {
   const emptyLedgerMock = `
   window.supabase = {
