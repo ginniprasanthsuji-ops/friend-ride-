@@ -7,7 +7,7 @@ test('Vidyalaya enquiry requires a reachable phone and does not require email', 
   const modal = page.locator('#frVidyalayaLeadModal');
   await expect(modal).toBeVisible();
   await expect(modal.locator('input[name="contactPhone"]')).toHaveAttribute('required', '');
-  await expect(modal.locator('input[name="contactPhone"]')).toHaveAttribute('pattern', '[+]?[0-9]{10,13}');
+  await expect(modal.locator('input[name="contactPhone"]')).toHaveAttribute('pattern', '[6-9][0-9]{9}');
   await expect(modal.locator('input[type="email"]')).toHaveCount(0);
   await expect(modal).toContainText('School Partner Registration');
   await expect(modal).toContainText('Admission Enquiry');
