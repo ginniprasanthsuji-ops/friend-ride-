@@ -1621,24 +1621,15 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 <section id="adminDashboard" class="page"><div class="card hero"><div class="eyebrow">SUPER CONTROL PANEL</div><h1>Admin Dashboard</h1><p>Authorised platform administration</p></div>
 <div class="card" id="frAdminSmartGroceryCreditReview">
  <h3>🛒 Smart Grocery EMI · Credit Review</h3>
- <p class="muted">Admin-only workflow preview. Applications, bureau scores, identity data, credit limits and decisions are not connected to a secure backend yet.</p>
+ <p class="muted">Secure admin queue. Customer applications are visible only to authorised admins. Credit decisions must come from a verified lending partner; this panel does not calculate credit scores.</p>
  <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-  <div class="stat"><small>Pending applications</small><b>—</b></div>
-  <div class="stat"><small>Approved limits</small><b>—</b></div>
-  <div class="stat"><small>Review required</small><b>—</b></div>
+  <div class="stat"><small>Applications loaded</small><b id="frAdminEmiCount">—</b></div>
+  <div class="stat"><small>Pending review</small><b id="frAdminEmiPending">—</b></div>
+  <div class="stat"><small>Approved</small><b id="frAdminEmiApproved">—</b></div>
  </div>
- <div class="notice" role="status" aria-live="polite" style="margin-top:12px">Not connected · No customer applications or credit bureau data are loaded here.</div>
- <h4 style="margin:16px 0 8px;color:#23435b">Required secure workflow before activation</h4>
- <ol style="padding-left:20px;color:#526a7d;font-size:13px;line-height:1.7">
-  <li>Persist application records in a protected server-side table; do not use browser storage for personal or financial details.</li>
-  <li>Verify admin identity and role on the server for every review action.</li>
-  <li>Record explicit bureau-check consent and the authorised lending partner's privacy terms.</li>
-  <li>Receive eligibility and credit-limit decisions from an authorised lender or approved scoring service; never infer approval from form inputs.</li>
-  <li>Store an auditable decision, reason, reviewer, timestamps and customer-facing disclosure.</li>
-  <li>Show the three monthly due dates and all lender charges before the customer accepts the credit agreement.</li>
- </ol>
- <div class="ufr21-emi-info">This panel is a non-operational UI scaffold. It cannot approve, reject, score, or change any customer's credit limit. Backend schema, RLS policies and RPC functions require separate review and your explicit SQL-migration approval.</div>
- <button class="btn light" type="button" disabled aria-disabled="true" style="opacity:.6;cursor:not-allowed">Credit review unavailable until secure backend is approved</button>
+ <button class="btn purple" type="button" onclick="frAdminLoadSmartGroceryEmiApplications()">Load / Refresh Applications</button>
+ <div id="frAdminSmartGroceryEmiQueue" class="notice" aria-live="polite" style="margin-top:12px">Select Load / Refresh Applications to view the protected queue.</div>
+ <div class="ufr21-emi-info" style="margin-top:12px">Approval can only record a verified external lender decision with its reference. No automatic bureau score or lender integration is active yet. Never enter a guessed score, limit, or lender reference.</div>
 </div><div class="card" id="frAdminRideFareSettings"><h3>🚕 Ride Fare Settings</h3><p class="muted">Round-trip minimum rates. Only authorised Admin can update rates within the approved ranges.</p><div id="frAdminRideFareStatus" class="notice">Loading current fare rates…</div><div class="grid"><div class="field"><label>Bike rate (₹/KM) — ₹7.00 to ₹8.50</label><input id="frAdminBikeRate" type="number" min="7" max="8.5" step="0.5" value="7.5"></div><div class="field"><label>Auto rate (₹/KM) — ₹12 to ₹14</label><input id="frAdminAutoRate" type="number" min="12" max="14" step="0.5" value="12"></div><div class="field"><label>Car rate (₹/KM) — ₹15 to ₹20</label><input id="frAdminCarRate" type="number" min="15" max="20" step="0.5" value="15"></div></div><button class="btn purple" onclick="frAdminSaveRideFareRates()">Save Ride Fare Rates</button><button class="btn light" onclick="frAdminLoadRideFareRates()">Refresh Rates</button></div><div class="card" id="frAdminAppHealth"><h2>🟢 / 🔴 App Status & Regression</h2><p class="muted">Endpoint reachability checks only. A green result does NOT prove SMS delivery, OTP login, or RRS posting works end-to-end. Functional tests require a real OTP and a test RRS submission.</p><div id="frAdminHealthOverall" class="notice">Status: Not checked yet</div><div id="frAdminHealthChecks" class="stats"></div><button class="btn purple" onclick="frAdminRunHealthRegression()">Run App Status & Regression Test</button><button class="btn light" onclick="frAdminShowHealthReport()">View Fix Report</button><div id="frAdminHealthReport" class="notice" style="display:none;margin-top:12px"></div></div><div class="stats"><div class="stat"><small>Total Users</small><b>—</b></div><div class="stat"><small>Drivers</small><b>—</b></div><div class="stat"><small>Partners</small><b>—</b></div><div class="stat"><small>Today Revenue</small><b>—</b></div></div><div class="card"><h3>Admin Controls</h3><div class="grid"><button class="tile" onclick="showPage('users')">👥<b>User Management</b></button><button class="tile" onclick="menuGo('crmDashboard')">📈<b>CRM Dashboard</b><small>Customers • Leads • Follow-ups • Insights</small></button><button class="tile" onclick="showPage('driverApprovals')">🛡️<b>Driver Approvals</b></button><button class="tile" onclick="showPage('driverDocumentReviews')">📄<b>Driver KYC Documents</b><small>Aadhaar • Licence • RC</small></button><button class="tile" onclick="showPage('partnerApprovals')">🏪<b>Partner Management</b></button><button class="tile" onclick="showPage('adminOrders')">🧾<b>All Orders</b></button><button class="tile" onclick="showPage('adminShopCampaigns')">🏷️<b>Shop Campaigns & Discounts</b></button><button class="tile" onclick="showPage('frMarketingCampaigns');frMarketingMainRefresh()">📣<b>Public Campaigns</b><small>Poster • Push Public • Hourly</small></button><button class="tile" onclick="showPage('adminServiceRequests');frAdminLoadServiceRequests()">🧺<b>Laundry &amp; Bill Requests</b><small>Customer service enquiries</small></button><button class="tile" onclick="showPage('referralApprovals')">🎁<b>Referral Approvals</b></button><button class="tile" onclick="showPage('cashRewardApprovals')">💰<b>Customer Cash Reward Approvals</b></button><button class="tile" onclick="showPage('paymentApprovals')">💳<b>Payment Approvals</b></button><button class="tile" onclick="showPage('reports')">📊<b>Reports & Analytics</b></button><button class="tile" onclick="showPage('settings')">⚙️<b>System Settings</b></button></div></div><div class="card"><h3>APITXT SMS API Test</h3><div class="field"><label>Test Mobile Number</label><input id="adminApiTestPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number"></div><button class="btn purple" onclick="adminTestApitxtSms()">Send Test SMS OTP</button><div id="adminApiTestStatus" class="notice">Admin-only API connectivity test.</div></div><div class="notice">Admin access is verified against `admin_users`. Counts and management actions are not live until the corresponding tables and policies are mapped.</div><div class="card" id="frAdminSupportTickets"><h3>🎧 Customer Support Tickets</h3><p class="muted">Admin-only queue for customer support requests. Customer messages and account IDs are not exposed publicly.</p><button class="btn purple" id="frAdminSupportRefresh" onclick="frAdminLoadSupportTickets()">Load / Refresh Tickets</button><div id="frAdminSupportTicketList" aria-live="polite" class="notice" style="margin-top:12px">Select Load / Refresh Tickets to view the admin queue.</div></div><div class="card" id="frAdminWalletPanel">
  <h3>💳 Wallet &amp; Withdrawals</h3>
  <p class="muted">Admin-only wallet ledger overview and UPI withdrawal review. Approving a request does not itself transfer money.</p>
@@ -1876,7 +1867,70 @@ function showPage(id){
  if(id==='orders')frLoadCustomerAllBookings();
  if(id==='customerDashboard')frCustomerDashboardRefresh();
  if(id==='cashRewardApprovals')frAdminLoadCustomerRewardPayouts();
+ if(id==='adminDashboard'&&typeof window.frAdminLoadSmartGroceryEmiApplications==='function')window.frAdminLoadSmartGroceryEmiApplications();
 }
+window.frAdminLoadSmartGroceryEmiApplications=async function(){
+ const host=document.getElementById('frAdminSmartGroceryEmiQueue');
+ if(!host)return;
+ if(!currentUser?.id||selectedRole!=='admin'){host.textContent='Admin login required.';return;}
+ host.textContent='Loading protected applications…';
+ try{
+  const {data,error}=await sb.from('fr_smart_grocery_emi_applications')
+   .select('id,customer_id,applicant_name,phone,occupation,monthly_income_band,score_availability,status,created_at,consented_at,consent_version,credit_limit')
+   .order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const apps=data||[];
+  const count=document.getElementById('frAdminEmiCount'),pending=document.getElementById('frAdminEmiPending'),approved=document.getElementById('frAdminEmiApproved');
+  if(count)count.textContent=String(apps.length);
+  if(pending)pending.textContent=String(apps.filter(x=>['submitted','under_review'].includes(x.status)).length);
+  if(approved)approved.textContent=String(apps.filter(x=>x.status==='approved').length);
+  host.innerHTML='';
+  if(!apps.length){host.textContent='No applications have been submitted yet.';return;}
+  apps.forEach(app=>{
+   const card=document.createElement('article');card.style.cssText='padding:12px;margin:8px 0;border:1px solid #dce8ef;border-radius:14px;background:#fff;color:#29465e';
+   const title=document.createElement('strong');title.style.cssText='display:block;font-size:13px';title.textContent=(app.applicant_name||'Applicant')+' · '+String(app.status).replaceAll('_',' ').toUpperCase();
+   const details=document.createElement('p');details.style.cssText='font-size:11px;line-height:1.6;margin:7px 0;color:#61798c';
+   details.textContent='Ref: '+app.id+' | Phone: '+app.phone+' | Occupation: '+app.occupation+' | Income: '+app.monthly_income_band+' | Credit history: '+app.score_availability+' | Consent: '+(app.consented_at?'Recorded':'Missing');
+   card.append(title,details);
+   if(app.status==='submitted'||app.status==='under_review'){
+    const reason=document.createElement('textarea');reason.rows=2;reason.placeholder='Admin review note (optional)';reason.style.cssText='width:100%;box-sizing:border-box;padding:9px;border:1px solid #d7e4ed;border-radius:10px;margin:6px 0';
+    const actions=document.createElement('div');actions.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px';
+    const review=document.createElement('button');review.type='button';review.className='btn light';review.textContent='Mark Under Review';
+    const reject=document.createElement('button');reject.type='button';reject.className='btn light';reject.textContent='Reject';
+    const limit=document.createElement('input');limit.type='number';limit.min='1';limit.step='0.01';limit.placeholder='Verified lender limit (₹)';limit.style.cssText='width:100%;box-sizing:border-box;padding:9px;border:1px solid #d7e4ed;border-radius:10px;margin:6px 0';
+    const lenderRef=document.createElement('input');lenderRef.type='text';lenderRef.maxLength=160;lenderRef.placeholder='Verified lender decision reference';lenderRef.style.cssText='width:100%;box-sizing:border-box;padding:9px;border:1px solid #d7e4ed;border-radius:10px;margin:6px 0';
+    const approve=document.createElement('button');approve.type='button';approve.className='btn purple';approve.textContent='Record Verified Lender Approval';
+    const feedback=document.createElement('small');feedback.style.cssText='display:block;margin-top:7px;color:#647b8e;font-size:10px';
+    async function decide(decision,extra={}){
+     [review,reject,approve].forEach(b=>b.disabled=true);feedback.textContent='Saving review…';
+     try{
+      const {error:rpcError}=await sb.rpc('fr_admin_review_smart_grocery_emi',{
+       p_application_id:app.id,p_decision:decision,p_credit_limit:extra.creditLimit??null,
+       p_decision_source:extra.source||'admin_review',p_lender_reference:extra.lenderReference||null,
+       p_reason:reason.value.trim()||null
+      });
+      if(rpcError)throw rpcError;
+      feedback.textContent='Review saved. Refreshing queue…';
+      await window.frAdminLoadSmartGroceryEmiApplications();
+     }catch(err){feedback.textContent='Review failed: '+(err?.message||'Please retry.');[review,reject,approve].forEach(b=>b.disabled=false);}
+    }
+    review.addEventListener('click',()=>decide('under_review'));
+    reject.addEventListener('click',()=>decide('rejected'));
+    approve.addEventListener('click',()=>{
+     const value=Number(limit.value),ref=lenderRef.value.trim();
+     if(!Number.isFinite(value)||value<=0||!ref){feedback.textContent='Enter the actual lender-approved limit and verified lender reference.';return;}
+     if(!window.confirm('Confirm that this limit and reference are copied from a verified lending-partner decision?'))return;
+     decide('approved',{creditLimit:value,source:'lender_partner',lenderReference:ref});
+    });
+    actions.append(review,reject);
+    card.append(reason,actions,limit,lenderRef,approve,feedback);
+   }else if(app.status==='approved'){
+    const limitText=document.createElement('p');limitText.style.cssText='font-weight:800;color:#14764f;font-size:12px';limitText.textContent='Lender-approved limit: ₹'+Number(app.credit_limit||0).toLocaleString('en-IN');card.append(limitText);
+   }
+   host.append(card);
+  });
+ }catch(error){host.textContent='Could not load applications: '+(error?.message||'Please check admin access.');}
+};
 function requireLogin(action){
  if(currentUser){if(typeof action==='function')action();return true;}
  if(typeof action==='function')afterLoginAction=action;
@@ -4835,35 +4889,61 @@ function openSmartGroceryEMI(){
 <div class="ufr21-emi-info" style="margin-top:10px">The final repayment amount, interest, fees, due dates and lender terms must be shown and accepted before checkout. This screen is a frontend preview; no live credit approval, purchase or payment is performed.</div>
 \`;
  const form=content.querySelector('#ufr21EmiForm');
- form.addEventListener('submit',e=>{
+ form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
-  // Phase 1 privacy guard: do not retain name, phone, income, occupation or consent data in browser storage.
-  // Only a local reference and timestamp are kept; nothing is submitted to a lender or backend.
-  const all=safeGet();
-  const item={id:'UFR21-EMI-'+Date.now(),type:'SMART_GROCERY_EMI',status:'LOCAL_DRAFT_ONLY',createdAt:new Date().toISOString()};
-  all.unshift(item);safeSave(all);
   const status=content.querySelector('#ufr21EmiStatus');
-  status.textContent='Local reference created only. Your personal details were not submitted or saved. Credit scoring, lender review and approval are not connected yet. Reference: '+item.id;
-  renderEmiApplications();
-  form.querySelector('[type="submit"]').disabled=true;
-  form.querySelector('[type="submit"]').textContent='Application draft saved ✓';
+  const submit=form.querySelector('[type="submit"]');
+  if(!currentUser?.id||!sb){status.textContent='Please sign in to submit your application securely.';return;}
+  const fd=new FormData(form);
+  const payload={
+   customer_id:currentUser.id,
+   applicant_name:String(fd.get('name')||'').trim(),
+   phone:String(fd.get('phone')||'').trim(),
+   occupation:String(fd.get('occupation')||''),
+   monthly_income_band:String(fd.get('incomeRange')||''),
+   score_availability:String(fd.get('scoreAvailability')||''),
+   credit_check_consent:fd.get('consent')==='on',
+   consent_version:'friendride-smart-grocery-emi-v1',
+   consented_at:new Date().toISOString()
+  };
+  submit.disabled=true;submit.textContent='Submitting securely…';status.textContent='Submitting your application to FRIEND RIDE securely…';
+  try{
+   const {data,error}=await sb.from('fr_smart_grocery_emi_applications').insert(payload).select('id,status,created_at').single();
+   if(error)throw error;
+   status.textContent='Application submitted successfully. Reference: '+data.id+'. Credit scoring and lender approval are not yet connected; no credit limit has been approved.';
+   form.reset();submit.textContent='Application submitted ✓';
+   await renderEmiApplications();
+  }catch(error){
+   status.textContent='Could not submit application: '+(error?.message||'Please try again after signing in.');
+   submit.disabled=false;submit.textContent='Check my eligibility →';
+  }
  });
 
- function renderEmiApplications(){
+ async function renderEmiApplications(){
   const host=content.querySelector('#ufr21EmiApplications');
-  const applications=safeGet().filter(x=>x&&x.type==='SMART_GROCERY_EMI').slice(0,5);
   host.innerHTML='';
-  if(!applications.length){const empty=document.createElement('div');empty.className='ufr21-emi-lock';empty.textContent='No application drafts saved on this device yet.';host.append(empty);return;}
-  applications.forEach(app=>{
-   const card=document.createElement('div');card.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid #dce8ef;border-radius:13px;background:#fff';
-   const info=document.createElement('div');
-   const ref=document.createElement('b');ref.style.cssText='display:block;color:#23435b;font-size:11px';ref.textContent=app.id||'Application draft';
-   const date=document.createElement('small');date.style.cssText='display:block;color:#718395;font-size:10px;margin-top:4px';date.textContent=app.createdAt?new Date(app.createdAt).toLocaleDateString('en-IN'):'Date unavailable';
-   const status=document.createElement('span');status.style.cssText='flex-shrink:0;padding:6px 9px;border-radius:20px;background:#fff3dc;color:#8a5b14;font-size:10px;font-weight:900';status.textContent='LOCAL DRAFT ONLY';
-   info.append(ref,date);card.append(info,status);host.append(card);
-  });
+  if(!currentUser?.id||!sb){const empty=document.createElement('div');empty.className='ufr21-emi-lock';empty.textContent='Sign in to view your application status.';host.append(empty);return;}
+  const loading=document.createElement('div');loading.className='ufr21-emi-lock';loading.textContent='Loading your applications…';host.append(loading);
+  try{
+   const {data,error}=await sb.from('fr_smart_grocery_emi_applications')
+    .select('id,status,credit_limit,created_at,reviewed_at,decision_reason')
+    .eq('customer_id',currentUser.id).order('created_at',{ascending:false}).limit(5);
+   if(error)throw error;
+   host.innerHTML='';
+   if(!data?.length){const empty=document.createElement('div');empty.className='ufr21-emi-lock';empty.textContent='No applications submitted yet.';host.append(empty);return;}
+   data.forEach(app=>{
+    const card=document.createElement('div');card.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:11px;border:1px solid #dce8ef;border-radius:13px;background:#fff';
+    const info=document.createElement('div');
+    const ref=document.createElement('b');ref.style.cssText='display:block;color:#23435b;font-size:11px';ref.textContent='Application '+app.id;
+    const date=document.createElement('small');date.style.cssText='display:block;color:#718395;font-size:10px;margin-top:4px';date.textContent=app.created_at?new Date(app.created_at).toLocaleDateString('en-IN'):'Date unavailable';
+    info.append(ref,date);
+    if(app.status==='approved'&&app.credit_limit){const limit=document.createElement('strong');limit.style.cssText='display:block;color:#14764f;font-size:12px;margin-top:6px';limit.textContent='Lender-approved limit: ₹'+Number(app.credit_limit).toLocaleString('en-IN');info.append(limit);}
+    if(app.decision_reason){const reason=document.createElement('small');reason.style.cssText='display:block;color:#637c90;font-size:10px;margin-top:5px';reason.textContent=app.decision_reason;info.append(reason);}
+    const badge=document.createElement('span');badge.style.cssText='flex-shrink:0;padding:6px 9px;border-radius:20px;background:#fff3dc;color:#8a5b14;font-size:10px;font-weight:900';badge.textContent=String(app.status||'submitted').replaceAll('_',' ').toUpperCase();
+    card.append(info,badge);host.append(card);
+   });
+  }catch(error){host.innerHTML='';const fail=document.createElement('div');fail.className='ufr21-emi-info';fail.textContent='Unable to load application status: '+(error?.message||'Please try again.');host.append(fail);}
  }
- renderEmiApplications();
  const emiCart=new Map();
  const money=v=>'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:2});
  function renderEmiCart(){
