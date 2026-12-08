@@ -4,11 +4,12 @@ import { parse } from 'acorn';
 
 async function dismissWelcome(page) {
   const welcome = page.locator('#frWelcomeFlow');
-  if (await welcome.count()) {
+  await welcome.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+  if (await welcome.isVisible().catch(() => false)) {
     const skip = welcome.locator('.frw-skip');
     await expect(skip).toBeVisible({ timeout: 8000 });
     await skip.click();
-    await expect(welcome).toHaveCount(0);
+    await expect(welcome).toBeHidden({ timeout: 8000 });
   }
 }
 
