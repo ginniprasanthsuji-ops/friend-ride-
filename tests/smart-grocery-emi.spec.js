@@ -1,0 +1,51 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+test('Smart Grocery EMI opens with explicit pending lender integration disclosure', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => window.ufr21OpenSmartGroceryEMI());
+  const modal = page.locator('#ufr21WorkflowModal');
+  await expect(modal).toHaveClass(/open/);
+  await expect(modal.locator('#ufr21EmiForm')).toBeVisible();
+  await expect(modal.locator('input[name="consent"]')).toBeRequired();
+  await expect(modal.locator('#ufr21EmiStatus')).toContainText('Credit scoring and lender approval are not yet connected');
+  await expect(modal).toContainText('not sent to a credit bureau or lender by this screen');
+  await expect(modal).toContainText('Sample catalogue prices for UI testing only');
+  expect(errors).toEqual([]);
+});
+
+test('Smart Grocery EMI sample basket calculates three equal monthly parts without losing paise', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => window.ufr21OpenSmartGroceryEMI());
+  const modal = page.locator('#ufr21WorkflowModal');
+  await modal.locator('[data-emi-add="Rice & Grains"]').click();
+  await modal.locator('[data-emi-add="Dals & Pulses"]').click();
+  await modal.locator('[data-emi-add="Cooking Essentials"]').click();
+  await expect(modal.locator('#ufr21EmiTotal')).toHaveText('₹260');
+  await expect(modal.locator('#ufr21EmiPart1')).toHaveText('₹86.66');
+  await expect(modal.locator('#ufr21EmiPart2')).toHaveText('₹86.66');
+  await expect(modal.locator('#ufr21EmiPart3')).toHaveText('₹86.68');
+  await modal.locator('[aria-label="Increase Rice & Grains"]').click();
+  await expect(modal.locator('#ufr21EmiTotal')).toHaveText('₹340');
+  await modal.locator('[aria-label="Decrease Dals & Pulses"]').click();
+  await expect(modal.locator('#ufr21EmiTotal')).toHaveText('₹280');
+});
+
+test('Smart Grocery EMI migrations enforce owner RLS, column grants and lender-backed approval', async () => {
+  const base = readFileSync('supabase/migrations/20261208161800_smart_grocery_emi_applications_and_admin_review.sql', 'utf8');
+  const grants = readFileSync('supabase/migrations/20261208161950_smart_grocery_emi_column_level_select_grants.sql', 'utf8');
+  const rpc = readFileSync('supabase/migrations/20261208162041_smart_grocery_emi_private_admin_review_rpc.sql', 'utf8');
+  expect(base).toContain('enable row level security');
+  expect(base).toContain('(select auth.uid()) = customer_id');
+  expect(base).toContain('credit_check_consent is true');
+  expect(base).toContain('fr_smart_grocery_emi_reviews');
+  expect(base).toContain("p_decision_source <> 'lender_partner'");
+  expect(base).toContain('verified lender result');
+  expect(grants).toContain('revoke select on table public.fr_smart_grocery_emi_applications from authenticated');
+  expect(grants).toContain('grant select (');
+  expect(rpc).toContain('security invoker');
+  expect(rpc).toContain('private.fr_admin_review_smart_grocery_emi_internal');
+  expect(rpc).toContain('revoke all on function public.fr_admin_review_smart_grocery_emi');
+});
