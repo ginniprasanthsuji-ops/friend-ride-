@@ -53,12 +53,12 @@ test('Delivery Partner Portal keeps assigned and available dispatch sections mou
 
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#assignments')).toBeVisible();
-  await expect(page.locator('#assignedJobs tbody tr')).toContainText('SHOP');
+  await expect(page.locator('#assignedJobs tbody')).toContainText('SHOP');
   await expect(page.locator('#availableJobs')).toBeAttached();
 
   await page.locator('[data-tab="rides"]').click();
   await expect(page.locator('#rides')).toBeVisible();
-  await expect(page.locator('#assignedJobs tbody tr')).toContainText('RIDE');
+  await expect(page.locator('#assignedJobs tbody')).toContainText('RIDE');
   expect(errors, 'uncaught portal JavaScript errors').toEqual([]);
 });
 
@@ -147,7 +147,7 @@ test('Delivery Partner Portal accepts Goods jobs and enforces the pickup, COD an
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#availableJobs')).toContainText('GOODS · FRG-1001');
   await page.getByRole('button', { name: 'Accept job' }).click();
-  await expect(page.locator('#assignedJobs tbody tr')).toContainText('GOODS');
+  await expect(page.locator('#assignedJobs tbody tr').filter({ hasText: 'GOODS' })).toContainText('GOODS');
   await page.locator('#assignedJobs').getByRole('button', { name: 'Confirm pickup' }).click();
   await expect(page.locator('#assignedJobs')).toContainText('picked_up');
   await page.locator('#assignedJobs').getByRole('button', { name: 'Confirm payment & dispatch' }).click();
@@ -176,6 +176,7 @@ test('Delivery Partner Portal advances Cycle Delivery using its existing status 
           status: cycleStatus, pickup_label: 'Pickup', drop_label: 'Drop'
         }], error: null };
         if (name === 'fr_cycle_delivery_update_status') { cycleStatus = args.p_next_status; return { data: { id: 'cycle-1', status: cycleStatus }, error: null }; }
+        if (name === 'fr_partner_verify_service_completion_code') { cycleStatus = 'Delivered'; return { data: true, error: null }; }
         return { data: [], error: null };
       }
     })
@@ -192,7 +193,8 @@ test('Delivery Partner Portal advances Cycle Delivery using its existing status 
   await expect(cycleCard).toContainText('Pickup Completed');
   await cycleCard.getByRole('button', { name: 'Start delivery' }).click();
   await expect(cycleCard).toContainText('On the Way');
-  await cycleCard.getByRole('button', { name: 'Confirm delivered' }).click();
+  await cycleCard.getByLabel('Customer random delivery code').fill('123456');
+  await cycleCard.getByRole('button', { name: 'Confirm Delivery with Random Code' }).click();
   await expect(cycleCard).toContainText('Delivered');
 });
 
