@@ -4581,8 +4581,9 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
   const {data:notifications,error:nErr}=await sb.from('fr_vschool_notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);if(nErr)throw nErr;
   const {data:subs,error:sErr}=await sb.from('fr_vschool_submissions').select('*').in('homework_id',(hw||[]).map(x=>x.id));if(sErr&&hw.length)throw sErr;
   const {data:attendance,error:aErr}=await sb.from('fr_vschool_attendance').select('*').eq('school_id',school.id).order('attendance_date',{ascending:false}).limit(250);if(aErr)throw aErr;
+  const {data:timetable,error:ttErr}=await sb.from('fr_vschool_timetable').select('*').eq('school_id',school.id).order('day_of_week',{ascending:true}).order('period_number',{ascending:true});if(ttErr)throw ttErr;
   const {data:parentLinks,error:pErr}=await sb.from('fr_vschool_parent_links').select('*').eq('school_id',school.id).eq('status','active');if(pErr&&member.school_role==='parent')throw pErr;
-  return {members:members||[],hw:hw||[],notifications:notifications||[],subs:subs||[],attendance:attendance||[],parentLinks:parentLinks||[]};
+  return {members:members||[],hw:hw||[],notifications:notifications||[],subs:subs||[],attendance:attendance||[],timetable:timetable||[],parentLinks:parentLinks||[]};
  }
  async function render(){
   try{
@@ -4599,8 +4600,8 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
    const completion=assigned?Math.round((studentView?visibleSubs.filter(s=>s.checklist_done||s.status==='submitted'||s.status==='checked').length:d.subs.filter(s=>s.checklist_done||s.status==='submitted'||s.status==='checked').length)/(studentView?assigned:assigned* Math.max(1,students.length))*100):0;
    const stat=(label,n,icon)=>'<div class="fr-vschool-stat">'+icon+' '+label+'<span><b>'+n+'</b></span></div>';
    const stats='<div class="fr-vschool-grid">'+stat('Students',students.length,'👨‍🎓')+stat('Teachers',teachers.length,'👩‍🏫')+stat('Homework',visibleHw.length,'📝')+stat('Unread',d.notifications.filter(n=>!n.read_at).length,'🔔')+stat('Academic Year',esc(school.academic_year),'📅')+'</div>';
-   const nav=['dashboard','homework','notifications','progress'];if(member.school_role==='teacher')nav.push('payment');if(member.school_role==='admin')nav.push('members');if(['teacher','admin'].includes(member.school_role))nav.push('attendance');if(studentView)nav.push('myattendance');if(parentView)nav.push('parent');
-   const navHtml='<div class="fr-vschool-nav">'+nav.map(x=>'<button class="'+(tab===x?'active':'')+'" onclick="frVSchoolTab(\''+x+'\')">'+({dashboard:'Dashboard',homework:'Homework & Checklist',notifications:'Notifications',progress:'Progress Report',members:'Members',payment:'UPI & QR Payment',attendance:'Daily Attendance',myattendance:'My Attendance',parent:'Child Dashboard'}[x])+'</button>').join('')+'</div>';
+   const nav=['dashboard','homework','notifications','progress','timetable'];if(member.school_role==='teacher')nav.push('payment');if(member.school_role==='admin')nav.push('members');if(['teacher','admin'].includes(member.school_role))nav.push('attendance');if(studentView)nav.push('myattendance');if(parentView)nav.push('parent');
+   const navHtml='<div class="fr-vschool-nav">'+nav.map(x=>'<button class="'+(tab===x?'active':'')+'" onclick="frVSchoolTab(\''+x+'\')">'+({dashboard:'Dashboard',homework:'Homework & Checklist',notifications:'Notifications',progress:'Progress Report',timetable:'Class Timetable',members:'Members',payment:'UPI & QR Payment',attendance:'Daily Attendance',myattendance:'My Attendance',parent:'Child Dashboard'}[x])+'</button>').join('')+'</div>';
    root().innerHTML='<div class="fr-vschool-card"><b>'+esc(school.name)+'</b> · '+esc(member.display_name)+' <span class="fr-vschool-chip">'+esc(member.school_role.toUpperCase())+'</span> '+(member.class_name?'<span class="fr-vschool-chip">Class '+esc(member.class_name)+' '+esc(member.section||'')+'</span>':'')+'<button class="fr-vschool-btn secondary" style="float:right" onclick="frVSchoolReload()">Refresh</button></div>'+stats+navHtml+'<div id="frVSchoolTabPanel"></div>';
    const panel=document.getElementById('frVSchoolTabPanel');
    if(tab==='notifications')renderNotifications(d.notifications);
@@ -4609,7 +4610,7 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
    else if(tab==='members')renderMembers(d.members);else if(tab==='payment')renderTeacherPayment();
    else if(tab==='attendance')renderAttendance(d.members,d.attendance);
    else if(tab==='myattendance')renderStudentAttendance(d.attendance);
-   else if(tab==='parent')renderParent(childMembers,visibleHw,visibleSubs,d.attendance,d.notifications);
+   else if(tab==='parent')renderParent(childMembers,visibleHw,visibleSubs,d.attendance,d.notifications);else if(tab==='timetable')renderTimetable(d.timetable);
    else renderOverview(d,visibleHw,students,teachers,pending,submitted,checked,revision,completion);
   }catch(e){root().innerHTML='<div class="fr-vschool-card"><h3>Dashboard error</h3>'+msg(e.message||e)+'<button class="fr-vschool-btn" onclick="frVSchoolReload()">Retry</button></div>';}
  }
@@ -4643,6 +4644,24 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
     const {error}=await sb.from('fr_vschool_teacher_payment_profiles').upsert({teacher_id:currentUser.id,upi_id:upi,qr_path:qrPath,updated_at:new Date().toISOString()},{onConflict:'teacher_id'});if(error)throw error;
     status.innerHTML=msg('UPI ID and QR Code saved securely.');await renderTeacherPayment();
    }catch(e){if(uploadedPath)await sb.storage.from('provider-payment-qr').remove([uploadedPath]);if(status)status.innerHTML=msg(e.message||e);}
+  };
+  function renderTimetable(rows){
+   const days=['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+   const editable=['admin','teacher'].includes(member.school_role);
+   const form=editable?'<div class="fr-vschool-card"><h3>➕ Add Class Period</h3><div class="fr-vschool-row"><div><label>Class</label><input id="frVTTClass" value="'+esc(member.class_name||'')+'" placeholder="8"></div><div><label>Section</label><input id="frVTTSection" value="'+esc(member.section||'')+'" placeholder="A"></div><div><label>Day</label><select id="frVTTDay">'+days.slice(1).map((d,i)=>'<option value="'+(i+1)+'">'+d+'</option>').join('')+'</select></div><div><label>Period</label><input id="frVTTPeriod" type="number" min="1" max="16" value="1"></div><div><label>Start</label><input id="frVTTStart" type="time" value="09:00"></div><div><label>End</label><input id="frVTTEnd" type="time" value="09:45"></div><div><label>Subject</label><input id="frVTTSubject" placeholder="Mathematics"></div><div><label>Teacher</label><input id="frVTTTeacher" value="'+esc(member.display_name||'')+'"></div><div><label>Room</label><input id="frVTTRoom" placeholder="Room 1"></div></div><button class="fr-vschool-btn" onclick="frVSchoolAddTimetable()">Save Period</button><div id="frVTTMsg"></div></div>':'';
+   const visible=rows.filter(r=>member.school_role==='admin'||(r.class_name===member.class_name&&String(r.section||'')===String(member.section||'')));
+   const list=visible.length?visible.map(r=>'<div class="fr-vschool-item"><div style="flex:1"><b>'+esc(days[r.day_of_week]||'')+' · Period '+esc(r.period_number)+' · '+esc(r.subject)+'</b><small>Class '+esc(r.class_name)+' '+esc(r.section||'')+' · '+esc(r.starts_at)+'–'+esc(r.ends_at)+' · '+esc(r.teacher_name||'')+'</small></div><span class="fr-vschool-chip">'+esc(r.room||'Class')+'</span></div>').join(''):'<p>No timetable periods have been added for this class yet.</p>';
+   document.getElementById('frVSchoolTabPanel').innerHTML=form+'<div class="fr-vschool-card"><h3>🗓️ Class Timetable</h3><p>Weekly subject and period schedule.</p>'+list+'</div>';
+  }
+  window.frVSchoolAddTimetable=async()=>{
+   const val=id=>document.getElementById(id)?.value.trim()||'';
+   const status=document.getElementById('frVTTMsg');
+   try{
+    const row={school_id:school.id,class_name:val('frVTTClass'),section:val('frVTTSection')||null,day_of_week:Number(val('frVTTDay')),period_number:Number(val('frVTTPeriod')),starts_at:val('frVTTStart'),ends_at:val('frVTTEnd'),subject:val('frVTTSubject'),teacher_name:val('frVTTTeacher')||null,room:val('frVTTRoom')||null,updated_by:currentUser.id};
+    if(!row.class_name||!row.subject||!row.starts_at||!row.ends_at||row.ends_at<=row.starts_at)throw Error('Complete class, subject and valid period times.');
+    const {error}=await sb.from('fr_vschool_timetable').insert(row);if(error)throw error;
+    if(status)status.innerHTML=msg('Timetable period saved.');await render();
+   }catch(e){if(status)status.innerHTML=msg('Could not save timetable: '+(e.message||e));}
   };
   function renderParent(children,hw,subs,attendance,notifications){
   const panel=document.getElementById('frVSchoolTabPanel');
