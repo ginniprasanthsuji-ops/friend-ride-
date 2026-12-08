@@ -25,7 +25,7 @@
   if(!session.data?.session){status.textContent='Please log in to submit your enquiry. Your details will not be discarded.';return;}
   status.textContent='Submitting your enquiry…';
   const row={
-   lead_type:String(v.requestCategory).includes('Partner')?'school_partner':String(v.requestCategory).includes('Teacher')?'teacher':'parent_student',
+   lead_type:String(v.requestCategory).includes('Partner')?'school_partner':String(v.requestCategory).includes('Teacher')?'teacher_tutor':'parent_student',
    contact_name:String(v.contactName).trim(),contact_phone:phone,
    school_name:String(v.schoolName||'').trim()||null,student_name:String(v.studentName||'').trim()||null,
    class_section:String(v.classSection||'').trim()||null,request_category:String(v.requestCategory).trim(),
@@ -46,7 +46,7 @@
   if(!window.sb){status.textContent='Supabase connection unavailable.';return;}
   const {data,error}=await sb.from('fr_vschool_leads').select('*').order('created_at',{ascending:false}).limit(100);
   if(error){status.textContent='Admin access required or leads could not load: '+error.message;return;}
-  status.innerHTML=(data||[]).map(x=>'<article style="border:1px solid #e2e9f1;border-radius:13px;padding:12px;margin:9px 0"><b>'+esc(x.request_category)+'</b> · '+esc(x.contact_name)+'<p style="margin:5px 0">📞 <a href="tel:'+esc(x.contact_phone)+'">'+esc(x.contact_phone)+'</a> · '+esc(x.school_name||'')+'</p><small>'+esc(x.student_name||'')+' · '+esc(x.class_section||'')+' · '+esc(x.lead_source||'')+'</small><p>'+esc(x.request_details||'')+'</p><label>Status <select data-lead-id="'+esc(x.id)+'"><option '+(x.status==='new'?'selected':'')+'>new</option><option '+(x.status==='contacted'?'selected':'')+'>contacted</option><option '+(x.status==='demo_scheduled'?'selected':'')+'>demo_scheduled</option><option '+(x.status==='converted'?'selected':'')+'>converted</option><option '+(x.status==='closed'?'selected':'')+'>closed</option></select></label></article>').join('')||'No Vidyalaya enquiries yet.';
+  status.innerHTML=(data||[]).map(x=>'<article style="border:1px solid #e2e9f1;border-radius:13px;padding:12px;margin:9px 0"><b>'+esc(x.request_category)+'</b> · '+esc(x.contact_name)+'<p style="margin:5px 0">📞 <a href="tel:'+esc(x.contact_phone)+'">'+esc(x.contact_phone)+'</a> · '+esc(x.school_name||'')+'</p><small>'+esc(x.student_name||'')+' · '+esc(x.class_section||'')+' · '+esc(x.lead_source||'')+'</small><p>'+esc(x.request_details||'')+'</p><label>Status <select data-lead-id="'+esc(x.id)+'"><option '+(x.status==='new'?'selected':'')+'>new</option><option '+(x.status==='contacted'?'selected':'')+'>contacted</option><option '+(x.status==='qualified'?'selected':'')+'>qualified</option><option '+(x.status==='closed'?'selected':'')+'>closed</option></select></label></article>').join('')||'No Vidyalaya enquiries yet.';
   status.querySelectorAll('select[data-lead-id]').forEach(sel=>sel.addEventListener('change',async()=>{const {error}=await sb.from('fr_vschool_leads').update({status:sel.value}).eq('id',sel.dataset.leadId);if(error)alert('Status update failed: '+error.message);}));
  }
  function addMenu(){
