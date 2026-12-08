@@ -10,7 +10,7 @@ test('Smart Grocery EMI opens with explicit pending lender integration disclosur
   await expect(modal).toHaveClass(/open/);
   await expect(modal.locator('#ufr21EmiForm')).toBeVisible();
   await expect(modal.locator('input[name="consent"]')).toBeRequired();
-  await expect(modal.locator('#ufr21EmiStatus')).toContainText('Credit scoring and lender decision integration are still pending');
+  await expect(modal.locator('#ufr21EmiStatus')).toContainText('Credit scoring and lender approval are not yet connected');
   await expect(modal).toContainText('not sent to a credit bureau or lender by this screen');
   await expect(modal).toContainText('Sample catalogue prices for UI testing only');
   expect(errors).toEqual([]);
