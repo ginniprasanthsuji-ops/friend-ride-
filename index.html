@@ -1876,7 +1876,7 @@ window.frAdminLoadSmartGroceryEmiApplications=async function(){
  host.textContent='Loading protected applications…';
  try{
   const {data,error}=await sb.from('fr_smart_grocery_emi_applications')
-   .select('id,customer_id,applicant_name,phone,occupation,monthly_income_band,score_availability,status,created_at,consented_at,consent_version,credit_limit')
+   .select('id,customer_id,applicant_name,phone,occupation,monthly_income_band,score_availability,status,created_at,consented_at,consent_version,credit_limit,selected_store_id,selected_store_name,selected_items,selected_basket_total_paise')
    .order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
   const apps=data||[];
@@ -1892,6 +1892,24 @@ window.frAdminLoadSmartGroceryEmiApplications=async function(){
    const details=document.createElement('p');details.style.cssText='font-size:11px;line-height:1.6;margin:7px 0;color:#61798c';
    details.textContent='Ref: '+app.id+' | Phone: '+app.phone+' | Occupation: '+app.occupation+' | Income: '+app.monthly_income_band+' | Credit history: '+app.score_availability+' | Consent: '+(app.consented_at?'Recorded':'Missing');
    card.append(title,details);
+   const basket=document.createElement('section');basket.style.cssText='margin:8px 0;padding:10px;border-radius:10px;background:#f4f8fb;border:1px solid #e1eaf0';
+   const store=document.createElement('strong');store.style.cssText='display:block;font-size:11px;color:#23435b';store.textContent='Selected store: '+(app.selected_store_name||'Not recorded');
+   basket.append(store);
+   const items=Array.isArray(app.selected_items)?app.selected_items:[];
+   if(items.length){
+    items.forEach(item=>{
+     const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #e4edf2;font-size:10px;color:#526b7d';
+     const name=document.createElement('span');name.textContent=(item.item_name||'Grocery item')+' · '+Number(item.quantity||0)+' '+(item.unit||'');
+     const price=document.createElement('b');price.textContent='₹'+(Number(item.line_total_paise||0)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+     line.append(name,price);basket.append(line);
+    });
+    const total=document.createElement('strong');total.style.cssText='display:block;text-align:right;margin-top:8px;font-size:12px;color:#14764f';
+    total.textContent='Basket total: ₹'+(Number(app.selected_basket_total_paise||0)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+    basket.append(total);
+   }else{
+    const noItems=document.createElement('small');noItems.style.cssText='display:block;margin-top:5px;color:#718395';noItems.textContent='No store basket snapshot attached to this application.';basket.append(noItems);
+   }
+   card.append(basket);
    if(app.status==='submitted'||app.status==='under_review'){
     const reason=document.createElement('textarea');reason.rows=2;reason.placeholder='Admin review note (optional)';reason.style.cssText='width:100%;box-sizing:border-box;padding:9px;border:1px solid #d7e4ed;border-radius:10px;margin:6px 0';
     const actions=document.createElement('div');actions.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px';
