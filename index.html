@@ -4590,7 +4590,7 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
  window.frVSchoolRegister=async()=>{
   const box=document.getElementById('frVSchoolAuthMsg');try{const phone=normalizePhone(document.getElementById('frVSchoolPhone')?.value),password=document.getElementById('frVSchoolPassword')?.value||'';if(password.length<8)throw Error('For new accounts, use a password with at least 8 characters.');if(!window.sb)throw Error('Secure connection is unavailable.');if(box)box.textContent='Creating your account…';
    const {data,error}=await sb.auth.signUp({phone,password});if(error)throw error;
-   if(!data?.session){throw Error('Your Supabase Auth project is still requiring phone confirmation. To keep Vidyalaya OTP-free, the administrator must disable Confirm phone in Supabase Auth settings; no OTP has been sent by this Vidyalaya screen.');}
+   if(!data?.session){throw Error('Supabase Auth is requiring phone confirmation. To enable the requested PIN/password-only Vidyalaya login, the project administrator must disable Confirm phone in Supabase Authentication settings before account registration. Do not continue with an OTP-based flow.');}
    await frRestoreAuthSession(data.session,'vidyalaya-register');if(!currentUser?.id)currentUser=data.user;if(selectedRole==='admin'&&tab==='leads'){await renderAdminInboxDirect();return;}await load();
   }catch(e){if(box)box.innerHTML=msg(e.message||'Account registration failed.');}
  };
