@@ -5313,13 +5313,13 @@ async function frAdminUpdateSupportTicket(id,status){
   const fmtDate=v=>v?new Date(v).toLocaleString():'Not scheduled';
   const statusGroup=(s)=>s==='Accepted'||s==='Pickup Completed'?'pickup':s==='On the Way'?'transit':s==='Delivered'?'done':'other';
   const sectionButtons=sections.map((g,i)=>'<button type="button" data-cycle-section="'+i+'" aria-controls="frCyclePartnerWorkspace" aria-pressed="'+(i===0?'true':'false')+'"><span>'+['🏠','📦','📍','🚴','✓','🗺️','₹','🗓️','💬','🛟'][i]+'</span><b>'+g[0]+'</b><small>'+g[1]+'</small><i>›</i></button>').join('');
-  m.innerHTML='<div class="fr-ui21-shell fr-cycle-partner-shell"><div class="fr-ui21-head"><div><small>FRIEND RIDE · PARTNER</small><h2>🚲 Cycle Delivery Dashboard</h2></div><button type="button" class="btn light" onclick="frUi21Close()">✕ Close</button></div><div class="fr-cycle-partner-banner"><div><b>Partner workspace</b><p>Live operations dashboard</p><span id="frCyclePartnerStatus" class="fr-cycle-partner-pending">Connecting securely…</span></div><div class="fr-cycle-partner-bike">🚲</div></div><div class="fr-cycle-partner-stats"><div><small>Available orders</small><strong id="frCycleAvailableCount">—</strong></div><div><small>Active deliveries</small><strong id="frCycleActiveCount">—</strong></div><div><small>Today earnings</small><strong id="frCycleEarnings">Loading…</strong></div></div><div id="frCyclePartnerNotice" class="fr-cycle-partner-notice" role="status" aria-live="polite">Loading verified partner status from FRIEND RIDE backend…</div><div class="fr-cycle-partner-controls"><button type="button" class="btn purple" id="frCycleRefresh">↻ Refresh data</button><button type="button" class="btn light" id="frCycleOnline" disabled>Go Online</button><button type="button" class="btn light" id="frCycleSignIn" hidden>Sign in again</button></div><h3 class="fr-cycle-partner-section-title">Pickup & delivery operations</h3><div class="fr-cycle-partner-quick">'+[['📦','Pending Pickup',2],['🚴','In Transit',3],['✓','Completed Deliveries',4]].map(g=>'<button type="button" data-cycle-section="'+g[2]+'" aria-controls="frCyclePartnerWorkspace" aria-pressed="false"><span>'+g[0]+'</span><b>'+g[1]+'</b><small>Open task list</small></button>').join('')+'</div><h3 class="fr-cycle-partner-section-title">Partner services</h3><div class="fr-cycle-partner-menu">'+sectionButtons+'</div><div id="frCyclePartnerWorkspace" class="fr-cycle-partner-workspace" role="region" aria-live="polite" aria-atomic="true"><b>Loading partner workspace…</b></div></div>';
+  m.innerHTML='<div class="fr-ui21-shell fr-cycle-partner-shell"><div class="fr-ui21-head"><div><small>FRIEND RIDE · PARTNER</small><h2>🚲 Cycle Delivery Dashboard</h2></div><button type="button" class="btn light" onclick="frUi21Close()">✕ Close</button></div><div class="fr-cycle-partner-banner"><div><b>Partner workspace</b><p>Live operations dashboard</p><span id="frCyclePartnerStatus" class="fr-cycle-partner-pending">Connecting securely…</span></div><div class="fr-cycle-partner-bike">🚲</div></div><div class="fr-cycle-partner-stats"><div><small>Available orders</small><strong id="frCycleAvailableCount">—</strong></div><div><small>Active deliveries</small><strong id="frCycleActiveCount">—</strong></div><div><small>Today earnings</small><strong id="frCycleEarnings">Loading…</strong></div></div><div id="frCyclePartnerNotice" class="fr-cycle-partner-notice" role="status" aria-live="polite">Loading verified partner status from FRIEND RIDE backend…</div><div class="fr-cycle-partner-controls"><button type="button" class="btn purple" id="frCycleRefresh">↻ Refresh data</button><button type="button" class="btn light" id="frCycleOnline" disabled>Go Online</button><button type="button" class="btn light" id="frCycleSignIn" hidden>Sign in again</button><button type="button" class="btn light" id="frCycleApply" hidden>Complete partner registration</button></div><h3 class="fr-cycle-partner-section-title">Pickup & delivery operations</h3><div class="fr-cycle-partner-quick">'+[['📦','Pending Pickup',2],['🚴','In Transit',3],['✓','Completed Deliveries',4]].map(g=>'<button type="button" data-cycle-section="'+g[2]+'" aria-controls="frCyclePartnerWorkspace" aria-pressed="false"><span>'+g[0]+'</span><b>'+g[1]+'</b><small>Open task list</small></button>').join('')+'</div><h3 class="fr-cycle-partner-section-title">Partner services</h3><div class="fr-cycle-partner-menu">'+sectionButtons+'</div><div id="frCyclePartnerWorkspace" class="fr-cycle-partner-workspace" role="region" aria-live="polite" aria-atomic="true"><b>Loading partner workspace…</b></div></div>';
   m.classList.add('open');
   const root=m.querySelector('.fr-cycle-partner-shell');
   const notice=root.querySelector('#frCyclePartnerNotice');
   const status=root.querySelector('#frCyclePartnerStatus');
   const workspace=root.querySelector('#frCyclePartnerWorkspace');
-  let partner=null,available=[],assigned=[],earningsWarning='';
+  let partner=null,available=[],assigned=[],earningsRows=[],earningsWarning='';
   const setNotice=(msg,bad=false)=>{notice.textContent=msg;notice.style.color=bad?'#a11':' ';};
   async function requireBackend(){
    const client=window.frUnifiedSb||sb;
@@ -5340,7 +5340,7 @@ async function frAdminUpdateSupportTicket(id,status){
    const {data:p,error:pe}=await client.from('fr_cycle_delivery_partner_profiles').select('user_id,display_name,phone,cycle_type,service_radius_km,service_area,availability,verification_status').eq('user_id',currentUser.id).maybeSingle();
    if(pe)throw pe;
    partner=p;
-   if(!partner){status.textContent='Partner profile not found';root.querySelector('#frCycleOnline').disabled=true;setNotice('No Cycle Delivery partner profile is linked to this login. Complete Cycle Delivery partner registration and admin approval first.',true);available=[];assigned=[];render();return;}
+   if(!partner){status.textContent='Registration required';root.querySelector('#frCycleOnline').disabled=true;root.querySelector('#frCycleAvailableCount').textContent='0';root.querySelector('#frCycleActiveCount').textContent='0';root.querySelector('#frCycleEarnings').textContent='Not registered';const apply=root.querySelector('#frCycleApply');if(apply)apply.hidden=false;setNotice('This login is active, but no Cycle Delivery application is linked to it. Complete the Cycle Delivery Partner registration first.',true);available=[];assigned=[];earningsRows=[];render();return;}
    const approved=String(partner.verification_status||'').toLowerCase()==='approved'&&String(currentProfile?.partner_approval_status||'').toLowerCase()==='approved'&&String(currentProfile?.role||'').toLowerCase()==='partner'&&['cycle delivery','cycle_delivery','cycle_delivery_partner'].includes(String(currentProfile?.partner_category||'').trim().toLowerCase());
    const av=await client.rpc('fr_cycle_delivery_list_available_orders');
    if(av.error){if(/Approved online cycle partner required/i.test(av.error.message)){available=[];}else throw av.error;}else available=av.data||[];
@@ -5350,13 +5350,14 @@ async function frAdminUpdateSupportTicket(id,status){
    root.querySelector('#frCycleAvailableCount').textContent=String(available.length);
    root.querySelector('#frCycleActiveCount').textContent=String(assigned.filter(o=>['Accepted','Pickup Completed','On the Way'].includes(o.status)).length);
    const earningsNode=root.querySelector('#frCycleEarnings');
-   earningsWarning='';
+   earningsWarning='';earningsRows=[];
    if(approved){
     const earnings=await client.rpc('fr_delivery_partner_portal_my_earnings');
     if(earnings.error){earningsNode.textContent='Unavailable';earningsWarning=' Earnings unavailable: '+earnings.error.message;}
     else{
+     earningsRows=earnings.data||[];
      const todayKey=new Date().toDateString();
-     const todayPaise=(earnings.data||[]).reduce((sum,row)=>row.created_at&&new Date(row.created_at).toDateString()===todayKey?sum+Number(row.earning_amount_paise||0):sum,0);
+     const todayPaise=earningsRows.reduce((sum,row)=>row.created_at&&new Date(row.created_at).toDateString()===todayKey?sum+Number(row.earning_amount_paise||0):sum,0);
      earningsNode.textContent=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(todayPaise/100);
     }
    }else earningsNode.textContent='Pending approval';
@@ -5393,7 +5394,10 @@ async function frAdminUpdateSupportTicket(id,status){
     const active=assigned.find(o=>['Accepted','Pickup Completed','On the Way'].includes(o.status));
     html+=active?'<p><b>Order:</b> '+esc(active.order_code)+'<br><b>Pickup:</b> '+esc(active.pickup_address)+'<br><b>Drop:</b> '+esc(active.drop_address)+'</p><small>Route navigation/map coordinates are not stored in the current Cycle Delivery order schema.</small>':'<div class="fr-cycle-partner-empty">A route is available after a delivery is assigned.</div>';
    }else if(selected===6){
-    html+='<div class="fr-cycle-partner-empty"><strong>Earnings integration not configured</strong><small>The current Cycle Delivery schema has order charges but no verified partner payout/settlement ledger. Earnings are intentionally not estimated or fabricated.</small></div>';
+    const summary=earningsRows[0]||{};
+    const money=paise=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(paise||0)/100);
+    const rows=earningsRows.filter(row=>row.source_id&&row.earning_amount_paise!=null);
+    html+='<div class="fr-cycle-partner-empty"><strong>Total earnings: '+money(summary.total_earnings_paise)+'</strong><small>Pending: '+money(summary.pending_earnings_paise)+' · Settled: '+money(summary.settled_earnings_paise)+'</small></div>'+(rows.length?rows.map(row=>'<article class="fr-cycle-order-card"><b>'+esc(row.reference_code||row.source_type||'Delivery earning')+'</b><p>'+money(row.earning_amount_paise)+' · '+esc(row.settlement_status||'Pending')+'</p><small>'+esc(fmtDate(row.created_at))+'</small></article>').join(''):'<div class="fr-cycle-partner-empty"><strong>No earnings entries yet</strong><small>Verified delivery earnings will appear here after completed, eligible deliveries are recorded in the ledger.</small></div>');
    }else if(selected===7){
     html+='<div class="fr-cycle-partner-empty"><strong>Availability controls</strong><small>Use Go Online / Go Offline after admin approval. Scheduled working hours are not yet stored in the current backend schema.</small></div>';
    }else if(selected===8){
@@ -5412,6 +5416,7 @@ async function frAdminUpdateSupportTicket(id,status){
   root.querySelectorAll('[data-cycle-section]').forEach(btn=>btn.addEventListener('click',()=>{selected=Number(btn.dataset.cycleSection);root.querySelectorAll('[data-cycle-section]').forEach(x=>{const yes=Number(x.dataset.cycleSection)===selected;x.classList.toggle('active',yes);x.setAttribute('aria-pressed',yes?'true':'false');});render();}));
   root.querySelector('#frCycleRefresh').addEventListener('click',()=>act(loadData));
   root.querySelector('#frCycleSignIn').addEventListener('click',()=>{if(typeof window.openAuth==='function'){afterLoginAction=()=>{openCyclePartnerDashboard();};window.openAuth('login','partner');}else setNotice('Open FRIEND RIDE login and sign in with your approved Cycle Delivery Partner account.',true);});
+  root.querySelector('#frCycleApply').addEventListener('click',()=>{if(typeof window.frMainPartnerRegOpen==='function')window.frMainPartnerRegOpen('cycle_delivery');else setNotice('Cycle Delivery registration is currently unavailable. Please refresh the app.',true);});
   root.querySelector('#frCycleOnline').addEventListener('click',()=>act(async()=>{
    const online=root.querySelector('#frCycleOnline').dataset.online!=='true';
    const client=window.frUnifiedSb||sb;
