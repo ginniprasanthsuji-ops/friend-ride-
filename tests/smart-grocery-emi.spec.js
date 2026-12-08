@@ -3,14 +3,13 @@ import { readFileSync } from 'node:fs';
 import { parse } from 'acorn';
 
 async function dismissWelcome(page) {
-  const welcome = page.locator('#frWelcomeFlow');
-  await welcome.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
-  if (await welcome.isVisible().catch(() => false)) {
-    const skip = welcome.locator('.frw-skip');
-    await expect(skip).toBeVisible({ timeout: 8000 });
-    await skip.click();
-    await expect(welcome).toBeHidden({ timeout: 8000 });
-  }
+  // Mark first-run onboarding complete in this isolated test context so its
+  // splash animation cannot cover the customer workflow being exercised.
+  await page.evaluate(() => {
+    try { localStorage.setItem('fr_onboarding_completed_v2', '1'); } catch (_) {}
+    document.querySelector('#frWelcomeFlow')?.remove();
+    delete document.body.dataset.frWelcomeOpen;
+  });
 }
 
 test('Every inline index script parses before service cards are wired', async () => {
