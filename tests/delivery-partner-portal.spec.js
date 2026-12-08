@@ -56,9 +56,7 @@ test('Delivery Partner Portal keeps assigned and available dispatch sections mou
   await expect(page.locator('#assignedJobs tbody')).toContainText('SHOP');
   await expect(page.locator('#availableJobs')).toBeAttached();
 
-  await page.locator('[data-tab="rides"]').click();
-  await expect(page.locator('#rides')).toBeVisible();
-  await expect(page.locator('#assignedJobs tbody')).toContainText('RIDE');
+  await expect(page.locator('#assignedRides tbody')).toContainText('RIDE');
   expect(errors, 'uncaught portal JavaScript errors').toEqual([]);
 });
 
@@ -108,6 +106,7 @@ test('Delivery Partner Portal accepts Goods jobs and enforces the pickup, COD an
   window.supabase = {
     createClient: () => ({
       auth: {
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
         getSession: async () => ({ data: { session: { user: { id: 'partner-1', email: 'goods-partner@example.test' } } }, error: null }),
         getUser: async () => ({ data: { user: { id: 'partner-1', email: 'goods-partner@example.test' } }, error: null }),
         signOut: async () => ({ error: null })
@@ -134,6 +133,7 @@ test('Delivery Partner Portal accepts Goods jobs and enforces the pickup, COD an
           goodsStatus = args.p_new_status;
           return { data: { ok: true, goods_id: 'goods-1', status: goodsStatus }, error: null };
         }
+        if (name === 'fr_partner_verify_service_completion_code') { goodsStatus = 'delivered'; return { data: true, error: null }; }
         return { data: [], error: null };
       }
     })
@@ -152,7 +152,8 @@ test('Delivery Partner Portal accepts Goods jobs and enforces the pickup, COD an
   await expect(page.locator('#assignedJobs')).toContainText('picked_up');
   await page.locator('#assignedJobs').getByRole('button', { name: 'Confirm payment & dispatch' }).click();
   await expect(page.locator('#assignedJobs')).toContainText('out_for_delivery');
-  await page.locator('#assignedJobs').getByRole('button', { name: 'Mark delivered' }).click();
+  await page.locator('#assignedJobs').getByLabel('Customer random delivery code').fill('123456');
+  await page.locator('#assignedJobs').getByRole('button', { name: 'Confirm Delivery with Random Code' }).click();
   await expect(page.locator('#assignedJobs')).toContainText('delivered');
 });
 
@@ -163,6 +164,8 @@ test('Delivery Partner Portal advances Cycle Delivery using its existing status 
   window.supabase = {
     createClient: () => ({
       auth: {
+        signOut: async () => ({ error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
         getSession: async () => ({ data: { session: { user: { id: 'partner-1', email: 'cycle-partner@example.test' } } }, error: null }),
         getUser: async () => ({ data: { user: { id: 'partner-1', email: 'cycle-partner@example.test' } }, error: null })
       },
