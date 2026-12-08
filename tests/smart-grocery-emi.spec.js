@@ -197,3 +197,78 @@ test('Smart Grocery EMI requires a selected store and basket and persists their 
   expect(migration).toContain('selected_basket_total_paise bigint');
   expect(migration).toContain('grant insert (');
 });
+
+
+test('Smart Grocery EMI submission persists the selected approved store and exact basket snapshot', async ({ page }) => {
+  const storeId = '44444444-4444-4444-8444-444444444444';
+  const itemId = 'emi-rice-item';
+  const mock = `
+    window.__emiSubmittedPayload = null;
+    window.supabase = {
+      createClient: () => ({
+        auth: {
+          getSession: async () => ({ data: { session: null }, error: null }),
+          getUser: async () => ({ data: { user: null }, error: null }),
+          onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+          signOut: async () => ({ error: null })
+        },
+        from: (table) => {
+          let inserted = null;
+          const chain = {
+            select() { return chain; },
+            eq() { return chain; },
+            order() { return chain; },
+            limit() { return chain; },
+            maybeSingle: async () => ({ data: null, error: null }),
+            single: async () => ({ data: inserted ? { id: 'emi-app-123', status: 'submitted', created_at: '2026-12-08T00:00:00Z' } : null, error: null }),
+            insert(value) { inserted = value; window.__emiSubmittedPayload = value; return chain; },
+            then(resolve, reject) { return Promise.resolve({ data: [], error: null }).then(resolve, reject); }
+          };
+          return chain;
+        },
+        rpc: async (name, args) => {
+          if (name === 'fr_customer_list_approved_stores_geo') return { data: [
+            { id: '${storeId}', business_name: 'Sri Lakshmi Kirana', partner_category: 'local_store', address: 'Main Road' }
+          ], error: null };
+          if (name === 'fr_customer_list_partner_catalogue' && args.p_store_id === '${storeId}') return { data: [
+            { id: '${itemId}', item_name: 'Rice 5 kg', category: 'Rice', unit: 'bag', price_paise: 32000, offer_price_paise: 30000, available: true }
+          ], error: null };
+          return { data: [], error: null };
+        }
+      })
+    };
+  `;
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: mock })
+  );
+  await page.goto('/');
+  await page.evaluate(() => {
+    currentUser = { id: 'emi-customer-123' };
+    window.ufr21OpenSmartGroceryEMI();
+  });
+  const modal = page.locator('#ufr21WorkflowModal');
+  await modal.locator('#ufr21EmiStoreSelect').selectOption(storeId);
+  await modal.locator('[data-emi-catalogue-id="${itemId}"]').click();
+  await modal.locator('input[name="name"]').fill('Test Customer');
+  await modal.locator('input[name="phone"]').fill('9876543210');
+  await modal.locator('select[name="occupation"]').selectOption('SALARIED');
+  await modal.locator('select[name="incomeRange"]').selectOption('20000_30000');
+  await modal.locator('select[name="scoreAvailability"]').selectOption('NO_HISTORY');
+  await modal.locator('input[name="consent"]').check();
+  await modal.locator('#ufr21EmiForm button[type="submit"]').click();
+
+  await expect.poll(() => page.evaluate(() => window.__emiSubmittedPayload?.selected_store_id)).toBe(storeId);
+  const payload = await page.evaluate(() => window.__emiSubmittedPayload);
+  expect(payload.customer_id).toBe('emi-customer-123');
+  expect(payload.selected_store_name).toBe('Sri Lakshmi Kirana');
+  expect(payload.selected_items).toEqual([{
+    item_id: itemId,
+    item_name: 'Rice 5 kg',
+    category: 'Rice',
+    unit: 'bag',
+    quantity: 1,
+    unit_price_paise: 30000,
+    line_total_paise: 30000
+  }]);
+  expect(payload.selected_basket_total_paise).toBe(30000);
+});
