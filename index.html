@@ -4593,7 +4593,8 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
    if(!school){renderCreate();return;}tab='dashboard';render();
   }catch(e){root().innerHTML='<div class="fr-vschool-card"><h3>Dashboard load failed</h3>'+msg(e.message||e)+'<button class="fr-vschool-btn" onclick="frVSchoolReload()">Retry</button></div>';}
  }
- window.frVSchoolReload=load;\n window.frVSchoolLogout=async()=>{try{await sb.auth.signOut();currentUser=null;currentProfile=null;}catch(e){}school=null;member=null;renderLogin('Signed out of Vidyalaya.');};
+ window.frVSchoolReload=load;
+ window.frVSchoolLogout=async()=>{try{await sb.auth.signOut();currentUser=null;currentProfile=null;}catch(e){}school=null;member=null;renderLogin('Signed out of Vidyalaya.');};
  function renderCreate(){
   if(member?.school_role!=='admin'){root().innerHTML='<div class="fr-vschool-card"><h3>School profile not linked</h3><p>Please contact the school administrator.</p></div>';return;}
   root().innerHTML='<div class="fr-vschool-card"><h3>🏫 Create School Workspace</h3><p>School Admin creates the workspace, then adds teacher, student and parent accounts.</p><div class="fr-vschool-row"><div><label>School name</label><input id="frVSchoolName" placeholder="School name"></div><div><label>Academic year</label><input id="frVSchoolYear" value="2026-27"></div></div><button class="fr-vschool-btn" onclick="frVSchoolCreate()">Create School</button></div>';
