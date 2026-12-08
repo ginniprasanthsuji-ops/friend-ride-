@@ -248,7 +248,7 @@ test('Smart Grocery EMI submission persists the selected approved store and exac
   });
   const modal = page.locator('#ufr21WorkflowModal');
   await modal.locator('#ufr21EmiStoreSelect').selectOption(storeId);
-  await modal.locator('[data-emi-catalogue-id="${itemId}"]').click();
+  await modal.locator('[data-emi-catalogue-id="' + itemId + '"]').click();
   await modal.locator('input[name="name"]').fill('Test Customer');
   await modal.locator('input[name="phone"]').fill('9876543210');
   await modal.locator('select[name="occupation"]').selectOption('SALARIED');
@@ -262,7 +262,7 @@ test('Smart Grocery EMI submission persists the selected approved store and exac
   expect(payload.customer_id).toBe('emi-customer-123');
   expect(payload.selected_store_name).toBe('Sri Lakshmi Kirana');
   expect(payload.selected_items).toEqual([{
-    item_id: itemId,
+    catalogue_item_id: itemId,
     item_name: 'Rice 5 kg',
     category: 'Rice',
     unit: 'bag',
