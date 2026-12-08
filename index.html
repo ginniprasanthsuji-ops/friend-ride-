@@ -4788,12 +4788,21 @@ function openSmartGroceryEMI(){
 <div id="ufr21EmiStatus" class="notice" style="margin-top:10px">Application review and credit scoring will be connected in the next backend phase.</div>
 <div class="ufr21-emi-section"><i>🥬</i> Grocery categories you can shop</div>
 <div class="ufr21-emi-products">
-<article class="ufr21-emi-product"><img loading="lazy" alt="Rice and grains" src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=640&q=80"><div><b>Rice & Grains</b><small>Rice, atta, rava and more</small><button type="button" disabled>Available after approval</button></div></article>
-<article class="ufr21-emi-product"><img loading="lazy" alt="Pulses and lentils" src="https://images.unsplash.com/photo-1515543904379-3d757039b1e6?auto=format&fit=crop&w=640&q=80"><div><b>Dals & Pulses</b><small>Toor dal, moong, chana</small><button type="button" disabled>Available after approval</button></div></article>
-<article class="ufr21-emi-product"><img loading="lazy" alt="Cooking oil" src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=640&q=80"><div><b>Cooking Essentials</b><small>Oil, salt, spices and sugar</small><button type="button" disabled>Available after approval</button></div></article>
-<article class="ufr21-emi-product"><img loading="lazy" alt="Fresh vegetables" src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=640&q=80"><div><b>Fresh Vegetables</b><small>Daily vegetables and greens</small><button type="button" disabled>Available after approval</button></div></article>
-<article class="ufr21-emi-product"><img loading="lazy" alt="Fresh fruits" src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=640&q=80"><div><b>Fruits</b><small>Seasonal fruits for the family</small><button type="button" disabled>Available after approval</button></div></article>
-<article class="ufr21-emi-product"><img loading="lazy" alt="Household essentials" src="https://images.unsplash.com/photo-1608686207856-001b95cf60ca?auto=format&fit=crop&w=640&q=80"><div><b>Home Essentials</b><small>Cleaning and personal care</small><button type="button" disabled>Available after approval</button></div></article>
+<article class="ufr21-emi-product"><img loading="lazy" alt="Rice and grains" src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=640&q=80"><div><b>Rice & Grains</b><small>Rice, atta, rava and more</small><button type="button" data-emi-add="Rice & Grains" data-emi-price="80">Add to basket · ₹80*</button></div></article>
+<article class="ufr21-emi-product"><img loading="lazy" alt="Pulses and lentils" src="https://images.unsplash.com/photo-1515543904379-3d757039b1e6?auto=format&fit=crop&w=640&q=80"><div><b>Dals & Pulses</b><small>Toor dal, moong, chana</small><button type="button" data-emi-add="Dals & Pulses" data-emi-price="60">Add to basket · ₹60*</button></div></article>
+<article class="ufr21-emi-product"><img loading="lazy" alt="Cooking oil" src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=640&q=80"><div><b>Cooking Essentials</b><small>Oil, salt, spices and sugar</small><button type="button" data-emi-add="Cooking Essentials" data-emi-price="120">Add to basket · ₹120*</button></div></article>
+<article class="ufr21-emi-product"><img loading="lazy" alt="Fresh vegetables" src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=640&q=80"><div><b>Fresh Vegetables</b><small>Daily vegetables and greens</small><button type="button" data-emi-add="Fresh Vegetables" data-emi-price="50">Add to basket · ₹50*</button></div></article>
+<article class="ufr21-emi-product"><img loading="lazy" alt="Fresh fruits" src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=640&q=80"><div><b>Fruits</b><small>Seasonal fruits for the family</small><button type="button" data-emi-add="Fruits" data-emi-price="70">Add to basket · ₹70*</button></div></article>
+<article class="ufr21-emi-product"><img loading="lazy" alt="Household essentials" src="https://images.unsplash.com/photo-1608686207856-001b95cf60ca?auto=format&fit=crop&w=640&q=80"><div><b>Home Essentials</b><small>Cleaning and personal care</small><button type="button" data-emi-add="Home Essentials" data-emi-price="90">Add to basket · ₹90*</button></div></article>
+</div>
+
+<div class="ufr21-emi-section"><i>🧺</i> Your grocery basket</div>
+<div class="ufr21-emi-lock" id="ufr21EmiCartEmpty">Your basket is empty. Add items above to see the monthly split.</div>
+<div id="ufr21EmiCart" hidden style="border:1px solid #dce8ef;border-radius:16px;padding:12px;background:#fff">
+ <div id="ufr21EmiCartRows"></div>
+ <div style="display:flex;justify-content:space-between;gap:8px;padding:12px 0;border-top:1px solid #e5edf2;font-weight:900;color:#23435b"><span>Illustrative basket total</span><span id="ufr21EmiTotal">₹0</span></div>
+ <div class="ufr21-emi-schedule"><div><b id="ufr21EmiPart1">₹0</b><small>5th · Part 1</small></div><div><b id="ufr21EmiPart2">₹0</b><small>15th · Part 2</small></div><div><b id="ufr21EmiPart3">₹0</b><small>25th · Part 3</small></div></div>
+ <p style="font-size:10px;color:#6c8191;margin:9px 0 0">*Sample catalogue prices for UI testing only. Equal one-third split is a principal-only illustration; actual prices, interest, fees and lender terms may differ.</p>
 </div>
 <div class="ufr21-emi-section"><i>📅</i> Three-part monthly repayment</div>
 <div class="ufr21-emi-schedule"><div><b>Payment 1</b><small>5th of month</small></div><div><b>Payment 2</b><small>15th of month</small></div><div><b>Payment 3</b><small>25th of month</small></div></div>
@@ -4812,6 +4821,35 @@ function openSmartGroceryEMI(){
   form.querySelector('[type="submit"]').disabled=true;
   form.querySelector('[type="submit"]').textContent='Application draft saved ✓';
  });
+
+ const emiCart=new Map();
+ const money=v=>'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:2});
+ function renderEmiCart(){
+  const rows=content.querySelector('#ufr21EmiCartRows'),wrap=content.querySelector('#ufr21EmiCart'),empty=content.querySelector('#ufr21EmiCartEmpty');
+  rows.innerHTML='';let total=0;
+  emiCart.forEach((item,name)=>{total+=item.price*item.qty;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #edf1f4;font-size:12px;color:#29465e';
+   const label=document.createElement('b');label.textContent=name+' · '+money(item.price*item.qty);
+   const controls=document.createElement('div');controls.style.cssText='display:flex;align-items:center;gap:6px';
+   const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Decrease '+name);minus.style.cssText='padding:5px 10px;border:0;border-radius:8px;background:#edf4fa;font-weight:900';
+   const qty=document.createElement('span');qty.textContent=String(item.qty);qty.setAttribute('aria-label','Quantity');
+   const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Increase '+name);plus.style.cssText=minus.style.cssText;
+   minus.addEventListener('click',()=>{item.qty--;if(item.qty<=0)emiCart.delete(name);renderEmiCart();});
+   plus.addEventListener('click',()=>{item.qty++;renderEmiCart();});
+   controls.append(minus,qty,plus);row.append(label,controls);rows.append(row);
+  });
+  wrap.hidden=emiCart.size===0;empty.hidden=emiCart.size>0;
+  content.querySelector('#ufr21EmiTotal').textContent=money(total);
+  const part=Math.floor(total/3*100)/100, last=Math.round((total-part*2)*100)/100;
+  content.querySelector('#ufr21EmiPart1').textContent=money(part);
+  content.querySelector('#ufr21EmiPart2').textContent=money(part);
+  content.querySelector('#ufr21EmiPart3').textContent=money(last);
+ }
+ content.querySelectorAll('[data-emi-add]').forEach(button=>button.addEventListener('click',()=>{
+  const name=button.dataset.emiAdd,price=Number(button.dataset.emiPrice);
+  if(!Number.isFinite(price)||price<=0)return;
+  const item=emiCart.get(name)||{price,qty:0};item.qty++;emiCart.set(name,item);renderEmiCart();
+  button.textContent='Added ✓';setTimeout(()=>{if(button.isConnected)button.textContent='Add to basket · '+money(price)+'*';},900);
+ }));
  modal.classList.add('open');
 }
 window.ufr21OpenSmartGroceryEMI=openSmartGroceryEMI;
