@@ -16,6 +16,18 @@ test('Smart Grocery EMI opens with explicit pending lender integration disclosur
   expect(errors).toEqual([]);
 });
 
+test('Home Smart Grocery EMI service card opens the EMI application modal', async ({ page }) => {
+  const alerts = [];
+  page.on('dialog', dialog => { alerts.push(dialog.message()); dialog.dismiss(); });
+  await page.goto('/');
+  const card = page.locator('#frFeatureLaunchCards .fr-feature-launch-card').filter({ hasText: 'Smart Grocery EMI' });
+  await expect(card).toBeVisible();
+  await card.click();
+  await expect(page.locator('#ufr21WorkflowModal')).toHaveClass(/open/);
+  await expect(page.locator('#ufr21EmiForm')).toBeVisible();
+  expect(alerts).toEqual([]);
+});
+
 test('Smart Grocery EMI sample basket calculates three equal monthly parts without losing paise', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => window.ufr21OpenSmartGroceryEMI());
