@@ -274,10 +274,12 @@ test('Main App issues server-generated completion codes for ride, grocery and cy
 
 test('Vidyalaya menu stays a separate user workspace and admin gets an embedded registration inbox', async ({ page }) => {
   await page.goto('/');
+  await page.evaluate(() => openDrawer());
   const menu = page.locator('[data-fr-vidyalaya-dashboard="1"]');
   await expect(menu).toBeVisible();
   await expect(menu).toContainText('Vidyalaya');
   await expect(menu).not.toContainText('Admin');
+  await page.evaluate(() => showPage('adminDashboard'));
   const adminPanel = page.locator('#adminDashboard');
   await expect(adminPanel.locator('#frAdminVidyalayaInbox')).toBeVisible();
   await expect(adminPanel).not.toContainText('Open Vidyalaya Admin Inbox & Dashboard');
