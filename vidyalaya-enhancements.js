@@ -18,7 +18,7 @@
   leadForm.addEventListener('submit',submitLead);
   return m;
  }
- function openLeadForm(){const m=ensureModal();m.style.display='flex';}
+ function openLeadForm(){const m=ensureModal();const form=m.querySelector('#frVLeadForm');form.style.display='grid';m.querySelector('#frVAdminLeadList')?.remove();m.querySelector('h2').textContent='🎓 Vidyalaya — Enquiry & Partner Registration';m.querySelector('p').textContent='A reachable mobile number is required so the school team can contact you.';m.style.display='flex';}
  async function submitLead(e){
   e.preventDefault();
   const form=e.currentTarget,status=form.querySelector('#frVLeadStatus'),v=Object.fromEntries(new FormData(form).entries());
@@ -44,7 +44,7 @@
   const m=ensureModal();m.style.display='flex';
   const form=m.querySelector('#frVLeadForm'),title=m.querySelector('h2'),desc=m.querySelector('p'),close=m.querySelector('#frVLeadClose');
   form.style.display='none';title.textContent='🎓 Vidyalaya — Admin Lead Inbox';desc.textContent='Review school, parent, student and teacher enquiries.';close.onclick=()=>{m.style.display='none';form.style.display='grid';title.textContent='🎓 Vidyalaya — Enquiry & Partner Registration';desc.textContent='A reachable mobile number is required so the school team can contact you.'};
-  const status=document.createElement('div');status.id='frVAdminLeadList';status.style.cssText='margin-top:14px;font-size:13px';form.parentElement.appendChild(status);
+  let status=m.querySelector('#frVAdminLeadList');if(!status){status=document.createElement('div');status.id='frVAdminLeadList';status.style.cssText='margin-top:14px;font-size:13px';form.parentElement.appendChild(status);}
   if(!window.sb){status.textContent='Supabase connection unavailable.';return;}
   const {data,error}=await sb.from('fr_vschool_leads').select('*').order('created_at',{ascending:false}).limit(100);
   if(error){status.textContent='Admin access required or leads could not load: '+error.message;return;}
