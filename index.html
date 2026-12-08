@@ -4866,15 +4866,13 @@ function openSmartGroceryEMI(){
  <div class="ufr21-emi-lock">No application drafts saved on this device yet.</div>
 </div>
 <p style="font-size:10px;color:#718395;margin:6px 0">Your application details are securely submitted to FRIEND RIDE and stored in its protected application database so you and authorised admins can review the status. They are not sent to a credit bureau or lender by this screen; external lender checks require a separately configured, authorised integration and applicable consent.</p>
-<div class="ufr21-emi-section"><i>🥬</i> Grocery categories you can shop</div>
-<div class="ufr21-emi-products">
-<article class="ufr21-emi-product"><img loading="lazy" alt="Rice and grains" src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=640&q=80"><div><b>Rice & Grains</b><small>Rice, atta, rava and more</small><button type="button" data-emi-add="Rice & Grains" data-emi-price="80">Add to basket · ₹80*</button></div></article>
-<article class="ufr21-emi-product"><img loading="lazy" alt="Pulses and lentils" src="https://images.unsplash.com/photo-1515543904379-3d757039b1e6?auto=format&fit=crop&w=640&q=80"><div><b>Dals & Pulses</b><small>Toor dal, moong, chana</small><button type="button" data-emi-add="Dals & Pulses" data-emi-price="60">Add to basket · ₹60*</button></div></article>
-<article class="ufr21-emi-product"><img loading="lazy" alt="Cooking oil" src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=640&q=80"><div><b>Cooking Essentials</b><small>Oil, salt, spices and sugar</small><button type="button" data-emi-add="Cooking Essentials" data-emi-price="120">Add to basket · ₹120*</button></div></article>
-<article class="ufr21-emi-product"><img loading="lazy" alt="Fresh vegetables" src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=640&q=80"><div><b>Fresh Vegetables</b><small>Daily vegetables and greens</small><button type="button" data-emi-add="Fresh Vegetables" data-emi-price="50">Add to basket · ₹50*</button></div></article>
-<article class="ufr21-emi-product"><img loading="lazy" alt="Fresh fruits" src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=640&q=80"><div><b>Fruits</b><small>Seasonal fruits for the family</small><button type="button" data-emi-add="Fruits" data-emi-price="70">Add to basket · ₹70*</button></div></article>
-<article class="ufr21-emi-product"><img loading="lazy" alt="Household essentials" src="https://images.unsplash.com/photo-1608686207856-001b95cf60ca?auto=format&fit=crop&w=640&q=80"><div><b>Home Essentials</b><small>Cleaning and personal care</small><button type="button" data-emi-add="Home Essentials" data-emi-price="90">Add to basket · ₹90*</button></div></article>
-</div>
+<div class="ufr21-emi-section"><i>🏪</i> Choose your local grocery store</div>
+<label class="ufr21-emi-form" style="display:grid;gap:6px;font-size:12px;font-weight:800;color:#29465e">Approved FRIEND RIDE store
+ <select id="ufr21EmiStoreSelect" required><option value="">Loading approved local grocery stores…</option></select>
+</label>
+<div id="ufr21EmiStoreStatus" class="ufr21-emi-info" style="margin-top:8px">Only Admin-approved local stores and their published catalogue items are shown.</div>
+<div class="ufr21-emi-section"><i>🥬</i> Products & prices from selected store</div>
+<div class="ufr21-emi-products" id="ufr21EmiProducts"><div class="ufr21-emi-lock" style="grid-column:1/-1">Choose a local store to load its live catalogue.</div></div>
 
 <div class="ufr21-emi-section"><i>🧺</i> Your grocery basket</div>
 <div class="ufr21-emi-lock" id="ufr21EmiCartEmpty">Your basket is empty. Add items above to see the monthly split.</div>
@@ -4944,17 +4942,59 @@ function openSmartGroceryEMI(){
   }catch(error){host.innerHTML='';const fail=document.createElement('div');fail.className='ufr21-emi-info';fail.textContent='Unable to load application status: '+(error?.message||'Please try again.');host.append(fail);}
  }
  const emiCart=new Map();
+ let emiSelectedStoreId=null,emiCatalogue=[];
  const money=v=>'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:2});
+ const emiStoreSelect=content.querySelector('#ufr21EmiStoreSelect');
+ const emiStoreStatus=content.querySelector('#ufr21EmiStoreStatus');
+ const emiProducts=content.querySelector('#ufr21EmiProducts');
+ async function loadEmiStores(){
+  if(!currentUser?.id||!sb){emiStoreSelect.innerHTML='<option value="">Sign in to browse approved stores</option>';emiStoreStatus.textContent='Customer login is required to load approved local stores.';return;}
+  emiStoreSelect.innerHTML='<option value="">Loading approved stores…</option>';
+  try{
+   if(typeof loadApprovedStores==='function')await loadApprovedStores();
+   const stores=(frApprovedStores||[]).filter(x=>['local_store','vegetables'].includes(String(x.type||'').toLowerCase()));
+   emiStoreSelect.innerHTML='<option value="">Choose an approved local grocery store</option>'+stores.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+' — '+safe(x.category)+(x.area?' · '+safe(x.area):'')+'</option>').join('');
+   emiStoreStatus.textContent=stores.length?stores.length+' approved local grocery / fresh-produce store(s) found. Select one to view its live catalogue.':'No approved local grocery stores are available yet. Stores appear here after Admin approval.';
+  }catch(error){
+   emiStoreSelect.innerHTML='<option value="">Stores could not be loaded</option>';
+   emiStoreStatus.textContent='Could not load approved stores: '+(error?.message||'Please try again.');
+  }
+ }
+ async function loadEmiStoreCatalogue(storeId){
+  emiSelectedStoreId=storeId;emiCatalogue=[];emiCart.clear();renderEmiCart();
+  if(!storeId){emiProducts.innerHTML='<div class="ufr21-emi-lock" style="grid-column:1/-1">Choose a local store to load its live catalogue.</div>';return;}
+  emiProducts.innerHTML='<div class="ufr21-emi-lock" style="grid-column:1/-1">Loading this store’s published products and prices…</div>';
+  try{
+   const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:storeId});if(error)throw error;
+   emiCatalogue=(data||[]).filter(x=>x.available===true).map(x=>({id:x.id,name:x.item_name,category:x.category||'Grocery',unit:x.unit||'',pricePaise:x.offer_price_paise??x.price_paise,imageUrl:x.image_url||''}));
+   if(!emiCatalogue.length){emiProducts.innerHTML='<div class="ufr21-emi-lock" style="grid-column:1/-1">This store has not published any available products yet. Please choose another approved store or check back later.</div>';emiStoreStatus.textContent='No available published products found for this store.';return;}
+   emiProducts.innerHTML=emiCatalogue.map(x=>{
+    const price=x.pricePaise==null?null:Number(x.pricePaise)/100;
+    const photo=x.imageUrl?'<img loading="lazy" alt="'+safe(x.name)+'" src="'+safe(x.imageUrl)+'">':'<div class="ufr21-emi-lock" style="border:0;border-radius:0;font-size:30px">🛍️</div>';
+    const button=price==null?'<button type="button" disabled>Price not set by store</button>':'<button type="button" data-emi-catalogue-id="'+safe(x.id)+'">Add to basket · '+money(price)+'</button>';
+    return '<article class="ufr21-emi-product">'+photo+'<div><b>'+safe(x.name)+'</b><small>'+safe(x.category)+(x.unit?' · '+safe(x.unit):'')+'</small><small>'+(price==null?'Price on request':money(price))+'</small>'+button+'</div></article>';
+   }).join('');
+   emiStoreStatus.textContent='Showing '+emiCatalogue.length+' available products published by the selected store. Prices are the store’s current catalogue prices.';
+  }catch(error){emiProducts.innerHTML='<div class="ufr21-emi-info" style="grid-column:1/-1">Store catalogue failed to load: '+safe(error?.message||error)+'</div>';emiStoreStatus.textContent='Could not load this store catalogue.';}
+ }
+ emiStoreSelect.addEventListener('change',()=>loadEmiStoreCatalogue(emiStoreSelect.value));
+ emiProducts.addEventListener('click',event=>{
+  const button=event.target.closest('[data-emi-catalogue-id]');if(!button)return;
+  const product=emiCatalogue.find(x=>String(x.id)===String(button.dataset.emiCatalogueId));if(!product||product.pricePaise==null||!emiSelectedStoreId)return;
+  const key=String(product.id),price=Number(product.pricePaise)/100;
+  const item=emiCart.get(key)||{name:product.name,price,qty:0,storeId:emiSelectedStoreId};item.qty++;emiCart.set(key,item);renderEmiCart();
+  button.textContent='Added ✓';setTimeout(()=>{if(button.isConnected)button.textContent='Add to basket · '+money(price);},900);
+ });
  function renderEmiCart(){
   const rows=content.querySelector('#ufr21EmiCartRows'),wrap=content.querySelector('#ufr21EmiCart'),empty=content.querySelector('#ufr21EmiCartEmpty');
   rows.innerHTML='';let total=0;
-  emiCart.forEach((item,name)=>{total+=item.price*item.qty;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #edf1f4;font-size:12px;color:#29465e';
-   const label=document.createElement('b');label.textContent=name+' · '+money(item.price*item.qty);
+  emiCart.forEach((item,id)=>{total+=item.price*item.qty;const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #edf1f4;font-size:12px;color:#29465e';
+   const label=document.createElement('b');label.textContent=item.name+' · '+money(item.price*item.qty);
    const controls=document.createElement('div');controls.style.cssText='display:flex;align-items:center;gap:6px';
-   const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Decrease '+name);minus.style.cssText='padding:5px 10px;border:0;border-radius:8px;background:#edf4fa;font-weight:900';
+   const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Decrease '+item.name);minus.style.cssText='padding:5px 10px;border:0;border-radius:8px;background:#edf4fa;font-weight:900';
    const qty=document.createElement('span');qty.textContent=String(item.qty);qty.setAttribute('aria-label','Quantity');
-   const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Increase '+name);plus.style.cssText=minus.style.cssText;
-   minus.addEventListener('click',()=>{item.qty--;if(item.qty<=0)emiCart.delete(name);renderEmiCart();});
+   const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Increase '+item.name);plus.style.cssText=minus.style.cssText;
+   minus.addEventListener('click',()=>{item.qty--;if(item.qty<=0)emiCart.delete(id);renderEmiCart();});
    plus.addEventListener('click',()=>{item.qty++;renderEmiCart();});
    controls.append(minus,qty,plus);row.append(label,controls);rows.append(row);
   });
@@ -4965,13 +5005,8 @@ function openSmartGroceryEMI(){
   content.querySelector('#ufr21EmiPart2').textContent=money(part);
   content.querySelector('#ufr21EmiPart3').textContent=money(last);
  }
- content.querySelectorAll('[data-emi-add]').forEach(button=>button.addEventListener('click',()=>{
-  const name=button.dataset.emiAdd,price=Number(button.dataset.emiPrice);
-  if(!Number.isFinite(price)||price<=0)return;
-  const item=emiCart.get(name)||{price,qty:0};item.qty++;emiCart.set(name,item);renderEmiCart();
-  button.textContent='Added ✓';setTimeout(()=>{if(button.isConnected)button.textContent='Add to basket · '+money(price)+'*';},900);
- }));
  modal.classList.add('open');
+ loadEmiStores();
 }
 window.ufr21OpenSmartGroceryEMI=openSmartGroceryEMI;
 function attachSmartGroceryCard(){
