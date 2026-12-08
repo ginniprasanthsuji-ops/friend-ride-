@@ -1,6 +1,37 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
+test('All four More Services cards launch their intended customer screens without the not-ready alert', async ({ page }) => {
+  const dialogs = [];
+  const pageErrors = [];
+  page.on('dialog', dialog => { dialogs.push(dialog.message()); dialog.dismiss(); });
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  const cards = page.locator('#frFeatureLaunchCards .fr-feature-launch-card');
+  await expect(cards).toHaveCount(4);
+
+  await cards.filter({ hasText: 'Smart Grocery EMI' }).click();
+  await expect(page.locator('#ufr21WorkflowModal')).toHaveClass(/open/);
+  await expect(page.locator('#ufr21EmiForm')).toBeVisible();
+  await page.locator('#ufr21Close').click();
+
+  await cards.filter({ hasText: 'Vidyalaya' }).click();
+  await expect(page.locator('#ufr21WorkflowModal')).toHaveClass(/open/);
+  await expect(page.locator('#ufr21WorkflowContent')).toContainText('Vidyalaya');
+  await page.locator('#ufr21Close').click();
+
+  await cards.filter({ hasText: 'TASKO' }).click();
+  await expect(page.locator('#ufr21WorkflowModal')).toHaveClass(/open/);
+  await expect(page.locator('#ufr21WorkflowContent')).toContainText('TASKO');
+  await page.locator('#ufr21Close').click();
+
+  await cards.filter({ hasText: 'Cycle Delivery' }).click();
+  await expect(page.locator('#frCycleCustomerModal')).toHaveClass(/open/);
+
+  expect(dialogs).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+
 test('Smart Grocery EMI opens with explicit pending lender integration disclosure', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
