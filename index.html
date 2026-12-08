@@ -5969,27 +5969,63 @@ async function frAdminUpdateSupportTicket(id,status){
  document.head.appendChild(style);
 })();
 </script>
-</body>
+<style id="fr-vidyalaya-registration-v2">
+.fr-vschool-register-panel{margin-top:14px;padding:18px;border:1px solid #dce7f6;border-radius:20px;background:linear-gradient(145deg,#f8fbff,#fff)}
+.fr-vschool-register-panel h3{margin:0 0 8px;color:#214779}
+.fr-vschool-register-panel .fr-vschool-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fr-vschool-register-panel label{display:block;margin:10px 0 5px;color:#425775;font-size:13px;font-weight:750}
+.fr-vschool-register-panel input,.fr-vschool-register-panel select,.fr-vschool-register-panel textarea{width:100%;min-height:46px;padding:11px 13px;border:1px solid #d8e2f0;border-radius:13px;background:#fff;color:#203654;font:inherit}
+.fr-vschool-register-panel .wide{grid-column:1/-1}.fr-vschool-register-panel .hint{font-size:12px;color:#718099;line-height:1.5}
+@media(max-width:520px){.fr-vschool-register-panel .fr-vschool-row{grid-template-columns:1fr}}
+</style>
+<script id="fr-vidyalaya-registration-v2">
+(function(){
+ const $=id=>document.getElementById(id),val=id=>$(id)?.value?.trim()||'';
+ window.frVSchoolShowRegistration=function(){
+  const host=$('frVSchoolAuthMsg');if(!host)return;
+  const role=( $('frVSchoolRoleLabel')?.textContent||'Selected: STUDENT').replace('Selected:','').trim().toLowerCase();
+  if(!['student','teacher','parent'].includes(role)){host.innerHTML='<div class="fr-vschool-message">Admin accounts are created only by an authorised administrator.</div>';return;}
+  const common='<div><label>Full name *</label><input id="vregName" maxlength="100" placeholder="Your full name"></div><div><label>Mobile number *</label><input id="vregPhone" inputmode="numeric" maxlength="10" placeholder="10-digit number" value="'+String(val('frVSchoolPhone')).replace(/[^0-9]/g,'')+'"></div><div><label>Gender *</label><select id="vregGender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div><div><label>Address *</label><input id="vregAddress" maxlength="300" placeholder="Full address, area, town"></div>';
+  let fields='';
+  if(role==='teacher')fields='<div><label>Highest qualification *</label><select id="vregQualification"><option value="">Select qualification</option><option>Intermediate</option><option>Diploma</option><option>B.A.</option><option>B.Sc.</option><option>B.Com.</option><option>B.Ed.</option><option>M.A.</option><option>M.Sc.</option><option>M.Com.</option><option>M.Ed.</option><option>Ph.D.</option><option>Other</option></select></div><div><label>Degree / specialisation</label><input id="vregEducation" maxlength="160" placeholder="Degree, university, subject"></div><div><label>Teaching experience</label><select id="vregExperience"><option value="">Select</option><option>Fresher</option><option>1–2 years</option><option>3–5 years</option><option>6–10 years</option><option>10+ years</option></select></div><div><label>Subjects you can teach *</label><input id="vregSubjects" maxlength="200" placeholder="Maths, Science, English"></div><div class="wide"><label>Teaching options *</label><div style="display:flex;gap:14px;flex-wrap:wrap"><label><input type="checkbox" name="vregMode" value="Home tuition" style="width:auto;min-height:auto"> Home tuition</label><label><input type="checkbox" name="vregMode" value="Online classes" style="width:auto;min-height:auto"> Online classes</label><label><input type="checkbox" name="vregMode" value="In-person classes" style="width:auto;min-height:auto"> In-person classes</label></div></div><div class="wide"><label>Preferred area / availability</label><input id="vregArea" maxlength="200" placeholder="Area, days and timings"></div>';
+  if(role==='student')fields='<div><label>School name *</label><input id="vregSchool" maxlength="160" placeholder="Current school"></div><div><label>Class / Grade *</label><input id="vregClass" maxlength="50" placeholder="e.g. Class 8"></div><div><label>Student level</label><select id="vregQualification"><option value="">Select</option><option>Primary</option><option>Middle School</option><option>High School</option><option>Intermediate</option><option>Other</option></select></div><div><label>Subjects needing help *</label><input id="vregSubjects" maxlength="200" placeholder="Maths, Physics, English"></div><div class="wide"><label>Topics / doubts</label><textarea id="vregDoubts" rows="3" maxlength="1000" placeholder="Which subjects and topics are difficult?"></textarea></div>';
+  if(role==='parent')fields='<div><label>Student / Child name *</label><input id="vregChild" maxlength="100" placeholder="Child full name"></div><div><label>School name</label><input id="vregSchool" maxlength="160" placeholder="School name"></div><div><label>Class / Grade</label><input id="vregClass" maxlength="50" placeholder="Class"></div><div><label>Relationship</label><select id="vregRelationship"><option>Parent</option><option>Mother</option><option>Father</option><option>Guardian</option></select></div>';
+  host.innerHTML='<section class="fr-vschool-register-panel"><h3>📝 '+role[0].toUpperCase()+role.slice(1)+' Registration</h3><p class="hint">Complete your details. Your registration will be sent to the private Vidyalaya Admin Inbox for review.</p><div class="fr-vschool-row">'+common+fields+'<div class="wide"><label>Additional details</label><textarea id="vregNotes" rows="2" maxlength="1000" placeholder="Anything else we should know"></textarea></div></div><button type="button" class="fr-vschool-btn" style="width:100%;margin-top:14px" onclick="frVSchoolSubmitRegistration()">Submit Registration</button><div id="vregStatus" class="hint" aria-live="polite"></div><p class="hint">After review and account activation, sign in here with your registered mobile number and PIN/password.</p></section>';
+ };
+ window.frVSchoolSubmitRegistration=async function(){
+  const status=$('vregStatus');
+  try{
+   const role=($('frVSchoolRoleLabel')?.textContent||'Selected: STUDENT').replace('Selected:','').trim().toLowerCase();
+   const phone=val('vregPhone').replace(/\D/g,'');if(val('vregName').length<2)throw Error('Enter your full name.');
+   if(!/^[6-9][0-9]{9}$/.test(phone))throw Error('Enter a valid 10-digit Indian mobile number.');
+   if(!val('vregGender')||!val('vregAddress'))throw Error('Gender and full address are required.');
+   const detail={registration:true,role,gender:val('vregGender'),address:val('vregAddress'),qualification:val('vregQualification'),education:val('vregEducation'),experience:val('vregExperience'),subjects:val('vregSubjects'),school:val('vregSchool'),class:val('vregClass'),doubts:val('vregDoubts'),child_name:val('vregChild'),relationship:val('vregRelationship'),teaching_modes:[...document.querySelectorAll('input[name="vregMode"]:checked')].map(x=>x.value),teaching_area:val('vregArea'),notes:val('vregNotes')};
+   if(role==='teacher'&&(!detail.qualification||!detail.subjects||!detail.teaching_modes.length))throw Error('Select qualification, subjects and at least one teaching option.');
+   if(role==='student'&&(!detail.school||!detail.class||!detail.subjects))throw Error('Enter school, class and subjects needing help.');
+   if(role==='parent'&&!detail.child_name)throw Error('Enter the student / child name.');
+   if(!window.sb)throw Error('Secure connection is unavailable.');
+   if(status)status.textContent='Submitting registration…';
+   const leadType=role==='teacher'?'teacher_tutor':'parent_student';
+   const category=role==='teacher'?'Teacher Registration':role==='student'?'Student Registration':'Parent Registration';
+   const {error}=await sb.rpc('fr_vschool_submit_lead',{p_lead_type:leadType,p_contact_name:val('vregName'),p_contact_phone:phone,p_school_name:detail.school||null,p_student_name:detail.child_name||(role==='student'?val('vregName'):null),p_class_section:detail.class||null,p_request_category:category,p_subject_course:detail.subjects||null,p_learning_mode:detail.teaching_modes.join(', ')||null,p_preferred_time:detail.teaching_area||null,p_request_details:JSON.stringify(detail),p_contact_address:detail.address,p_lead_source:'Vidyalaya '+role+' Registration'});
+   if(error)throw error;
+   if(status)status.textContent='Registration submitted successfully. It is now in the private Admin Registration Inbox. Sign in after your account is activated.';
+  }catch(e){if(status)status.textContent=e.message||'Registration could not be submitted.';}
+ };
+})();
+</script></body>
 
 <script id="frVSchoolLaunchVisibilityFix">
 (function(){
-  // Always open the school workspace first so a logged-out user can see the login prompt.
-  // Previously frVSchoolStart() returned from login() before showing the overlay.
-  window.frOpenVidyalaya = function(){
-    const overlay = document.getElementById('frVSchoolOverlay');
-    if (!overlay) {
-      alert('Vidyalaya School Connect could not load. Please refresh and retry.');
-      return;
-    }
-    overlay.classList.add('open');
-    const content = document.getElementById('frVSchoolContent');
-    if (!window.currentUser?.id || !window.sb) {
-      if (content) content.innerHTML = '<div class="fr-vschool-card"><h3>Login required</h3><p>Please log in to FRIEND RIDE, then reopen Vidyalaya.</p><button type="button" class="fr-vschool-btn" onclick="openAuth(\'login\')">Login</button></div>';
-      return;
-    }
-    if (typeof window.frVSchoolStart === 'function') window.frVSchoolStart();
-    else if (content) content.innerHTML = '<div class="fr-vschool-card"><h3>Vidyalaya is loading</h3><p>Please wait a moment and try again.</p></div>';
-  };
+ // Vidyalaya is an independent school workspace. Do not require FRIEND RIDE customer login.
+ window.frOpenVidyalaya=function(){
+  const overlay=document.getElementById('frVSchoolOverlay'),content=document.getElementById('frVSchoolContent');
+  if(!overlay){alert('Vidyalaya could not load. Refresh and retry.');return;}
+  overlay.classList.add('open');
+  if(!window.sb){if(content)content.innerHTML='<div class="fr-vschool-card"><h3>Secure connection unavailable</h3><p>Please check your internet connection and retry.</p></div>';return;}
+  if(typeof window.frVSchoolStart==='function')window.frVSchoolStart();
+  else if(content)content.innerHTML='<div class="fr-vschool-card"><h3>Vidyalaya is loading</h3><p>Please wait and retry.</p></div>';
+ };
 })();
 </script>
 </html>
