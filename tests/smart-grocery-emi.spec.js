@@ -69,7 +69,9 @@ test('Smart Grocery EMI opens with explicit pending lender integration disclosur
   await expect(modal.locator('input[name="consent"]')).toBeRequired();
   await expect(modal.locator('#ufr21EmiStatus')).toContainText('Credit scoring and lender decision integration are still pending');
   await expect(modal).toContainText('not sent to a credit bureau or lender by this screen');
-  await expect(modal).toContainText('Sample catalogue prices for UI testing only');
+  await expect(modal.locator('#ufr21EmiStoreSelect')).toBeVisible();
+  await expect(modal.locator('#ufr21EmiProducts')).toContainText('Choose a local store');
+  await expect(modal).not.toContainText('Sample catalogue prices for UI testing only');
   expect(errors).toEqual([]);
 });
 
@@ -85,21 +87,16 @@ test('Home Smart Grocery EMI service card opens the EMI application modal', asyn
   expect(alerts).toEqual([]);
 });
 
-test('Smart Grocery EMI sample basket calculates three equal monthly parts without losing paise', async ({ page }) => {
+test('Smart Grocery EMI uses only the selected approved store catalogue, never sample products', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => window.ufr21OpenSmartGroceryEMI());
   const modal = page.locator('#ufr21WorkflowModal');
-  await modal.locator('[data-emi-add="Rice & Grains"]').click();
-  await modal.locator('[data-emi-add="Dals & Pulses"]').click();
-  await modal.locator('[data-emi-add="Cooking Essentials"]').click();
-  await expect(modal.locator('#ufr21EmiTotal')).toHaveText('₹260');
-  await expect(modal.locator('#ufr21EmiPart1')).toHaveText('₹86.66');
-  await expect(modal.locator('#ufr21EmiPart2')).toHaveText('₹86.66');
-  await expect(modal.locator('#ufr21EmiPart3')).toHaveText('₹86.68');
-  await modal.locator('[aria-label="Increase Rice & Grains"]').click();
-  await expect(modal.locator('#ufr21EmiTotal')).toHaveText('₹340');
-  await modal.locator('[aria-label="Decrease Dals & Pulses"]').click();
-  await expect(modal.locator('#ufr21EmiTotal')).toHaveText('₹280');
+  await expect(modal.locator('#ufr21EmiStoreSelect')).toBeVisible();
+  await expect(modal.locator('#ufr21EmiProducts')).toContainText('Choose a local store');
+  await expect(modal.locator('[data-emi-add]')).toHaveCount(0);
+  await expect(modal).not.toContainText('Rice & Grains');
+  await expect(modal).not.toContainText('Dals & Pulses');
+  await expect(modal).not.toContainText('Sample catalogue prices');
 });
 
 test('Smart Grocery EMI migrations enforce owner RLS, column grants and lender-backed approval', async () => {
