@@ -5476,7 +5476,7 @@ async function frAdminUpdateSupportTicket(id,status){
    catch(e){setNotice(e.message||'Backend action failed. No change was confirmed.',true);}
    finally{busy=false;}
   }
-  root.querySelectorAll('[data-cycle-section]').forEach(btn=>btn.addEventListener('click',()=>{selected=Number(btn.dataset.cycleSection);root.querySelectorAll('[data-cycle-section]').forEach(x=>{const yes=Number(x.dataset.cycleSection)===selected;x.classList.toggle('active',yes);x.setAttribute('aria-pressed',yes?'true':'false');});render();}));
+  root.querySelectorAll('[data-cycle-section]').forEach(btn=>btn.addEventListener('click',()=>{selected=Number(btn.dataset.cycleSection);root.querySelectorAll('[data-cycle-section]').forEach(x=>{const yes=Number(x.dataset.cycleSection)===selected;x.classList.toggle('active',yes);x.setAttribute('aria-pressed',yes?'true':'false');});render();workspace.scrollIntoView({behavior:'smooth',block:'start'});}));
   root.querySelector('#frCycleRefresh').addEventListener('click',()=>act(loadData));
   root.querySelector('#frCycleSignIn').addEventListener('click',()=>{if(typeof window.openAuth==='function'){afterLoginAction=()=>{openCyclePartnerDashboard();};window.openAuth('login','partner');}else setNotice('Open FRIEND RIDE login and sign in with your approved Cycle Delivery Partner account.',true);});
   root.querySelector('#frCycleApply').addEventListener('click',()=>{if(typeof window.frMainPartnerRegOpen==='function')window.frMainPartnerRegOpen('cycle_delivery');else setNotice('Cycle Delivery registration is currently unavailable. Please refresh the app.',true);});
