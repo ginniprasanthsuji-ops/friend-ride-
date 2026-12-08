@@ -181,3 +181,19 @@ test('Smart Grocery EMI loads only approved grocery stores and their own live ca
   const catalogueCalls = await page.evaluate(() => window.__emiRpcCalls.filter(x => x.name === 'fr_customer_list_partner_catalogue').map(x => x.args.p_store_id));
   expect(catalogueCalls).toEqual([storeA, storeB]);
 });
+
+
+test('Smart Grocery EMI requires a selected store and basket and persists their item snapshot', async () => {
+  const html = readFileSync('index.html', 'utf8');
+  const migration = readFileSync('supabase/migrations/20261208173000_smart_grocery_emi_store_basket_application.sql', 'utf8');
+  expect(html).toContain('if(!emiSelectedStoreId||emiCart.size===0)');
+  expect(html).toContain('selected_store_id:emiSelectedStoreId');
+  expect(html).toContain('selected_store_name:');
+  expect(html).toContain('selected_items:selectedItems');
+  expect(html).toContain('selected_basket_total_paise:basketTotalPaise');
+  expect(html).toContain('catalogue_item_id:String(id)');
+  expect(migration).toContain('selected_store_id uuid references public.profiles(id)');
+  expect(migration).toContain('selected_items jsonb');
+  expect(migration).toContain('selected_basket_total_paise bigint');
+  expect(migration).toContain('grant insert (');
+});
