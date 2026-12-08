@@ -4325,9 +4325,72 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="frMainPartnerRegistrationV1">
 (function(){
  const categories=[{key:'cycle_delivery',title:'🚲 Cycle Delivery Partner',fields:['Cycle type','Delivery radius (km)','Availability','Service area']},{key:'vidyalaya',title:'🏫 Vidyalaya Partner',fields:['Role (Teacher / Tutor / Institute)','Subjects / courses','Qualification','Experience','Online / Offline','Service area']},{key:'tasko',title:'🧰 TASKO Partner',fields:['Service categories','Skills & experience','Work area / radius','Price estimate','Available days / hours']}];
- function open(key){const c=categories.find(x=>x.key===key);let m=document.getElementById('frMainPartnerRegModal');if(!m){m=document.createElement('div');m.id='frMainPartnerRegModal';m.className='fr-vidyalaya-modal';document.body.appendChild(m);}m.innerHTML='<div class="fr-vidyalaya-panel"><button class="btn light" onclick="document.getElementById(\'frMainPartnerRegModal\').classList.remove(\'open\')">✕ Close</button><h2>'+c.title+'</h2><p>Partner application — admin verification required before dashboard activation.</p><label>Full name *</label><input id="frPRName" required><label>Mobile number *</label><input id="frPRPhone" type="tel" required><label>Address *</label><textarea id="frPRAddress" rows="2" required></textarea><label>District / City *</label><input id="frPRCity" required><label>Profile photo (optional)</label><input id="frPRPhoto" type="file" accept="image/*"><div id="frPRFields">'+c.fields.map(f=>'<label>'+f+'</label><input data-prfield="'+f+'" placeholder="'+f+'">').join('')+'</div><label>Additional details</label><textarea id="frPRNotes" rows="3"></textarea><button class="btn purple" style="width:100%;margin-top:14px" onclick="frMainPartnerRegSubmit(\''+key+'\')">Submit Partner Application</button><p id="frPRStatus" role="status"></p></div>';m.classList.add('open');}
- window.frMainPartnerRegSubmit=function(key){const required=['frPRName','frPRPhone','frPRAddress','frPRCity'];if(required.some(id=>!document.getElementById(id).value.trim())){alert('Please complete all required fields.');return;}const status=document.getElementById('frPRStatus');status.textContent='Application details validated. Backend submission/OTP and admin approval workflow is not yet connected; this form does not claim registration success.';status.style.color='#b45309';};
- function inject(){const home=document.getElementById('home');if(!home||document.getElementById('frMainPartnerRegCards'))return;const box=document.createElement('div');box.id='frMainPartnerRegCards';box.className='card';box.innerHTML='<h2>🤝 Service Partner Registration</h2><p>Register to provide Cycle Delivery, Vidyalaya or TASKO services. Applications require admin approval.</p><div class="fr-partner-image-grid"><button class="fr-partner-image-card" onclick="window.frMainPartnerRegOpen(\'cycle_delivery\')"><img loading="lazy" src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=640&q=85" alt="Cycle delivery partner"><b>Cycle Delivery Partner</b></button><button class="fr-partner-image-card" onclick="window.frMainPartnerRegOpen(\'vidyalaya\')"><img loading="lazy" src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=640&q=85" alt="Teacher online tuition"><b>Vidyalaya Partner</b></button><button class="fr-partner-image-card" onclick="window.frMainPartnerRegOpen(\'tasko\')"><img loading="lazy" src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=640&q=85" alt="Skilled and unskilled service workers"><b>TASKO Partner</b></button></div>';home.insertBefore(box,home.children[2]||null);}
+ function open(key){
+  const c=categories.find(x=>x.key===key);if(!c)return;
+  let m=document.getElementById('frMainPartnerRegModal');
+  if(!m){m=document.createElement('div');m.id='frMainPartnerRegModal';m.className='fr-vidyalaya-modal';document.body.appendChild(m);}
+  if(key==='cycle_delivery'){
+   m.innerHTML='<div class="fr-vidyalaya-panel"><button class="btn light" onclick="document.getElementById(\'frMainPartnerRegModal\').classList.remove(\'open\')">✕ Close</button><h2>🚲 Cycle Delivery Partner Registration</h2><p>Use your existing FRIEND RIDE login. Your application stays offline until admin approval.</p><label>Full name *</label><input id="frPRName" maxlength="100" required><label>Mobile number (10 digits) *</label><input id="frPRPhone" type="tel" inputmode="numeric" maxlength="10" required><label>Address *</label><textarea id="frPRAddress" rows="2" required></textarea><label>District / City *</label><input id="frPRCity" required><label>Cycle type *</label><select id="frPRCycleType"><option value="">Select cycle type</option><option>Pedal Cycle</option><option>Electric Cycle</option></select><label>Delivery radius *</label><select id="frPRRadius"><option value="1">1 km</option><option value="3">3 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="30">30 km</option><option value="50">50 km</option></select><label>Service area / localities *</label><input id="frPRArea" maxlength="160" placeholder="Areas you can cover" required><label>UPI ID *</label><input id="frPRUpi" maxlength="120" placeholder="name@bank" required><label>PhonePe mobile number *</label><input id="frPRPhonePe" type="tel" inputmode="numeric" maxlength="10" required><label>Profile photo * (JPG, PNG or WebP; max 3 MB)</label><input id="frPRPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><label>Aadhaar front * (image or PDF; max 5 MB)</label><input id="frPRAadhaarFront" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><label>Aadhaar back * (image or PDF; max 5 MB)</label><input id="frPRAadhaarBack" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><label>Cycle photo * (JPG, PNG or WebP; max 5 MB)</label><input id="frPRCyclePhoto" type="file" accept="image/jpeg,image/png,image/webp" required><button id="frPRSubmit" class="btn purple" style="width:100%;margin-top:14px" onclick="frMainPartnerRegSubmit(\'cycle_delivery\')">Submit Cycle Partner Application</button><p id="frPRStatus" role="status" aria-live="polite"></p></div>';
+  }else{
+   m.innerHTML='<div class="fr-vidyalaya-panel"><button class="btn light" onclick="document.getElementById(\'frMainPartnerRegModal\').classList.remove(\'open\')">✕ Close</button><h2>'+c.title+'</h2><p>Partner application — admin verification required before dashboard activation.</p><label>Full name *</label><input id="frPRName" required><label>Mobile number *</label><input id="frPRPhone" type="tel" required><label>Address *</label><textarea id="frPRAddress" rows="2" required></textarea><label>District / City *</label><input id="frPRCity" required><label>Profile photo (optional)</label><input id="frPRPhoto" type="file" accept="image/*"><div id="frPRFields">'+c.fields.map(f=>'<label>'+f+'</label><input data-prfield="'+f+'" placeholder="'+f+'">').join('')+'</div><label>Additional details</label><textarea id="frPRNotes" rows="3"></textarea><button class="btn purple" style="width:100%;margin-top:14px" onclick="frMainPartnerRegSubmit(\''+key+'\')">Submit Partner Application</button><p id="frPRStatus" role="status"></p></div>';
+  }
+  m.classList.add('open');
+ }
+ window.frMainPartnerRegSubmit=async function(key){
+  const status=document.getElementById('frPRStatus');
+  const button=document.getElementById('frPRSubmit');
+  if(key!=='cycle_delivery'){
+   status.textContent='This partner category still requires its own backend application workflow. No application has been submitted.';
+   status.style.color='#b45309';return;
+  }
+  const val=id=>(document.getElementById(id)?.value||'').trim();
+  const file=id=>document.getElementById(id)?.files?.[0]||null;
+  const phone=val('frPRPhone'),phonepe=val('frPRPhonePe'),upi=val('frPRUpi');
+  const profilePhoto=file('frPRPhoto'),aadhaarFront=file('frPRAadhaarFront'),aadhaarBack=file('frPRAadhaarBack'),cyclePhoto=file('frPRCyclePhoto');
+  if(!val('frPRName')||!/^\\d{10}$/.test(phone)||val('frPRAddress').length<5||val('frPRCity').length<2||!val('frPRCycleType')||!val('frPRArea')||!upi||!/^\\d{10}$/.test(phonepe)||!profilePhoto||!aadhaarFront||!aadhaarBack||!cyclePhoto){
+   status.textContent='Complete all required fields and choose all four required files.';status.style.color='#b45309';return;
+  }
+  if(!/^[6-9]\\d{9}$/.test(phonepe)||upi.indexOf('@')<2){status.textContent='Enter a valid UPI ID and 10-digit PhonePe mobile number.';status.style.color='#b45309';return;}
+  const allowedImages=['image/jpeg','image/png','image/webp'];
+  const allowedDocs=[...allowedImages,'application/pdf'];
+  if(!allowedImages.includes(profilePhoto.type)||profilePhoto.size>3*1024*1024||!allowedDocs.includes(aadhaarFront.type)||aadhaarFront.size>5*1024*1024||!allowedDocs.includes(aadhaarBack.type)||aadhaarBack.size>5*1024*1024||!allowedImages.includes(cyclePhoto.type)||cyclePhoto.size>5*1024*1024){
+   status.textContent='File type or size is not supported. Profile photo max 3 MB; Aadhaar and cycle photos max 5 MB.';status.style.color='#b45309';return;
+  }
+  const client=window.frUnifiedSb||window.sb|| (typeof sb!=='undefined'?sb:null);
+  if(!client?.auth?.getSession||!client?.storage?.from||!client?.rpc){status.textContent='FRIEND RIDE backend is unavailable. Refresh and try again.';status.style.color='#a11';return;}
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  if(sessionError||!sessionData?.session?.user?.id){status.textContent='Please sign in again with your existing FRIEND RIDE account.';status.style.color='#a11';return;}
+  const uid=sessionData.session.user.id,stamp=Date.now();
+  const ext=f=>f.type==='application/pdf'?'pdf':f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';
+  const upload=async(bucket,file,name)=>{
+   const path=uid+'/'+name+'-'+stamp+'.'+ext(file);
+   const result=await client.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
+   if(result.error)throw result.error;
+   return path;
+  };
+  if(button)button.disabled=true;
+  status.textContent='Uploading your private documents securely…';status.style.color='#54416f';
+  try{
+   const profilePath=await upload('partner-profile-photos',profilePhoto,'cycle-profile');
+   const frontPath=await upload('fr-provider-kyc',aadhaarFront,'cycle-aadhaar-front');
+   const backPath=await upload('fr-provider-kyc',aadhaarBack,'cycle-aadhaar-back');
+   const cyclePath=await upload('fr-provider-kyc',cyclePhoto,'cycle-vehicle');
+   status.textContent='Submitting your application…';
+   const result=await client.rpc('fr_cycle_delivery_submit_partner_application',{
+    p_display_name:val('frPRName'),p_phone:phone,p_address:val('frPRAddress'),p_city:val('frPRCity'),
+    p_cycle_type:val('frPRCycleType'),p_service_radius_km:Number(val('frPRRadius')),p_service_area:val('frPRArea'),
+    p_profile_photo_path:profilePath,p_aadhaar_front_path:frontPath,p_aadhaar_back_path:backPath,
+    p_cycle_photo_path:cyclePath,p_upi_id:upi,p_phonepe_number:phonepe
+   });
+   if(result.error)throw result.error;
+   status.textContent='Application submitted successfully. Status: Pending admin approval. You can sign in with this same account; Go Online remains locked until approval.';
+   status.style.color='#166534';
+   const submit=document.getElementById('frPRSubmit');if(submit)submit.textContent='Application submitted';
+  }catch(error){
+   status.textContent='Application not submitted: '+(error?.message||String(error));status.style.color='#a11';
+   if(button)button.disabled=false;
+  }
+ }; function inject(){const home=document.getElementById('home');if(!home||document.getElementById('frMainPartnerRegCards'))return;const box=document.createElement('div');box.id='frMainPartnerRegCards';box.className='card';box.innerHTML='<h2>🤝 Service Partner Registration</h2><p>Register to provide Cycle Delivery, Vidyalaya or TASKO services. Applications require admin approval.</p><div class="fr-partner-image-grid"><button class="fr-partner-image-card" onclick="window.frMainPartnerRegOpen(\'cycle_delivery\')"><img loading="lazy" src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=640&q=85" alt="Cycle delivery partner"><b>Cycle Delivery Partner</b></button><button class="fr-partner-image-card" onclick="window.frMainPartnerRegOpen(\'vidyalaya\')"><img loading="lazy" src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=640&q=85" alt="Teacher online tuition"><b>Vidyalaya Partner</b></button><button class="fr-partner-image-card" onclick="window.frMainPartnerRegOpen(\'tasko\')"><img loading="lazy" src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=640&q=85" alt="Skilled and unskilled service workers"><b>TASKO Partner</b></button></div>';home.insertBefore(box,home.children[2]||null);}
  window.frMainPartnerRegOpen=open;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
 })();
 </script>
