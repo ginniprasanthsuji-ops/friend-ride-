@@ -6869,3 +6869,24 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
 #home .fr-unified-addition-btn>b{font-size:12px!important;line-height:1.2!important;text-align:center!important;text-shadow:none!important}
 #home .fr-unified-addition-btn>small{font-size:10px!important;line-height:1.25!important;color:#77718a!important;text-align:center!important}
 </style>
+
+<!-- Vidyalaya registration routing fix: keep the role selector/login dashboard, and route Register to the matching v2 form. -->
+<script id="fr-vschool-registration-routing-fix">
+(function(){
+  'use strict';
+  window.frVSchoolRegister=function(){
+    const role=String(document.getElementById('frVSchoolRoleLabel')?.textContent||'Selected: STUDENT').split(':').pop().trim().toLowerCase();
+    if(!['student','teacher','parent'].includes(role)){
+      const box=document.getElementById('frVSchoolAuthMsg');
+      if(box)box.innerHTML='<div class="fr-vschool-message">Admin accounts are created and approved only by an authorised administrator.</div>';
+      return;
+    }
+    if(typeof window.frVSchoolShowRegistration==='function'){
+      window.frVSchoolShowRegistration();
+    }else{
+      const box=document.getElementById('frVSchoolAuthMsg');
+      if(box)box.innerHTML='<div class="fr-vschool-message">Registration is loading. Please retry.</div>';
+    }
+  };
+})();
+</script>
