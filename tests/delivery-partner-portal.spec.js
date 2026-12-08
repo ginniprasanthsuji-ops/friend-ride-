@@ -429,7 +429,7 @@ test('Cycle Delivery status does not show success when the RPC returns no update
   await page.goto('/delivery-partner.html');
   await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
   await page.locator('[data-tab="assignments"]').click();
-  const card = page.locator('#assignedJobs .slot').filter({ hasText: 'CYCLE · CYC-1002' });
+  const card = page.locator('#assignedJobs tr').filter({ hasText: 'CYCLE · CYC-1002' });
   await card.getByRole('button', { name: 'Confirm pickup' }).click();
   await expect.poll(() => page.evaluate(() => window.__cycleStatusCalls)).toBe(1);
   await expect.poll(() => dialogMessage).toContain('status was not confirmed');
