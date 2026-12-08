@@ -4892,6 +4892,23 @@ function openSmartGroceryEMI(){
   const status=content.querySelector('#ufr21EmiStatus');
   const submit=form.querySelector('[type="submit"]');
   if(!currentUser?.id||!sb){status.textContent='Please sign in to submit your application securely.';return;}
+  if(!emiSelectedStoreId||emiCart.size===0){
+   status.textContent='Choose an approved local grocery store and add at least one item to your basket before submitting.';
+   content.querySelector('#ufr21EmiStoreSelect')?.focus();return;
+  }
+  const selectedStore=(frApprovedStores||[]).find(x=>String(x.id)===String(emiSelectedStoreId));
+  if(!selectedStore){status.textContent='The selected store is no longer available. Please reload the approved store list.';return;}
+  const selectedItems=Array.from(emiCart.entries()).map(([id,item])=>{
+   const product=emiCatalogue.find(x=>String(x.id)===String(id));
+   if(!product||String(item.storeId)!==String(emiSelectedStoreId))return null;
+   const unitPricePaise=Math.round(Number(item.price)*100);
+   return {catalogue_item_id:String(id),item_name:String(item.name),category:String(product.category||'Grocery'),unit:String(product.unit||''),quantity:Number(item.qty),unit_price_paise:unitPricePaise,line_total_paise:unitPricePaise*Number(item.qty)};
+  });
+  if(selectedItems.some(x=>!x)||!selectedItems.length||selectedItems.some(x=>!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>999||!Number.isSafeInteger(x.line_total_paise)||x.line_total_paise<=0)){
+   status.textContent='Your basket contains an invalid or unavailable item. Please refresh the store catalogue and try again.';return;
+  }
+  const basketTotalPaise=selectedItems.reduce((sum,item)=>sum+item.line_total_paise,0);
+  if(!Number.isSafeInteger(basketTotalPaise)||basketTotalPaise<=0){status.textContent='Basket total is invalid. Please review your items.';return;}
   const fd=new FormData(form);
   const payload={
    customer_id:currentUser.id,
@@ -4902,13 +4919,17 @@ function openSmartGroceryEMI(){
    score_availability:String(fd.get('scoreAvailability')||''),
    credit_check_consent:fd.get('consent')==='on',
    consent_version:'friendride-smart-grocery-emi-v1',
-   consented_at:new Date().toISOString()
+   consented_at:new Date().toISOString(),
+   selected_store_id:emiSelectedStoreId,
+   selected_store_name:String(selectedStore.name||selectedStore.business_name||'Approved local grocery store').slice(0,160),
+   selected_items:selectedItems,
+   selected_basket_total_paise:basketTotalPaise
   };
-  submit.disabled=true;submit.textContent='Submitting securely…';status.textContent='Submitting your application to FRIEND RIDE securely…';
+  submit.disabled=true;submit.textContent='Submitting securely…';status.textContent='Submitting your application and selected grocery basket securely…';
   try{
    const {data,error}=await sb.from('fr_smart_grocery_emi_applications').insert(payload).select('id,status,created_at').single();
    if(error)throw error;
-   status.textContent='Application submitted successfully. Reference: '+data.id+'. Credit scoring and lender approval are not yet connected; no credit limit has been approved.';
+   status.textContent='Application and grocery basket submitted successfully. Reference: '+data.id+'. Credit scoring and lender approval are not yet connected; no credit limit has been approved.';
    form.reset();submit.textContent='Application submitted ✓';
    await renderEmiApplications();
   }catch(error){
