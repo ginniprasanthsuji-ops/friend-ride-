@@ -290,3 +290,17 @@ test('Admin Smart Grocery EMI review displays the selected store and verified ba
   expect(adminReview).toContain('item.quantity');
   expect(adminReview).toContain('item.line_total_paise');
 });
+
+
+test('Smart Grocery EMI basket migration validates the selected approved store and live catalogue snapshot', async () => {
+  const migration = readFileSync('supabase/migrations/20261208173000_smart_grocery_emi_store_basket_application.sql', 'utf8');
+  expect(migration).toContain('partner_approval_status');
+  expect(migration).toContain("in ('local_store','vegetables')");
+  expect(migration).toContain('fr_partner_catalogue_items');
+  expect(migration).toContain('available = true');
+  expect(migration).toContain('prescription_required');
+  expect(migration).toContain('v_total <> new.selected_basket_total_paise');
+  expect(migration).toContain('trg_fr_validate_smart_grocery_emi_basket');
+  const html = readFileSync('index.html', 'utf8');
+  expect(html).toContain('x.available===true&&x.prescription_required!==true');
+});
