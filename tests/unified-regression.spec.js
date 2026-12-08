@@ -270,3 +270,20 @@ test('Main App issues server-generated completion codes for ride, grocery and cy
   expect(source).toContain("p_service_type:'CYCLE'");
   expect(source).toContain('frRenderServiceCompletionCode');
 });
+
+
+test('Vidyalaya menu stays a separate user workspace and admin gets an embedded registration inbox', async ({ page }) => {
+  await page.goto('/');
+  const menu = page.locator('[data-fr-vidyalaya-dashboard="1"]');
+  await expect(menu).toBeVisible();
+  await expect(menu).toContainText('Vidyalaya');
+  await expect(menu).not.toContainText('Admin');
+  const adminPanel = page.locator('#adminDashboard');
+  await expect(adminPanel.locator('#frAdminVidyalayaInbox')).toBeVisible();
+  await expect(adminPanel).not.toContainText('Open Vidyalaya Admin Inbox & Dashboard');
+  await expect(adminPanel.locator('#frAdminVidyalayaInbox')).toContainText('Student, teacher and parent registrations');
+  await expect(adminPanel.locator('[data-vschool-filter="student"]')).toBeVisible();
+  await expect(adminPanel.locator('[data-vschool-filter="teacher"]')).toBeVisible();
+  await expect(adminPanel.locator('[data-vschool-filter="parent"]')).toBeVisible();
+  await expect(adminPanel.locator('[data-vschool-filter="enquiry"]')).toBeVisible();
+});
