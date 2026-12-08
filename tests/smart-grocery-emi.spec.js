@@ -1,5 +1,23 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { parse } from 'acorn';
+
+test('Every inline index script parses before service cards are wired', async () => {
+  const html = readFileSync('index.html', 'utf8');
+  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const failures = [];
+  for (const match of scripts) {
+    if (/\\bsrc\\s*=/.test(match[1])) continue;
+    const id = (match[1].match(/\\bid=["']([^"']+)["']/i) || [])[1] || 'anonymous inline script';
+    try {
+      parse(match[2], { ecmaVersion: 'latest', sourceType: 'script', allowHashBang: true });
+    } catch (error) {
+      failures.push(id + ': ' + error.message);
+    }
+  }
+  expect(failures, failures.join('\\n')).toEqual([]);
+});
+
 
 test('All four More Services cards launch their intended customer screens without the not-ready alert', async ({ page }) => {
   const dialogs = [];
