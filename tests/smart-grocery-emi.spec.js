@@ -2,6 +2,16 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { parse } from 'acorn';
 
+async function dismissWelcome(page) {
+  const welcome = page.locator('#frWelcomeFlow');
+  if (await welcome.count()) {
+    const skip = welcome.locator('.frw-skip');
+    await expect(skip).toBeVisible({ timeout: 8000 });
+    await skip.click();
+    await expect(welcome).toHaveCount(0);
+  }
+}
+
 test('Every inline index script parses before service cards are wired', async () => {
   const html = readFileSync('index.html', 'utf8');
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
@@ -25,6 +35,7 @@ test('All four More Services cards launch their intended customer screens withou
   page.on('dialog', dialog => { dialogs.push(dialog.message()); dialog.dismiss(); });
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/');
+  await dismissWelcome(page);
   const launcherState = await page.evaluate(() => ({
     router: typeof window.frOpenMoreService,
     cycle: typeof window.frOpenCycleDeliveryFeature,
@@ -62,11 +73,12 @@ test('Smart Grocery EMI opens with explicit pending lender integration disclosur
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
+  await dismissWelcome(page);
   await page.evaluate(() => window.ufr21OpenSmartGroceryEMI());
   const modal = page.locator('#ufr21WorkflowModal');
   await expect(modal).toHaveClass(/open/);
   await expect(modal.locator('#ufr21EmiForm')).toBeVisible();
-  await expect(modal.locator('input[name="consent"]')).toBeRequired();
+  await expect.poll(() => modal.locator('input[name="consent"]').evaluate(el => el.required)).toBe(true);
   await expect(modal.locator('#ufr21EmiStatus')).toContainText('Credit scoring and lender decision integration are still pending');
   await expect(modal).toContainText('not sent to a credit bureau or lender by this screen');
   await expect(modal.locator('#ufr21EmiStoreSelect')).toBeVisible();
@@ -79,6 +91,7 @@ test('Home Smart Grocery EMI service card opens the EMI application modal', asyn
   const alerts = [];
   page.on('dialog', dialog => { alerts.push(dialog.message()); dialog.dismiss(); });
   await page.goto('/');
+  await dismissWelcome(page);
   const card = page.locator('#frFeatureLaunchCards .fr-feature-launch-card').filter({ hasText: 'Smart Grocery EMI' });
   await expect(card).toBeVisible();
   await card.click();
@@ -89,6 +102,7 @@ test('Home Smart Grocery EMI service card opens the EMI application modal', asyn
 
 test('Smart Grocery EMI uses only the selected approved store catalogue, never sample products', async ({ page }) => {
   await page.goto('/');
+  await dismissWelcome(page);
   await page.evaluate(() => window.ufr21OpenSmartGroceryEMI());
   const modal = page.locator('#ufr21WorkflowModal');
   await expect(modal.locator('#ufr21EmiStoreSelect')).toBeVisible();
@@ -157,6 +171,7 @@ test('Smart Grocery EMI loads only approved grocery stores and their own live ca
     route.fulfill({ status: 200, contentType: 'application/javascript', body: mock })
   );
   await page.goto('/');
+  await dismissWelcome(page);
   await page.evaluate(() => {
     currentUser = { id: 'emi-customer-1' };
     window.ufr21OpenSmartGroceryEMI();
@@ -242,6 +257,7 @@ test('Smart Grocery EMI submission persists the selected approved store and exac
     route.fulfill({ status: 200, contentType: 'application/javascript', body: mock })
   );
   await page.goto('/');
+  await dismissWelcome(page);
   await page.evaluate(() => {
     currentUser = { id: 'emi-customer-123' };
     window.ufr21OpenSmartGroceryEMI();
