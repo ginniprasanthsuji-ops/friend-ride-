@@ -6216,28 +6216,38 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
 (function(){
  'use strict';
  const selector='#frFeatureLaunchCards .fr-feature-launch-card, .fr-feature-explore-card .fr-feature-launch-card';
- function openFeature(card){
-  const label=(card.innerText||card.textContent||'').toLowerCase();
-  let action=null;
-  if(label.includes('cycle delivery')) action=window.frOpenCycleCustomerBooking||window.frOpenCycleDeliveryFeature||(()=>window.frOpenAddedService&&window.frOpenAddedService('Cycle Delivery'));
-  else if(label.includes('tasko')) action=window.frOpenTaskoFeature||window.ufr21OpenTask;
-  else if(label.includes('vidyalaya')) action=window.frOpenVidyalaya||window.frOpenVidyalayaFeature||window.ufr21OpenSchool;
-  else if(label.includes('smart grocery')) action=window.ufr21OpenSmartGroceryEMI;
+ const launchers={
+  cycle:()=>window.frOpenCycleCustomerBooking||window.frOpenCycleDeliveryFeature,
+  task:()=>window.ufr21OpenTask||window.frOpenTaskoFeature,
+  school:()=>window.ufr21OpenSchool||window.frOpenVidyalayaFeature,
+  emi:()=>window.ufr21OpenSmartGroceryEMI
+ };
+ window.frOpenMoreService=function(key){
+  const get=launchers[key];
+  const action=typeof get==='function'?get():null;
   if(typeof action!=='function'){
-   console.error('[FR service cards] Launcher unavailable for:',label);
-   alert('This service is still loading. Please refresh the app once and try again.');
-   return;
+   console.error('[FR More Services] Launcher not available:',key,{
+    cycle:typeof window.frOpenCycleCustomerBooking,
+    task:typeof window.ufr21OpenTask,
+    school:typeof window.ufr21OpenSchool,
+    emi:typeof window.ufr21OpenSmartGroceryEMI
+   });
+   alert('This service did not load correctly. Please contact FRIEND RIDE support.');
+   return false;
   }
-  try{action();}
-  catch(error){console.error('[FR service cards] Open failed:',label,error);alert('Could not open this service: '+(error&&error.message?error.message:'Please refresh and retry.'));}
- }
+  try{action();return true;}
+  catch(error){console.error('[FR More Services] Launcher failed:',key,error);alert('Unable to open this service: '+(error&&error.message?error.message:'unknown error'));return false;}
+ };
  document.addEventListener('click',function(event){
   const card=event.target&&event.target.closest?event.target.closest(selector):null;
   if(!card)return;
+  const label=(card.innerText||card.textContent||'').toLowerCase();
+  const key=label.includes('cycle delivery')?'cycle':label.includes('tasko')?'task':label.includes('vidyalaya')?'school':label.includes('smart grocery')?'emi':null;
+  if(!key)return;
   event.preventDefault();
   event.stopPropagation();
   if(event.stopImmediatePropagation)event.stopImmediatePropagation();
-  openFeature(card);
+  window.frOpenMoreService(key);
  },true);
 })();
 </script>
