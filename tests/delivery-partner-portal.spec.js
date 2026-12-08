@@ -53,12 +53,12 @@ test('Delivery Partner Portal keeps assigned and available dispatch sections mou
 
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#assignments')).toBeVisible();
-  await expect(page.locator('#assignedJobs tr')).toContainText('SHOP');
+  await expect(page.locator('#assignedJobs tbody tr')).toContainText('SHOP');
   await expect(page.locator('#availableJobs')).toBeAttached();
 
   await page.locator('[data-tab="rides"]').click();
   await expect(page.locator('#rides')).toBeVisible();
-  await expect(page.locator('#assignedJobs tr')).toContainText('RIDE');
+  await expect(page.locator('#assignedJobs tbody tr')).toContainText('RIDE');
   expect(errors, 'uncaught portal JavaScript errors').toEqual([]);
 });
 
@@ -147,7 +147,7 @@ test('Delivery Partner Portal accepts Goods jobs and enforces the pickup, COD an
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#availableJobs')).toContainText('GOODS · FRG-1001');
   await page.getByRole('button', { name: 'Accept job' }).click();
-  await expect(page.locator('#assignedJobs tr')).toContainText('GOODS');
+  await expect(page.locator('#assignedJobs tbody tr')).toContainText('GOODS');
   await page.locator('#assignedJobs').getByRole('button', { name: 'Confirm pickup' }).click();
   await expect(page.locator('#assignedJobs')).toContainText('picked_up');
   await page.locator('#assignedJobs').getByRole('button', { name: 'Confirm payment & dispatch' }).click();
@@ -185,8 +185,9 @@ test('Delivery Partner Portal advances Cycle Delivery using its existing status 
     route.fulfill({ status: 200, contentType: 'application/javascript', body: cycleMock })
   );
   await page.goto('/delivery-partner.html');
+  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
   await page.locator('[data-tab="assignments"]').click();
-  const cycleCard = page.locator('#assignedJobs tr').filter({ hasText: 'CYCLE' });
+  const cycleCard = page.locator('#assignedJobs tbody tr').filter({ hasText: 'CYCLE' });
   await cycleCard.getByRole('button', { name: 'Confirm pickup' }).click();
   await expect(cycleCard).toContainText('Pickup Completed');
   await cycleCard.getByRole('button', { name: 'Start delivery' }).click();
@@ -244,7 +245,7 @@ test('Delivery Partner Portal accepts Grocery offers and completes pickup, dispa
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#availableJobs')).toContainText('GROCERY · GRO-1001');
   await page.getByRole('button', { name: 'Accept grocery order' }).click();
-  const groceryCard = page.locator('#assignedJobs tr').filter({ hasText: 'GROCERY' });
+  const groceryCard = page.locator('#assignedJobs tbody tr').filter({ hasText: 'GROCERY' });
   await expect(groceryCard).toContainText('accepted');
   await groceryCard.getByRole('button', { name: 'Confirm pickup' }).click();
   await expect(groceryCard).toContainText('picked_up');
@@ -281,7 +282,9 @@ test('Delivery Partner Portal exposes Parcel recipient verification for an out-f
     route.fulfill({ status: 200, contentType: 'application/javascript', body: parcelMock })
   );
   await page.goto('/delivery-partner.html');
-  const parcelRow = page.locator('#assignedJobs tr').filter({ hasText: 'PARCEL' });
+  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await page.locator('[data-tab="assignments"]').click();
+  const parcelRow = page.locator('#assignedJobs tbody tr').filter({ hasText: 'PARCEL' });
   await expect(parcelRow).toContainText('out_for_delivery');
   await expect(parcelRow.getByPlaceholder('6-digit delivery code')).toBeVisible();
   await expect(parcelRow.getByRole('button', { name: 'Verify code' })).toBeVisible();
@@ -429,7 +432,7 @@ test('Cycle Delivery status does not show success when the RPC returns no update
   await page.goto('/delivery-partner.html');
   await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
   await page.locator('[data-tab="assignments"]').click();
-  const card = page.locator('#assignedJobs tr').filter({ hasText: 'CYCLE · CYC-1002' });
+  const card = page.locator('#assignedJobs tbody tr').filter({ hasText: 'CYCLE · CYC-1002' });
   await card.getByRole('button', { name: 'Confirm pickup' }).click();
   await expect.poll(() => page.evaluate(() => window.__cycleStatusCalls)).toBe(1);
   await expect.poll(() => dialogMessage).toContain('status was not confirmed');
