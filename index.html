@@ -4415,7 +4415,7 @@ window.frOpenAddedService=function(name){
  document.getElementById('frAddedServiceDesc').textContent=name==='Cycle Delivery'?'Eco-friendly local delivery request.':'Request local daily helper, skill learning or teaching service.';
  modal.dataset.service=name;modal.classList.add('open');
 };
-window.frOpenVidyalaya=function(){ if(window.frVSchoolStart) window.frVSchoolStart(); else alert('Vidhyalaya School Connect is loading. Refresh and retry.'); };
+window.frOpenVidyalaya=function(){ if(window.frVSchoolStart) window.frVSchoolStart(); else alert('Vidyalaya School Connect is loading. Refresh and retry.'); };
 window.frVidyalayaRole=function(role){const f=document.getElementById('frVidyalayaForm');f.hidden=false;document.getElementById('frVidyalayaRoleTitle').textContent=role+' Registration';f.dataset.role=role;};
 window.frVidyalayaSubmit=function(){const form=document.getElementById('frVidyalayaForm');const role=form.dataset.role;const name=document.getElementById('frVidName').value.trim();const subject=document.getElementById('frVidSubject').value.trim();if(!name||!subject){alert('Please enter name and subject/course.');return;}alert('Vidyalaya '+role+' form prepared. Backend registration and approval workflow must be connected in QA.');};
 window.frAddedServiceSubmit=function(){const n=document.getElementById('frAddedServiceModal').dataset.service;const d=document.getElementById('frAddedServiceDetails').value.trim();const l=document.getElementById('frAddedServiceLocation').value.trim();if(!d||!l){alert('Please enter service details and location.');return;}alert(n+' request form prepared. Server-side booking/order workflow must be connected in QA.');};
@@ -4509,7 +4509,7 @@ window.FR_FINAL_CHARGE_RULES = Object.freeze({customerRate:0.025,driverPartnerSu
 window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){var n=Math.max(0,Number(amount)||0),r=String(role||'customer').toLowerCase(),customerFee=n*0.025,partnerDriverFee=(r==='driver'||r==='partner')?(subscriptionActive?0:n*0.02):0;return {baseAmount:n,customerPlatformFee:customerFee,driverPartnerPlatformDeduction:partnerDriverFee,customerPayable:n+customerFee,driverPartnerNet:n-partnerDriverFee,subscriptionActive:!!subscriptionActive,platformFeePaymentLink:window.FR_PAYMENT_LINKS.platformFee,subscriptionPaymentLink:window.FR_PAYMENT_LINKS.driverPartnerSubscription};};
 </script>
 
-<!-- FRIEND RIDE Vidhyalaya School Connect module -->
+<!-- FRIEND RIDE Vidyalaya School Connect module -->
 <style id="fr-vschool-dashboard-css">
 .fr-vschool-overlay{position:fixed;inset:0;z-index:10020;background:#0d1530a8;display:none;overflow:auto;padding:12px}
 .fr-vschool-overlay.open{display:block}
@@ -4542,7 +4542,7 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
 .fr-vschool-workflow{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}.fr-vschool-workflow>div{flex:1;min-width:120px;background:#f5f7fc;border:1px solid #e5eaf4;border-radius:12px;padding:12px;text-align:center}.fr-vschool-workflow b,.fr-vschool-workflow small{display:block}.fr-vschool-workflow small{font-size:11px;color:#60708a;margin-top:5px}.fr-vschool-workflow>i{font-style:normal;font-weight:900;color:#244e92}@media(max-width:760px){.fr-vschool-workflow>i{display:none}.fr-vschool-workflow>div{min-width:44%;}}</style>
 <div id="frVSchoolOverlay" class="fr-vschool-overlay">
  <div class="fr-vschool-shell">
-  <div class="fr-vschool-top"><div><h2>🎓 Vidhyalaya · School Connect</h2><small>School management · Homework · Notifications · Checklist</small></div><button class="fr-vschool-close" onclick="frVSchoolClose()">Close ✕</button></div>
+  <div class="fr-vschool-top"><div><h2>🎓 Vidyalaya · School Connect</h2><small>School management · Homework · Notifications · Checklist</small></div><button class="fr-vschool-close" onclick="frVSchoolClose()">Close ✕</button></div>
   <div class="fr-vschool-body" id="frVSchoolContent"><div class="fr-vschool-card">Loading school dashboard…</div></div>
  </div>
 </div>
@@ -4555,7 +4555,7 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
  const msg=t=>'<div class="fr-vschool-message">'+esc(t)+'</div>';
  const open=()=>document.getElementById('frVSchoolOverlay')?.classList.add('open');
  window.frVSchoolClose=()=>document.getElementById('frVSchoolOverlay')?.classList.remove('open');
- function login(){if(!window.currentUser?.id||!window.sb){root().innerHTML='<div class="fr-vschool-card"><h3>Login required</h3><p>Login to FRIEND RIDE and open Vidhyalaya again.</p></div>';return false;}return true;}
+ function login(){if(!window.currentUser?.id||!window.sb){root().innerHTML='<div class="fr-vschool-card"><h3>Login required</h3><p>Login to FRIEND RIDE and open Vidyalaya again.</p></div>';return false;}return true;}
  function start(){if(!login())return;open();load();}
  window.frVSchoolStart=start;
  async function load(){
@@ -4699,7 +4699,7 @@ window.frCalculateFinalPlatformCharges=function(amount,role,subscriptionActive){
   const rows=hw.map(h=>{const list=subs.filter(s=>s.homework_id===h.id),count=list.length,done=list.filter(s=>['submitted','checked'].includes(s.status)||s.checklist_done).length,checked=list.filter(s=>s.status==='checked').length,pct=count?Math.round(done/count*100):0;return '<div class="fr-vschool-item"><div style="flex:1"><b>'+esc(h.subject)+' — '+esc(h.title)+'</b><small>Class '+esc(h.class_name)+' '+esc(h.section||'')+' · '+checked+' checked / '+count+' students</small><div class="fr-vschool-progress"><i style="width:'+pct+'%"></i></div><small>'+pct+'% completed</small></div></div>';}).join('')||'<p>No homework records.</p>';
   document.getElementById('frVSchoolTabPanel').innerHTML='<div class="fr-vschool-card"><h3>📊 Class Progress Report</h3>'+rows+'</div>';
  }
- window.frOpenVidyalaya=function(){ if(window.frVSchoolStart) window.frVSchoolStart(); else alert('Vidhyalaya School Connect is loading. Refresh and retry.'); };
+ window.frOpenVidyalaya=function(){ if(window.frVSchoolStart) window.frVSchoolStart(); else alert('Vidyalaya School Connect is loading. Refresh and retry.'); };
  document.addEventListener('click',e=>{if(e.target?.id==='frVSchoolOverlay')window.frVSchoolClose();});
 })();
 </script>
@@ -4766,7 +4766,7 @@ function createModal(){
 const formSpecs={
  task:{title:'🧰 TASKO — Customer Task Request',fields:[['category','Task category','text','e.g. repair, cleaning, errands'],['details','Task details','textarea','Describe what you need'],['when','Preferred date/time','datetime-local'],['address','Service address','text','Address or tap Auto Detect']]},
  cycle:{title:'🚲 Cycle Delivery — Booking',fields:[['pickup','Pickup address','text','Pickup address'],['drop','Delivery address','text','Destination address'],['parcel','Parcel type / size','text','Documents or small parcel'],['receiver','Receiver name & phone','text','Receiver details'],['instructions','Delivery instructions','textarea','Instructions']]},
- school:{title:'🏫 Vidhyalaya — Parent/Student request',fields:[['role','Request type','select','Parent/Student/Teacher'],['school','School / institute','text','School name'],['student','Student name','text','Student full name'],['class','Class / section','text','Class & section'],['details','Request / homework / admission details','textarea','Explain request'],['address','School / contact address','text','Address']]}
+ school:{title:'🏫 Vidyalaya — Parent/Student request',fields:[['role','Request type','select','Parent/Student/Teacher'],['school','School / institute','text','School name'],['student','Student name','text','Student full name'],['class','Class / section','text','Class & section'],['details','Request / homework / admission details','textarea','Explain request'],['address','School / contact address','text','Address']]}
 };
 function openCycleDeliveryProfessional(){
  const modal=createModal(),content=modal.querySelector('#ufr21WorkflowContent');
