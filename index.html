@@ -5881,6 +5881,94 @@ async function frAdminUpdateSupportTicket(id,status){
  };
 })();
 </script>
+
+<script id="fr-vschool-independent-entry-registration">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const roleNow=()=>String($('frVSchoolRoleLabel')?.textContent||'Selected: STUDENT').split(':').pop().trim().toLowerCase();
+ const content=()=>$('frVSchoolContent');
+ // Vidyalaya is a separate product login. Never require FRIEND RIDE customer login before showing it.
+ window.frOpenVidyalaya=function(){
+   const overlay=$('frVSchoolOverlay');
+   if(!overlay){alert('Vidyalaya could not load. Please refresh and retry.');return;}
+   overlay.classList.add('open');
+   if(typeof window.frVSchoolStart==='function')window.frVSchoolStart('student','dashboard');
+   else if(content())content().innerHTML='<div class="fr-vschool-login-card"><h2>Vidyalaya is loading</h2><p>Please wait and try again.</p></div>';
+ };
+ window.frVSchoolRegister=function(){
+   const role=roleNow();
+   if(!['student','teacher','parent'].includes(role)){
+     const box=$('frVSchoolAuthMsg');if(box)box.innerHTML='<p class="fr-vschool-message">Admin accounts are created and approved by the school owner.</p>';return;
+   }
+   renderRegistration(role);
+ };
+ function field(label,id,placeholder,type='text',required=true){
+   return '<div class="fr-vreg-field"><label for="'+id+'">'+label+(required?' *':'')+'</label><input id="'+id+'" type="'+type+'" '+(type==='tel'?'inputmode="numeric" maxlength="10"':'')+' placeholder="'+placeholder+'" '+(required?'required':'')+'></div>';
+ }
+ function selectField(label,id,options,required=true){
+   return '<div class="fr-vreg-field"><label for="'+id+'">'+label+(required?' *':'')+'</label><select id="'+id+'" '+(required?'required':'')+'><option value="">Select</option>'+options.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select></div>';
+ }
+ function renderRegistration(role){
+   const isTeacher=role==='teacher',isStudent=role==='student';
+   const title=isTeacher?'Teacher Registration':isStudent?'Student Registration':'Parent Registration';
+   let html='<div class="fr-vschool-login-card fr-vreg-card"><button class="fr-vschool-btn secondary" type="button" onclick="frVSchoolStart(\''+role+'\')">← Back to Login</button><div class="fr-vreg-hero"><span>'+(isTeacher?'👩‍🏫':isStudent?'🎒':'👨‍👩‍👧')+'</span><h2>'+title+'</h2><p>Complete your details to send a registration request to Vidyalaya</p></div><div class="fr-vreg-grid">';
+   html+=field('Full Name','frVRegName','Enter full name');
+   html+=field('Mobile Number','frVRegPhone','10-digit mobile number','tel');
+   html+=selectField('Gender','frVRegGender',['Male','Female','Other']);
+   html+=field('Address','frVRegAddress','House no., street, area, town');
+   if(isTeacher){
+     html+=selectField('Highest Qualification','frVRegQualification',['Intermediate','Diploma','B.A.','B.Sc.','B.Com.','B.Ed.','M.A.','M.Sc.','M.Com.','M.Ed.','B.Tech / B.E.','M.Tech / M.E.','Ph.D.','Other']);
+     html+=field('Specialization / Certificates','frVRegSpecialization','e.g. B.Ed., Mathematics, TET, CTET', 'text',false);
+     html+=field('Subjects You Can Teach','frVRegSubjects','e.g. Maths, Physics, English');
+     html+=field('Classes You Can Teach','frVRegClasses','e.g. 1–5, 6–10, Intermediate');
+     html+=selectField('Teaching Experience',['frVRegExperience'][0],['Fresher','1–2 years','3–5 years','6–10 years','10+ years']);
+     html+='<div class="fr-vreg-field fr-vreg-wide"><label>Teaching Mode *</label><div class="fr-vreg-checks"><label><input type="checkbox" name="frVRegMode" value="Home Tuition"> Home Tuition</label><label><input type="checkbox" name="frVRegMode" value="Online Classes"> Online Classes</label><label><input type="checkbox" name="frVRegMode" value="In-person Classes"> In-person Classes</label></div></div>';
+     html+=field('Preferred Teaching Area','frVRegArea','Locality / city', 'text',false);
+   }else if(isStudent){
+     html+=field('School Name','frVRegSchool','Enter your school name');
+     html+=selectField('Current Class / Qualification','frVRegQualification',['Nursery','LKG','UKG','Class 1','Class 2','Class 3','Class 4','Class 5','Class 6','Class 7','Class 8','Class 9','Class 10','Intermediate 1st Year','Intermediate 2nd Year','Diploma','Degree','Other']);
+     html+=field('Subjects You Need Help With','frVRegSubjects','e.g. Maths, Science, English');
+     html+=field('Subjects / Topics Where You Have Doubts','frVRegDoubts','Describe topics or chapters');
+     html+=selectField('Preferred Learning Mode','frVRegMode',['Home Tuition','Online Classes','In-person Classes','Any Mode']);
+     html+=field('Parent / Guardian Name','frVRegGuardian','Parent or guardian full name','text',false);
+     html+=field('Parent / Guardian Mobile','frVRegGuardianPhone','10-digit mobile number','tel',false);
+   }else{
+     html+=field('Student Name','frVRegStudent','Child full name');
+     html+=field('School Name','frVRegSchool','School name','text',false);
+     html+=field('Class / Section','frVRegClass','e.g. Class 5 A','text',false);
+     html+=field('Relationship to Student','frVRegRelationship','Parent / Guardian');
+   }
+   html+='</div><div class="fr-vreg-field"><label>Additional Details</label><textarea id="frVRegNotes" rows="3" placeholder="Anything else we should know?"></textarea></div><button type="button" class="fr-vschool-btn" style="width:100%;margin-top:14px" onclick="frVSchoolSubmitRegistration()">Submit Registration Request</button><div id="frVRegStatus" aria-live="polite"></div><p class="fr-vreg-foot">Your request will be reviewed by the Vidyalaya Admin. Do not share passwords or OTPs in this form.</p></div>';
+   content().innerHTML=html;
+ }
+ window.frVSchoolSubmitRegistration=async function(){
+   const role=roleNow(),v=id=>$(id)?.value?.trim()||'',status=$('frVRegStatus');
+   const phone=v('frVRegPhone').replace(/\D/g,'');
+   try{
+     if(v('frVRegName').length<2)throw Error('Enter your full name.');
+     if(!/^[6-9][0-9]{9}$/.test(phone))throw Error('Enter a valid 10-digit Indian mobile number.');
+     if(!v('frVRegGender')||!v('frVRegAddress'))throw Error('Complete gender and address.');
+     if(!window.sb)throw Error('Secure connection is unavailable. Please retry.');
+     const teacher=role==='teacher',student=role==='student';
+     if(!v('frVRegQualification')||!v('frVRegSubjects'))throw Error(teacher?'Enter your qualification and teaching subjects.':'Enter your current class and subjects.');
+     const modes=teacher?[...document.querySelectorAll('input[name="frVRegMode"]:checked')].map(x=>x.value):[v('frVRegMode')].filter(Boolean);
+     if(teacher&&!modes.length)throw Error('Select at least one teaching mode.');
+     if(status)status.innerHTML='<p class="fr-vschool-message">Submitting registration securely…</p>';
+     const details={gender:v('frVRegGender'),address:v('frVRegAddress'),qualification:v('frVRegQualification'),specialization:v('frVRegSpecialization'),subjects:v('frVRegSubjects'),classes:v('frVRegClasses'),experience:v('frVRegExperience'),teaching_modes:modes,teaching_area:v('frVRegArea'),school:v('frVRegSchool'),doubts:v('frVRegDoubts'),student_name:v('frVRegStudent'),class_section:v('frVRegClass'),guardian_name:v('frVRegGuardian'),guardian_phone:v('frVRegGuardianPhone'),relationship:v('frVRegRelationship'),notes:v('frVRegNotes')};
+     const leadType=teacher?'teacher_tutor':student?'parent_student':'parent_student';
+     const requestCategory=teacher?'Teacher Registration':student?'Student Registration':'Parent Registration';
+     const {data,error}=await sb.rpc('fr_vschool_submit_lead',{p_lead_type:leadType,p_contact_name:v('frVRegName'),p_contact_phone:phone,p_school_name:details.school||null,p_student_name:student?v('frVRegName'):(details.student_name||null),p_class_section:student?details.qualification:(details.class_section||null),p_request_category:requestCategory,p_subject_course:details.subjects||null,p_learning_mode:(modes.join(', ')||v('frVRegMode')||null),p_preferred_time:null,p_request_details:JSON.stringify(details),p_contact_address:details.address,p_lead_source:'Vidyalaya '+role+' registration'});
+     if(error)throw error;
+     content().innerHTML='<div class="fr-vschool-login-card fr-vreg-success"><div style="font-size:54px">✅</div><h2>Registration request submitted</h2><p>Your '+esc(role)+' registration request has been received by Vidyalaya Admin. Keep your mobile available for the next steps.</p><button class="fr-vschool-btn" onclick="frVSchoolStart(\''+role+'\')">Back to Login</button></div>';
+   }catch(e){if(status)status.innerHTML='<p class="fr-vschool-message" style="color:#b42318">'+esc(e.message||'Could not submit registration.')+'</p>';}
+ };
+ const style=document.createElement('style');style.id='fr-vschool-registration-form-style';style.textContent=`
+ .fr-vreg-hero{text-align:center;padding:18px 8px 12px}.fr-vreg-hero>span{display:grid;place-items:center;margin:auto auto 10px;width:68px;height:68px;border-radius:22px;background:linear-gradient(135deg,#e2efff,#eeeaff);font-size:34px}.fr-vreg-hero h2{margin:4px 0;color:#193d75}.fr-vreg-hero p,.fr-vreg-foot{color:#64748b;font-size:13px;line-height:1.55}.fr-vreg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.fr-vreg-field{min-width:0;margin:7px 0}.fr-vreg-field label{display:block;margin:0 0 6px;color:#425775;font-size:13px;font-weight:750}.fr-vreg-field input,.fr-vreg-field select,.fr-vreg-field textarea{width:100%;box-sizing:border-box;min-height:48px;padding:12px;border:1px solid #d9e2ef;border-radius:13px;background:#fbfdff;color:#1d3151;font:inherit}.fr-vreg-wide{grid-column:1/-1}.fr-vreg-checks{display:grid;grid-template-columns:1fr;gap:8px;padding:12px;border-radius:14px;background:#f3f7ff}.fr-vreg-checks label{display:flex;align-items:center;gap:8px;margin:0}.fr-vreg-checks input{width:18px;height:18px;min-height:0}.fr-vreg-success{text-align:center;padding:28px}.fr-vreg-success h2{color:#1d477f}@media(max-width:480px){.fr-vreg-grid{grid-template-columns:1fr}.fr-vreg-wide{grid-column:auto}}`;
+ document.head.appendChild(style);
+})();
+</script>
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
