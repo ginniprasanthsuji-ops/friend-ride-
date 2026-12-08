@@ -272,3 +272,21 @@ test('Smart Grocery EMI submission persists the selected approved store and exac
   }]);
   expect(payload.selected_basket_total_paise).toBe(30000);
 });
+
+
+test('Admin Smart Grocery EMI review displays the selected store and verified basket snapshot', async () => {
+  const html = readFileSync('index.html', 'utf8');
+  const start = html.indexOf('window.frAdminLoadSmartGroceryEmiApplications=async function(){');
+  expect(start).toBeGreaterThanOrEqual(0);
+  const end = html.indexOf('function requireLogin(action)', start);
+  expect(end).toBeGreaterThan(start);
+  const adminReview = html.slice(start, end);
+  expect(adminReview).toContain('selected_store_id');
+  expect(adminReview).toContain('selected_store_name');
+  expect(adminReview).toContain('selected_items');
+  expect(adminReview).toContain('selected_basket_total_paise');
+  expect(adminReview).toContain('Selected store: ');
+  expect(adminReview).toContain('Basket total: ₹');
+  expect(adminReview).toContain('item.quantity');
+  expect(adminReview).toContain('item.line_total_paise');
+});
