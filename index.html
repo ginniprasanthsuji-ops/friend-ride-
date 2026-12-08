@@ -5919,13 +5919,16 @@ async function frAdminUpdateSupportTicket(id,status){
    html+=selectField('Gender','frVRegGender',['Male','Female','Other']);
    html+=field('Address','frVRegAddress','House no., street, area, town');
    if(isTeacher){
-     html+=selectField('Highest Qualification','frVRegQualification',['Intermediate','Diploma','B.A.','B.Sc.','B.Com.','B.Ed.','M.A.','M.Sc.','M.Com.','M.Ed.','B.Tech / B.E.','M.Tech / M.E.','Ph.D.','Other']);
-     html+=field('Specialization / Certificates','frVRegSpecialization','e.g. B.Ed., Mathematics, TET, CTET', 'text',false);
+     html+=selectField('Highest Qualification','frVRegQualification',['Intermediate','D.El.Ed.','Diploma','B.A.','B.Sc.','B.Com.','B.Ed.','B.P.Ed.','M.A.','M.Sc.','M.Com.','M.Ed.','M.Phil.','Ph.D.','Other']);
+     html+=field('Degree / Specialisation','frVRegEducation','Degree, subject / specialisation');
+     html+=field('College / University','frVRegUniversity','Institution name','text',false);
+     html+=field('Year of Passing','frVRegPassingYear','e.g. 2022','number',false);
+     html+=field('Teaching Certificates','frVRegCertificates','B.Ed., TET, CTET, AP-TET, etc.','text',false);
+     html+=selectField('Teaching Experience','frVRegExperience',['Fresher','1–2 years','3–5 years','6–10 years','10+ years']);
      html+=field('Subjects You Can Teach','frVRegSubjects','e.g. Maths, Physics, English');
-     html+=field('Classes You Can Teach','frVRegClasses','e.g. 1–5, 6–10, Intermediate');
-     html+=selectField('Teaching Experience',['frVRegExperience'][0],['Fresher','1–2 years','3–5 years','6–10 years','10+ years']);
+     html+=field('Classes You Can Teach','frVRegClasses','e.g. Class 1–5, 6–10, Intermediate');
      html+='<div class="fr-vreg-field fr-vreg-wide"><label>Teaching Mode *</label><div class="fr-vreg-checks"><label><input type="checkbox" name="frVRegMode" value="Home Tuition"> Home Tuition</label><label><input type="checkbox" name="frVRegMode" value="Online Classes"> Online Classes</label><label><input type="checkbox" name="frVRegMode" value="In-person Classes"> In-person Classes</label></div></div>';
-     html+=field('Preferred Teaching Area','frVRegArea','Locality / city', 'text',false);
+     html+=field('Preferred Teaching Area / Availability','frVRegArea','Area, days and timings','text',false);
    }else if(isStudent){
      html+=field('School Name','frVRegSchool','Enter your school name');
      html+=selectField('Current Class / Qualification','frVRegQualification',['Nursery','LKG','UKG','Class 1','Class 2','Class 3','Class 4','Class 5','Class 6','Class 7','Class 8','Class 9','Class 10','Intermediate 1st Year','Intermediate 2nd Year','Diploma','Degree','Other']);
@@ -5952,11 +5955,12 @@ async function frAdminUpdateSupportTicket(id,status){
      if(!v('frVRegGender')||!v('frVRegAddress'))throw Error('Complete gender and address.');
      if(!window.sb)throw Error('Secure connection is unavailable. Please retry.');
      const teacher=role==='teacher',student=role==='student';
-     if(!v('frVRegQualification')||!v('frVRegSubjects'))throw Error(teacher?'Enter your qualification and teaching subjects.':'Enter your current class and subjects.');
+     if(!v('frVRegQualification')||!v('frVRegSubjects'))throw Error(teacher?'Enter your highest qualification and teaching subjects.':'Enter your current class and subjects.');
+     if(teacher&&(!v('frVRegEducation')||!v('frVRegExperience')||!v('frVRegClasses')))throw Error('Enter your degree / specialisation, teaching experience and classes you can teach.');
      const modes=teacher?[...document.querySelectorAll('input[name="frVRegMode"]:checked')].map(x=>x.value):[v('frVRegMode')].filter(Boolean);
      if(teacher&&!modes.length)throw Error('Select at least one teaching mode.');
      if(status)status.innerHTML='<p class="fr-vschool-message">Submitting registration securely…</p>';
-     const details={gender:v('frVRegGender'),address:v('frVRegAddress'),qualification:v('frVRegQualification'),specialization:v('frVRegSpecialization'),subjects:v('frVRegSubjects'),classes:v('frVRegClasses'),experience:v('frVRegExperience'),teaching_modes:modes,teaching_area:v('frVRegArea'),school:v('frVRegSchool'),doubts:v('frVRegDoubts'),student_name:v('frVRegStudent'),class_section:v('frVRegClass'),guardian_name:v('frVRegGuardian'),guardian_phone:v('frVRegGuardianPhone'),relationship:v('frVRegRelationship'),notes:v('frVRegNotes')};
+     const details={gender:v('frVRegGender'),address:v('frVRegAddress'),qualification:v('frVRegQualification'),education:v('frVRegEducation'),university:v('frVRegUniversity'),passing_year:v('frVRegPassingYear'),teaching_certificates:v('frVRegCertificates'),specialization:v('frVRegSpecialization'),subjects:v('frVRegSubjects'),classes:v('frVRegClasses'),experience:v('frVRegExperience'),teaching_modes:modes,teaching_area:v('frVRegArea'),school:v('frVRegSchool'),doubts:v('frVRegDoubts'),student_name:v('frVRegStudent'),class_section:v('frVRegClass'),guardian_name:v('frVRegGuardian'),guardian_phone:v('frVRegGuardianPhone'),relationship:v('frVRegRelationship'),notes:v('frVRegNotes')};
      const leadType=teacher?'teacher_tutor':student?'parent_student':'parent_student';
      const requestCategory=teacher?'Teacher Registration':student?'Student Registration':'Parent Registration';
      const {data,error}=await sb.rpc('fr_vschool_submit_lead',{p_lead_type:leadType,p_contact_name:v('frVRegName'),p_contact_phone:phone,p_school_name:details.school||null,p_student_name:student?v('frVRegName'):(details.student_name||null),p_class_section:student?details.qualification:(details.class_section||null),p_request_category:requestCategory,p_subject_course:details.subjects||null,p_learning_mode:(modes.join(', ')||v('frVRegMode')||null),p_preferred_time:null,p_request_details:JSON.stringify(details),p_contact_address:details.address,p_lead_source:'Vidyalaya '+role+' registration'});
