@@ -1681,6 +1681,34 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 <section id="referrals" class="page"><div class="card"><h2>Partner Referral Program</h2><div class="kpi-grid"><div class="kpi"><strong id="referralCode">FR-PARTNER</strong><span>Referral Code</span></div><div class="kpi"><strong>0</strong><span>Joined Partners</span></div><div class="kpi"><strong>₹0</strong><span>Rewards</span></div><div class="kpi"><strong>0</strong><span>Pending</span></div></div><button class="btn purple" onclick="sharePartnerReferral()">Share Referral</button><div class="notice">Reward eligibility and payouts require server-side validation.</div></div></section>
 <section id="partnerReports" class="page"><div class="card"><h2>Partner Reports</h2><div class="kpi-grid"><div class="kpi"><strong>₹0</strong><span>Gross Sales</span></div><div class="kpi"><strong>₹0</strong><span>Commission</span></div><div class="kpi"><strong>₹0</strong><span>Net Settlement</span></div><div class="kpi"><strong>0</strong><span>Completed Orders</span></div></div><div class="notice">Sales and settlement reports load from verified order/payment records after schema mapping.</div></div></section>
 <section id="adminDashboard" class="page"><div class="card hero"><div class="eyebrow">SUPER CONTROL PANEL</div><h1>Admin Dashboard</h1><p>Authorised platform administration</p></div>
+<div class="card" id="frAdminServiceZones">
+ <h3>📍 Service Zones · Per-Service Availability</h3>
+ <p class="muted">Create a service area using six-digit PIN codes and choose exactly which services are active there.</p>
+ <div class="grid2">
+  <div class="field"><label>Zone Code</label><input id="frZoneCode" placeholder="e.g. TEKKALI-01"></div>
+  <div class="field"><label>Zone Name</label><input id="frZoneName" placeholder="e.g. Tekkali Town"></div>
+  <div class="field"><label>City / Town</label><input id="frZoneCity" placeholder="e.g. Tekkali"></div>
+  <div class="field"><label>State</label><input id="frZoneState" value="Andhra Pradesh"></div>
+ </div>
+ <div class="field"><label>PIN Codes (comma separated)</label><input id="frZonePincodes" inputmode="numeric" placeholder="e.g. 532201,532218"></div>
+ <div style="font-weight:800;margin:12px 0 8px">Services available in this zone</div>
+ <div class="grid2" id="frZoneServiceChoices">
+  <label><input type="checkbox" value="ride" checked> Ride Booking</label>
+  <label><input type="checkbox" value="food" checked> Food Delivery</label>
+  <label><input type="checkbox" value="mart" checked> Friend Mart</label>
+  <label><input type="checkbox" value="parcel" checked> Parcel Delivery</label>
+  <label><input type="checkbox" value="laundry" checked> Laundry</label>
+  <label><input type="checkbox" value="home_services" checked> Home Services</label>
+  <label><input type="checkbox" value="goods" checked> Goods Delivery</label>
+  <label><input type="checkbox" value="tasko"> TASKO</label>
+  <label><input type="checkbox" value="cycle_delivery"> Cycle Delivery</label>
+  <label><input type="checkbox" value="vidyalaya"> Vidyalaya</label>
+  <label><input type="checkbox" value="ers_rrs"> ERS / RRS</label>
+ </div>
+ <div class="row" style="display:flex;gap:10px;align-items:center;margin-top:14px"><button class="btn purple" type="button" onclick="frAdminSaveServiceZone()">Save Service Zone</button><button class="btn light" type="button" onclick="frAdminLoadServiceZones()">Refresh Zones</button></div>
+ <div id="frAdminServiceZoneStatus" class="notice" role="status" style="margin-top:10px">Only configured zones will return service availability. No PIN-code coverage has been assumed.</div>
+ <div id="frAdminServiceZoneList" style="margin-top:12px"></div>
+</div>
 <div class="card fr-admin-vschool-card" id="frAdminVidyalayaInbox">
  <div class="fr-admin-vschool-head"><div><div class="eyebrow">SCHOOL CONNECT · PRIVATE ADMIN AREA</div><h3>🎓 Vidyalaya Registration Inbox</h3><p class="muted">Student, teacher and parent registrations, plus school and admission enquiries.</p></div><button class="btn purple" type="button" onclick="frAdminLoadVidyalayaInbox()">↻ Refresh Inbox</button></div>
  <div class="fr-admin-vschool-stats"><div><b id="frAdminVTotalLeads">—</b><span>Total Enquiries</span></div><div><b id="frAdminVNewLeads">—</b><span>New Enquiries</span></div><div><b id="frAdminVStudents">—</b><span>Student Accounts</span></div><div><b id="frAdminVTeachers">—</b><span>Teacher Accounts</span></div><div><b id="frAdminVParents">—</b><span>Parent Accounts</span></div></div>
@@ -6215,7 +6243,50 @@ async function frAdminUpdateSupportTicket(id,status){
  });
 })();
 </script>
-</body>
+<script id="fr-service-zone-admin-ui">
+(function(){
+ const $z=id=>document.getElementById(id);
+ window.frAdminSaveServiceZone=async function(){
+  const status=$z('frAdminServiceZoneStatus');
+  try{
+   if(!window.currentUser&&!currentUser)throw Error('Admin login required');
+   if(typeof selectedRole!=='undefined'&&selectedRole!=='admin')throw Error('Admin login required');
+   const pins=$z('frZonePincodes').value.split(',').map(x=>x.trim()).filter(Boolean);
+   const services=[...document.querySelectorAll('#frZoneServiceChoices input:checked')].map(el=>({key:el.value,name:el.parentElement.textContent.trim(),active:true}));
+   if(!pins.length)throw Error('Enter at least one six-digit PIN code.');
+   if(!services.length)throw Error('Select at least one service.');
+   status.textContent='Saving service zone securely…';
+   const {data,error}=await sb.rpc('fr_admin_save_service_zone',{
+    p_zone_code:$z('frZoneCode').value.trim().toUpperCase(),
+    p_zone_name:$z('frZoneName').value.trim(),
+    p_city:$z('frZoneCity').value.trim(),
+    p_state:$z('frZoneState').value.trim(),
+    p_pincodes:pins,p_services:services,p_is_active:true
+   });
+   if(error)throw error;
+   status.textContent='Service zone saved. Zone ID: '+data;
+   await window.frAdminLoadServiceZones();
+  }catch(e){status.textContent='Save failed: '+(e.message||e);}
+ };
+ window.frAdminLoadServiceZones=async function(){
+  const host=$z('frAdminServiceZoneList'),status=$z('frAdminServiceZoneStatus');
+  try{
+   if(typeof selectedRole!=='undefined'&&selectedRole!=='admin')throw Error('Admin login required');
+   const {data,error}=await sb.rpc('fr_admin_list_service_zones');if(error)throw error;
+   host.innerHTML='';
+   if(!data?.length){host.textContent='No service zones configured yet. Add your first zone above.';return;}
+   data.forEach(z=>{
+    const card=document.createElement('div');card.className='notice';card.style.margin='8px 0';
+    const title=document.createElement('b');title.textContent=z.zone_name+' ('+z.zone_code+')';
+    const details=document.createElement('p');details.textContent=z.city+', '+z.state+' · PINs: '+(z.pincodes||[]).join(', ')+' · '+(z.is_active?'Active':'Inactive');
+    const service=document.createElement('p');service.textContent=(z.services||[]).filter(x=>x.active).map(x=>x.name).join(' • ');
+    card.append(title,details,service);host.appendChild(card);
+   });
+   status.textContent=data.length+' configured service zone(s) loaded.';
+  }catch(e){if(status)status.textContent='Could not load zones: '+(e.message||e);}
+ };
+})();
+</script></body>
 
 <script id="frVSchoolLaunchVisibilityFix">
 (function(){
