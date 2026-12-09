@@ -5988,7 +5988,7 @@ async function frAdminUpdateSupportTicket(id,status){
   // initialization/network issue must not blank the whole dashboard entry point.
   // Authentication and live data remain protected by the existing Supabase handlers.
   if(typeof window.frVSchoolStart==='function')window.frVSchoolStart();
-  else if(content)content.innerHTML='<div class="fr-vschool-card"><h3>Vidyalaya is loading</h3><p>Please wait and retry.</p>';
+  else if(content)content.innerHTML='<div class="fr-vschool-card"><h3>Vidyalaya is loading</h3><p>Please wait and retry.</p></div>';
  };
 })();
 </script>
