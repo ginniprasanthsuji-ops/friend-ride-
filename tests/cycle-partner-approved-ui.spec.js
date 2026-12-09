@@ -47,61 +47,20 @@ test('Cycle partner registration wizard requires profile, Aadhaar and cycle phot
   expect(savedDraft).not.toContain('Aadhaar');
 });
 
-test('Cycle Partner Dashboard preview has approved modules and no fake data', async ({ page }) => {
+test('Cycle Partner Dashboard opens the current live backend workspace', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#frCyclePartnerDashboardPreview').getByRole('button', { name: /Open Dashboard Preview/ }).click();
-  const modal = page.locator('#frCyclePartnerModal');
-  await expect(modal).toContainText('Cycle Delivery Partner Dashboard');
-  await expect(modal).toContainText('Demo / Pending backend activation');
-  for (const moduleName of ['Available Orders', 'My Deliveries', 'My Earnings', 'Customer Chat', 'My Schedule', 'Help & Support']) {
-    await expect(modal).toContainText(moduleName);
+  await page.evaluate(() => window.frUi21CyclePartnerDashboard());
+  const modal = page.locator('#frUi21Modal');
+  await expect(modal).toBeVisible();
+  await expect(modal).toContainText('Cycle Delivery Dashboard');
+  for (const label of ['Available Orders', 'Pending Pickup', 'In Transit', 'Completed Deliveries', 'My Earnings', 'My Schedule', 'Customer Chat', 'Help & Support']) {
+    await expect(modal).toContainText(label);
   }
-  await expect(modal).toContainText('Live orders, customer chat');
-  await modal.locator('#frCPDemoOnlineToggle').click();
-  await expect(modal.locator('#frCPDemoOnlineToggle')).toContainText('Online — Tap to Go Offline');
-  await expect(modal).toContainText('Demo availability is now Online');
-  await modal.locator('#frCPDemoOnlineToggle').click();
-  await expect(modal.locator('#frCPDemoOnlineToggle')).toContainText('Go Online (demo only)');
-  await expect(modal).toContainText('Demo availability is now Offline');
-  await modal.getByRole('button', { name: /Customer Chat/ }).click();
-  await expect(modal).toContainText('Live records, order acceptance');
+  await expect(modal.locator('#frCyclePartnerWorkspace')).toBeVisible();
+  await expect(modal.locator('#frCycleRefresh')).toBeVisible();
+  await expect(modal).not.toContainText('Demo / Pending backend activation');
+  await expect(modal).not.toContainText('#CD2456');
 });
-
-
-test('Cycle Partner approved operational workflow preview covers order acceptance, chat and delivery status', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('#frCyclePartnerDashboardPreview').getByRole('button', { name: /Open Dashboard Preview/ }).click();
-  const modal = page.locator('#frCyclePartnerModal');
-  await modal.getByRole('button', { name: /Available Orders/ }).click();
-  await expect(modal).toContainText('Available Orders (sample)');
-  await expect(modal).toContainText('Demo data only');
-  await modal.getByRole('button', { name: /Accept \(demo\)/ }).first().click();
-  await expect(modal).toContainText('Order Details — #CD2456');
-  await expect(modal).toContainText('Accepted in demo only');
-  await modal.getByRole('button', { name: /My Deliveries \(demo\)/ }).click();
-  await expect(modal).toContainText('#CD2456');
-  await expect(modal).toContainText('Status: Accepted');
-  await modal.getByRole('button', { name: /Open Delivery \(demo\)/ }).first().click();
-  await expect(modal).toContainText('Order Details — #CD2456');
-  await modal.getByRole('button', { name: /Mark Delivered/ }).click();
-  await expect(modal).toContainText('requires the next step');
-  await expect(modal).toContainText('Status: Accepted');
-  await modal.getByRole('button', { name: /Mark Pickup Completed/ }).click();
-  await expect(modal).toContainText('Pickup Completed');
-  await modal.getByRole('button', { name: /Start On the Way/ }).click();
-  await expect(modal).toContainText('On the Way');
-  await modal.getByRole('button', { name: /My Deliveries \(demo\)/ }).click();
-  await expect(modal).toContainText('Status: On the Way');
-  await modal.getByRole('button', { name: /Open Delivery \(demo\)/ }).first().click();
-  await modal.getByRole('button', { name: /Customer Chat/ }).click();
-  await expect(modal).toContainText('Customer Chat (sample)');
-  await modal.locator('#frCPChatInput').fill('Pickup confirmed');
-  await modal.getByRole('button', { name: /Send \(demo only\)/ }).click();
-  await expect(modal).toContainText('Demo message locally previewed');
-  await modal.getByRole('button', { name: /My Earnings/ }).click();
-  await expect(modal).toContainText('Sample figures only');
-});
-
 
 test('Cycle Partner UI matches mobile purple registration and dashboard design contract', async ({ page }) => {
   await page.goto('/');
