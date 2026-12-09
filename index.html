@@ -962,7 +962,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
  </div>
 
  <div class="fr-home-help-compact"><a href="tel:02269647121" aria-label="Call FRIEND RIDE support">🎧 Help & Support <span>24/7 · 02269647121</span></a></div>
- <div class="card" id="frMarketingHomePosterWall"><h2>📣 Campaign Posters & Offers</h2><div id="frMarketingHomePosterItems">Loading campaigns…</div></div>
+ <div class="card" id="frMarketingHomePosterWall" hidden><h2>📣 Campaign Posters & Offers</h2><div id="frMarketingHomePosterItems">Loading offers…</div></div>
  <section id="frFeatureLaunchCards" class="fr-feature-launch" aria-label="More FRIEND RIDE services">
   <div class="fr-feature-launch-head"><div><span>MORE SERVICES</span><h2>More FRIEND RIDE Services</h2><p>Quick access to your additional service modules</p></div></div>
   <div class="fr-feature-launch-grid">
@@ -2263,25 +2263,40 @@ async function fr13dCancel(id){if(!currentUser||selectedRole!=='customer'||!/^[0
 async function frRrsCreateRide(){if(!currentUser||selectedRole!=='driver'){alert('Driver login required');return;}const f=document.getElementById('frRrsFrom').value.trim(),t=document.getElementById('frRrsTo').value.trim(),fare=Number(document.getElementById('frRrsFare').value),d=document.getElementById('frRrsDepart').value;const out=document.getElementById('frRrsPostStatus');if(!f||!t||!fare||!d){out.textContent='Fill all fields';return;}try{const q=await sb.rpc('fr_road_ride_create',{p_from_label:f,p_to_label:t,p_fare:fare,p_departure_at:new Date(d).toISOString(),p_booking_cutoff_at:null,p_route_note:'ERS/RRS Station • Cash only',p_from_lat:null,p_from_lng:null,p_to_lat:null,p_to_lng:null,p_pickup_radius_km:3});if(q.error)throw q.error;out.textContent='Ride posted.';frStationRefresh();}catch(e){out.textContent='Post failed: '+(e.message||e);}}
 async function frRrsBook(id){if(!currentUser||selectedRole!=='customer'){alert('Customer login required');return;}if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id||''))){alert('Invalid ride ID');return;}const p=prompt('Pickup point along route'),d=prompt('Drop point along route');if(!p||!d)return;try{const q=await sb.rpc('fr_road_ride_book',{p_ride_id:id,p_pickup_label:p,p_drop_label:d});if(q.error)throw q.error;alert('Booking request submitted. Payment CASH ONLY.');frStationRefresh();}catch(e){alert('Booking failed: '+(e.message||e));}}
 function menuGo(id){closeDrawer();if(['customerDashboard','driverDashboard','partnerDashboard','adminDashboard','wallet','orders','tracking','profile','notifications','gst','products','inventory','partnerOrders','users','paymentApprovals','platformBusinessSettings','partnerPaymentSettings','driverApprovals','driverDocumentReviews','partnerApprovals','adminOrders','reports','settings','paymentApprovals','referralApprovals','cashRewardApprovals','crmDashboard'].includes(id)&&!currentUser){afterLoginAction=()=>showPage(id);openAuth('login');return;}if(id==='adminDashboard'||['users','paymentApprovals','platformBusinessSettings','partnerPaymentSettings','driverApprovals','partnerApprovals','adminOrders','reports','settings','paymentApprovals','referralApprovals','cashRewardApprovals','crmDashboard'].includes(id)){if(selectedRole!=='admin'){alert('Admin account required to access this section.');return;}}if(id==='customerDashboard'&&selectedRole!=='customer'){alert('Customer account required to access this section.');return;}if(id==='driverDashboard'&&selectedRole!=='driver'){alert("Driver login required.");return;}if((id==='partnerDashboard'||['partnerOrders','partnerPaymentSettings','catalogue','subscription','referrals','partnerReports','products','inventory'].includes(id))&&selectedRole!=='partner'&&selectedRole!=='admin'){alert("Partner login required.");return;}showPage(id);}
-function useHomeLocation(){
- const el=document.getElementById('homeLocationText');if(!el)return;
- if(!navigator.geolocation){el.textContent='GPS not supported';return;}
- el.textContent='Detecting your location…';
- const showPosition=async pos=>{
-  const lat=pos.coords.latitude,lon=pos.coords.longitude;
-  el.textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' • GPS found';
-  try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon,{headers:{'Accept':'application/json'}});if(r.ok){const d=await r.json();if(d.display_name)el.textContent=d.display_name;}}catch(e){/* Coordinates remain displayed if address lookup fails. */}
- };
- const options={enableHighAccuracy:false,timeout:20000,maximumAge:120000};
- navigator.geolocation.getCurrentPosition(showPosition,err=>{
-  if(err.code===1){el.textContent='Location permission denied. Enable location access for friendride.in.';return;}
-  el.textContent='GPS taking longer… trying high-accuracy location';
-  navigator.geolocation.getCurrentPosition(showPosition,e=>{
-   const msg=e.code===1?'Location permission denied. Enable location access for friendride.in.':e.code===2?'GPS unavailable. Check Location/GPS on your phone and retry.':'GPS timeout. Please retry with phone Location enabled.';
-   el.textContent=msg;
-  },{enableHighAccuracy:true,timeout:25000,maximumAge:30000});
- },options);
-}
+function useHomeLocation(){window.frOpenLocationPicker?.();}
+window.frOpenLocationPicker=function(){
+ let modal=document.getElementById('frManualLocationPicker');
+ if(!modal){
+  modal=document.createElement('div');modal.id='frManualLocationPicker';
+  modal.style.cssText='position:fixed;inset:0;z-index:100500;background:#10182899;display:flex;align-items:center;justify-content:center;padding:16px';
+  modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="frLocationTitle" style="width:min(100%,440px);background:#fff;color:#172033;border-radius:20px;padding:20px;box-shadow:0 18px 60px #0004"><button type="button" id="frLocationClose" aria-label="Close" style="float:right;border:0;background:#eef2f7;border-radius:10px;padding:8px 12px">✕</button><h2 id="frLocationTitle" style="margin:4px 0 8px">📍 Choose your area</h2><p style="font-size:13px;color:#64748b;margin:0 0 14px">Enter your area, town or full address. You can also use your current location.</p><label for="frManualLocationInput" style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Area / Address</label><input id="frManualLocationInput" type="text" autocomplete="street-address" placeholder="e.g. Tekkali, Srikakulam" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:12px;padding:13px;font:inherit"><p id="frLocationPickerStatus" role="status" style="font-size:12px;color:#64748b;min-height:18px"></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" id="frLocationUseGps" style="border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:12px;padding:12px;font-weight:700">📡 Use GPS</button><button type="button" id="frLocationSave" style="border:0;background:#1d4ed8;color:white;border-radius:12px;padding:12px;font-weight:700">Save Area</button></div></section>';
+  document.body.appendChild(modal);
+  const close=()=>modal.remove();modal.querySelector('#frLocationClose').addEventListener('click',close);
+  modal.addEventListener('click',e=>{if(e.target===modal)close();});
+  modal.querySelector('#frLocationSave').addEventListener('click',()=>{
+   const value=modal.querySelector('#frManualLocationInput').value.trim();
+   if(!value){modal.querySelector('#frLocationPickerStatus').textContent='Enter your area or address to continue.';return;}
+   try{localStorage.setItem('frManualServiceArea',value);}catch(_e){}
+   const el=document.getElementById('homeLocationText');if(el)el.textContent=value+' · Selected area';
+   close();
+  });
+  modal.querySelector('#frLocationUseGps').addEventListener('click',()=>{
+   const status=modal.querySelector('#frLocationPickerStatus'),btn=modal.querySelector('#frLocationUseGps');
+   if(!navigator.geolocation){status.textContent='GPS is unavailable. Please enter your area or address above.';return;}
+   btn.disabled=true;status.textContent='Detecting location…';
+   navigator.geolocation.getCurrentPosition(async pos=>{
+    const lat=pos.coords.latitude,lon=pos.coords.longitude;let address=lat.toFixed(5)+', '+lon.toFixed(5);
+    try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon),{headers:{Accept:'application/json'}});if(r.ok){const d=await r.json();if(d.display_name)address=d.display_name;}}catch(_e){}
+    modal.querySelector('#frManualLocationInput').value=address;status.textContent='Location found. Tap Save Area to use it.';btn.disabled=false;
+   },err=>{
+    status.textContent=err.code===1?'Location permission is off. Please select your area or enter your address manually.':err.code===2?'Location unavailable. Please enter your area or address manually.':'Location timed out. Please enter your area or address manually.';
+    btn.disabled=false;
+   },{enableHighAccuracy:false,timeout:15000,maximumAge:120000});
+  });
+ }
+ const saved=(()=>{try{return localStorage.getItem('frManualServiceArea')||''}catch(_e){return ''}})();
+ modal.querySelector('#frManualLocationInput').value=saved;modal.style.display='flex';
+};
 function validateProfilePhotoFile(inputId){const el=$(inputId),f=el&&el.files&&el.files[0];if(!f)return false;return ['image/jpeg','image/png','image/webp'].includes(f.type)&&f.size<=3*1024*1024;}
 function previewDriverProfilePhoto(input){const f=input?.files?.[0];if(!f)return;if(!validateProfilePhotoFile('driverProfilePhoto')){alert("Photo must be JPG/PNG/WEBP and no larger than 3 MB.");input.value='';$('driverProfilePhotoPreview').classList.add('hide');return;}const reader=new FileReader();reader.onload=()=>{$('driverProfilePhotoImg').src=reader.result;$('driverProfilePhotoPreview').classList.remove('hide');};reader.readAsDataURL(f);}
 function validateTechnicianRegistration(){const ids=['techName','techPhone','techExperience','techAddress','techAadhaar','techPhonePe'];if(!validateProfilePhotoFile('techProfilePhoto')){alert("A passport-size photo is required (JPG/PNG/WEBP, maximum 3 MB).");return;}if(ids.some(id=>!$(id).value.trim())||!$('techAadhaarFile').files.length){alert("Technician details, Aadhaar file, and PhonePe number are required.");return;}if($('techAadhaarFile').files[0].size>2*1024*1024){alert("Aadhaar file must be no larger than 2 MB.");return;}alert("Technician fields validated. Private storage and Admin approval need backend SQL integration.");}
@@ -5060,8 +5075,10 @@ function detectLocation(cb){
  navigator.geolocation.getCurrentPosition(async p=>{lastCoords={lat:p.coords.latitude,lon:p.coords.longitude};const addr=await reverseAddress(lastCoords.lat,lastCoords.lon);cb({coords:lastCoords,address:addr},null)},e=>cb(null,e.code===1?'Location permission denied':e.code===2?'GPS unavailable':'GPS timeout'),{enableHighAccuracy:true,timeout:25000,maximumAge:0})
 }
 async function refreshTop(){
+ let manual='';try{manual=localStorage.getItem('frManualServiceArea')||''}catch(_e){}
+ if(manual){setTopLocation(manual+' · Selected area');return;}
  if(refreshBusy)return;refreshBusy=true;
- detectLocation((res,err)=>{refreshBusy=false;if(err){if(!lastCoords)setTopLocation(err);return}setTopLocation(res.address+' · GPS updated');})
+ detectLocation((res,err)=>{refreshBusy=false;if(err){if(!lastCoords)setTopLocation('Select your area or enter your address');return}setTopLocation(res.address+' · GPS updated');})
 }
 function startPersistentGPS(){
  refreshTop();
@@ -5426,12 +5443,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }catch(e){sel.dataset.loaded='1';$('frMarketingMainStatus').textContent='Store list load warning: '+(e.message||e);}
  }
  window.frMarketingMainRefresh=async function(){
-  const list=$('frMarketingMainList'),wall=$('frMarketingPosterItems');if(list)list.textContent='Loading campaigns…';
-  try{const {data,error}=await sb.from('fr_marketing_campaigns').select('*').order('created_at',{ascending:false}).limit(40);if(error)throw error;
-   const active=(data||[]).filter(c=>c.status==='active');
-   if(wall)wall.innerHTML=active.map(poster).join('')||'No active public campaigns';const homeWall=$('frMarketingHomePosterItems');if(homeWall)homeWall.innerHTML=active.map(poster).join('')||'No active public campaigns'
-   if(list)list.innerHTML=(data||[]).map(c=>'<article style="border:1px solid #ddd;border-radius:12px;padding:12px;margin:8px 0"><b>'+esc(c.title)+'</b><p>'+esc(c.body)+'</p><small>'+esc(c.store_name||'Public')+' • '+esc(c.audience)+' • '+esc(c.schedule_mode)+' • '+esc(c.status)+' • Last queued: '+esc(c.last_queued_at||'—')+'</small><button class="btn light" data-fr-main-toggle="'+c.id+'">Pause / Activate</button><button class="btn light" data-fr-main-send="'+c.id+'">Queue push now</button></article>').join('')||'No campaigns yet.';
-  }catch(e){if(list)list.textContent='Campaign list failed: '+(e.message||e);if(wall)wall.textContent='Public posters unavailable.'}
+  const list=$('frMarketingMainList'),wall=$('frMarketingPosterItems'),homeWall=$('frMarketingHomePosterItems'),homeCard=$('frMarketingHomePosterWall');
+  if(list)list.textContent='Loading campaigns…';
+  if(homeCard)homeCard.hidden=true;
+  if(homeWall)homeWall.textContent='Loading offers…';
+  try{
+   const {data,error}=await sb.from('fr_marketing_campaigns').select('*').order('created_at',{ascending:false}).limit(40);if(error)throw error;
+   const rows=data||[],active=rows.filter(c=>c.status==='active'),cards=active.map(poster).join('');
+   if(wall)wall.innerHTML=cards||'No active public campaigns';
+   if(homeWall)homeWall.innerHTML=cards;
+   if(homeCard)homeCard.hidden=active.length===0;
+   if(list)list.innerHTML=rows.map(c=>'<article style="border:1px solid #ddd;border-radius:12px;padding:12px;margin:8px 0"><b>'+esc(c.title)+'</b><p>'+esc(c.body)+'</p><small>'+esc(c.store_name||'Public')+' • '+esc(c.audience)+' • '+esc(c.schedule_mode)+' • '+esc(c.status)+' • Last queued: '+esc(c.last_queued_at||'—')+'</small><button class="btn light" data-fr-main-toggle="'+c.id+'">Pause / Activate</button><button class="btn light" data-fr-main-send="'+c.id+'">Queue push now</button></article>').join('')||'No campaigns yet.';
+  }catch(e){
+   const message='Offers are temporarily unavailable.';
+   if(list)list.textContent='Campaign list failed: '+(e.message||e);
+   if(wall)wall.textContent=message;
+   if(homeCard)homeCard.hidden=false;
+   if(homeWall)homeWall.innerHTML='<p role="status">'+message+'</p><button type="button" class="btn light" onclick="window.frMarketingMainRefresh()">↻ Retry</button>';
+  }
  };
  document.addEventListener('DOMContentLoaded',()=>{loadStores();window.frMarketingMainRefresh();});
  const form=$('frMarketingMainForm');if(form)form.addEventListener('submit',async e=>{
