@@ -73,7 +73,7 @@ test('Vidyalaya More Services card opens the dedicated school workspace and requ
   await expect(content).toContainText('Admin');
   await expect(content.locator('#frVSchoolPhone')).toBeVisible();
   await expect(content.locator('#frVSchoolPassword')).toBeVisible();
-  await expect(page.locator('#ufr21WorkflowModal')).not.toHaveClass(/open/);
+  await expect(page.locator('#ufr21WorkflowModal')).toHaveCount(0);
 });
 
 
