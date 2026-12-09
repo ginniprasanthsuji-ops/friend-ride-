@@ -1334,6 +1334,20 @@ body{background:#f8fafc!important}
 #support select:focus,#support input:focus,#support textarea:focus{outline:0;border-color:#06b6d4;box-shadow:0 0 0 3px rgba(6,182,212,.12)}
 @media(max-width:390px){#frAdminServiceZones #frZoneServiceChoices{grid-template-columns:1fr}#adminDashboard .row{flex-wrap:wrap}#adminDashboard .row button{flex:1 1 145px}}
 </style>
+<style id="fr-admin-orders-reports-workspace">
+#adminOrders .fr-admin-workspace-hero,#reports .fr-admin-workspace-hero{background:linear-gradient(115deg,#102f50,#155e75 68%,#0e7490)!important;color:#fff!important;border:0!important}
+#adminOrders .fr-admin-workspace-hero h2,#reports .fr-admin-workspace-hero h2{color:#fff!important;font-size:26px;font-weight:950}
+#adminOrders .fr-admin-workspace-hero p,#reports .fr-admin-workspace-hero p{color:#d9f0f7;line-height:1.55}
+.fr-admin-kicker{display:block;margin-bottom:8px;color:#a5f3fc;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.fr-admin-workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.fr-admin-workspace-card{display:flex;gap:12px;align-items:flex-start;min-width:0;padding:15px;border:1px solid #e1eaf2;border-radius:17px;background:#fff;box-shadow:0 6px 18px rgba(15,35,60,.04)}
+.fr-admin-workspace-card>span{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:#eaf7fb;font-size:21px}
+.fr-admin-workspace-card h3{margin:1px 0 5px;color:#123b59;font-size:15px;font-weight:900}
+.fr-admin-workspace-card p{margin:0 0 12px;color:#64748b;font-size:12px;line-height:1.5}
+.fr-admin-workspace-card button{min-height:40px;padding:8px 11px;border:0;border-radius:10px;background:#e8f7fb;color:#0e6681;font-size:12px;font-weight:850}
+#adminOrders>.notice,#reports>.notice{padding:13px 15px;border:1px solid #dceaf2;border-radius:14px;background:#f4f9fc;color:#496174;font-size:12px;line-height:1.55}
+@media(max-width:540px){.fr-admin-workspace-grid{grid-template-columns:1fr}.fr-admin-workspace-card{padding:13px}}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
@@ -2195,8 +2209,18 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 <section id="driverDocumentReviews" class="page"><div class="card"><h2>Driver KYC Document Review</h2><p class="muted">Private documents — Admin-only access.</p><button class="btn purple" onclick="loadDriverDocumentReviews()">↻ Refresh KYC Documents</button><div id="driverDocumentReviewList" class="empty-state">Loading…</div></div></section>
 <section id="partnerApprovals" class="page"><div class="card"><h2>Partner Management / Leads</h2><p class="muted">Review pending applications and choose Approve or Reject.</p><button class="btn purple" onclick="loadPartnerApprovals()">↻ Refresh Applications</button><div id="partnerApprovalList" class="empty-state">Loading…</div></div></section>
 <section id="restaurantApprovals" class="page"><div class="card"><h2>🍽️ Restaurant Approval Queue</h2><p class="muted">Review restaurant registrations. Only Admin can approve or reject. Approved restaurants still need to turn on Accepting Orders before customers can order.</p><button class="btn purple" type="button" onclick="loadRestaurantApprovals()">↻ Refresh Restaurants</button><div id="restaurantApprovalList" class="empty-state" aria-live="polite">Select Refresh Restaurants to load applications.</div></div></section>
-<section id="adminOrders" class="page"><div class="card"><h2>All Orders & Rides</h2><div class="notice">Live order management requires existing schema mapping.</div></div></section>
-<section id="reports" class="page"><div class="card"><h2>Reports & Analytics</h2><div class="notice">Revenue and activity reports will be populated from verified database records.</div></div></section>
+<section id="adminOrders" class="page"><div class="card fr-admin-workspace-hero"><span class="fr-admin-kicker">OPERATIONS CONTROL</span><h2>All Orders &amp; Rides</h2><p>Central shortcuts to existing order, payment, service and partner workflows. Each destination keeps its current role checks and backend actions.</p></div><div class="fr-admin-workspace-grid">
+<article class="fr-admin-workspace-card"><span>🛵</span><div><h3>Partner Orders</h3><p>Open the partner order queue and its existing status filters.</p><button type="button" onclick="showPage('partnerOrders')">Open Partner Orders →</button></div></article>
+<article class="fr-admin-workspace-card"><span>🧾</span><div><h3>Payment Reviews</h3><p>Review payment references and subscription requests. Verify payment server-side before approval.</p><button type="button" onclick="showPage('paymentApprovals')">Open Payment Queue →</button></div></article>
+<article class="fr-admin-workspace-card"><span>🧰</span><div><h3>Service Requests</h3><p>Open existing admin service request records and review tools.</p><button type="button" onclick="showPage('adminServiceRequests')">Open Service Requests →</button></div></article>
+<article class="fr-admin-workspace-card"><span>🏪</span><div><h3>Shop Campaign Orders</h3><p>Open shop campaign management and its linked order workflow.</p><button type="button" onclick="showPage('adminShopCampaigns')">Open Shop Campaigns →</button></div></article></div>
+<div class="notice">Live all-platform ride and order aggregation is not enabled in this page yet. No totals or order statuses are fabricated; use the connected workflow screens above until a verified admin reporting API is available.</div></section>
+<section id="reports" class="page"><div class="card fr-admin-workspace-hero"><span class="fr-admin-kicker">BUSINESS INTELLIGENCE</span><h2>Reports &amp; Analytics</h2><p>Navigate to existing operational summaries and verified review queues.</p></div><div class="fr-admin-workspace-grid">
+<article class="fr-admin-workspace-card"><span>📊</span><div><h3>Partner Reports</h3><p>Open the partner reporting screen for its existing report data.</p><button type="button" onclick="showPage('partnerReports')">Open Partner Reports →</button></div></article>
+<article class="fr-admin-workspace-card"><span>🎁</span><div><h3>Reward Payouts</h3><p>Load customer reward requests and verify transfers before marking paid.</p><button type="button" onclick="showPage('cashRewardApprovals')">Open Reward Payouts →</button></div></article>
+<article class="fr-admin-workspace-card"><span>📣</span><div><h3>Marketing Campaigns</h3><p>Open the existing campaign tools and status information.</p><button type="button" onclick="showPage('frMarketingCampaigns')">Open Marketing →</button></div></article>
+<article class="fr-admin-workspace-card"><span>🛡️</span><div><h3>Platform Health</h3><p>Run the available endpoint reachability and regression checks.</p><button type="button" onclick="showPage('adminDashboard');setTimeout(()=>document.getElementById('frAdminAppHealth')?.scrollIntoView({behavior:'smooth',block:'start'}),80)">Open Health Checks →</button></div></article></div>
+<div class="notice">Consolidated revenue, settlement, ride and order analytics still require a verified reporting API and database schema mapping. This screen intentionally does not display sample figures as live results.</div></section>
 <section id="settings" class="page"><div class="card"><h2>System Settings</h2><div class="notice">Platform-wide settings must be managed through protected admin APIs.</div></div></section>
 
 <section id="profile" class="page"><div class="card"><h2>My Profile</h2><div id="profileInfo" class="muted">Please log in.</div><button class="btn red" onclick="logout()">Logout</button></div></section>
