@@ -47,4 +47,20 @@ test.describe('Customer home hierarchy and role-aware auth UI', () => {
     await expect(page.locator('#authTitle')).toHaveText('Admin Portal Login');
     await expect(page.locator('#loginRegisterSwitchBtn')).toHaveText('Admin access is invitation-only');
   });
+  test('manual area selection works when location permission is denied', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: { getCurrentPosition: (_success, error) => error({ code: 1 }) }
+      });
+    });
+    await page.goto('/');
+    await page.evaluate(() => window.frOpenLocationPicker());
+    await expect(page.locator('#frManualLocationInput')).toBeVisible();
+    await page.locator('#frManualLocationInput').fill('Tekkali, Srikakulam');
+    await page.locator('#frLocationSave').click();
+    await expect(page.locator('#homeLocationText')).toContainText('Tekkali, Srikakulam');
+    expect(await page.evaluate(() => localStorage.getItem('frManualServiceArea'))).toBe('Tekkali, Srikakulam');
+  });
+
 });
