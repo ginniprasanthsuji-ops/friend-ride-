@@ -5984,9 +5984,11 @@ async function frAdminUpdateSupportTicket(id,status){
   const overlay=document.getElementById('frVSchoolOverlay'),content=document.getElementById('frVSchoolContent');
   if(!overlay){alert('Vidyalaya could not load. Refresh and retry.');return;}
   overlay.classList.add('open');
-  const schoolClient=window.frUnifiedSb||window.sb;if(!schoolClient?.auth){if(content)content.innerHTML='<div class="fr-vschool-card"><h3>Secure connection unavailable</h3><p>The school service could not initialize its secure backend client. Please retry.</p></div>';return;}
+  // Always render the Vidyalaya role/login UI first. A temporary backend-client
+  // initialization/network issue must not blank the whole dashboard entry point.
+  // Authentication and live data remain protected by the existing Supabase handlers.
   if(typeof window.frVSchoolStart==='function')window.frVSchoolStart();
-  else if(content)content.innerHTML='<div class="fr-vschool-card"><h3>Vidyalaya is loading</h3><p>Please wait and retry.</p></div>';
+  else if(content)content.innerHTML='<div class="fr-vschool-card"><h3>Vidyalaya is loading</h3><p>Please wait and retry.</p>';
  };
 })();
 </script>
