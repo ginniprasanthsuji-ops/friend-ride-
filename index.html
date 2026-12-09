@@ -4978,6 +4978,9 @@ function addGPSButtons(){
   if(el.dataset.ufr21gps||el.disabled||el.readOnly)return;
   const hint=((el.id||'')+' '+(el.name||'')+' '+(el.placeholder||'')).toLowerCase();
   const label=el.labels&&el.labels[0]?el.labels[0].textContent.toLowerCase():'';
+  // Search fields (especially restaurant search) are not address fields and must
+  // never receive a GPS button just because their placeholder mentions an area.
+  if(el.type==='search'||el.id==='restaurantSearch'||/\\bsearch\\b/.test(hint))return;
   if(!/(location|address|pickup|drop|destination|city|area|service zone)/.test(hint+' '+label))return;
   el.dataset.ufr21gps='1';
   const b=document.createElement('button');b.type='button';b.className='ufr21-gps-btn';b.textContent='📍 Auto Detect';
