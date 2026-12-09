@@ -60,16 +60,20 @@ test('TASKO dashboard displays task workflow sections', async ({ page }) => {
   await expect(modal.locator('#ufr21Form input[name="category"]')).toBeVisible();
 });
 
-test('Vidyalaya direct entry opens school workspace and requires login when signed out', async ({ page }) => {
+test('Vidyalaya More Services card opens the dedicated school workspace and requires login when signed out', async ({ page }) => {
   await page.goto('/');
   await page.locator('#frFeatureLaunchCards .fr-feature-launch-card').filter({ hasText: 'Vidyalaya' }).click();
-  const modal = page.locator('#ufr21WorkflowModal');
-  await expect(modal).toHaveClass(/open/);
-  await expect(modal).toContainText('Vidhyalaya — Parent/Student request');
-  await expect(modal.locator('#ufr21SchoolRegisterForm')).toBeVisible();
-  await modal.locator('#ufr21SchoolRegisterForm input[name="schoolName"]').fill('Regression Test School');
-  await modal.locator('#ufr21SchoolRegisterForm button[type="submit"]').click();
-  await expect(modal.locator('#ufr21SchoolRegisterStatus')).toContainText('Please log in first');
+  const overlay = page.locator('#frVSchoolOverlay');
+  const content = page.locator('#frVSchoolContent');
+  await expect(overlay).toHaveClass(/open/);
+  await expect(content).toContainText('Select your role');
+  await expect(content).toContainText('Student');
+  await expect(content).toContainText('Teacher');
+  await expect(content).toContainText('Parent');
+  await expect(content).toContainText('Admin');
+  await expect(content.locator('#frVSchoolPhone')).toBeVisible();
+  await expect(content.locator('#frVSchoolPassword')).toBeVisible();
+  await expect(page.locator('#ufr21WorkflowModal')).not.toHaveClass(/open/);
 });
 
 
