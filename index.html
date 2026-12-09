@@ -6708,7 +6708,8 @@ async function frLoadCustomerAllBookings(){
    const status=String(r._status||"Pending");
    const date=r.created_at?new Date(r.created_at).toLocaleString("en-IN"):"";
    const route=(r.pickup_text||r.drop_text)?("<div class=\"tiny muted\">"+frRewardEsc(r.pickup_text||"")+" → "+frRewardEsc(r.drop_text||"")+"</div>"):"";
-   return "<article class=\"card\" style=\"margin:9px 0;padding:12px\"><div style=\"display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap\"><b>"+frRewardEsc(r._label)+"</b><span class=\"status\">"+frRewardEsc(status)+"</span></div><div class=\"tiny muted\">Reference: "+frRewardEsc(ref)+"</div>"+route+"<small class=\"muted\">"+frRewardEsc(date)+"</small></article>";
+   const foodDetailAction=r._label==="Food Delivery"?"<button class=\\"btn green\\" style=\\"margin-top:10px;width:100%\\" onclick=\\"frOpenFoodOrderDetail('"+frRewardEsc(r.id)+"')\\">View Order Details</button>":"";
+   return "<article class=\\"card\\" style=\\"margin:9px 0;padding:12px\\"><div style=\\"display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap\\"><b>"+frRewardEsc(r._label)+"</b><span class=\\"status\\">"+frRewardEsc(status)+"</span></div><div class=\\"tiny muted\\">Reference: "+frRewardEsc(ref)+"</div>"+route+"<small class=\\"muted\\">"+frRewardEsc(date)+"</small>"+foodDetailAction+"</article>";
   }).join("");
  }catch(e){host.textContent="Could not load bookings: "+(e.message||e);}
 }
@@ -7221,3 +7222,98 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
 #frVSchoolOverlay .fr-vschool-body a{color:#9ee9ff!important}
 #frVSchoolOverlay .fr-vschool-body hr{border-color:rgba(185,201,255,.2)!important}
 </style>
+
+
+
+<style id="fr-food-order-detail-ui-v1">
+#frFoodOrderDetailOverlay{position:fixed;inset:0;z-index:100500;display:none;overflow:auto;background:#191a24;color:#f3f4f7;color-scheme:dark;padding:0 0 env(safe-area-inset-bottom)}
+#frFoodOrderDetailOverlay.open{display:block}
+#frFoodOrderDetailOverlay .frfod-shell{max-width:760px;min-height:100dvh;margin:0 auto;background:#191a24;padding-bottom:28px}
+#frFoodOrderDetailOverlay .frfod-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;background:#30313d;padding:14px 18px;box-shadow:0 3px 14px #0003}
+#frFoodOrderDetailOverlay .frfod-back{border:0;background:transparent;color:white;font-size:28px;width:34px;padding:0}
+#frFoodOrderDetailOverlay .frfod-title{flex:1;text-align:center;font-weight:850;font-size:19px}
+#frFoodOrderDetailOverlay .frfod-sub{display:block;color:#bfc0ca;font-size:13px;font-weight:650;margin-top:2px}
+#frFoodOrderDetailOverlay .frfod-hero{background:#1d1e29;padding:24px 18px;display:flex;align-items:center;gap:16px;min-height:180px}
+#frFoodOrderDetailOverlay .frfod-bike{font-size:64px;line-height:1;min-width:100px;text-align:center}
+#frFoodOrderDetailOverlay .frfod-hero strong{display:block;font-size:18px;line-height:1.35}
+#frFoodOrderDetailOverlay .frfod-eta{display:block;font-size:23px;font-weight:900;color:#fff;margin-top:6px}
+#frFoodOrderDetailOverlay .frfod-section{background:#30313d;margin-top:12px;padding:18px}
+#frFoodOrderDetailOverlay .frfod-section h3{font-size:17px;margin:0 0 14px;color:#c7c8d1}
+#frFoodOrderDetailOverlay .frfod-line{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:11px 0;border-bottom:1px solid #50515d}
+#frFoodOrderDetailOverlay .frfod-line:last-child{border-bottom:0}
+#frFoodOrderDetailOverlay .frfod-muted{color:#b8bac5}
+#frFoodOrderDetailOverlay .frfod-value{text-align:right;font-weight:750;max-width:62%;overflow-wrap:anywhere}
+#frFoodOrderDetailOverlay .frfod-tag{display:inline-block;padding:7px 12px;border-radius:10px;background:#244538;color:#66c88b;font-weight:800}
+#frFoodOrderDetailOverlay .frfod-note{background:#263e50;color:#e6f2fa;padding:13px 14px;border-radius:9px;margin-top:12px;line-height:1.45}
+#frFoodOrderDetailOverlay .frfod-contact{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #4a4b57}
+#frFoodOrderDetailOverlay .frfod-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#234c3b;color:#6bce92;font-weight:900;font-size:19px;flex-shrink:0}
+#frFoodOrderDetailOverlay .frfod-contact-main{flex:1;min-width:0}
+#frFoodOrderDetailOverlay .frfod-contact-actions{display:flex;gap:8px}
+#frFoodOrderDetailOverlay .frfod-contact-actions a{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;text-decoration:none;background:#254e3c;color:#70d49b;font-size:18px}
+#frFoodOrderDetailOverlay .frfod-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #4a4b57}
+#frFoodOrderDetailOverlay .frfod-item:last-child{border:0}
+#frFoodOrderDetailOverlay .frfod-item small{display:block;color:#b8bac5;margin-top:4px}
+#frFoodOrderDetailOverlay .frfod-refresh{margin:16px 18px;width:calc(100% - 36px);border:0;border-radius:13px;padding:13px;background:#54b879;color:#10291b;font-weight:850}
+#frFoodOrderDetailOverlay .frfod-address{line-height:1.6;overflow-wrap:anywhere}
+#frFoodOrderDetailOverlay .frfod-toggle{display:block;margin:10px auto 0;border:0;background:none;color:#65c98a;font-weight:800}
+#frFoodOrderDetailOverlay .frfod-error{padding:22px;color:#ffd4d4}
+@media(max-width:420px){#frFoodOrderDetailOverlay .frfod-hero{gap:8px;padding:22px 12px}#frFoodOrderDetailOverlay .frfod-bike{font-size:52px;min-width:76px}#frFoodOrderDetailOverlay .frfod-eta{font-size:20px}#frFoodOrderDetailOverlay .frfod-section{padding:16px 14px}}
+</style>
+<script id="fr-food-order-detail-script-v1">
+(function(){
+ "use strict";
+ const rootId="frFoodOrderDetailOverlay";
+ let refreshTimer=null,currentOrderId=null,expandedAddress=false,lastData=null;
+ const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const money=v=>"₹"+Number(v||0).toFixed(2);
+ const phone=v=>String(v||"").replace(/[^\d+]/g,"");
+ const wa=v=>String(v||"").replace(/\D/g,"");
+ const statusLabel=s=>({placed:"Order Placed",accepted:"Order Accepted",preparing:"Preparing Your Food",ready:"Ready for Pickup",out_for_delivery:"Out for Delivery",on_the_way:"Out for Delivery",delivered:"Delivered",completed:"Delivered",cancelled:"Order Cancelled",rejected:"Order Rejected"}[String(s||"").toLowerCase()]||String(s||"Order Pending").replace(/_/g," "));
+ const contactActions=p=>{const n=phone(p),w=wa(p);return n?'<div class="frfod-contact-actions"><a aria-label="Call" href="tel:'+esc(n)+'">☎</a>'+(w?'<a aria-label="WhatsApp chat" href="https://wa.me/'+esc(w)+'" target="_blank" rel="noopener">●</a>':"")+'</div>':""};
+ function ensureRoot(){let el=document.getElementById(rootId);if(!el){el=document.createElement("div");el.id=rootId;document.body.appendChild(el);}return el;}
+ function etaText(o){if(!o.estimated_delivery_at)return "Delivery estimate will appear when confirmed";const d=new Date(o.estimated_delivery_at);if(Number.isNaN(d.getTime()))return "Delivery estimate unavailable";const mins=Math.ceil((d.getTime()-Date.now())/60000);return mins>0?mins+" min remaining • Expected by "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"Expected delivery time has passed • Refresh for latest status";}
+ function render(data){
+  lastData=data;const o=data.order||{},r=data.restaurant||{},d=data.delivery||{},driver=d.driver||{},items=Array.isArray(data.items)?data.items:[];
+  const state=String(o.order_status||"placed").toLowerCase();
+  const customerName=currentProfile?.full_name||currentUser?.user_metadata?.full_name||"Customer";
+  const deliveryAddress=String(o.delivery_address||"Address not available");
+  const longAddress=deliveryAddress.length>95;
+  const shownAddress=expandedAddress||!longAddress?deliveryAddress:deliveryAddress.slice(0,95)+"…";
+  const isTakeaway=String(o.delivery_type||"").toLowerCase().includes("take");
+  const statusText=statusLabel(state);
+  const note=o.cash_change_for?("Please bring "+money(o.cash_change_for)+" in change when making the delivery"):String(o.special_instructions||"");
+  const itemRows=items.map(i=>'<div class="frfod-item"><div><b>'+esc(i.name)+'</b><small>Quantity: '+esc(i.quantity)+' × '+money(i.unit_price)+'</small></div><b>'+money(i.line_total)+'</b></div>').join("")||'<div class="frfod-muted">Item details are not available.</div>';
+  const driverBlock=driver.name?'<div class="frfod-contact"><div class="frfod-avatar">'+esc(String(driver.name).trim().charAt(0).toUpperCase()||"D")+'</div><div class="frfod-contact-main"><b>'+esc(driver.name)+'</b><div class="frfod-muted">Delivery partner · '+esc(d.status||"Assigned")+'</div></div>'+contactActions(driver.phone)+'</div>':'<div class="frfod-muted">Delivery partner will appear here after assignment.</div>';
+  const restaurantBlock=r.name?'<div class="frfod-contact"><div class="frfod-avatar">🍽</div><div class="frfod-contact-main"><b>'+esc(r.name)+'</b><div class="frfod-muted">'+esc([r.address,r.city].filter(Boolean).join(", "))+'</div></div>'+contactActions(r.phone)+'</div>':'<div class="frfod-muted">Restaurant details unavailable.</div>';
+  const statusSteps=["placed","accepted","preparing","ready","out_for_delivery","delivered"];
+  const stepIndex=statusSteps.indexOf(state),progress=stepIndex<0?0:Math.round((stepIndex/(statusSteps.length-1))*100);
+  const host=ensureRoot();
+  host.innerHTML='<div class="frfod-shell"><div class="frfod-head"><button class="frfod-back" onclick="frCloseFoodOrderDetail()" aria-label="Back">‹</button><div class="frfod-title">Order #'+esc(o.order_number||String(o.id||"").slice(0,8))+'<span class="frfod-sub">'+esc(statusText)+'</span></div><span style="width:34px"></span></div>'+
+   '<div class="frfod-hero"><div class="frfod-bike">🚴</div><div><strong>'+(state==="delivered"?"Your food has been delivered":state==="cancelled"||state==="rejected"?"This order is closed":"Your food is on its way")+'</strong><span class="frfod-eta">'+esc(etaText(o))+'</span><div class="frfod-muted" style="font-size:12px;margin-top:7px">Order progress '+progress+'%</div><div style="height:5px;background:#454653;border-radius:9px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+progress+'%;background:#54b879"></div></div></div></div>'+
+   '<section class="frfod-section"><h3>General Info</h3><div class="frfod-line"><span class="frfod-muted">Order date</span><b class="frfod-value">'+esc(o.created_at?new Date(o.created_at).toLocaleString("en-IN"):"—")+'</b></div><div class="frfod-line"><span class="frfod-muted">Payment Method</span><span class="frfod-value"><span class="frfod-tag">'+esc(String(o.payment_method||"—").replace(/_/g," "))+'</span></span></div><div class="frfod-line"><span class="frfod-muted">Payment Status</span><b class="frfod-value">'+esc(String(o.payment_status||"pending").toUpperCase())+'</b></div><div class="frfod-line"><span class="frfod-muted">Order Type</span><b class="frfod-value">'+(isTakeaway?"Take Away":"Home Delivery")+'</b></div><div class="frfod-line"><span class="frfod-muted">Cutlery</span><b class="frfod-value">'+(o.cutlery_requested?"Yes":"No")+'</b></div>'+(note?'<div class="frfod-note">'+esc(note)+'</div>':"")+'</section>'+
+   '<section class="frfod-section"><h3>Delivery Information</h3><div class="frfod-contact"><div class="frfod-avatar">♙</div><div class="frfod-contact-main"><b>'+esc(customerName)+'</b><div class="frfod-muted">'+esc(o.customer_phone||"")+'</div></div></div><div class="frfod-address">'+esc(shownAddress)+'</div>'+(longAddress?'<button class="frfod-toggle" onclick="frFoodToggleAddress()">'+(expandedAddress?"View Less ▲":"View More ▼")+'</button>':"")+'</section>'+
+   '<section class="frfod-section"><h3>Item Info · '+items.length+'</h3>'+itemRows+'</section>'+
+   '<section class="frfod-section"><h3>Delivery Man Details</h3>'+driverBlock+'</section>'+
+   '<section class="frfod-section"><h3>Restaurant Details</h3>'+restaurantBlock+'</section>'+
+   '<section class="frfod-section"><h3>Payment Details</h3><div class="frfod-line"><span class="frfod-muted">Payment</span><b class="frfod-value">'+esc(String(o.payment_method||"—").replace(/_/g," "))+'</b></div><div class="frfod-line"><span class="frfod-muted">Payment Status</span><b class="frfod-value">'+esc(String(o.payment_status||"pending").toUpperCase())+'</b></div></section>'+
+   '<section class="frfod-section"><h3>Billing Summary</h3><div class="frfod-line"><span class="frfod-muted">Item Price</span><b class="frfod-value">'+money(o.subtotal)+'</b></div><div class="frfod-line"><span class="frfod-muted">Addons</span><b class="frfod-value">(+) '+money(o.addons_total)+'</b></div><div class="frfod-line"><span class="frfod-muted">Discount</span><b class="frfod-value">(-) '+money(o.discount_amount)+'</b></div><div class="frfod-line"><span class="frfod-muted">Delivery Fee</span><b class="frfod-value">(+) '+money(o.delivery_fee)+'</b></div><div class="frfod-line" style="font-size:18px"><b>Total Amount</b><b class="frfod-value">'+money(o.total_amount)+'</b></div></section>'+
+   '<button class="frfod-refresh" onclick="frRefreshFoodOrderDetail()">↻ Refresh Order Status</button></div>';
+  host.classList.add("open");
+ }
+ async function refresh(){
+  if(!currentOrderId||!currentUser?.id||!sb)return;
+  const host=ensureRoot();
+  try{const q=await sb.rpc("fr_customer_get_food_order_details",{p_order_id:currentOrderId});if(q.error)throw q.error;const data=q.data;if(!data?.order)throw new Error("Order details could not be loaded.");render(data);}
+  catch(e){host.innerHTML='<div class="frfod-shell"><div class="frfod-head"><button class="frfod-back" onclick="frCloseFoodOrderDetail()">‹</button><div class="frfod-title">Food Order Details</div></div><div class="frfod-error">'+esc(e.message||"Unable to load order details.")+'</div></div>';host.classList.add("open");}
+ }
+ window.frOpenFoodOrderDetail=async function(id){
+  if(!currentUser){alert("Please log in to view your food order.");return;}
+  if(selectedRole!=="customer"){alert("Please switch to your customer account to view this order.");return;}
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id||""))){alert("Invalid food order reference.");return;}
+  currentOrderId=id;expandedAddress=false;await refresh();clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(document.getElementById(rootId)?.classList.contains("open"))refresh();},20000);
+ };
+ window.frRefreshFoodOrderDetail=refresh;
+ window.frFoodToggleAddress=function(){expandedAddress=!expandedAddress;if(lastData)render(lastData);};
+ window.frCloseFoodOrderDetail=function(){clearInterval(refreshTimer);refreshTimer=null;const host=document.getElementById(rootId);if(host)host.classList.remove("open");currentOrderId=null;};
+})();
+</script>
