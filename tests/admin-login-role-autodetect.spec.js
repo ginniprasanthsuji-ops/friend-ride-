@@ -23,3 +23,14 @@ test('Admin role cannot open self-registration from the login modal', async ({ p
   await expect(page.locator('#registerForm')).toBeHidden();
   await expect(page.locator('#loginRegisterSwitchBtn')).toBeHidden();
 });
+
+
+test('Admin service zone manager exposes per-service coverage controls', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#frAdminServiceZones')).toBeAttached();
+  await expect(page.locator('#frZoneCode')).toBeAttached();
+  await expect(page.locator('#frZonePincodes')).toBeAttached();
+  await expect(page.locator('#frZoneServiceChoices input[value="ride"]')).toBeAttached();
+  await expect(page.locator('#frZoneServiceChoices input[value="laundry"]')).toBeAttached();
+  await expect(page.locator('#frZoneServiceChoices input[value="home_services"]')).toBeAttached();
+});
