@@ -34,6 +34,11 @@ window.supabase = {
 };
 `;
 
+async function expectPortalConnected(page) {
+  const detail = await page.locator('#profileState').textContent();
+  await expect(page.locator('#connectionState'), `Partner portal startup details: ${detail || 'no profile status'}`).toContainText('Partner feed connected');
+}
+
 test('Delivery Partner Portal keeps assigned and available dispatch sections mounted', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -41,7 +46,7 @@ test('Delivery Partner Portal keeps assigned and available dispatch sections mou
     route.fulfill({ status: 200, contentType: 'application/javascript', body: supabaseMock })
   );
   await page.goto('/delivery-partner.html');
-  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await expectPortalConnected(page);
   await expect(page.locator('#activeAssignmentCount')).toHaveText('2');
   await expect(page.locator('#profileCodeValue')).toHaveText('FR001');
   await expect(page.locator('#cornerPartnerName')).toHaveText('Test Partner');
@@ -78,7 +83,7 @@ test('Delivery Partner Portal exposes ten selectable work windows and profile sh
     route.fulfill({ status: 200, contentType: 'application/javascript', body: supabaseMock })
   );
   await page.goto('/delivery-partner.html');
-  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await expectPortalConnected(page);
   await page.locator('[data-tab="slots"]').click();
   const slotInputs=page.locator('#slotChoices input[type="checkbox"]');
   await expect(slotInputs).toHaveCount(10);
@@ -143,7 +148,7 @@ test('Delivery Partner Portal accepts Goods jobs and enforces the pickup, COD an
     route.fulfill({ status: 200, contentType: 'application/javascript', body: goodsMock })
   );
   await page.goto('/delivery-partner.html');
-  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await expectPortalConnected(page);
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#availableJobs')).toContainText('GOODS · FRG-1001');
   await page.getByRole('button', { name: 'Accept job' }).click();
@@ -189,7 +194,7 @@ test('Delivery Partner Portal advances Cycle Delivery using its existing status 
     route.fulfill({ status: 200, contentType: 'application/javascript', body: cycleMock })
   );
   await page.goto('/delivery-partner.html');
-  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await expectPortalConnected(page);
   await page.locator('[data-tab="assignments"]').click();
   const cycleCard = page.locator('#assignedJobs tbody tr').filter({ hasText: 'CYCLE' });
   await cycleCard.getByRole('button', { name: 'Confirm pickup' }).click();
@@ -248,7 +253,7 @@ test('Delivery Partner Portal accepts Grocery offers and completes pickup, dispa
     route.fulfill({ status: 200, contentType: 'application/javascript', body: groceryMock })
   );
   await page.goto('/delivery-partner.html');
-  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await expectPortalConnected(page);
   await page.locator('[data-tab="assignments"]').click();
   await expect(page.locator('#availableJobs')).toContainText('GROCERY · GRO-1001');
   await page.getByRole('button', { name: 'Accept grocery order' }).click();
@@ -289,7 +294,7 @@ test('Delivery Partner Portal exposes Parcel recipient verification for an out-f
     route.fulfill({ status: 200, contentType: 'application/javascript', body: parcelMock })
   );
   await page.goto('/delivery-partner.html');
-  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await expectPortalConnected(page);
   await page.locator('[data-tab="assignments"]').click();
   const parcelRow = page.locator('#assignedJobs tbody tr').filter({ hasText: 'PARCEL' });
   await expect(parcelRow).toContainText('out_for_delivery');
@@ -352,7 +357,7 @@ test('Delivery Partner Portal enables slot saving only after selecting work wind
   );
   page.on('dialog', dialog => dialog.accept());
   await page.goto('/delivery-partner.html');
-  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await expectPortalConnected(page);
   await page.locator('[data-tab="slots"]').click();
   const save = page.locator('#saveSlots');
   await expect(save).toBeDisabled();
@@ -398,7 +403,7 @@ test('Cycle Delivery accept does not show success when the RPC returns no order 
   let dialogMessage = '';
   page.on('dialog', async dialog => { dialogMessage = dialog.message(); await dialog.accept(); });
   await page.goto('/delivery-partner.html');
-  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await expectPortalConnected(page);
   const card = page.locator('#availableJobs .slot').filter({ hasText: 'CYCLE · CYC-1001' });
   await card.getByRole('button', { name: 'Accept job' }).click();
   await expect.poll(() => page.evaluate(() => window.__cycleAcceptCalls)).toBe(1);
@@ -437,9 +442,9 @@ test('Cycle Delivery status does not show success when the RPC returns no update
   let dialogMessage = '';
   page.on('dialog', async dialog => { dialogMessage = dialog.message(); await dialog.accept(); });
   await page.goto('/delivery-partner.html');
-  await expect(page.locator('#connectionState')).toContainText('Partner feed connected');
+  await expectPortalConnected(page);
   await page.locator('[data-tab="assignments"]').click();
-  const card = page.locator('#assignedJobs tbody tr').filter({ hasText: 'CYCLE · CYC-1002' });
+  const card = page.locator('#assignedJobs tbody tr').filter({ hasText: 'CYCLE' });
   await card.getByRole('button', { name: 'Confirm pickup' }).click();
   await expect.poll(() => page.evaluate(() => window.__cycleStatusCalls)).toBe(1);
   await expect.poll(() => dialogMessage).toContain('status was not confirmed');
