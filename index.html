@@ -1348,6 +1348,35 @@ body{background:#f8fafc!important}
 #adminOrders>.notice,#reports>.notice{padding:13px 15px;border:1px solid #dceaf2;border-radius:14px;background:#f4f9fc;color:#496174;font-size:12px;line-height:1.55}
 @media(max-width:540px){.fr-admin-workspace-grid{grid-template-columns:1fr}.fr-admin-workspace-card{padding:13px}}
 </style>
+
+<style id="fr-admin-workspace-cards-premium-refresh">
+/* Admin operational workspaces — presentation only */
+#adminOrders .fr-admin-workspace-hero,#reports .fr-admin-workspace-hero{position:relative;overflow:hidden;border:0!important;border-radius:22px!important;padding:22px!important;background:linear-gradient(120deg,#102f50,#155e75 72%,#0e7490)!important;color:#fff!important;box-shadow:0 12px 28px rgba(14,68,98,.15)!important}
+#adminOrders .fr-admin-workspace-hero:after,#reports .fr-admin-workspace-hero:after{content:"";position:absolute;width:150px;height:150px;right:-45px;top:-65px;border:22px solid rgba(255,255,255,.08);border-radius:50%;pointer-events:none}
+#adminOrders .fr-admin-kicker,#reports .fr-admin-kicker{display:inline-block;margin-bottom:8px;color:#b9eaf3;font-size:10px;font-weight:900;letter-spacing:1.6px}
+#adminOrders .fr-admin-workspace-hero h2,#reports .fr-admin-workspace-hero h2{margin:0 0 8px;color:#fff!important;font-size:clamp(23px,5vw,30px)!important;font-weight:950!important}
+#adminOrders .fr-admin-workspace-hero p,#reports .fr-admin-workspace-hero p{max-width:620px;margin:0;color:#e0f2fe!important;font-size:13px;line-height:1.6}
+#adminOrders .fr-admin-workspace-grid,#reports .fr-admin-workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+#adminOrders .fr-admin-workspace-card,#reports .fr-admin-workspace-card{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:15px;border:1px solid #e1eaf2;border-radius:18px;background:#fff;box-shadow:0 6px 18px rgba(15,35,60,.045);transition:transform .18s ease,box-shadow .18s ease}
+#adminOrders .fr-admin-workspace-card>span,#reports .fr-admin-workspace-card>span{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:#e9f7fb;font-size:22px}
+#adminOrders .fr-admin-workspace-card>div,#reports .fr-admin-workspace-card>div{min-width:0;flex:1}
+#adminOrders .fr-admin-workspace-card h3,#reports .fr-admin-workspace-card h3{margin:1px 0 5px;color:#123b59;font-size:14px;font-weight:900}
+#adminOrders .fr-admin-workspace-card p,#reports .fr-admin-workspace-card p{margin:0 0 12px;color:#64748b;font-size:11px;line-height:1.55}
+#adminOrders .fr-admin-workspace-card button,#reports .fr-admin-workspace-card button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 11px;border:1px solid #cce5ed;border-radius:11px;background:#effaff;color:#0e7490;font-size:11px;font-weight:850;cursor:pointer}
+#adminOrders .fr-admin-workspace-card button:focus-visible,#reports .fr-admin-workspace-card button:focus-visible{outline:3px solid rgba(6,182,212,.25);outline-offset:2px}
+#adminOrders>.notice,#reports>.notice{margin-top:12px;padding:13px 15px;border:1px solid #dceaf2;border-radius:14px;background:#f4f9fc;color:#496174;font-size:12px;line-height:1.6}
+#adminDashboard #frAdminAppHealth{border:1px solid #dce8ef;border-radius:18px;background:#fff;box-shadow:0 7px 22px rgba(15,35,60,.045)}
+#adminDashboard #frAdminAppHealth h2{color:#123b59;font-weight:900}
+#adminDashboard #frAdminHealthOverall{padding:12px;border:1px solid #dceaf2;border-radius:12px;background:#f4f9fc;color:#496174}
+#adminDashboard #frAdminHealthChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+#adminDashboard #frAdminHealthChecks>*{min-width:0;padding:10px;border:1px solid #e2eaf2;border-radius:12px;background:#f8fbff}
+#adminDashboard #frAdminHealthReport{line-height:1.6;overflow-wrap:anywhere}
+#adminDashboard .tile{min-height:88px;border:1px solid #e2eaf2!important;border-radius:15px!important;background:#fff!important;color:#16415f!important;box-shadow:0 5px 15px rgba(15,35,60,.04)!important}
+#adminDashboard .tile b{font-weight:850}
+#adminDashboard .tile small{color:#64748b}
+@media(max-width:560px){#adminOrders .fr-admin-workspace-grid,#reports .fr-admin-workspace-grid{grid-template-columns:1fr;gap:10px}#adminOrders .fr-admin-workspace-card,#reports .fr-admin-workspace-card{padding:13px}#adminDashboard #frAdminHealthChecks{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#adminOrders .fr-admin-workspace-card,#reports .fr-admin-workspace-card{transition:none}}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
