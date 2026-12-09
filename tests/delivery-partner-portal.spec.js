@@ -414,7 +414,8 @@ test('Cycle Delivery accept does not show success when the RPC returns no order 
   await card.getByRole('button', { name: 'Accept job' }).click();
   await expect.poll(() => page.evaluate(() => window.__cycleAcceptCalls)).toBe(1);
   await expect.poll(() => dialogMessage).toContain('already accepted or is unavailable');
-  await expect(card).toHaveCount(0);
+  await expect(card).toHaveCount(1);
+  await expect(card.getByRole('button', { name: 'Accept job' })).toBeEnabled();
 });
 
 
