@@ -13,3 +13,13 @@ test('OTP login auto-detects authenticated account role regardless of role picke
   expect(body).not.toContain('selectedRole!==role');
   expect(body).not.toContain('Please select '+"'"+'selectedRole');
 });
+
+
+test('Admin role cannot open self-registration from the login modal', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => window.openAuth('register', 'admin'));
+  await expect(page.locator('#authTitle')).toHaveText('Admin Portal Login');
+  await expect(page.locator('#loginForm')).toBeVisible();
+  await expect(page.locator('#registerForm')).toBeHidden();
+  await expect(page.locator('#loginRegisterSwitchBtn')).toBeHidden();
+});
