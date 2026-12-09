@@ -907,6 +907,16 @@ body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 .fr-top-cart-btn .fr-bottom-cart-count{top:-3px;right:-4px}
 @media(max-width:380px){.fr-customer-bottom-nav button{font-size:10px}.fr-customer-bottom-nav button span{font-size:19px}}
 </style>
+<style id="fr-customer-ui-phase4">
+/* OTP screen presentation only. APITXT request, verification, Supabase session and server rules remain unchanged. */
+#authModal .modalbox{border:1px solid #dce5f2;box-shadow:0 18px 55px #071b5530}
+#authModal #loginPhone,#authModal #loginOtp{min-height:48px;border:1px solid #cbd7e8;background:#fff;color:#102653}
+#authModal #loginForm>.btn{min-height:47px}
+#authModal #loginForm>.btn:first-of-type{background:linear-gradient(105deg,#f36a12,#ff9b35);color:#fff}
+#authModal #otpArea{margin-top:14px;padding:13px;border:1px solid #dce5f2;border-radius:14px;background:#f7f9fd}
+#authModal #otpArea label{color:#102653}
+#authModal #frVerifyLoginOtpBtn{background:linear-gradient(105deg,#0b2c68,#174b8d);color:#fff}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
@@ -1806,9 +1816,10 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
  </div>
  <div id="loginForm">
   <div class="field"><label>Mobile Number</label><input id="loginPhone" type="tel" inputmode="numeric" placeholder="10 digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
-  <button class="btn" style="width:100%" onclick="sendLoginOtp()">Send SMS OTP</button>
-  <div class="field" id="otpArea"><label>SMS OTP</label><input id="loginOtp" type="tel" inputmode="numeric" placeholder="6 digit OTP" autocomplete="one-time-code" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"></div>
-  <button class="btn light" style="width:100%" onclick="verifyLoginOtp()">Verify OTP & Continue</button>
+  <button class="btn" style="width:100%" onclick="sendLoginOtp()">Send OTP</button>
+  <div class="field hide" id="otpArea"><label>Enter the OTP sent to your mobile</label><input id="loginOtp" type="tel" inputmode="numeric" placeholder="6 digit OTP" autocomplete="one-time-code" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"></div>
+  <button id="frVerifyLoginOtpBtn" class="btn light hide" style="width:100%" onclick="verifyLoginOtp()">Verify & Continue</button>
+  <button id="frChangeLoginNumberBtn" class="btn light hide" style="width:100%;margin-top:8px" onclick="frChangeLoginNumber()">Change mobile number</button>
   <button class="btn light" style="width:100%;margin-top:8px" onclick="startAdminLogin()">🛡️ Admin OTP Login</button>
   <button class="btn light" style="width:100%;margin-top:8px" onclick="switchAuth('register')">New Customer / Driver / Partner Registration</button>
  </div>
@@ -3252,8 +3263,20 @@ async function sendLoginOtp(){
     const result=await callApitxtOtp({action:'send',mobile:digits});
     if(result.ok!==true) throw Error(result.error||'APITXT OTP request accepted.');
     frRequestedLoginPhone=digits;
-    showMessage(result.message||'SMS OTP sent through APITXT.');
+    const otpArea=$('otpArea'),verifyButton=$('frVerifyLoginOtpBtn'),changeButton=$('frChangeLoginNumberBtn');
+    if(otpArea)otpArea.classList.remove('hide');
+    if(verifyButton)verifyButton.classList.remove('hide');
+    if(changeButton)changeButton.classList.remove('hide');
+    showMessage(result.message||'OTP sent. Enter the code to continue.');
   } catch(e){showMessage('OTP send failed: '+e.message);}
+}
+function frChangeLoginNumber(){
+  const otp=$('loginOtp');if(otp)otp.value='';
+  $('otpArea')?.classList.add('hide');
+  $('frVerifyLoginOtpBtn')?.classList.add('hide');
+  $('frChangeLoginNumberBtn')?.classList.add('hide');
+  $('loginPhone')?.focus();
+  showMessage('Update your mobile number, then request a new OTP.');
 }
 async function verifyLoginOtp(){
   try {
