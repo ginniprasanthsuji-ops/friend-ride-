@@ -2060,8 +2060,11 @@ function openAuth(mode='login',role='customer'){
  const modal=$('authModal'),launcher=$('roleLauncher');
  if(modal)modal.classList.toggle('fr-role-special',role!=='customer');
  const title=$('authTitle'),loginForm=$('loginForm'),regForm=$('registerForm');
- const registering=(mode==='register'||mode==='registration');
- const registerSwitch=$('loginRegisterSwitchBtn');if(registerSwitch)registerSwitch.textContent=role==='driver'?'New Driver Registration':role==='partner'?'New Partner Registration':role==='admin'?'Admin access is invitation-only':'New Customer Registration';
+ const requestedRegistration=(mode==='register'||mode==='registration');
+ const blockedAdminRegistration=role==='admin'&&requestedRegistration;
+ const registering=requestedRegistration&&!blockedAdminRegistration;
+ const registerSwitch=$('loginRegisterSwitchBtn');
+ if(registerSwitch){registerSwitch.textContent=role==='driver'?'New Driver Registration':role==='partner'?'New Partner Registration':'New Customer Registration';registerSwitch.hidden=role==='admin';registerSwitch.disabled=role==='admin';}
  if(modal){
   modal.classList.add('show','fr-role-locked');
   modal.style.display='flex';modal.style.visibility='visible';modal.style.opacity='1';
@@ -2081,6 +2084,7 @@ function openAuth(mode='login',role='customer'){
   if(regForm){regForm.style.display='none';regForm.classList.add('hide');}
  }
  try{clearMessage();}catch(e){}
+ if(blockedAdminRegistration){try{showMessage('Admin access is invitation-only. Use an approved Admin account; self-registration is disabled.');}catch(e){}}
  if(!registering){
   frRequestedLoginPhone=null;
   const phone=$('loginPhone'),otp=$('loginOtp'),area=$('otpArea'),send=$('loginSendOtpBtn'),resend=$('loginResendOtpBtn');
