@@ -997,14 +997,14 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <button onclick="requireLogin(()=>showPage('profile'))"><span>🏠</span><b>Saved Address</b><small>Profile address</small></button>
   <button onclick="requireLogin(()=>showPage('shops'))"><span>♡</span><b>Favorites</b><small>Browse stores</small></button>
  </div>
- <details id="frJoinPartnerHub" class="fr-join-partner-hub">
-  <summary>🤝 Join as Driver / Partner</summary>
-  <p>Register or sign in to offer rides, deliveries, shops or local services.</p>
+ <details id="frJoinPartnerHub" class="fr-join-partner-hub" open>
+  <summary>🤝 FRIEND RIDE Registrations & Partner Portal</summary>
+  <p>Choose the correct registration or open the dedicated Delivery Partner Portal.</p>
   <div class="fr-join-actions">
-   <button type="button" onclick="openAuth('register','driver')">🚗 Register as Driver</button>
-   <button type="button" onclick="openAuth('login','driver')">Driver Sign In</button>
-   <button type="button" onclick="openAuth('register','partner')">🏪 Register as Partner</button>
-   <button type="button" onclick="openAuth('login','partner')">Partner Sign In</button>
+   <button type="button" onclick="openAuth('register','customer')">👤 Customer Registration</button>
+   <button type="button" onclick="openAuth('register','driver')">🚗 Driver Registration</button>
+   <button type="button" onclick="openAuth('register','partner')">🏪 Partner Registration</button>
+   <a class="btn" href="./delivery-partner.html" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:11px 8px;border-radius:12px;background:#123e68;color:#fff;font-weight:800;font-size:12px">🛵 Delivery Partner Portal</a>
   </div>
  <button class="fr-home-offer" onclick="showPage('offers')"><span class="fr-offer-icon">🎁</span><span class="fr-offer-copy"><small>REFERRAL REWARDS</small><b>₹50 Customer Referral Reward</b><em>Driver & Partner: 1 Month Free Subscription • Eligibility & T&amp;C apply</em></span><span class="fr-offer-arrow">→</span></button>
 </details>
