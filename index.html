@@ -7258,6 +7258,29 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
 #frFoodOrderDetailOverlay .frfod-toggle{display:block;margin:10px auto 0;border:0;background:none;color:#65c98a;font-weight:800}
 #frFoodOrderDetailOverlay .frfod-error{padding:22px;color:#ffd4d4}
 @media(max-width:420px){#frFoodOrderDetailOverlay .frfod-hero{gap:8px;padding:22px 12px}#frFoodOrderDetailOverlay .frfod-bike{font-size:52px;min-width:76px}#frFoodOrderDetailOverlay .frfod-eta{font-size:20px}#frFoodOrderDetailOverlay .frfod-section{padding:16px 14px}}
+
+/* Food order private in-app chat */
+#frFoodOrderChatOverlay{position:fixed;inset:0;z-index:100510;display:none;background:#191a24;color:#f4f4f7;color-scheme:dark}
+#frFoodOrderChatOverlay.open{display:flex;flex-direction:column}
+#frFoodOrderChatOverlay .frchat-head{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#30313d;box-shadow:0 3px 14px #0004}
+#frFoodOrderChatOverlay .frchat-back{border:0;background:none;color:white;font-size:30px}
+#frFoodOrderChatOverlay .frchat-person{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#244b39;color:#70d69a;font-size:22px}
+#frFoodOrderChatOverlay .frchat-title{font-weight:850;flex:1}
+#frFoodOrderChatOverlay .frchat-sub{display:block;color:#aeb3bf;font-size:12px;font-weight:600;margin-top:3px}
+#frFoodOrderChatOverlay .frchat-list{flex:1;overflow:auto;padding:18px 14px 24px;display:flex;flex-direction:column;gap:10px}
+#frFoodOrderChatOverlay .frchat-empty{margin:auto;text-align:center;color:#b9bbc5;font-weight:700}
+#frFoodOrderChatOverlay .frchat-row{max-width:84%;display:flex;flex-direction:column;gap:4px}
+#frFoodOrderChatOverlay .frchat-row.mine{align-self:flex-end;align-items:flex-end}
+#frFoodOrderChatOverlay .frchat-row.theirs{align-self:flex-start;align-items:flex-start}
+#frFoodOrderChatOverlay .frchat-bubble{padding:10px 13px;border-radius:15px;background:#30313d;overflow-wrap:anywhere;line-height:1.4}
+#frFoodOrderChatOverlay .mine .frchat-bubble{background:#24563d}
+#frFoodOrderChatOverlay .frchat-time{font-size:10px;color:#aeb3bf}
+#frFoodOrderChatOverlay .frchat-image{display:block;max-width:min(220px,65vw);max-height:220px;border-radius:10px;margin-top:7px}
+#frFoodOrderChatOverlay .frchat-compose{display:flex;align-items:center;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#30313d}
+#frFoodOrderChatOverlay .frchat-compose input[type=text]{flex:1;min-width:0;background:transparent;border:0;color:white;font-size:16px;outline:0;padding:10px}
+#frFoodOrderChatOverlay .frchat-compose button{border:0;background:none;color:#65c98a;font-size:24px;padding:6px}
+#frFoodOrderChatOverlay .frchat-send{width:42px;height:42px;border-radius:50%!important;background:#54b879!important;color:#11291b!important;font-size:19px!important}
+#frFoodOrderChatOverlay .frchat-error{color:#ffb7b7;text-align:center;font-size:12px;padding:5px 12px}
 </style>
 <script id="fr-food-order-detail-script-v1">
 (function(){
@@ -7269,7 +7292,7 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
  const phone=v=>String(v||"").replace(/[^\d+]/g,"");
  const wa=v=>String(v||"").replace(/\D/g,"");
  const statusLabel=s=>({placed:"Order Placed",accepted:"Order Accepted",preparing:"Preparing Your Food",ready:"Ready for Pickup",out_for_delivery:"Out for Delivery",on_the_way:"Out for Delivery",delivered:"Delivered",completed:"Delivered",cancelled:"Order Cancelled",rejected:"Order Rejected"}[String(s||"").toLowerCase()]||String(s||"Order Pending").replace(/_/g," "));
- const contactActions=p=>{const n=phone(p),w=wa(p);return n?'<div class="frfod-contact-actions"><a aria-label="Call" href="tel:'+esc(n)+'">☎</a>'+(w?'<a aria-label="WhatsApp chat" href="https://wa.me/'+esc(w)+'" target="_blank" rel="noopener">●</a>':"")+'</div>':""};
+ const contactActions=(p,kind)=>{const n=phone(p),w=wa(p);return '<div class="frfod-contact-actions">'+(n?'<a aria-label="Call" href="tel:'+esc(n)+'">☎</a>':"")+'<button type="button" aria-label="Open in-app chat" title="Chat" onclick="frOpenFoodOrderChat(\''+esc(kind||"partner")+'\')">💬</button>'+(w?'<a aria-label="WhatsApp" href="https://wa.me/'+esc(w)+'" target="_blank" rel="noopener">●</a>':"")+'</div>'};
  function ensureRoot(){let el=document.getElementById(rootId);if(!el){el=document.createElement("div");el.id=rootId;document.body.appendChild(el);}return el;}
  function etaText(o){if(!o.estimated_delivery_at)return "Delivery estimate will appear when confirmed";const d=new Date(o.estimated_delivery_at);if(Number.isNaN(d.getTime()))return "Delivery estimate unavailable";const mins=Math.ceil((d.getTime()-Date.now())/60000);return mins>0?mins+" min remaining • Expected by "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"Expected delivery time has passed • Refresh for latest status";}
  function render(data){
@@ -7283,8 +7306,8 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
   const statusText=statusLabel(state);
   const note=o.cash_change_for?("Please bring "+money(o.cash_change_for)+" in change when making the delivery"):String(o.special_instructions||"");
   const itemRows=items.map(i=>'<div class="frfod-item"><div><b>'+esc(i.name)+'</b><small>Quantity: '+esc(i.quantity)+' × '+money(i.unit_price)+'</small></div><b>'+money(i.line_total)+'</b></div>').join("")||'<div class="frfod-muted">Item details are not available.</div>';
-  const driverBlock=driver.name?'<div class="frfod-contact"><div class="frfod-avatar">'+esc(String(driver.name).trim().charAt(0).toUpperCase()||"D")+'</div><div class="frfod-contact-main"><b>'+esc(driver.name)+'</b><div class="frfod-muted">Delivery partner · '+esc(d.status||"Assigned")+'</div></div>'+contactActions(driver.phone)+'</div>':'<div class="frfod-muted">Delivery partner will appear here after assignment.</div>';
-  const restaurantBlock=r.name?'<div class="frfod-contact"><div class="frfod-avatar">🍽</div><div class="frfod-contact-main"><b>'+esc(r.name)+'</b><div class="frfod-muted">'+esc([r.address,r.city].filter(Boolean).join(", "))+'</div></div>'+contactActions(r.phone)+'</div>':'<div class="frfod-muted">Restaurant details unavailable.</div>';
+  const driverBlock=driver.name?'<div class="frfod-contact"><div class="frfod-avatar">'+esc(String(driver.name).trim().charAt(0).toUpperCase()||"D")+'</div><div class="frfod-contact-main"><b>'+esc(driver.name)+'</b><div class="frfod-muted">Delivery partner · '+esc(d.status||"Assigned")+'</div></div>'+contactActions(driver.phone,'driver')+'</div>':'<div class="frfod-muted">Delivery partner will appear here after assignment.</div>';
+  const restaurantBlock=r.name?'<div class="frfod-contact"><div class="frfod-avatar">🍽</div><div class="frfod-contact-main"><b>'+esc(r.name)+'</b><div class="frfod-muted">'+esc([r.address,r.city].filter(Boolean).join(", "))+'</div></div>'+contactActions(r.phone,'restaurant')+'</div>':'<div class="frfod-muted">Restaurant details unavailable.</div>';
   const statusSteps=["placed","accepted","preparing","ready","out_for_delivery","delivered"];
   const stepIndex=statusSteps.indexOf(state),progress=stepIndex<0?0:Math.round((stepIndex/(statusSteps.length-1))*100);
   const host=ensureRoot();
@@ -7300,6 +7323,17 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
    '<button class="frfod-refresh" onclick="frRefreshFoodOrderDetail()">↻ Refresh Order Status</button></div>';
   host.classList.add("open");
  }
+
+ let foodChatChannel=null,foodChatOrderId=null,foodChatTarget="driver",foodChatBusy=false;
+ function ensureChatRoot(){let el=document.getElementById("frFoodOrderChatOverlay");if(!el){el=document.createElement("div");el.id="frFoodOrderChatOverlay";el.innerHTML='<div class="frchat-head"><button class="frchat-back" type="button" onclick="frCloseFoodOrderChat()">‹</button><div class="frchat-person">💬</div><div class="frchat-title" id="frChatTitle">Chat<span class="frchat-sub">FRIEND RIDE Food Delivery</span></div></div><div class="frchat-list" id="frChatList"><div class="frchat-empty">Loading messages…</div></div><div class="frchat-error" id="frChatError"></div><form class="frchat-compose" id="frChatForm"><button type="button" id="frChatAttach" aria-label="Attach image">▧</button><input type="file" id="frChatFile" accept="image/jpeg,image/png,image/webp" hidden><input type="text" id="frChatText" maxlength="4000" autocomplete="off" placeholder="Type here…"><button class="frchat-send" type="submit" aria-label="Send message">➤</button></form>';document.body.appendChild(el);el.querySelector("#frChatForm").addEventListener("submit",sendFoodChatMessage);el.querySelector("#frChatAttach").addEventListener("click",()=>el.querySelector("#frChatFile").click());el.querySelector("#frChatFile").addEventListener("change",sendFoodChatImage);}return el;}
+ function foodChatPeer(){const d=lastData?.delivery?.driver||{},r=lastData?.restaurant||{};return foodChatTarget==="restaurant"?(r.name||"Restaurant"):(d.name||"Delivery Partner");}
+ function foodChatError(msg){const el=document.getElementById("frChatError");if(el)el.textContent=msg||"";}
+ function foodChatTime(v){const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("en-IN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"});}
+ async function renderFoodChatMessages(){const list=document.getElementById("frChatList");if(!list||!foodChatOrderId||!sb)return;const {data,error}=await sb.from("fr_food_order_messages").select("id,sender_user_id,message_text,attachment_path,created_at").eq("order_id",foodChatOrderId).order("created_at",{ascending:true}).limit(300);if(error){foodChatError(error.message||"Unable to load messages.");return;}if(!data?.length){list.innerHTML='<div class="frchat-empty">No messages yet<br><small>Start the conversation.</small></div>';return;}const rows=await Promise.all(data.map(async m=>{let imageUrl="";if(m.attachment_path){const signed=await sb.storage.from("fr-food-chat-attachments").createSignedUrl(m.attachment_path,3600);imageUrl=signed.data?.signedUrl||"";}const mine=m.sender_user_id===currentUser?.id;return '<div class="frchat-row '+(mine?"mine":"theirs")+'"><div class="frchat-bubble">'+(m.message_text?esc(m.message_text):"")+(imageUrl?'<img class="frchat-image" src="'+esc(imageUrl)+'" alt="Chat attachment">':"")+'</div><span class="frchat-time">'+esc(foodChatTime(m.created_at))+'</span></div>';}));list.innerHTML=rows.join("");list.scrollTop=list.scrollHeight;}
+ async function sendFoodChatMessage(e){e.preventDefault();if(foodChatBusy||!foodChatOrderId||!currentUser?.id)return;const root=ensureChatRoot(),input=root.querySelector("#frChatText"),message=input.value.trim();if(!message)return;foodChatBusy=true;foodChatError("");const send=root.querySelector(".frchat-send");send.disabled=true;const {error}=await sb.from("fr_food_order_messages").insert({order_id:foodChatOrderId,sender_user_id:currentUser.id,message_text:message});if(error)foodChatError(error.message||"Message could not be sent.");else{input.value="";await renderFoodChatMessages();}foodChatBusy=false;send.disabled=false;}
+ async function sendFoodChatImage(){const root=ensureChatRoot(),file=root.querySelector("#frChatFile").files?.[0];if(!file||!foodChatOrderId||!currentUser?.id)return;foodChatError("");if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){foodChatError("Choose a JPG, PNG or WEBP image under 5 MB.");root.querySelector("#frChatFile").value="";return;}const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=foodChatOrderId+"/"+currentUser.id+"/"+crypto.randomUUID()+"."+ext;const up=await sb.storage.from("fr-food-chat-attachments").upload(path,file,{contentType:file.type,upsert:false});if(up.error){foodChatError(up.error.message||"Image upload failed.");return;}const ins=await sb.from("fr_food_order_messages").insert({order_id:foodChatOrderId,sender_user_id:currentUser.id,attachment_path:path});if(ins.error){foodChatError(ins.error.message||"Image message could not be saved.");return;}root.querySelector("#frChatFile").value="";await renderFoodChatMessages();}
+ window.frOpenFoodOrderChat=async function(kind){if(!currentUser?.id){alert("Please log in first.");return;}if(!currentOrderId){alert("Open a food order first.");return;}foodChatTarget=kind==="restaurant"?"restaurant":"driver";foodChatOrderId=currentOrderId;const root=ensureChatRoot();root.querySelector("#frChatTitle").innerHTML=esc(foodChatPeer())+'<span class="frchat-sub">Food order conversation</span>';root.classList.add("open");foodChatError("");root.querySelector("#frChatList").innerHTML='<div class="frchat-empty">Loading messages…</div>';if(foodChatChannel){sb.removeChannel(foodChatChannel);foodChatChannel=null;}await renderFoodChatMessages();foodChatChannel=sb.channel("fr-food-chat-"+foodChatOrderId).on("postgres_changes",{event:"*",schema:"public",table:"fr_food_order_messages",filter:"order_id=eq."+foodChatOrderId},()=>renderFoodChatMessages()).subscribe();};
+ window.frCloseFoodOrderChat=function(){const root=document.getElementById("frFoodOrderChatOverlay");if(root)root.classList.remove("open");if(foodChatChannel&&sb){sb.removeChannel(foodChatChannel);foodChatChannel=null;}foodChatOrderId=null;};
  async function refresh(){
   if(!currentOrderId||!currentUser?.id||!sb)return;
   const host=ensureRoot();
