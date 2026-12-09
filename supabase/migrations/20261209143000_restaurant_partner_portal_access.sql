@@ -83,6 +83,7 @@ set search_path = ''
 as $function$
 declare
   v_updated boolean;
+  v_count integer;
 begin
   if auth.uid() is null then
     raise exception 'Authentication required' using errcode = '28000';
@@ -93,8 +94,8 @@ begin
    where owner_id = auth.uid()
      and approval_status = 'approved';
 
-  get diagnostics v_updated = row_count;
-  if not v_updated then
+  get diagnostics v_count = row_count;
+  if v_count = 0 then
     raise exception 'No approved restaurant found for this account' using errcode = 'P0002';
   end if;
 
