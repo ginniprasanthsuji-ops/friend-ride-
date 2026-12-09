@@ -5985,6 +5985,61 @@ async function frAdminUpdateSupportTicket(id,status){
  document.head.appendChild(style);
 })();
 </script>
+
+<script id="fr-food-restaurant-delivery-communication-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const cleanPhone=v=>String(v||"").replace(/[^0-9+]/g,"");
+ function phoneLinks(phone){const p=cleanPhone(phone);return p?'<a class="btn light" style="display:inline-block;width:auto;text-decoration:none" href="tel:'+esc(p)+'">☎ Call</a>':'<span class="muted">Phone unavailable</span>';}
+ async function loadRestaurantFoodOrders(){
+  const host=$("frRestaurantFoodOrders");if(!host)return;
+  if(!currentUser?.id||!sb){host.textContent="Restaurant partner login required.";return;}
+  host.innerHTML='<div class="notice">Loading restaurant food orders…</div>';
+  try{
+   const {data:restaurants,error:re}=await sb.from("fr_restaurants").select("id,restaurant_name,phone").eq("owner_id",currentUser.id);
+   if(re)throw re;
+   const ids=(restaurants||[]).map(x=>x.id);if(!ids.length){host.textContent="No restaurant is linked to this partner account.";return;}
+   const {data:orders,error}=await sb.from("fr_food_orders").select("id,order_number,order_status,customer_phone,delivery_address,created_at,restaurant_id,total_amount").in("restaurant_id",ids).order("created_at",{ascending:false}).limit(50);
+   if(error)throw error;
+   if(!orders?.length){host.innerHTML='<div class="empty-state">No food orders yet.</div>';return;}
+   host.innerHTML=orders.map(o=>{
+    const r=restaurants.find(x=>x.id===o.restaurant_id)||{};
+    const st=String(o.order_status||"placed").replace(/_/g," ");
+    return '<article class="card" style="margin:10px 0;padding:14px"><div class="row"><b>Food Order #'+esc(o.order_number||String(o.id).slice(0,8))+'</b><span class="pill">'+esc(st)+'</span></div><p>Customer: '+esc(o.customer_phone||"Not provided")+'</p><p>Delivery: '+esc(o.delivery_address||"—")+'</p><p>Total: ₹'+Number(o.total_amount||0).toFixed(2)+'</p><div class="row" style="flex-wrap:wrap">'+phoneLinks(o.customer_phone)+'<button class="btn purple" style="width:auto" onclick="frOpenFoodOrderChatForOrder(\''+o.id+'\',\'restaurant\',\'Customer\')">💬 Chat with Customer</button></div></article>';
+   }).join("");
+  }catch(e){host.innerHTML='<div class="notice">Food orders could not be loaded: '+esc(e.message||e)+'</div>';}
+ }
+ async function loadDeliveryPartnerFoodOrders(){
+  const host=$("frDeliveryPartnerFoodOrders");if(!host)return;
+  if(!currentUser?.id||!sb){host.textContent="Delivery partner login required.";return;}
+  host.innerHTML='<div class="notice">Loading assigned food deliveries…</div>';
+  try{
+   const {data:jobs,error}=await sb.from("fr_food_deliveries").select("id,order_id,delivery_status,created_at").eq("delivery_partner_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+   if(error)throw error;
+   if(!jobs?.length){host.innerHTML='<div class="empty-state">No assigned food deliveries yet.</div>';return;}
+   const orderIds=[...new Set(jobs.map(x=>x.order_id))];
+   const {data:orders,error:oe}=await sb.from("fr_food_orders").select("id,order_number,order_status,customer_phone,delivery_address,restaurant_id,total_amount").in("id",orderIds);
+   if(oe)throw oe;
+   const restaurantIds=[...new Set((orders||[]).map(x=>x.restaurant_id).filter(Boolean))];
+   const {data:restaurants,error:re}=restaurantIds.length?await sb.from("fr_restaurants").select("id,restaurant_name,phone").in("id",restaurantIds):{data:[],error:null};
+   if(re)throw re;
+   host.innerHTML=jobs.map(j=>{
+    const o=(orders||[]).find(x=>x.id===j.order_id)||{},r=(restaurants||[]).find(x=>x.id===o.restaurant_id)||{};
+    return '<article class="card" style="margin:10px 0;padding:14px"><div class="row"><b>Food Order #'+esc(o.order_number||String(j.order_id).slice(0,8))+'</b><span class="pill">'+esc(String(j.delivery_status||"assigned").replace(/_/g," "))+'</span></div><p>Customer: '+esc(o.customer_phone||"Not provided")+'</p><p>Restaurant: '+esc(r.restaurant_name||"Restaurant")+'</p><p>Address: '+esc(o.delivery_address||"—")+'</p><div class="row" style="flex-wrap:wrap">'+phoneLinks(o.customer_phone)+'<button class="btn light" style="width:auto" onclick="frFoodCallRestaurant(\''+esc(r.phone||"")+'\')">☎ Restaurant</button><button class="btn purple" style="width:auto" onclick="frOpenFoodOrderChatForOrder(\''+j.order_id+'\',\'driver\',\'Customer\')">💬 Chat with Customer</button><button class="btn purple" style="width:auto" onclick="frOpenFoodOrderChatForOrder(\''+j.order_id+'\',\'restaurant\',\'Restaurant\')">💬 Chat with Restaurant</button></div></article>';
+   }).join("");
+  }catch(e){host.innerHTML='<div class="notice">Assigned food deliveries could not be loaded: '+esc(e.message||e)+'</div>';}
+ }
+ window.frFoodCallRestaurant=function(phone){const p=cleanPhone(phone);if(p)location.href="tel:"+p;else alert("Restaurant phone number unavailable.");};
+ window.frLoadRestaurantFoodOrders=loadRestaurantFoodOrders;
+ window.frLoadDeliveryPartnerFoodOrders=loadDeliveryPartnerFoodOrders;
+ document.addEventListener("DOMContentLoaded",()=>{
+  const partner=$("partnerOrders");if(partner&&!$("frRestaurantFoodOrders")){const card=document.createElement("div");card.className="card";card.innerHTML='<h3>🍽️ Food Delivery Orders</h3><p class="muted">Contact customers and chat about their restaurant orders.</p><button class="btn light" type="button" onclick="frLoadRestaurantFoodOrders()">↻ Refresh Food Orders</button><div id="frRestaurantFoodOrders" class="notice">Tap refresh to load food orders.</div>';partner.appendChild(card);}
+  const driver=$("driverDashboard");if(driver&&!$("frDeliveryPartnerFoodOrders")){const card=document.createElement("div");card.className="card";card.innerHTML='<h3>🍽️ My Food Deliveries</h3><p class="muted">Call customers or restaurants and chat about assigned food orders.</p><button class="btn light" type="button" onclick="frLoadDeliveryPartnerFoodOrders()">↻ Refresh Food Deliveries</button><div id="frDeliveryPartnerFoodOrders" class="notice">Tap refresh to load assigned food deliveries.</div>';driver.appendChild(card);}
+ });
+})();
+</script>
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
@@ -7332,7 +7387,8 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
  async function renderFoodChatMessages(){const list=document.getElementById("frChatList");if(!list||!foodChatOrderId||!sb)return;const {data,error}=await sb.from("fr_food_order_messages").select("id,sender_user_id,message_text,attachment_path,created_at").eq("order_id",foodChatOrderId).order("created_at",{ascending:true}).limit(300);if(error){foodChatError(error.message||"Unable to load messages.");return;}if(!data?.length){list.innerHTML='<div class="frchat-empty">No messages yet<br><small>Start the conversation.</small></div>';return;}const rows=await Promise.all(data.map(async m=>{let imageUrl="";if(m.attachment_path){const signed=await sb.storage.from("fr-food-chat-attachments").createSignedUrl(m.attachment_path,3600);imageUrl=signed.data?.signedUrl||"";}const mine=m.sender_user_id===currentUser?.id;return '<div class="frchat-row '+(mine?"mine":"theirs")+'"><div class="frchat-bubble">'+(m.message_text?esc(m.message_text):"")+(imageUrl?'<img class="frchat-image" src="'+esc(imageUrl)+'" alt="Chat attachment">':"")+'</div><span class="frchat-time">'+esc(foodChatTime(m.created_at))+'</span></div>';}));list.innerHTML=rows.join("");list.scrollTop=list.scrollHeight;}
  async function sendFoodChatMessage(e){e.preventDefault();if(foodChatBusy||!foodChatOrderId||!currentUser?.id)return;const root=ensureChatRoot(),input=root.querySelector("#frChatText"),message=input.value.trim();if(!message)return;foodChatBusy=true;foodChatError("");const send=root.querySelector(".frchat-send");send.disabled=true;const {error}=await sb.from("fr_food_order_messages").insert({order_id:foodChatOrderId,sender_user_id:currentUser.id,message_text:message});if(error)foodChatError(error.message||"Message could not be sent.");else{input.value="";await renderFoodChatMessages();}foodChatBusy=false;send.disabled=false;}
  async function sendFoodChatImage(){const root=ensureChatRoot(),file=root.querySelector("#frChatFile").files?.[0];if(!file||!foodChatOrderId||!currentUser?.id)return;foodChatError("");if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){foodChatError("Choose a JPG, PNG or WEBP image under 5 MB.");root.querySelector("#frChatFile").value="";return;}const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=foodChatOrderId+"/"+currentUser.id+"/"+crypto.randomUUID()+"."+ext;const up=await sb.storage.from("fr-food-chat-attachments").upload(path,file,{contentType:file.type,upsert:false});if(up.error){foodChatError(up.error.message||"Image upload failed.");return;}const ins=await sb.from("fr_food_order_messages").insert({order_id:foodChatOrderId,sender_user_id:currentUser.id,attachment_path:path});if(ins.error){foodChatError(ins.error.message||"Image message could not be saved.");return;}root.querySelector("#frChatFile").value="";await renderFoodChatMessages();}
- window.frOpenFoodOrderChat=async function(kind){if(!currentUser?.id){alert("Please log in first.");return;}if(!currentOrderId){alert("Open a food order first.");return;}foodChatTarget=kind==="restaurant"?"restaurant":"driver";foodChatOrderId=currentOrderId;const root=ensureChatRoot();root.querySelector("#frChatTitle").innerHTML=esc(foodChatPeer())+'<span class="frchat-sub">Food order conversation</span>';root.classList.add("open");foodChatError("");root.querySelector("#frChatList").innerHTML='<div class="frchat-empty">Loading messages…</div>';if(foodChatChannel){sb.removeChannel(foodChatChannel);foodChatChannel=null;}await renderFoodChatMessages();foodChatChannel=sb.channel("fr-food-chat-"+foodChatOrderId).on("postgres_changes",{event:"*",schema:"public",table:"fr_food_order_messages",filter:"order_id=eq."+foodChatOrderId},()=>renderFoodChatMessages()).subscribe();};
+ window.frOpenFoodOrderChat=async function(kind){if(!currentUser?.id){alert("Please log in first.");return;}if(!currentOrderId){alert("Open a food order first.");return;}return window.frOpenFoodOrderChatForOrder(currentOrderId,kind,foodChatPeer());};
+ window.frOpenFoodOrderChatForOrder=async function(orderId,kind,title){if(!currentUser?.id){alert("Please log in first.");return;}if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(orderId||""))){alert("Invalid food order reference.");return;}foodChatTarget=kind==="restaurant"?"restaurant":"driver";foodChatOrderId=orderId;const root=ensureChatRoot();root.querySelector("#frChatTitle").innerHTML=esc(title|| (foodChatTarget==="restaurant"?"Restaurant":"Delivery Partner"))+'<span class="frchat-sub">Food order #' + esc(String(orderId).slice(0,8)) + ' · Private order chat</span>';root.classList.add("open");foodChatError("");root.querySelector("#frChatList").innerHTML='<div class="frchat-empty">Loading messages…</div>';if(foodChatChannel){sb.removeChannel(foodChatChannel);foodChatChannel=null;}await renderFoodChatMessages();foodChatChannel=sb.channel("fr-food-chat-"+foodChatOrderId).on("postgres_changes",{event:"*",schema:"public",table:"fr_food_order_messages",filter:"order_id=eq."+foodChatOrderId},()=>renderFoodChatMessages()).subscribe();};
  window.frCloseFoodOrderChat=function(){const root=document.getElementById("frFoodOrderChatOverlay");if(root)root.classList.remove("open");if(foodChatChannel&&sb){sb.removeChannel(foodChatChannel);foodChatChannel=null;}foodChatOrderId=null;};
  async function refresh(){
   if(!currentOrderId||!currentUser?.id||!sb)return;
