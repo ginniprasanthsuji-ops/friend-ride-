@@ -22,31 +22,39 @@ create index if not exists fr_food_order_messages_order_created_idx
 
 alter table public.fr_food_order_messages enable row level security;
 
+-- SECURITY DEFINER participant predicate avoids cross-table RLS recursion.
+create or replace function public.fr_is_food_order_chat_participant(p_order_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select auth.uid() is not null and exists (
+    select 1
+    from public.fr_food_orders o
+    left join public.fr_restaurants r on r.id = o.restaurant_id
+    left join public.fr_food_deliveries d on d.order_id = o.id
+    where o.id = p_order_id
+      and (
+        o.customer_id = auth.uid()
+        or r.owner_id = auth.uid()
+        or d.delivery_partner_id = auth.uid()
+        or public.is_friend_ride_admin()
+      )
+  );
+$function$;
+
+revoke all on function public.fr_is_food_order_chat_participant(uuid) from public, anon;
+grant execute on function public.fr_is_food_order_chat_participant(uuid) to authenticated;
+
 grant select, insert on public.fr_food_order_messages to authenticated;
 
 drop policy if exists fr_food_order_messages_participant_read on public.fr_food_order_messages;
 create policy fr_food_order_messages_participant_read
 on public.fr_food_order_messages
 for select to authenticated
-using (
-  exists (
-    select 1
-    from public.fr_food_orders o
-    where o.id = fr_food_order_messages.order_id
-      and (
-        o.customer_id = (select auth.uid())
-        or exists (
-          select 1 from public.fr_restaurants r
-          where r.id = o.restaurant_id and r.owner_id = (select auth.uid())
-        )
-        or exists (
-          select 1 from public.fr_food_deliveries d
-          where d.order_id = o.id and d.delivery_partner_id = (select auth.uid())
-        )
-        or public.is_friend_ride_admin()
-      )
-  )
-);
+using (public.fr_is_food_order_chat_participant(order_id));
 
 drop policy if exists fr_food_order_messages_participant_insert on public.fr_food_order_messages;
 create policy fr_food_order_messages_participant_insert
@@ -63,23 +71,7 @@ with check (
     attachment_path is null
     or attachment_path like order_id::text || '/' || (select auth.uid())::text || '/%'
   )
-  and exists (
-    select 1
-    from public.fr_food_orders o
-    where o.id = fr_food_order_messages.order_id
-      and (
-        o.customer_id = (select auth.uid())
-        or exists (
-          select 1 from public.fr_restaurants r
-          where r.id = o.restaurant_id and r.owner_id = (select auth.uid())
-        )
-        or exists (
-          select 1 from public.fr_food_deliveries d
-          where d.order_id = o.id and d.delivery_partner_id = (select auth.uid())
-        )
-        or public.is_friend_ride_admin()
-      )
-  )
+  and public.fr_is_food_order_chat_participant(order_id)
 );
 
 -- Private image attachments; signed URLs are created only after participant access is checked.
@@ -102,22 +94,7 @@ on storage.objects
 for select to authenticated
 using (
   bucket_id = 'fr-food-chat-attachments'
-  and exists (
-    select 1 from public.fr_food_orders o
-    where o.id::text = (storage.foldername(name))[1]
-      and (
-        o.customer_id = (select auth.uid())
-        or exists (
-          select 1 from public.fr_restaurants r
-          where r.id = o.restaurant_id and r.owner_id = (select auth.uid())
-        )
-        or exists (
-          select 1 from public.fr_food_deliveries d
-          where d.order_id = o.id and d.delivery_partner_id = (select auth.uid())
-        )
-        or public.is_friend_ride_admin()
-      )
-  )
+  and public.fr_is_food_order_chat_participant(((storage.foldername(name))[1])::uuid)
 );
 
 drop policy if exists fr_food_chat_attachment_sender_upload on storage.objects;
@@ -127,22 +104,7 @@ for insert to authenticated
 with check (
   bucket_id = 'fr-food-chat-attachments'
   and (storage.foldername(name))[2] = (select auth.uid())::text
-  and exists (
-    select 1 from public.fr_food_orders o
-    where o.id::text = (storage.foldername(name))[1]
-      and (
-        o.customer_id = (select auth.uid())
-        or exists (
-          select 1 from public.fr_restaurants r
-          where r.id = o.restaurant_id and r.owner_id = (select auth.uid())
-        )
-        or exists (
-          select 1 from public.fr_food_deliveries d
-          where d.order_id = o.id and d.delivery_partner_id = (select auth.uid())
-        )
-        or public.is_friend_ride_admin()
-      )
-  )
+  and public.fr_is_food_order_chat_participant(((storage.foldername(name))[1])::uuid)
 );
 
 do $$
