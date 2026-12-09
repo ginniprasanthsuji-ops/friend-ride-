@@ -1766,6 +1766,8 @@ const SUPABASE_URL='https://fglyplxcczdjtfwobtzh.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_P55B8imGKyE4_8HwLRiaQA_EE81kwVz';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'friend-ride-auth-v1'}});
 window.frUnifiedSb=sb;
+// Keep the legacy global alias available for Vidyalaya and other modules that check window.sb.
+window.sb=sb;
 // Dedicated anonymous RRS guest client targets QA only; auth/OTP retain their existing backend.
 const frRrsGuestSb=window.supabase.createClient('https://pqsangtvietawkfgpgfu.supabase.co','sb_publishable_tFvhxu087vPefh3gdJ-fuQ_Q-iMHlAo',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 let selectedRole='customer',currentUser=null,currentProfile=null,afterLoginAction=null,rideVehicle='Bike',online=false,rideMap=null,trackingMap=null,pickupMarker=null,dropMarker=null,driverMarker=null,pickupCoords=null,dropCoords=null,driverWatchId=null,frTrackingRideData=null,frRouteLayer=null;
