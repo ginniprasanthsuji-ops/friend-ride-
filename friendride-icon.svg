@@ -1,17 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#05091c"/><stop offset="1" stop-color="#17214a"/></linearGradient><linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8b22"/><stop offset="1" stop-color="#ff5b00"/></linearGradient></defs>
-<rect width="512" height="512" rx="64" fill="url(#bg)"/>
-<path d="M80 118 190 46h215l-58 69H220l-24 48h144l-44 54H170l-44 74H70z" fill="#081b62" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
-<path d="M236 115h115c55 0 66 42 30 75l-70 60 75 66h-94l-77-86 64-66h-43z" fill="url(#orange)" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
-<text x="256" y="353" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="900" font-style="italic" letter-spacing="-2"><tspan fill="#fff">FRIEND</tspan><tspan fill="#ff6b0b"> RIDE</tspan></text>
-<path d="M64 370 Q250 340 448 370" fill="none" stroke="#ff7a14" stroke-width="7" stroke-linecap="round"/>
-<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="85" cy="408" r="20"/><circle cx="135" cy="408" r="20"/><path d="M85 408l25-24 25 24h-25l-15-25"/>
-<rect x="182" y="389" width="60" height="39" rx="7"/><path d="M194 389v-9h36v9"/>
-<path d="M268 416h52l-8-22h-36z"/><circle cx="280" cy="418" r="7"/><circle cx="310" cy="418" r="7"/>
-<path d="M350 390h42v38h-42zM350 390l21-13 21 13"/>
-<path d="M420 393h36v36h-36zM420 393l18-17 18 17"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">FRIEND RIDE app icon</title><desc id="desc">Navy and orange FRIEND RIDE logo with road, location pin and local service symbols.</desc>
+<defs>
+ <linearGradient id="white" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f4f7ff"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9d16"/><stop offset="1" stop-color="#f04400"/></linearGradient>
+ <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102d82"/><stop offset="1" stop-color="#06164d"/></linearGradient>
+ <linearGradient id="road" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6887a7"/><stop offset="1" stop-color="#203c62"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#091747" flood-opacity=".18"/></filter>
+</defs>
+<rect x="5" y="5" width="502" height="502" rx="76" fill="url(#white)" stroke="#e3eaf8" stroke-width="5"/>
+<path d="M48 132C139 28 331 10 439 75c-30 4-57 15-82 33-75-42-178-34-263 24z" fill="url(#orange)"/>
+<g filter="url(#shadow)">
+ <path d="M105 224 163 86h133l-35 45h-68l-16 35h72l-27 39h-65l-9 19z" fill="url(#navy)"/>
+ <path d="M278 131h69c39 0 49 28 22 52l-42 35 47 37h-68l-51-53 47-47h-40z" fill="url(#orange)"/>
+ <path d="M197 226c52-43 111-53 171-35 24 7 43 6 60-3-18 28-45 43-80 43H197z" fill="url(#road)"/>
+ <path d="m276 218 13-7 10 1-13 7zm31-16 13-5 10 2-14 6zm31-10 12-2 10 4-13 2z" fill="#fff"/>
+ <path d="M414 150c0-27 21-48 47-48s47 21 47 48c0 33-47 82-47 82s-47-49-47-82z" fill="url(#orange)" stroke="#fff" stroke-width="5"/>
+ <circle cx="461" cy="150" r="15" fill="#fff"/>
 </g>
-<rect x="48" y="444" width="416" height="46" rx="23" fill="#081b62" stroke="#fff" stroke-width="5"/>
-<text x="256" y="476" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="29" font-weight="700">friendride.in</text>
+<text x="256" y="300" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="900" font-style="italic" letter-spacing="-2"><tspan fill="#081b62">FRIEND</tspan><tspan fill="#f45b08"> RIDE</tspan></text>
+<path d="M72 315Q255 292 440 315" fill="none" stroke="url(#orange)" stroke-width="6" stroke-linecap="round"/>
+<g font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="700" text-anchor="middle">
+ <g transform="translate(34 337)"><rect width="62" height="62" rx="17" fill="#1260c8"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="17" cy="42" r="8"/><circle cx="46" cy="42" r="8"/><path d="m17 42 14-18 15 18H29l-8-13m10 0 8-7"/></g><text x="31" y="56" fill="#fff" font-size="8">RIDE</text></g>
+ <g transform="translate(103 337)"><rect width="62" height="62" rx="17" fill="#17834d"/><path d="M10 23h27v22H10zM37 29h12l7 9v7H37z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="20" cy="47" r="5" fill="#fff"/><circle cx="47" cy="47" r="5" fill="#fff"/><text x="31" y="58" fill="#fff" font-size="7">DELIVERY</text></g>
+ <g transform="translate(172 337)"><rect width="62" height="62" rx="17" fill="#176bc7"/><path d="M10 37 16 23h30l7 14v9H10z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="20" cy="46" r="4" fill="#fff"/><circle cx="43" cy="46" r="4" fill="#fff"/><text x="31" y="58" fill="#fff" font-size="8">CAR</text></g>
+ <g transform="translate(241 337)"><rect width="62" height="62" rx="17" fill="#ff8a0a"/><path d="M9 25h17v14H9zM29 37l8-14 13 17H31" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="17" cy="45" r="4" fill="#fff"/><circle cx="45" cy="45" r="4" fill="#fff"/><text x="31" y="58" fill="#fff" font-size="7">FOOD</text></g>
+ <g transform="translate(310 337)"><rect width="62" height="62" rx="17" fill="#7824c9"/><path d="M9 29h44L48 18H14zM13 29v20h36V29" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><text x="31" y="58" fill="#fff" font-size="7">STORES</text></g>
+ <g transform="translate(379 337)"><rect width="62" height="62" rx="17" fill="#078e9c"/><path d="M9 30 31 13l22 17M16 28v21h30V28M23 43l16-16m-16 0 16 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="31" y="58" fill="#fff" font-size="7">SERVICES</text></g>
+</g>
+<rect x="45" y="425" width="422" height="61" rx="30" fill="url(#navy)" stroke="#fff" stroke-width="4" filter="url(#shadow)"/>
+<g transform="translate(72 438)" fill="none" stroke="#fff" stroke-width="3">
+ <circle cx="18" cy="18" r="16"/><ellipse cx="18" cy="18" rx="7" ry="16"/><path d="M2 18h32M18 2v32M6 8h24M6 28h24"/>
+</g>
+<text x="286" y="468" text-anchor="middle" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="31" font-weight="700">friendride.in</text>
 </svg>
