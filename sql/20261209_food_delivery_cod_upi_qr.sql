@@ -21,11 +21,15 @@ alter table public.fr_food_orders
   check (payment_method in ('cod','upi','qr_code','online'));
 
 alter table public.fr_food_orders
-  add constraint if not exists fr_food_orders_cash_collected_amount_check
+  drop constraint if exists fr_food_orders_cash_collected_amount_check;
+alter table public.fr_food_orders
+  add constraint fr_food_orders_cash_collected_amount_check
   check (cash_collected_amount is null or cash_collected_amount >= 0);
 
 alter table public.fr_food_orders
-  add constraint if not exists fr_food_orders_payment_reference_length_check
+  drop constraint if exists fr_food_orders_payment_reference_length_check;
+alter table public.fr_food_orders
+  add constraint fr_food_orders_payment_reference_length_check
   check (payment_reference is null or length(payment_reference) between 4 and 120);
 
 drop policy if exists fr_restaurants_owner_payment_update on public.fr_restaurants;
