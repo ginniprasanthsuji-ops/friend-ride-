@@ -32,3 +32,16 @@ test('Vidyalaya enquiry rejects malformed mobile numbers before network submissi
   await expect(modal.locator('[name="contactPhone"]')).not.toBeValid();
   await expect(modal.locator('#frVLeadStatus')).toBeEmpty();
 });
+
+test('Vidyalaya opens with the shared Supabase client and role login screen', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => !!window.frUnifiedSb?.auth && window.sb === window.frUnifiedSb);
+  await page.evaluate(() => window.frOpenVidyalaya());
+  await expect(page.locator('#frVSchoolOverlay')).toHaveClass(/open/);
+  await expect(page.locator('#frVSchoolContent')).toContainText('Select your role');
+  await expect(page.locator('#frVSchoolContent')).toContainText('Student');
+  await expect(page.locator('#frVSchoolContent')).toContainText('Teacher');
+  await expect(page.locator('#frVSchoolContent')).toContainText('Parent');
+  await expect(page.locator('#frVSchoolContent')).toContainText('Admin');
+  await expect(page.locator('#frVSchoolContent')).not.toContainText('Secure connection unavailable');
+});
