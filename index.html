@@ -7407,3 +7407,14 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
  window.frCloseFoodOrderDetail=function(){clearInterval(refreshTimer);refreshTimer=null;const host=document.getElementById(rootId);if(host)host.classList.remove("open");currentOrderId=null;};
 })();
 </script>
+
+<script id="fr-food-checkout-global-bridge">
+/* Expose read-only live auth state to the isolated food checkout module. */
+Object.defineProperties(window,{
+ currentUser:{configurable:true,get:()=>currentUser},
+ currentProfile:{configurable:true,get:()=>currentProfile},
+ selectedRole:{configurable:true,get:()=>selectedRole}
+});
+window.supabaseClientForFood=sb;
+</script>
+<script src="./food-delivery-checkout.js?v=1"></script>
