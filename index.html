@@ -6305,7 +6305,113 @@ async function frAdminUpdateSupportTicket(id,status){
   }catch(e){if(status)status.textContent='Could not load zones: '+(e.message||e);}
  };
 })();
-</script></body>
+</script>
+<script id="fr-customer-registration-seven-step-wizard">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const field=id=>{const el=$(id);return el&&(el.closest('.field')||el.parentElement);};
+ let wizard=null,active=1,saved=new Map();
+ const steps=[
+  {title:'Customer Profile',desc:'Enter your name and optionally add a profile photo.',fields:['regName','regCustomerPhoto']},
+  {title:'Choose Your Avatar',desc:'Choose the avatar shown on your FRIEND RIDE profile.',fields:['regCustomerGender']},
+  {title:'Mobile Number',desc:'Enter the 10-digit mobile number for SMS OTP verification.',fields:['regPhone']},
+  {title:'Email Address',desc:'Email is optional. Add it if you want account updates by email.',fields:['regEmail']},
+  {title:'Address Details',desc:'Enter your complete house, street, village, mandal, district and PIN.',fields:['regAddress']},
+  {title:'Terms & Privacy',desc:'Review and accept the Terms & Privacy Policy to continue.',fields:['terms']},
+  {title:'Review & Verify',desc:'Check your details, request SMS OTP and complete registration.',fields:['regOtp']}
+ ];
+ function remember(el){if(el&&!saved.has(el))saved.set(el,el.style.display);}
+ function hide(el){if(!el)return;remember(el);el.style.display='none';}
+ function show(el){if(!el)return;remember(el);el.style.display=saved.get(el)||'';}
+ function restore(){
+  saved.forEach((display,el)=>{el.style.display=display;});
+  saved.clear();wizard?.remove();wizard=null;active=1;
+ }
+ function val(id){return ($(id)?.value||'').trim();}
+ function message(text){const el=$('frCustomerWizardError');if(el)el.textContent=text||'';}
+ function validate(n){
+  if(n===1&&val('regName').length<2)return 'Enter your full name.';
+  if(n===3&&!/^\d{10}$/.test(val('regPhone').replace(/\D/g,'')))return 'Enter a valid 10-digit mobile number.';
+  if(n===4&&val('regEmail')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('regEmail')))return 'Enter a valid email address or leave it blank.';
+  if(n===5&&val('regAddress').length<8)return 'Enter your complete address.';
+  if(n===6&&!$('terms')?.checked)return 'Please accept the Terms & Privacy Policy.';
+  return '';
+ }
+ function escapeHtml(value){return String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+ function summary(){
+  const avatar=val('regCustomerGender')||'male';
+  return '<b>Name:</b> '+escapeHtml(val('regName'))+
+   '<br><b>Mobile:</b> '+escapeHtml(val('regPhone'))+
+   '<br><b>Email:</b> '+escapeHtml(val('regEmail')||'Not provided')+
+   '<br><b>Address:</b> '+escapeHtml(val('regAddress'))+
+   '<br><b>Avatar:</b> '+escapeHtml(avatar)+
+   '<br><b>Profile photo:</b> '+($('regCustomerPhoto')?.files?.length?'Uploaded':'Optional — not added');
+ }
+ function render(){
+  if(!wizard)return;
+  steps.forEach(step=>step.fields.forEach(id=>hide(field(id))));
+  const current=steps[active-1];
+  current.fields.forEach(id=>show(field(id)));
+  const photoWrap=$('customerRegPhotoFields');
+  if(photoWrap){remember(photoWrap);photoWrap.style.display=active===1?'':'none';}
+  const gender= document.querySelector('.fr-gender-avatar-field');
+  if(gender){remember(gender);gender.style.display=active===2?'':'none';}
+  $('frCustomerWizardTitle').textContent=current.title;
+  $('frCustomerWizardDesc').textContent=current.desc;
+  $('frCustomerWizardStepCount').textContent='Step '+active+' / 7';
+  $('frCustomerWizardProgress').style.width=(active/7*100)+'%';
+  $('frCustomerWizardBack').style.display=active===1?'none':'';
+  $('frCustomerWizardNext').style.display=active===7?'none':'';
+  $('frCustomerWizardReview').style.display=active===7?'block':'none';
+  if(active===7)$('frCustomerWizardReview').innerHTML=summary();
+  const otp=[...document.querySelectorAll('#registerForm button')].find(b=>(b.getAttribute('onclick')||'').includes('sendRegistrationOtp'));
+  const submit=[...document.querySelectorAll('#registerForm button')].find(b=>(b.getAttribute('onclick')||'').includes('verifyRegistrationOtpAndRegister'));
+  const login=[...document.querySelectorAll('#registerForm button')].find(b=>(b.getAttribute('onclick')||'').includes("switchAuth('login')"));
+  [otp,submit,login].filter(Boolean).forEach(b=>{remember(b);b.style.display=active===7?'':'none';});
+  message('');
+ }
+ function create(){
+  const form=$('registerForm');
+  if(!form||wizard||window.selectedRole!=='customer')return;
+  wizard=document.createElement('section');
+  wizard.id='frCustomerWizard';wizard.className='fr-partner-wizard';
+  wizard.innerHTML='<div class="fr-partner-wizard-head"><span>👤 Customer Registration Wizard</span><span id="frCustomerWizardStepCount">Step 1 / 7</span></div>'+
+   '<div class="fr-partner-wizard-progress"><span id="frCustomerWizardProgress" style="width:14.28%"></span></div>'+
+   '<div class="fr-partner-wizard-step" id="frCustomerWizardTitle"></div><div class="fr-partner-wizard-desc" id="frCustomerWizardDesc"></div>'+
+   '<div id="frCustomerWizardReview" class="fr-partner-wizard-summary" style="display:none"></div>'+
+   '<div class="fr-partner-wizard-nav"><button type="button" id="frCustomerWizardBack" class="btn light">← Back</button><button type="button" id="frCustomerWizardNext" class="btn purple">Next →</button></div>'+
+   '<div id="frCustomerWizardError" class="notice" role="status"></div>';
+  const name=field('regName');if(name)form.insertBefore(wizard,name);else form.prepend(wizard);
+  ['regName','regCustomerPhoto','regCustomerGender','regPhone','regEmail','regAddress','terms','regOtp'].forEach(id=>hide(field(id)));
+  const photoWrap=$('customerRegPhotoFields');if(photoWrap)hide(photoWrap);
+  const gender=document.querySelector('.fr-gender-avatar-field');if(gender)hide(gender);
+  $('frCustomerWizardBack').addEventListener('click',()=>{if(active>1){active--;render();}});
+  $('frCustomerWizardNext').addEventListener('click',()=>{const error=validate(active);if(error){message(error);return;}if(active<7){active++;render();}});
+  render();
+ }
+ const original=window.openAuth;
+ if(typeof original==='function'&&!original.__frCustomerWizardWrapped){
+  const wrapped=function(mode,role){
+   const result=original.apply(this,arguments);
+   if((mode==='register'||mode==='registration')&&role==='customer'){restore();active=1;setTimeout(create,0);}
+   else if(wizard)restore();
+   return result;
+  };
+  wrapped.__frCustomerWizardWrapped=true;window.openAuth=wrapped;
+ }
+ const originalClose=window.closeAuth;
+ if(typeof originalClose==='function'&&!originalClose.__frCustomerWizardCloseWrapped){
+  const close=function(){restore();return originalClose.apply(this,arguments);};
+  close.__frCustomerWizardCloseWrapped=true;window.closeAuth=close;
+ }
+ window.frCustomerWizardStep=()=>active;
+ window.frCustomerWizardNext=()=>{$('frCustomerWizardNext')?.click();};
+ document.addEventListener('DOMContentLoaded',()=>{if(window.selectedRole==='customer'&&$('registerForm')?.style.display!=='none')create();});
+})();
+</script>
+
+</body>
 
 <script id="frVSchoolLaunchVisibilityFix">
 (function(){
