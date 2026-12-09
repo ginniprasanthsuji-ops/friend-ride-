@@ -125,7 +125,7 @@ $('menuList').addEventListener('click',async e=>{
 async function loadOrders(){
  if(!restaurant)return;
  $('ordersList').innerHTML='<div class="empty">Loading orders…</div>';
- const {data,error}=await db.from('fr_food_orders').select('id,order_number,subtotal,delivery_fee,total_amount,payment_method,payment_status,order_status,delivery_type,special_instructions,created_at').eq('restaurant_id',restaurant.id).order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await db.from('fr_food_orders').select('id,order_number,subtotal,delivery_fee,total_amount,payment_method,payment_status,payment_reference,order_status,delivery_type,special_instructions,created_at').eq('restaurant_id',restaurant.id).order('created_at',{ascending:false}).limit(50);
  if(error){$('ordersList').innerHTML='<div class="empty">Orders unavailable: '+esc(error.message)+'</div>';return}
  orders=data||[];const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});$('todayCount').textContent=orders.filter(o=>new Date(o.created_at).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})===today).length;$('newCount').textContent=orders.filter(o=>o.order_status==='placed').length;
  if(!orders.length){$('ordersList').innerHTML='<div class="empty">No food orders yet. New customer orders will appear here.</div>';return}
