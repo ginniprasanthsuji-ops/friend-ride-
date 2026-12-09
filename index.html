@@ -2150,7 +2150,9 @@ async function loadRestaurantApprovals(){
   box.innerHTML=data.map(r=>{
    const id=String(r.id||''),validId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
    const status=String(r.approval_status||'pending').toLowerCase();
-   const actions=status==='pending'&&validId?'<div class="row"><button class="btn purple" type="button" onclick="reviewRestaurantApplication(\\''+safe(id)+'\\',\\'approved\\')">Approve</button><button class="btn red" type="button" onclick="reviewRestaurantApplication(\\''+safe(id)+'\\',\\'rejected\\')">Reject</button></div>':status==='pending'?'<span>Invalid restaurant ID — actions disabled</span>':'<p><b>'+safe(status.toUpperCase())+'</b></p>';
+   const actions=status==='pending'&&validId
+    ? `<div class="row"><button class="btn purple" type="button" onclick="reviewRestaurantApplication('${safe(id)}','approved')">Approve</button><button class="btn red" type="button" onclick="reviewRestaurantApplication('${safe(id)}','rejected')">Reject</button></div>`
+    : status==='pending'?'<span>Invalid restaurant ID — actions disabled</span>':'<p><b>'+safe(status.toUpperCase())+'</b></p>';
    return '<article class="card" style="margin:12px 0"><h3>'+safe(r.restaurant_name||'Restaurant name unavailable')+'</h3><p><b>Phone:</b> '+safe(r.phone||'—')+'<br><b>Address:</b> '+safe([r.address,r.city].filter(Boolean).join(', ')||'—')+'<br><b>FSSAI:</b> '+safe(r.fssai_license_no||'Not provided')+'<br><b>Approval:</b> '+safe(status.toUpperCase())+'<br><b>Accepting orders:</b> '+(r.accepting_orders?'Yes':'No — owner must open after approval')+'</p>'+actions+'</article>';
   }).join('');
  }catch(e){box.textContent='Could not load restaurant applications: '+(e.message||e);}
