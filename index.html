@@ -1078,6 +1078,66 @@ body{background:#f8fafc!important}
 @media(min-width:650px){#food .market-store-grid,#storeBrowse .market-store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 
+
+<style id="fr-home-laundry-premium-refresh">
+/* Home Services + Laundry: presentation-only premium light refresh */
+#homeServices{background:#f5f8fc;padding:12px}
+#homeServices>.card{max-width:760px;margin:0 auto 14px;padding:clamp(16px,4vw,24px);border:1px solid #e5edf5;border-radius:24px;background:#fff;box-shadow:0 12px 34px rgba(15,23,42,.07)}
+#homeServices>.card:first-child:before{content:"AT-HOME PROFESSIONALS";display:inline-flex;align-items:center;margin:0 0 10px;padding:6px 10px;border-radius:999px;background:#e8f7fb;color:#087e9b;font-size:10px;font-weight:900;letter-spacing:1px}
+#homeServices h2{margin:0 0 18px;color:#0f172a;font-size:clamp(22px,5vw,28px);font-weight:850;letter-spacing:-.5px}
+#homeServices h3{margin:0 0 12px;color:#172554;font-size:18px;font-weight:800}
+#homeServices .field{margin:0 0 15px}
+#homeServices .field label{display:block;margin:0 0 7px;color:#334155;font-size:13px;font-weight:750}
+#homeServices input,#homeServices select,#homeServices textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid #dbe5ef;border-radius:14px;background:#f8fafc;color:#0f172a;font:inherit;outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+#homeServices textarea{min-height:88px;resize:vertical}
+#homeServices input:focus,#homeServices select:focus,#homeServices textarea:focus{border-color:#06b6d4;background:#fff;box-shadow:0 0 0 3px rgba(6,182,212,.13)}
+#homeServices .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#homeServices .notice{margin:14px 0;padding:13px 14px;border:1px solid #fde6b2;border-radius:14px;background:#fffbeb;color:#854d0e;font-size:13px;line-height:1.5}
+#homeServices .btn.purple{width:100%;min-height:52px;border:0;border-radius:15px;background:linear-gradient(100deg,#0e7490,#0891b2);color:#fff;font-size:15px;font-weight:850;box-shadow:0 8px 18px rgba(8,145,178,.2)}
+#homeServices>.card:nth-child(2){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#homeServices>.card:nth-child(2) h3{flex:1 0 100%;margin-bottom:2px}
+#homeServices>.card:nth-child(2) .btn{flex:1 1 190px;min-height:46px;border-radius:13px;font-weight:800}
+#homeServices>.card:nth-child(2) .btn.light{border:1px solid #dbeafe;background:#eff6ff;color:#1d4ed8}
+#laundryService{background:#f5f8fc;padding:12px}
+#laundryService>.fr-super-hero{position:relative;max-width:760px;margin:0 auto 14px;padding:24px 20px;border:1px solid #d9eef4;border-radius:24px;background:linear-gradient(130deg,#ecfeff 0%,#eff6ff 58%,#f0fdf4 100%);color:#0f172a;box-shadow:0 12px 30px rgba(15,23,42,.06);overflow:hidden}
+#laundryService>.fr-super-hero:after{content:"";position:absolute;right:-35px;top:-55px;width:180px;height:180px;border-radius:50%;background:rgba(6,182,212,.10)}
+#laundryService .fr-super-back{position:relative;z-index:1;margin-bottom:16px;padding:8px 12px;border:1px solid #cbdde8;border-radius:999px;background:#fff;color:#164e63;font-weight:750}
+#laundryService .fr-super-kicker{position:relative;z-index:1;color:#0e7490;font-size:10px;font-weight:900;letter-spacing:1.5px}
+#laundryService>.fr-super-hero h1{position:relative;z-index:1;max-width:75%;margin:7px 0;color:#0f172a;font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.08;letter-spacing:-.8px}
+#laundryService>.fr-super-hero p{position:relative;z-index:1;max-width:75%;margin:8px 0 0;color:#475569;font-size:14px}
+#laundryService .fr-super-hero-icon{position:absolute;right:18px;bottom:16px;z-index:1;display:grid;place-items:center;width:82px;height:82px;border-radius:24px;background:#fff;font-size:43px;box-shadow:0 8px 24px rgba(14,116,144,.12)}
+#laundryService>.fr-super-section,#laundryService>.fr-super-booking,#laundryService>.notice{max-width:760px;margin:0 auto 14px}
+#laundryService>.fr-super-section{padding:18px;border:1px solid #e5edf5;border-radius:22px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.045)}
+#laundryService .fr-super-section h2,#laundryService .fr-super-booking h2{margin:0 0 6px;color:#0f172a;font-size:20px;font-weight:850}
+#laundryService .fr-super-section>p{margin:0 0 14px;color:#64748b;font-size:13px}
+#laundryService .fr-super-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#laundryService .fr-super-options button{display:flex;min-width:0;min-height:112px;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:13px;border:1px solid #e2eaf2;border-radius:17px;background:linear-gradient(145deg,#fff,#f8fbff);color:#0f172a;text-align:left;transition:transform .16s,border-color .16s,box-shadow .16s}
+#laundryService .fr-super-options button:active{transform:scale(.98)}
+#laundryService .fr-super-options button span{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#e6f8fb;font-size:20px}
+#laundryService .fr-super-options button b{font-size:13px;font-weight:850}
+#laundryService .fr-super-options button small{color:#0e7490;font-size:12px;font-weight:800}
+#laundryService>.fr-super-booking{padding:clamp(15px,4vw,22px);border:1px solid #e2eaf2;border-radius:22px;background:#fff;box-shadow:0 10px 28px rgba(15,23,42,.06)}
+#laundryService .field{margin:0 0 14px}
+#laundryService .field>label:not(.fr-laundry-free-option){display:block;margin:0 0 7px;color:#334155;font-size:13px;font-weight:750}
+#laundryService input:not([type=checkbox]),#laundryService select,#laundryService textarea{width:100%;min-height:47px;padding:11px 13px;border:1px solid #dbe5ef;border-radius:13px;background:#f8fafc;color:#0f172a;font:inherit}
+#laundryService textarea{min-height:86px}
+#laundryService input:focus,#laundryService select:focus,#laundryService textarea:focus{border-color:#06b6d4;outline:0;box-shadow:0 0 0 3px rgba(6,182,212,.12)}
+#laundryService .fr-laundry-items{padding:15px;border:1px solid #dce8f1;border-radius:17px;background:#f8fbff}
+#laundryService .fr-laundry-items h3{margin:0 0 6px;color:#0f172a;font-size:17px;font-weight:850}
+#laundryService .fr-laundry-items>.muted{font-size:12px;line-height:1.55;color:#64748b}
+#laundryService .fr-laundry-item-card{border:1px solid #dbe5ef;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(15,23,42,.035)}
+#laundryService .fr-laundry-item-actions button{min-width:38px;min-height:36px;border-radius:10px;background:#e0f2fe;color:#075985}
+#laundryService .fr-laundry-selected-list{border-color:#e2eaf2}
+#laundryService .fr-laundry-selected-list h4{color:#0f172a;font-weight:850}
+#laundryService .fr-laundry-selected-row{padding:10px 0;color:#334155}
+#laundryService .fr-laundry-free-option{min-height:48px;border:1px solid #cfe8df;border-radius:13px;background:#f0fdf4;color:#166534;font-size:13px;line-height:1.4}
+#laundryService .fr-laundry-free-option input{flex:0 0 18px}
+#laundryService .fr-laundry-wrap-poster,#laundryService .fr-laundry-scent-poster{border-radius:18px}
+#laundryService .notice{padding:13px 14px;border:1px solid #dbeafe;border-radius:14px;background:#eff6ff;color:#1e40af;font-size:12px;line-height:1.5}
+#laundryService>.fr-super-booking>.btn.purple{width:100%;min-height:52px;border:0;border-radius:15px;background:linear-gradient(100deg,#0e7490,#0891b2);color:#fff;font-size:15px;font-weight:850;box-shadow:0 8px 18px rgba(8,145,178,.2)}
+@media(hover:hover){#laundryService .fr-super-options button:hover{border-color:#67e8f9;box-shadow:0 8px 20px rgba(8,145,178,.1)}}
+@media(max-width:420px){#homeServices .row{grid-template-columns:1fr}#homeServices>.card:nth-child(2) .btn{flex-basis:100%}#laundryService .fr-super-options{gap:8px}#laundryService .fr-super-options button{min-height:104px;padding:11px}#laundryService>.fr-super-hero{padding:20px 16px}#laundryService .fr-super-hero-icon{right:12px;width:66px;height:66px;font-size:34px}}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
