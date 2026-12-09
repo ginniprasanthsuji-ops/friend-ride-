@@ -295,3 +295,19 @@ revoke all on function public.fr_admin_save_service_zone(text,text,text,text,tex
 grant execute on function public.fr_admin_save_service_zone(text,text,text,text,text[],jsonb,boolean) to authenticated;
 
 commit;
+
+create or replace function public.fr_admin_list_service_zones()
+returns table(zone_id uuid,zone_code text,zone_name text,city text,state text,pincodes text[],is_active boolean,services jsonb,updated_at timestamptz)
+language sql stable security definer set search_path=''
+as $$
+ select z.id,z.zone_code,z.zone_name,z.city,z.state,z.pincodes,z.is_active,
+        coalesce(jsonb_agg(jsonb_build_object('key',s.service_key,'name',s.service_name,'active',s.is_active))
+          filter(where s.id is not null),'[]'::jsonb),z.updated_at
+ from public.fr_service_zones z
+ left join public.fr_service_zone_services s on s.zone_id=z.id
+ where public.is_friend_ride_admin()
+ group by z.id
+ order by z.city,z.zone_name;
+$$;
+revoke all on function public.fr_admin_list_service_zones() from public,anon;
+grant execute on function public.fr_admin_list_service_zones() to authenticated;
