@@ -48,13 +48,15 @@ async function loadRestaurants(){
   if(q.error)throw q.error;
   window.frLiveApprovedFoodRestaurants=q.data||[];
   renderRestaurants();
-  if(status)status.textContent=window.frLiveApprovedFoodRestaurants.length+' approved restaurant(s) accepting orders.';
+  if(status)status.textContent=window.frLiveApprovedFoodRestaurants.length
+   ? window.frLiveApprovedFoodRestaurants.length+' approved restaurant(s) accepting orders.'
+   : '0 approved restaurants. Complete restaurant registration, Admin approval, and turn Accepting Orders on to appear here.';
  }catch(e){host.innerHTML='<div class="notice">Restaurant list unavailable: '+esc(e.message||e)+'</div>';}
 }
 function renderRestaurants(){
  const host=$('restaurantVisualList'),q=($('restaurantSearch')?.value||'').toLowerCase();if(!host)return;
  const rows=(window.frLiveApprovedFoodRestaurants||[]).filter(x=>(x.restaurant_name+' '+x.address+' '+x.city).toLowerCase().includes(q));
- host.innerHTML=rows.map(x=>'<button class="market-store" type="button" data-food-restaurant="'+esc(x.id)+'"><div class="market-store-art" style="--a:#fff0d7;--b:#ffc57b">🍽️</div><div class="market-store-info"><b>'+esc(x.restaurant_name)+'</b><small>Approved Restaurant</small><small>'+esc([x.address,x.city].filter(Boolean).join(', '))+' · Open Menu →</small></div></button>').join('')||'<div class="market-empty">No approved restaurants are accepting orders.</div>';
+ host.innerHTML=rows.map(x=>'<button class="market-store" type="button" data-food-restaurant="'+esc(x.id)+'"><div class="market-store-art" style="--a:#fff0d7;--b:#ffc57b">🍽️</div><div class="market-store-info"><b>'+esc(x.restaurant_name)+'</b><small>Approved Restaurant</small><small>'+esc([x.address,x.city].filter(Boolean).join(', '))+' · Open Menu →</small></div></button>').join('')||'<div class="market-empty">No restaurants are accepting orders yet. Restaurant owners must register, receive Admin approval, and switch Accepting Orders on.</div>';
 }
 async function placeOrder(){
  const btn=$('frFoodPlaceOrderBtn');
