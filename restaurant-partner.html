@@ -24,7 +24,16 @@
 <section class="view active" id="view-overview"><div class="stats"><div class="stat"><small>Orders Today</small><strong id="todayCount">—</strong></div><div class="stat"><small>New Orders</small><strong id="newCount">—</strong></div><div class="stat"><small>Menu Items</small><strong id="menuCount">—</strong></div><div class="stat"><small>Restaurant Status</small><strong id="openState" style="font-size:14px">—</strong></div></div><div class="panel"><button class="btn secondary" id="toggleRestaurantStatus" type="button">Change Restaurant Status</button></div><div class="panel"><h2>Restaurant Operations</h2><p class="muted">Your orders and menu are loaded from the approved restaurant record using your signed-in account.</p><div class="notice">Order status changes and restaurant availability are protected by owner-only backend RPCs. Only approved restaurant owners can use these controls.</div></div></section>
 <section class="view" id="view-orders"><div class="panel"><div class="hero-row"><div><h2>Incoming Orders</h2><p class="muted">Latest orders placed for your restaurant.</p></div><button class="btn secondary" id="refreshOrders" type="button">Refresh</button></div><div id="ordersList"><div class="empty">Loading orders…</div></div></div></section>
 <section class="view" id="view-menu"><div class="panel"><h2>Menu Management</h2><p class="muted">Add menu items and update price or availability. Changes are protected by restaurant-owner RLS.</p><form id="addItemForm"><div class="row"><div class="field"><label>Food item name *</label><input name="item_name" required maxlength="120"></div><div class="field"><label>Price (₹) *</label><input name="price" type="number" min="0" step="0.01" required></div></div><div class="row"><div class="field"><label>Category *</label><select name="category_id" id="categorySelect" required><option value="">Select category</option></select></div><div class="field"><label>Food type</label><select name="is_veg"><option value="true">Veg</option><option value="false">Non-Veg</option></select></div></div><div class="field"><label>Description</label><textarea name="description" maxlength="500"></textarea></div><button class="btn" type="submit">Add Menu Item</button></form><hr style="border-color:#4a4b57;margin:17px 0"><div id="menuList"><div class="empty">Loading menu…</div></div></div></section>
-<section class="view" id="view-profile"><div class="panel"><h2>Restaurant Profile</h2><div id="profileDetails" class="muted">Loading profile…</div></div></section>
+<section class="view" id="view-profile"><div class="panel"><h2>Restaurant Profile</h2><div id="profileDetails" class="muted">Loading profile…</div>
+<div style="border-top:1px solid #4a4b57;margin-top:16px;padding-top:14px">
+<h3 style="font-size:14px;margin:0 0 6px">Food Order Payments</h3>
+<p class="muted">Set your restaurant UPI ID and upload your merchant QR. Customers can use these for food orders. COD remains available only for Food Delivery.</p>
+<div class="field"><label>Restaurant UPI ID</label><input id="foodPaymentUpi" maxlength="120" placeholder="restaurant@upi" autocomplete="off"></div>
+<div class="field"><label>Restaurant QR Code (PNG / JPG / WEBP, max 2 MB)</label><input id="foodPaymentQrFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+<div id="foodPaymentQrPreview" style="margin:8px 0"></div>
+<button class="btn" id="saveFoodPaymentProfile" type="button">Save Food Payment Details</button>
+<div id="foodPaymentProfileStatus" class="muted" role="status" style="margin-top:8px"></div>
+</div></div></section>
 </section>
 </main>
 <script>
@@ -45,16 +54,43 @@ async function load(){
  const {data:{user:u},error:authError}=await db.auth.getUser();
  if(authError||!u){$('authPanel').classList.remove('hidden');$('approvalBadge').textContent='Sign-in required';return}
  user=u;
- const {data:rows,error}=await db.from('fr_restaurants').select('id,owner_id,restaurant_name,phone,address,city,fssai_license_no,approval_status,accepting_orders,created_at').eq('owner_id',u.id).order('created_at',{ascending:false}).limit(1);
+ const {data:rows,error}=await db.from('fr_restaurants').select('id,owner_id,restaurant_name,phone,address,city,fssai_license_no,approval_status,accepting_orders,upi_id,qr_code_path,created_at').eq('owner_id',u.id).order('created_at',{ascending:false}).limit(1);
  if(error){message('Could not verify restaurant ownership: '+error.message,'error');return}
  if(!rows||!rows.length){$('registerPanel').classList.remove('hidden');$('approvalBadge').textContent='Not registered';return}
  restaurant=rows[0];$('restaurantTitle').textContent=restaurant.restaurant_name;$('approvalBadge').textContent=restaurant.approval_status.toUpperCase();$('approvalBadge').className='status '+(restaurant.approval_status==='approved'?'ok':'warn');
  $('workspace').classList.remove('hidden');
  $('openState').textContent=restaurant.accepting_orders?'Open':'Closed';$('toggleRestaurantStatus').textContent=restaurant.accepting_orders?'Close Restaurant':'Open Restaurant';
+ $('foodPaymentUpi').value=restaurant.upi_id||'';renderFoodPaymentQr();
  $('profileDetails').innerHTML='<p><b>'+esc(restaurant.restaurant_name)+'</b></p><p>'+esc(restaurant.address)+', '+esc(restaurant.city)+'</p><p>Contact: '+esc(restaurant.phone)+'</p><p>FSSAI: '+esc(restaurant.fssai_license_no||'Not provided')+'</p><p>Approval: '+esc(restaurant.approval_status)+'</p>';
  if(restaurant.approval_status!=='approved'){message('Your restaurant registration is '+restaurant.approval_status+'. Menu changes are available only after approval.','');}
  await Promise.all([loadCategories(),loadMenu(),loadOrders()]);
 }
+async function renderFoodPaymentQr(){
+ const host=$('foodPaymentQrPreview');if(!host)return;
+ if(!restaurant?.qr_code_path){host.innerHTML='<span class="muted">No restaurant QR uploaded yet.</span>';return;}
+ const {data,error}=await db.storage.from('partner-qr').createSignedUrl(restaurant.qr_code_path,300);
+ host.innerHTML=!error&&data?.signedUrl?'<img src="'+esc(data.signedUrl)+'" alt="Restaurant UPI QR" style="max-width:190px;width:100%;border-radius:12px;background:#fff;padding:8px">':'<span class="muted">Saved QR preview unavailable.</span>';
+}
+$('saveFoodPaymentProfile').addEventListener('click',async()=>{
+ const status=$('foodPaymentProfileStatus'),upi=$('foodPaymentUpi').value.trim(),file=$('foodPaymentQrFile').files?.[0];
+ if(upi&&!/^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$/.test(upi)){status.textContent='Enter a valid UPI ID such as name@upi.';return;}
+ status.textContent='Saving payment details…';
+ try{
+  let qrPath=restaurant.qr_code_path||null;
+  if(file){
+   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2*1024*1024)throw Error('Choose PNG, JPG or WEBP up to 2 MB.');
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+   qrPath=user.id+'/restaurants/'+restaurant.id+'/food-payment-qr.'+ext;
+   const up=await db.storage.from('partner-qr').upload(qrPath,file,{upsert:true,contentType:file.type});
+   if(up.error)throw up.error;
+  }
+  const {error}=await db.from('fr_restaurants').update({upi_id:upi||null,qr_code_path:qrPath}).eq('id',restaurant.id).eq('owner_id',user.id);
+  if(error)throw error;
+  restaurant.upi_id=upi||null;restaurant.qr_code_path=qrPath;
+  await renderFoodPaymentQr();$('foodPaymentQrFile').value='';
+  status.textContent='Food payment details saved.';
+ }catch(e){status.textContent='Could not save payment details: '+(e.message||e);}
+});
 $('registerForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!user)return;const f=new FormData(e.currentTarget);
  const payload={owner_id:user.id,restaurant_name:String(f.get('restaurant_name')).trim(),phone:String(f.get('phone')).trim(),address:String(f.get('address')).trim(),city:String(f.get('city')).trim(),fssai_license_no:String(f.get('fssai_license_no')||'').trim()||null,approval_status:'pending'};
