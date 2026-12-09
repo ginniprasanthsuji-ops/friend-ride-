@@ -407,6 +407,7 @@ test('Cycle Delivery accept does not show success when the RPC returns no order 
   page.on('dialog', async dialog => { dialogMessage = dialog.message(); await dialog.accept(); });
   await page.goto('/delivery-partner.html');
   await expectPortalConnected(page);
+  await page.locator('[data-tab="assignments"]').click();
   const availableJobsText = await page.locator('#availableJobs').innerText();
   await expect(page.locator('#availableJobs'), `Available dispatch feed: ${availableJobsText}`).toContainText('CYCLE · CYC-1001');
   const card = page.locator('#availableJobs .slot').filter({ hasText: 'CYCLE · CYC-1001' });
