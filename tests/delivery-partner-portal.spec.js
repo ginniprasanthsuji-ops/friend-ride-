@@ -166,6 +166,7 @@ test('Delivery Partner Portal accepts Goods jobs and enforces the pickup, COD an
 test('Delivery Partner Portal advances Cycle Delivery using its existing status RPC', async ({ page }) => {
   let cycleStatus = 'Accepted';
   const cycleMock = `
+  let cycleStatus = 'Accepted';
   window.supabase = {
     createClient: () => ({
       auth: {
@@ -211,6 +212,8 @@ test('Delivery Partner Portal accepts Grocery offers and completes pickup, dispa
   let groceryClaimed = false;
   let groceryStatus = 'accepted';
   const groceryMock = `
+  let groceryClaimed = false;
+  let groceryStatus = 'accepted';
   window.supabase = {
     createClient: () => ({
       auth: {
@@ -404,6 +407,8 @@ test('Cycle Delivery accept does not show success when the RPC returns no order 
   page.on('dialog', async dialog => { dialogMessage = dialog.message(); await dialog.accept(); });
   await page.goto('/delivery-partner.html');
   await expectPortalConnected(page);
+  const availableJobsText = await page.locator('#availableJobs').innerText();
+  await expect(page.locator('#availableJobs'), `Available dispatch feed: ${availableJobsText}`).toContainText('CYCLE · CYC-1001');
   const card = page.locator('#availableJobs .slot').filter({ hasText: 'CYCLE · CYC-1001' });
   await card.getByRole('button', { name: 'Accept job' }).click();
   await expect.poll(() => page.evaluate(() => window.__cycleAcceptCalls)).toBe(1);
@@ -447,7 +452,7 @@ test('Cycle Delivery status does not show success when the RPC returns no update
   const card = page.locator('#assignedJobs tbody tr').filter({ hasText: 'CYCLE' });
   await card.getByRole('button', { name: 'Confirm pickup' }).click();
   await expect.poll(() => page.evaluate(() => window.__cycleStatusCalls)).toBe(1);
-  await expect.poll(() => dialogMessage).toContain('status was not confirmed');
+  await expect.poll(() => dialogMessage).toContain('Cycle status update failed: Not confirmed');
   await expect(card).toContainText('Accepted');
   await expect(card.getByRole('button', { name: 'Confirm pickup' })).toBeEnabled();
 });
