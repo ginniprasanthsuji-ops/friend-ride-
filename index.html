@@ -5243,7 +5243,7 @@ function attachSmartGroceryCard(){
 /* Expose launchers before optional startup helpers so one unrelated initializer cannot disable Cycle Delivery. */
 window.frOpenCycleDeliveryFeature=()=>{if(typeof window.frOpenCycleCustomerBooking==='function'){window.frOpenCycleCustomerBooking();return;}console.error('[FR Cycle Delivery] Customer booking modal is not ready yet.');};
 window.frOpenTaskoFeature=()=>openWorkflow('task');
-window.frOpenVidyalayaFeature=()=>openWorkflow('school');
+window.frOpenVidyalayaFeature=()=>window.frOpenVidyalaya?.();
 function init(){
  [startPersistentGPS,addGPSButtons,attachWorkflowButtons,attachSmartGroceryCard].forEach(fn=>{
   try{fn();}catch(error){console.error('[FR startup] Optional initializer failed:',error);}
