@@ -1029,6 +1029,55 @@ body{background:#f8fafc!important}
 @media(prefers-reduced-motion:reduce){#ride .fr-book-mode,#ride .fr-vehicle-choice{transition:none!important}}
 </style>
 
+
+<style id="fr-food-mart-premium-light-refresh">
+/* Customer Food Delivery + Friend Mart visual layer only. No handlers, fields or data logic changed. */
+#food,#shops,#storeBrowse,#restaurantCatalogue,#customerCatalogue,#marketCart{padding:12px 12px 26px;background:#f8fafc;color:#0f172a}
+#food>.card,#shops>.card,#storeBrowse>.card,#restaurantCatalogue>.card,#customerCatalogue>.card,#marketCart>.card{padding:16px!important;border:1px solid #e2e8f0!important;border-radius:22px!important;background:#fff!important;box-shadow:0 7px 22px #0f172a09!important}
+#food .market-heading,#restaurantCatalogue .market-heading,#storeBrowse .market-heading,#customerCatalogue .market-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+#food h2,#shops h2,#storeBrowse h2,#restaurantCatalogue h2,#customerCatalogue h2,#marketCart h2{color:#0f172a!important;font-size:22px;letter-spacing:-.45px}
+#food p.muted,#restaurantCatalogue p.muted,#storeBrowse p.muted,#customerCatalogue p.muted{color:#64748b!important;line-height:1.55;font-size:13px}
+#food .pill,#restaurantCatalogue .pill,#storeBrowse .pill,#customerCatalogue .pill{background:#ecfeff!important;border:1px solid #a5f3fc!important;color:#0e7490!important;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:900}
+#food .field,#shops .field,#storeBrowse .field,#customerCatalogue .field{margin:12px 0}
+#food .field label,#shops .field label,#storeBrowse .field label,#customerCatalogue .field label{display:block;color:#1e293b!important;font-weight:850;font-size:12px;margin-bottom:6px}
+#food textarea,#shops textarea,#customerCatalogue textarea,#marketCart textarea,#shops select,#storeBrowse select,#customerCatalogue select{width:100%;border:1px solid #cbd5e1!important;border-radius:13px!important;background:#f8fafc!important;color:#0f172a!important;padding:11px 12px;min-height:46px}
+#food textarea:focus,#shops textarea:focus,#customerCatalogue textarea:focus,#shops select:focus,#storeBrowse select:focus,#customerCatalogue select:focus{outline:3px solid #cffafe!important;border-color:#0891b2!important}
+#food .market-search,#restaurantCatalogue .market-search,#storeBrowse .market-search,#customerCatalogue .market-search{margin:12px 0}
+#food .market-search input,#restaurantCatalogue .market-search input,#storeBrowse .market-search input,#customerCatalogue .market-search input{width:100%;min-height:47px;border:1px solid #cbd5e1!important;border-radius:14px!important;background:#f8fafc!important;color:#0f172a!important;padding:11px 14px}
+#food .market-search input:focus,#restaurantCatalogue .market-search input:focus,#storeBrowse .market-search input:focus,#customerCatalogue .market-search input:focus{outline:3px solid #cffafe!important;border-color:#0891b2!important}
+#food .market-store-grid,#storeBrowse .market-store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#food .market-store,#storeBrowse .market-store{min-width:0;overflow:hidden;border:1px solid #e2e8f0!important;border-radius:17px!important;background:#fff!important;box-shadow:0 5px 15px #0f172a0a!important;color:#0f172a!important;text-align:left;padding:0}
+#food .market-store-art,#storeBrowse .market-store-art{min-height:100px;border-radius:0!important}
+#food .market-store-info,#storeBrowse .market-store-info{padding:11px!important}
+#food .market-store-info b,#storeBrowse .market-store-info b{color:#0f172a!important;font-size:13px;line-height:1.3}
+#food .market-store-info small,#storeBrowse .market-store-info small{color:#64748b!important;font-size:10px;line-height:1.45}
+#food .market-store-distance,#storeBrowse .market-store-distance{color:#047857!important;font-weight:800}
+#food .notice,#shops .notice,#storeBrowse .notice,#restaurantCatalogue .notice,#customerCatalogue .notice,#marketCart .notice{border:1px solid #dbeafe!important;border-radius:14px!important;background:#eff6ff!important;color:#1e40af!important;padding:12px!important;line-height:1.5;font-size:12px}
+#shops .btn,#storeBrowse .btn,#restaurantCatalogue>.card>.btn,#customerCatalogue .btn,#marketCart .btn{min-height:45px;border-radius:13px!important;font-weight:850}
+#shops .btn.purple,#restaurantCatalogue .btn.purple,#customerCatalogue .btn.purple,#marketCart .btn.purple{background:linear-gradient(100deg,#0e7490,#0284c7)!important;color:#fff!important;box-shadow:0 6px 14px #0284c722!important}
+#shops .btn.light,#storeBrowse .btn.light,#restaurantCatalogue .btn.light,#customerCatalogue .btn.light,#marketCart .btn.light{background:#f0f9ff!important;border:1px solid #bae6fd!important;color:#075985!important}
+#storeBrowse .market-map{border:1px solid #e2e8f0!important;border-radius:17px!important;overflow:hidden;margin:12px 0;min-height:190px}
+#restaurantCatalogue .market-category-row{gap:8px;padding:5px 0 12px}
+#restaurantCatalogue .market-category-row button{border:1px solid #bae6fd!important;border-radius:22px!important;background:#f0f9ff!important;color:#075985!important;padding:9px 13px;font-weight:800}
+#restaurantCatalogue .market-category-row button.active{background:#0e7490!important;border-color:#0e7490!important;color:#fff!important}
+#customerCatalogue .fr-catalogue-visual-head{border-radius:18px!important;min-height:155px;box-shadow:0 8px 20px #0478571c!important}
+#customerCatalogue .fr-catalogue-category-tiles{gap:10px}
+#customerCatalogue .fr-catalogue-category-tile{border-radius:16px!important;box-shadow:0 5px 14px #0f172a12!important}
+#customerCatalogue .market-product-grid,#restaurantCatalogue .market-product-grid{gap:11px}
+#customerCatalogue .market-product,#restaurantCatalogue .market-product{overflow:hidden;border:1px solid #e2e8f0!important;border-radius:17px!important;background:#fff!important;box-shadow:0 5px 15px #0f172a0a!important}
+#customerCatalogue .market-product-info,#restaurantCatalogue .market-product-info{padding:11px!important}
+#customerCatalogue .market-product-info b,#restaurantCatalogue .market-product-info b{color:#0f172a!important;line-height:1.35}
+#customerCatalogue .market-price,#restaurantCatalogue .market-price{color:#0e7490!important;font-weight:900}
+#customerCatalogue .market-product button,#restaurantCatalogue .market-product button{border-radius:11px!important}
+#restaurantCatalogue .fr-food-visual-banner{border:1px solid #fed7aa;background:linear-gradient(105deg,#fff7ed,#ffedd5)!important;color:#9a3412!important;border-radius:17px!important;padding:11px}
+#restaurantCatalogue .fr-food-visual-banner small{color:#9a3412!important}
+#marketCart .fr-cart-heading-count{background:#0891b2!important}
+#marketCart .listrow{border-radius:13px;background:#f8fafc;padding:12px;margin:10px 0}
+#marketCart .fr-payment-panel,#marketCart .card{border:1px solid #e2e8f0!important;border-radius:17px!important;box-shadow:none!important}
+@media(max-width:370px){#food .market-store-grid,#storeBrowse .market-store-grid{gap:7px}#food>.card,#shops>.card,#storeBrowse>.card,#restaurantCatalogue>.card,#customerCatalogue>.card{padding:12px!important}#food h2,#shops h2,#storeBrowse h2{font-size:20px}}
+@media(min-width:650px){#food .market-store-grid,#storeBrowse .market-store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
