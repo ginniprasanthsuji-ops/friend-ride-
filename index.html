@@ -875,6 +875,27 @@ body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 }
 </style>
 
+<style id="fr-customer-ui-phase1">
+/* Phase 1: customer home presentation only. Existing destinations and service handlers are preserved. */
+#home .fr-home-welcome{background:linear-gradient(125deg,#071b55 0%,#123b78 58%,#f26a12 145%);box-shadow:0 9px 24px #071b5528}
+#home .fr-home-eyebrow{color:#ffe3c8}
+#home .fr-home-eyebrow.dark{color:#123b78}
+#home .fr-home-section-head h2{color:#102653}
+#home .fr-home-section-head>button{background:#fff0e4;color:#b94c08}
+#home .fr-home-support-compact{margin:8px 0 12px;padding:0}
+#home .fr-home-help-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #dce5f2;border-radius:15px;background:#fff;padding:11px 14px;color:#102653;box-shadow:0 4px 13px #071b550c}
+#home .fr-home-help-entry>span:first-child{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#fff0e4;font-size:21px}
+#home .fr-home-help-entry>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:1px}
+#home .fr-home-help-entry b{font-size:13px}
+#home .fr-home-help-entry small{font-size:11px;color:#687991}
+#home .fr-home-help-arrow{font-size:25px;color:#e96b19;font-weight:800}
+#home .fr-home-service{border-color:#dce5f2;box-shadow:0 4px 12px #071b550d}
+#home .fr-home-service b{color:#102653}
+#home .fr-home-service small{color:#5d6e85}
+#home .fr-hs-green,#home .fr-hs-blue,#home .fr-hs-lime{background:linear-gradient(145deg,#edf4ff,#dce9fb)}
+#home .fr-hs-orange,#home .fr-hs-pink{background:linear-gradient(145deg,#fff4e9,#ffe2c8)}
+#home .fr-hs-yellow,#home .fr-hs-cyan,#home .fr-hs-violet{background:linear-gradient(145deg,#f6f8fc,#e9eef8)}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
@@ -929,19 +950,20 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <div class="fr-home-search"><span>⌕</span><input id="frHomeSearchInput" type="search" placeholder="Search rides, food, stores, services..." autocomplete="off" oninput="frHomeSearch(this.value)" onkeydown="if(event.key==='Enter')frHomeSearchGo()"><button onclick="frHomeSearchGo()">Search</button></div>
   <div id="frHomeSearchResults" class="fr-home-search-results" hidden></div>
  </div>
- <div class="fr-home-support-wrap" id="fr-home-call-support"><a class="fr-home-support-link" href="tel:02269647121" aria-label="Call FRIEND RIDE customer and booking support at 02269647121, available 24 hours a day, 7 days a week"><div class="fr-home-support-top"><div class="fr-home-support-title"><span aria-hidden="true">🎧</span> Customer Support</div><div class="fr-home-support-hours">🔄 24/7 Support</div></div><div class="fr-home-support-sub"><span>▣ Booking Support</span><span>│</span><span>▰ Multi-Service Helpdesk</span></div><div class="fr-home-support-phone"><span class="fr-home-support-phone-icon" aria-hidden="true">☎</span><span>02269647121</span></div><div class="fr-home-support-foot"><span aria-hidden="true">✓</span> 24 Hours × 7 Days (Always Available)</div><div class="fr-home-support-note">Any Issue&nbsp; • &nbsp;Any Service&nbsp; • &nbsp;Any Help</div></a></div>
+ <div class="fr-home-support-wrap fr-home-support-compact" id="fr-home-call-support"><button type="button" class="fr-home-help-entry" onclick="requireLogin(()=>showPage('support'))"><span aria-hidden="true">🎧</span><span><b>Need help?</b><small>Customer Support • 24/7</small></span><span class="fr-home-help-arrow" aria-hidden="true">›</span></button></div>
  <div class="card" id="frMarketingHomePosterWall"><h2>📣 Campaign Posters & Offers</h2><div id="frMarketingHomePosterItems">Loading campaigns…</div></div><div class="fr-home-section-head"><div><span class="fr-home-eyebrow dark">EXPLORE</span><h2>What do you need today?</h2></div><button onclick="showPage('explore')">All services ↗</button></div>
  <div class="fr-home-service-grid">
   <button class="fr-home-service fr-hs-green" onclick="requireLogin(()=>showPage('ride'))"><span>🚕</span><b>Ride Booking</b><small>Bike • Auto • Car</small></button>
   <button class="fr-home-service fr-hs-orange" onclick="requireLogin(()=>showPage('food'))"><span>🍛</span><b>Food Delivery</b><small>Meals & restaurants</small></button>
   <button class="fr-home-service fr-hs-yellow" onclick="requireLogin(()=>showPage('shops'))"><span>🛒</span><b>Friend Mart</b><small>Local stores</small></button>
-  <button class="fr-home-service fr-hs-blue" onclick="requireLogin(()=>showPage('parcel'))"><span>📦</span><b>Parcel Services</b><small>Send anything</small></button>
-  <button class="fr-home-service fr-hs-lime" onclick="requireLogin(()=>showPage('goods'))"><span>🚚</span><b>Goods Services</b><small>Move your goods</small></button>
-  <button class="fr-home-service fr-hs-pink" onclick="requireLogin(()=>showPage('homeServices'))"><span>🧰</span><b>Home Services</b><small>Experts at home</small></button>
-  <button class="fr-home-service fr-hs-cyan" onclick="requireLogin(()=>showPage('scheduled'))"><span>🗓️</span><b>Schedule</b><small>Book in advance</small></button>
-  <button class="fr-home-service fr-hs-violet" onclick="showPage('explore')"><span>☷</span><b>All Services</b><small>Explore more</small></button>   <button class="fr-home-service fr-hs-blue" onclick="menuGo('rideStation');frStationRefresh()"><span>🚦</span><b>ERS / RRS Station</b><small>Live rides • Post ride • Book</small></button>
+  <button class="fr-home-service fr-hs-blue" onclick="requireLogin(()=>showPage('parcel'))"><span>📦</span><b>Parcel Services</b><small>Pickup & drop</small></button>
   <button class="fr-home-service fr-hs-pink" onclick="requireLogin(()=>showPage('laundryService'))"><span>👕</span><b>Laundry</b><small>Wash • Iron • Dry Clean</small></button>
-  <button class="fr-home-service fr-hs-blue" onclick="requireLogin(()=>showPage('billPayments'))"><span>💳</span><b>Recharges & Bills</b><small>Mobile • Gas • Credit Card</small></button>
+  <button class="fr-home-service fr-hs-lime" onclick="requireLogin(()=>showPage('homeServices'))"><span>🧰</span><b>Home Services</b><small>Experts at home</small></button>
+  <button class="fr-home-service fr-hs-cyan" onclick="requireLogin(()=>showPage('goods'))"><span>🚚</span><b>Goods Services</b><small>Move your goods</small></button>
+  <button class="fr-home-service fr-hs-cyan" onclick="requireLogin(()=>showPage('scheduled'))"><span>🗓️</span><b>Schedule</b><small>Book in advance</small></button>
+  <button class="fr-home-service fr-hs-blue" onclick="menuGo('rideStation');frStationRefresh()"><span>🚦</span><b>ERS / RRS Station</b><small>Live rides • Post ride • Book</small></button>
+  <button class="fr-home-service fr-hs-violet" onclick="requireLogin(()=>showPage('billPayments'))"><span>💳</span><b>Recharges & Bills</b><small>Mobile • Gas • Credit Card</small></button>
+  <button class="fr-home-service fr-hs-violet" onclick="showPage('explore')"><span>☷</span><b>All Services</b><small>Explore every service</small></button>
  </div>
  <section id="frFeatureLaunchCards" class="fr-feature-launch" aria-label="More FRIEND RIDE services">
   <div class="fr-feature-launch-head"><div><span>MORE SERVICES</span><h2>More FRIEND RIDE Services</h2><p>Quick access to your additional service modules</p></div></div>
