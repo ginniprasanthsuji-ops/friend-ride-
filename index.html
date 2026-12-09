@@ -6763,8 +6763,8 @@ async function frLoadCustomerAllBookings(){
    const status=String(r._status||"Pending");
    const date=r.created_at?new Date(r.created_at).toLocaleString("en-IN"):"";
    const route=(r.pickup_text||r.drop_text)?("<div class=\"tiny muted\">"+frRewardEsc(r.pickup_text||"")+" → "+frRewardEsc(r.drop_text||"")+"</div>"):"";
-   const foodDetailAction=r._label==="Food Delivery"?"<button class=\\"btn green\\" style=\\"margin-top:10px;width:100%\\" onclick=\\"frOpenFoodOrderDetail('"+frRewardEsc(r.id)+"')\\">View Order Details</button>":"";
-   return "<article class=\\"card\\" style=\\"margin:9px 0;padding:12px\\"><div style=\\"display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap\\"><b>"+frRewardEsc(r._label)+"</b><span class=\\"status\\">"+frRewardEsc(status)+"</span></div><div class=\\"tiny muted\\">Reference: "+frRewardEsc(ref)+"</div>"+route+"<small class=\\"muted\\">"+frRewardEsc(date)+"</small>"+foodDetailAction+"</article>";
+   const foodDetailAction = r._label === "Food Delivery" ? '<button class="btn green" style="margin-top:10px;width:100%" onclick="frOpenFoodOrderDetail(' + JSON.stringify(String(r.id)) + ')">View Order Details</button>' : "";
+   return `<article class="card" style="margin:9px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${frRewardEsc(r._label)}</b><span class="status">${frRewardEsc(status)}</span></div><div class="tiny muted">Reference: ${frRewardEsc(ref)}</div>${route}<small class="muted">${frRewardEsc(date)}</small>${foodDetailAction}</article>`;
   }).join("");
  }catch(e){host.textContent="Could not load bookings: "+(e.message||e);}
 }
