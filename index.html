@@ -875,6 +875,22 @@ body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 }
 </style>
 
+<style id="fr-phase1-customer-first">
+.fr-home-help-compact{margin:12px 0 16px;text-align:right}
+.fr-home-help-compact a{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;background:#eef5ff;color:#102b68;text-decoration:none;font-size:12px;font-weight:850;border:1px solid #d8e5ff}
+.fr-home-help-compact a span{font-size:11px;color:#52688e;font-weight:650}
+.fr-join-partner-hub{margin:14px 0 16px;border:1px solid #dce6f5;border-radius:18px;background:#f7faff;padding:13px}
+.fr-join-partner-hub summary{cursor:pointer;color:#102b68;font-weight:900;list-style:none}
+.fr-join-partner-hub summary::-webkit-details-marker{display:none}
+.fr-join-partner-hub>p{font-size:12px;color:#64718a;margin:8px 0}
+.fr-join-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.fr-join-actions button{border:1px solid #d7e1f2;background:#fff;color:#102b68;border-radius:12px;padding:11px 8px;font-weight:800;font-size:12px}
+.fr-join-partner-hub #frSubscriptionBadgeHub{margin-top:12px}
+#loginOtpResendStatus{display:block;text-align:center;margin:9px 0 2px}
+.premium-bottom{grid-template-columns:repeat(5,minmax(0,1fr))}
+.premium-bottom button{font-size:11px}
+@media(max-width:380px){.premium-bottom button{font-size:10px}.premium-bottom button span{font-size:19px}}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
@@ -929,8 +945,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <div class="fr-home-search"><span>⌕</span><input id="frHomeSearchInput" type="search" placeholder="Search rides, food, stores, services..." autocomplete="off" oninput="frHomeSearch(this.value)" onkeydown="if(event.key==='Enter')frHomeSearchGo()"><button onclick="frHomeSearchGo()">Search</button></div>
   <div id="frHomeSearchResults" class="fr-home-search-results" hidden></div>
  </div>
- <div class="fr-home-support-wrap" id="fr-home-call-support"><a class="fr-home-support-link" href="tel:02269647121" aria-label="Call FRIEND RIDE customer and booking support at 02269647121, available 24 hours a day, 7 days a week"><div class="fr-home-support-top"><div class="fr-home-support-title"><span aria-hidden="true">🎧</span> Customer Support</div><div class="fr-home-support-hours">🔄 24/7 Support</div></div><div class="fr-home-support-sub"><span>▣ Booking Support</span><span>│</span><span>▰ Multi-Service Helpdesk</span></div><div class="fr-home-support-phone"><span class="fr-home-support-phone-icon" aria-hidden="true">☎</span><span>02269647121</span></div><div class="fr-home-support-foot"><span aria-hidden="true">✓</span> 24 Hours × 7 Days (Always Available)</div><div class="fr-home-support-note">Any Issue&nbsp; • &nbsp;Any Service&nbsp; • &nbsp;Any Help</div></a></div>
- <div class="card" id="frMarketingHomePosterWall"><h2>📣 Campaign Posters & Offers</h2><div id="frMarketingHomePosterItems">Loading campaigns…</div></div><div class="fr-home-section-head"><div><span class="fr-home-eyebrow dark">EXPLORE</span><h2>What do you need today?</h2></div><button onclick="showPage('explore')">All services ↗</button></div>
+ <div class="fr-home-section-head"><div><span class="fr-home-eyebrow dark">EXPLORE</span><h2>What do you need today?</h2></div><button onclick="showPage('explore')">All services ↗</button></div>
  <div class="fr-home-service-grid">
   <button class="fr-home-service fr-hs-green" onclick="requireLogin(()=>showPage('ride'))"><span>🚕</span><b>Ride Booking</b><small>Bike • Auto • Car</small></button>
   <button class="fr-home-service fr-hs-orange" onclick="requireLogin(()=>showPage('food'))"><span>🍛</span><b>Food Delivery</b><small>Meals & restaurants</small></button>
@@ -943,6 +958,9 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <button class="fr-home-service fr-hs-pink" onclick="requireLogin(()=>showPage('laundryService'))"><span>👕</span><b>Laundry</b><small>Wash • Iron • Dry Clean</small></button>
   <button class="fr-home-service fr-hs-blue" onclick="requireLogin(()=>showPage('billPayments'))"><span>💳</span><b>Recharges & Bills</b><small>Mobile • Gas • Credit Card</small></button>
  </div>
+
+ <div class="fr-home-help-compact"><a href="tel:02269647121" aria-label="Call FRIEND RIDE support">🎧 Help & Support <span>24/7 · 02269647121</span></a></div>
+ <div class="card" id="frMarketingHomePosterWall"><h2>📣 Campaign Posters & Offers</h2><div id="frMarketingHomePosterItems">Loading campaigns…</div></div>
  <section id="frFeatureLaunchCards" class="fr-feature-launch" aria-label="More FRIEND RIDE services">
   <div class="fr-feature-launch-head"><div><span>MORE SERVICES</span><h2>More FRIEND RIDE Services</h2><p>Quick access to your additional service modules</p></div></div>
   <div class="fr-feature-launch-grid">
@@ -958,8 +976,18 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <button onclick="requireLogin(()=>showPage('profile'))"><span>🏠</span><b>Saved Address</b><small>Profile address</small></button>
   <button onclick="requireLogin(()=>showPage('shops'))"><span>♡</span><b>Favorites</b><small>Browse stores</small></button>
  </div>
+ <details id="frJoinPartnerHub" class="fr-join-partner-hub">
+  <summary>🤝 Join as Driver / Partner</summary>
+  <p>Register or sign in to offer rides, deliveries, shops or local services.</p>
+  <div class="fr-join-actions">
+   <button type="button" onclick="openAuth('register','driver')">🚗 Register as Driver</button>
+   <button type="button" onclick="openAuth('login','driver')">Driver Sign In</button>
+   <button type="button" onclick="openAuth('register','partner')">🏪 Register as Partner</button>
+   <button type="button" onclick="openAuth('login','partner')">Partner Sign In</button>
+  </div>
  <button class="fr-home-offer" onclick="showPage('offers')"><span class="fr-offer-icon">🎁</span><span class="fr-offer-copy"><small>REFERRAL REWARDS</small><b>₹50 Customer Referral Reward</b><em>Driver & Partner: 1 Month Free Subscription • Eligibility & T&amp;C apply</em></span><span class="fr-offer-arrow">→</span></button>
- <section id="frSubscriptionBadgeHub" class="fr-sub-badge-hub"><h2>🏅 Partner Subscription Badges</h2><p>Tap your role badge to open the subscription checkout.</p><div class="fr-sub-badge-grid"><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🏪</span><b>Partner</b><small>Subscription Plan</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🧰</span><b>Home Services</b><small>Technician Subscription</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🛠️</span><b>TASKO</b><small>Task Partner Subscription</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🚗</span><b>Driver</b><small>Subscription Plan</small><span class="badge-crown">👑</span></a></div></section><style id="fr-sub-badge-hub-style">.fr-sub-badge-hub{margin:14px 0 16px;padding:14px;border-radius:22px;background:linear-gradient(135deg,#fff,#f2f6ff);border:1px solid #d9e5ff}.fr-sub-badge-hub h2{margin:0 0 5px;color:#122d67;font-size:18px}.fr-sub-badge-hub p{margin:0 0 12px;color:#5d6780;font-size:12px}.fr-sub-badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fr-sub-badge{position:relative;text-decoration:none;color:#fff;background:linear-gradient(145deg,#082b76,#1248a4 55%,#f07813);border:2px solid #ffb82d;border-radius:18px;padding:12px 8px 14px;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 5px 12px #142b551f;text-align:center}.fr-sub-badge .badge-art{font-size:35px;filter:drop-shadow(0 3px 3px #0004)}.fr-sub-badge b{font-size:16px}.fr-sub-badge small{font-size:10px;color:#fffce8}.fr-sub-badge .badge-crown{position:absolute;right:7px;top:5px;font-size:18px}@media(min-width:650px){.fr-sub-badge-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><div class="fr-poster-rail" aria-label="Friend Ride offers and safety posters">
+ <section id="frSubscriptionBadgeHub" class="fr-sub-badge-hub"><h2>🏅 Partner Subscription Badges</h2><p>Tap your role badge to open the subscription checkout.</p><div class="fr-sub-badge-grid"><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🏪</span><b>Partner</b><small>Subscription Plan</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🧰</span><b>Home Services</b><small>Technician Subscription</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🛠️</span><b>TASKO</b><small>Task Partner Subscription</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🚗</span><b>Driver</b><small>Subscription Plan</small><span class="badge-crown">👑</span></a></div></section><style id="fr-sub-badge-hub-style">.fr-sub-badge-hub{margin:14px 0 16px;padding:14px;border-radius:22px;background:linear-gradient(135deg,#fff,#f2f6ff);border:1px solid #d9e5ff}.fr-sub-badge-hub h2{margin:0 0 5px;color:#122d67;font-size:18px}.fr-sub-badge-hub p{margin:0 0 12px;color:#5d6780;font-size:12px}.fr-sub-badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fr-sub-badge{position:relative;text-decoration:none;color:#fff;background:linear-gradient(145deg,#082b76,#1248a4 55%,#f07813);border:2px solid #ffb82d;border-radius:18px;padding:12px 8px 14px;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 5px 12px #142b551f;text-align:center}.fr-sub-badge .badge-art{font-size:35px;filter:drop-shadow(0 3px 3px #0004)}.fr-sub-badge b{font-size:16px}.fr-sub-badge small{font-size:10px;color:#fffce8}.fr-sub-badge .badge-crown{position:absolute;right:7px;top:5px;font-size:18px}@media(min-width:650px){.fr-sub-badge-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}</style></details>
+ <div class="fr-poster-rail" aria-label="Friend Ride offers and safety posters">
  <button type="button" class="fr-poster fr-poster-gift" onclick="requireLogin(()=>showPage('laundryService'))" aria-label="రెండు ఆర్డర్లు పూర్తి చేసిన వారికి మొదటిసారి ఉచితంగా వాషింగ్ మరియు ఐరన్">
   <span class="fr-poster-copy"><span class="fr-poster-kicker">ప్రత్యేక లాండ్రీ ఆఫర్</span><h3>లాండ్రీ వాషింగ్ &amp; ఐరన్ ఉచితం!</h3><p>గ్రోసరీ, ఫుడ్, రైడ్ లేదా ఇతర డెలివరీలలో ఏవైనా 2 ఆర్డర్లు విజయవంతంగా పూర్తి చేసిన తర్వాత మాత్రమే ఈ ఆఫర్ పొందవచ్చు. మొదటిసారి మాత్రమే — 1 కేజీ బట్టలు లేదా 6 జతల వరకు వాషింగ్ మరియు ఐరన్ ఉచితం.</p><span class="fr-poster-cta">ఇప్పుడే లాండ్రీ బుక్ చేయండి</span></span><span class="fr-poster-art" aria-hidden="true">🧺</span>
  </button>
@@ -1711,15 +1739,12 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 <section id="cart" class="page"><div class="card"><h2>🛒 My Cart</h2><p class="muted">Your Friend Mart / Food Delivery items will appear here.</p><div class="notice">After login, your saved items appear here. Sign in to view the shop list.</div><button class="btn purple" onclick="showPage('shops')">Explore Stores</button><div class="notice" style="margin-top:12px"><b>Charges Transparency</b><br>Platform charge: 2.5% of eligible order value. Delivery charge depends on location, distance, and partner quote and is shown at checkout. The final payable amount appears before payment.</div></div></section>
 </main>
 
-<nav class="bottom premium-bottom">
+<nav class="bottom premium-bottom" aria-label="Main navigation">
  <button class="active" data-page="home" onclick="showPage('home')"><span>🏠</span>Home</button>
- <button data-page="shops" onclick="showPage('shops')"><span>🛍️</span>Friend<br>Mart</button>
- <button data-page="food" onclick="showPage('food')"><span>🍛</span>Food<br>Delivery</button>
- <button class="cart-tab" data-page="marketCart" onclick="showPage('marketCart')"><span>🛒</span><small>My Cart</small><b id="frBottomCartCount" class="fr-bottom-cart-count">0</b></button>
- <button data-page="explore" onclick="showPage('explore')"><span>☷</span>Categories</button>
+ <button data-page="explore" onclick="showPage('explore')"><span>☷</span>Services</button>
  <button data-page="orders" onclick="requireLogin(()=>showPage('orders'))"><span>🧾</span>Orders</button>
- <button data-page="menu" onclick="openDrawer()"><span>☰</span>Menu</button>
- 
+ <button type="button" onclick="window.location.href='tel:02269647121'"><span>🎧</span>Help</button>
+ <button data-page="profile" onclick="requireLogin(()=>showPage('profile'))"><span>👤</span>Account</button>
 </nav>
 
 <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)closeDrawer()"><aside class="drawer">
@@ -1762,6 +1787,8 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
  <div class="menu-label">More</div>
  <button class="menu-item" onclick="menuGo('support')"><span class="mi">❓</span>Help & Support</button>
  <button class="menu-item" onclick="menuGo('about')"><span class="mi">ℹ️</span>About Us</button>
+ <div class="menu-label">Restricted access</div>
+ <button class="menu-item" type="button" onclick="closeDrawer();openAuth('login','admin')"><span class="mi">🛡️</span>Admin Portal</button>
  <button class="menu-item" onclick="logout()"><span class="mi">🚪</span>Logout</button>
 </aside></div>
 
@@ -1770,17 +1797,17 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
  <div id="message"></div>
  <div class="rolegrid">
   <button class="role active" data-role="customer" onclick="chooseRole('customer')">👤 Customer</button>
-  <button class="role" data-role="driver" onclick="chooseRole('driver')">🚗 Driver</button>
-  <button class="role" data-role="partner" onclick="chooseRole('partner')">🏪 Partner</button>
-  <button class="role" data-role="admin" onclick="chooseRole('admin')">🛡️ Admin</button>
  </div>
  <div id="loginForm">
   <div class="field"><label>Mobile Number</label><input id="loginPhone" type="tel" inputmode="numeric" placeholder="10 digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
-  <button class="btn" style="width:100%" onclick="sendLoginOtp()">Send SMS OTP</button>
-  <div class="field" id="otpArea"><label>SMS OTP</label><input id="loginOtp" type="tel" inputmode="numeric" placeholder="6 digit OTP" autocomplete="one-time-code" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"></div>
-  <button class="btn light" style="width:100%" onclick="verifyLoginOtp()">Verify OTP & Continue</button>
-  <button class="btn light" style="width:100%;margin-top:8px" onclick="startAdminLogin()">🛡️ Admin OTP Login</button>
-  <button class="btn light" style="width:100%;margin-top:8px" onclick="switchAuth('register')">New Customer / Driver / Partner Registration</button>
+  <button id="loginSendOtpBtn" class="btn" style="width:100%" onclick="sendLoginOtp()">Send OTP</button>
+  <div class="hide" id="otpArea">
+   <div class="field"><label>Enter 6-digit OTP</label><input id="loginOtp" type="tel" inputmode="numeric" placeholder="6 digit OTP" autocomplete="one-time-code" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"></div>
+   <button id="loginVerifyOtpBtn" class="btn light" style="width:100%" onclick="verifyLoginOtp()">Verify OTP & Continue</button>
+   <small id="loginOtpResendStatus" class="muted" aria-live="polite">You can request a new OTP after 30 seconds.</small>
+   <button id="loginResendOtpBtn" class="btn light hide" style="width:100%;margin-top:8px" onclick="sendLoginOtp()" disabled>Resend OTP</button>
+  </div>
+  <button class="btn light" style="width:100%;margin-top:8px" onclick="switchAuth('register')">New Customer Registration</button>
  </div>
  <div id="registerForm" class="hide">
   <div class="field"><label>Full Name *</label><input id="regName" placeholder="Enter your full name"></div>
@@ -2053,6 +2080,14 @@ function openAuth(mode='login',role='customer'){
   if(regForm){regForm.style.display='none';regForm.classList.add('hide');}
  }
  try{clearMessage();}catch(e){}
+ if(!registering){
+  frRequestedLoginPhone=null;
+  const phone=$('loginPhone'),otp=$('loginOtp'),area=$('otpArea'),send=$('loginSendOtpBtn'),resend=$('loginResendOtpBtn');
+  if(phone)phone.disabled=false;if(otp)otp.value='';
+  if(area)area.classList.add('hide');if(send){send.classList.remove('hide');send.disabled=false;}
+  if(resend){resend.classList.add('hide');resend.disabled=true;}
+  if(frOtpCooldownTimer){clearInterval(frOtpCooldownTimer);frOtpCooldownTimer=null;}
+ }
  try{modal&&modal.scrollTo({top:0,behavior:'instant'});}catch(e){}
 }
 window.closeAuth=closeAuth;window.chooseRole=chooseRole;window.openAuth=openAuth;
@@ -3212,16 +3247,41 @@ async function callApitxtOtp(payload){
 function frDigits(id){return String($(id)?.value||'').replace(/\D/g,'');}
 function frShow(id,msg){const el=$(id);if(el)el.textContent=msg;}
 function startAdminLogin(){chooseRole('admin');frAdminLoginMode=true;showMessage("Admin has not yet approved this mobile number.");$('loginPhone')?.focus();}
+function frStartLoginOtpCooldown(seconds=30){
+  frOtpCooldownUntil=Date.now()+seconds*1000;
+  const status=$('loginOtpResendStatus'),resend=$('loginResendOtpBtn');
+  if(frOtpCooldownTimer)clearInterval(frOtpCooldownTimer);
+  const tick=()=>{
+    const left=Math.max(0,Math.ceil((frOtpCooldownUntil-Date.now())/1000));
+    if(status)status.textContent=left>0?'Resend available in '+left+'s':'You can request a new OTP now.';
+    if(resend){resend.disabled=left>0;resend.textContent=left>0?'Resend OTP ('+left+'s)':'Resend OTP';}
+    if(left<=0&&frOtpCooldownTimer){clearInterval(frOtpCooldownTimer);frOtpCooldownTimer=null;}
+  };
+  tick();frOtpCooldownTimer=setInterval(tick,1000);
+}
 async function sendLoginOtp(){
+  if(frOtpSendBusy)return;
   try {
     const digits=frDigits('loginPhone');
     if(!/^[6-9]\d{9}$/.test(digits)) throw Error("Enter a valid 10-digit mobile number.");
+    if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone)throw Error("Please verify the OTP sent to the original mobile number, or reopen login to change it.");
+    frOtpSendBusy=true;
+    const send=$('loginSendOtpBtn'),resend=$('loginResendOtpBtn');
+    if(send)send.disabled=true;if(resend)resend.disabled=true;
     frAdminLoginMode=(selectedRole==='admin');
     const result=await callApitxtOtp({action:'send',mobile:digits});
-    if(result.ok!==true) throw Error(result.error||'APITXT OTP request accepted.');
+    if(result.ok!==true) throw Error(result.error||'OTP request was not accepted.');
     frRequestedLoginPhone=digits;
-    showMessage(result.message||'SMS OTP sent through APITXT.');
-  } catch(e){showMessage('OTP send failed: '+e.message);}
+    $('otpArea')?.classList.remove('hide');
+    if(send)send.classList.add('hide');
+    if(resend)resend.classList.remove('hide');
+    const verify=$('loginVerifyOtpBtn');if(verify)verify.classList.remove('hide');
+    showMessage(result.message||'OTP sent. Enter the code to continue.');
+    frStartLoginOtpCooldown(30);
+  } catch(e){
+    const send=$('loginSendOtpBtn');if(send){send.disabled=false;send.classList.remove('hide');}
+    showMessage('OTP send failed: '+e.message);
+  } finally {frOtpSendBusy=false;}
 }
 async function verifyLoginOtp(){
   try {
