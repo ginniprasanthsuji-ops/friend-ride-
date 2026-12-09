@@ -5891,6 +5891,7 @@ async function frAdminUpdateSupportTicket(id,status){
  const $=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const roleNow=()=>String($('frVSchoolRoleLabel')?.textContent||'Selected: STUDENT').split(':').pop().trim().toLowerCase();
+ let registrationRole='student';
  const content=()=>$('frVSchoolContent');
  // Vidyalaya is a separate product login. Never require FRIEND RIDE customer login before showing it.
  window.frOpenVidyalaya=function(){
@@ -5914,7 +5915,9 @@ async function frAdminUpdateSupportTicket(id,status){
    return '<div class="fr-vreg-field"><label for="'+id+'">'+label+(required?' *':'')+'</label><select id="'+id+'" '+(required?'required':'')+'><option value="">Select</option>'+options.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select></div>';
  }
  function renderRegistration(role){
-   const isTeacher=role==='teacher',isStudent=role==='student';
+   registrationRole=['student','teacher','parent'].includes(role)?role:'student';
+   const isTeacher=registrationRole==='teacher',isStudent=registrationRole==='student';
+   role=registrationRole;
    const title=isTeacher?'Teacher Registration':isStudent?'Student Registration':'Parent Registration';
    let html='<div class="fr-vschool-login-card fr-vreg-card"><button class="fr-vschool-btn secondary" type="button" onclick="frVSchoolStart(\''+role+'\')">← Back to Login</button><div class="fr-vreg-hero"><span>'+(isTeacher?'👩‍🏫':isStudent?'🎒':'👨‍👩‍👧')+'</span><h2>'+title+'</h2><p>Complete your details to send a registration request to Vidyalaya</p></div><div class="fr-vreg-grid">';
    html+=field('Full Name','frVRegName','Enter full name');
@@ -5950,7 +5953,7 @@ async function frAdminUpdateSupportTicket(id,status){
    content().innerHTML=html;
  }
  window.frVSchoolSubmitRegistration=async function(){
-   const role=roleNow(),v=id=>$(id)?.value?.trim()||'',status=$('frVRegStatus');
+   const role=registrationRole||roleNow(),v=id=>$(id)?.value?.trim()||'',status=$('frVRegStatus');
    const phone=v('frVRegPhone').replace(/\D/g,'');
    try{
      if(v('frVRegName').length<2)throw Error('Enter your full name.');
@@ -5971,6 +5974,7 @@ async function frAdminUpdateSupportTicket(id,status){
      content().innerHTML='<div class="fr-vschool-login-card fr-vreg-success"><div style="font-size:54px">✅</div><h2>Registration request submitted</h2><p>Your '+esc(role)+' registration request has been received by Vidyalaya Admin. Keep your mobile available for the next steps.</p><button class="fr-vschool-btn" onclick="frVSchoolStart(\''+role+'\')">Back to Login</button></div>';
    }catch(e){if(status)status.innerHTML='<p class="fr-vschool-message" style="color:#b42318">'+esc(e.message||'Could not submit registration.')+'</p>';}
  };
+ window.frVSchoolShowRegistration=function(){const role=roleNow();if(!['student','teacher','parent'].includes(role))throw Error('Choose Student, Teacher or Parent to register.');renderRegistration(role);};
  const style=document.createElement('style');style.id='fr-vschool-registration-form-style';style.textContent=`
  .fr-vreg-hero{text-align:center;padding:18px 8px 12px}.fr-vreg-hero>span{display:grid;place-items:center;margin:auto auto 10px;width:68px;height:68px;border-radius:22px;background:linear-gradient(135deg,#e2efff,#eeeaff);font-size:34px}.fr-vreg-hero h2{margin:4px 0;color:#193d75}.fr-vreg-hero p,.fr-vreg-foot{color:#64748b;font-size:13px;line-height:1.55}.fr-vreg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.fr-vreg-field{min-width:0;margin:7px 0}.fr-vreg-field label{display:block;margin:0 0 6px;color:#425775;font-size:13px;font-weight:750}.fr-vreg-field input,.fr-vreg-field select,.fr-vreg-field textarea{width:100%;box-sizing:border-box;min-height:48px;padding:12px;border:1px solid #d9e2ef;border-radius:13px;background:#fbfdff;color:#1d3151;font:inherit}.fr-vreg-wide{grid-column:1/-1}.fr-vreg-checks{display:grid;grid-template-columns:1fr;gap:8px;padding:12px;border-radius:14px;background:#f3f7ff}.fr-vreg-checks label{display:flex;align-items:center;gap:8px;margin:0}.fr-vreg-checks input{width:18px;height:18px;min-height:0}.fr-vreg-success{text-align:center;padding:28px}.fr-vreg-success h2{color:#1d477f}@media(max-width:480px){.fr-vreg-grid{grid-template-columns:1fr}.fr-vreg-wide{grid-column:auto}}`;
  document.head.appendChild(style);
