@@ -53,9 +53,23 @@ test('All four More Services cards launch their intended customer screens withou
   await page.locator('#ufr21Close').click();
 
   await cards.filter({ hasText: 'Vidyalaya' }).click();
-  await expect(page.locator('#ufr21WorkflowModal')).toHaveClass(/open/);
-  await expect(page.locator('#ufr21WorkflowContent')).toContainText('Vidyalaya');
-  await page.locator('#ufr21Close').click();
+  const school = page.locator('#frVSchoolOverlay');
+  const schoolContent = school.locator('#frVSchoolContent');
+  await expect(school).toHaveClass(/open/);
+  await expect(schoolContent).toContainText('Select your role');
+
+  for (const role of ['Teacher', 'Student', 'Parent']) {
+    await schoolContent.locator('.fr-vschool-nav button').filter({ hasText: role }).click();
+    await schoolContent.getByRole('button', { name: 'Create account / Register' }).click();
+    await expect(schoolContent).toContainText(role + ' Registration');
+    await expect(schoolContent.locator('#frVRegName')).toBeVisible();
+    await expect(schoolContent.locator('#frVRegPhone')).toBeVisible();
+    if (role === 'Teacher') await expect(schoolContent.locator('#frVRegExperience')).toBeVisible();
+    if (role === 'Student') await expect(schoolContent.locator('#frVRegSchool')).toBeVisible();
+    if (role === 'Parent') await expect(schoolContent.locator('#frVRegStudent')).toBeVisible();
+    await schoolContent.getByRole('button', { name: '← Back to Login' }).click();
+  }
+  await page.locator('#frVSchoolOverlay .fr-vschool-close').click();
 
   await cards.filter({ hasText: 'TASKO' }).click();
   await expect(page.locator('#ufr21WorkflowModal')).toHaveClass(/open/);
