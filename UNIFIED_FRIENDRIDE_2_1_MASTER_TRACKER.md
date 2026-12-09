@@ -548,3 +548,15 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - No SQL was written or applied; all production database checks were SELECT/read-only. No OTP, Book Ride, ERS/RRS, payment or push handlers changed.
 - GitHub Actions for commit 927af55 started: Playwright Regression #946, Main Regression #677, Live Deploy #672 and Pages dynamic build #1958. At tracker update time they were pending/in progress; do not report test pass until completed. Prior run #670 on commit 1a1b37e had successful Pages deploy.
 - Next dependency: user approval is required before creating and applying the service-zone schema/RPC needed to filter available services by selected area. Until then, the manual area picker is a saved address preference only, not a verified serviceability check.
+
+## Production Service Zones implementation (2026-12-09)
+
+- User explicitly granted production SQL migration permission for Service Zones and per-service coverage.
+- Added and applied migration `20261209190000_fr_service_zones_per_service_coverage.sql` to Supabase project `fglyplxcczdjtfwobtzh`.
+- Created `fr_service_zones` and `fr_service_zone_services` with six-digit Indian PIN validation, active flags, unique zone codes, foreign-key cascade, indexes and RLS enabled. Direct anon/authenticated table access is revoked.
+- Added public/anonymous-safe PIN lookup RPC `fr_get_services_for_pincode(text)` returning only active service mappings for active zones. Added admin-only save RPC `fr_admin_save_service_zone(...)` and protected list RPC `fr_admin_list_service_zones()`; write/list require `is_friend_ride_admin()` membership.
+- Added Admin Dashboard Service Zones panel in Main `index.html` with zone code/name/city/state, PIN-code list, per-service checkboxes (Ride, Food, Mart, Parcel, Laundry, Home Services, Goods, TASKO, Cycle Delivery, Vidyalaya, ERS/RRS), Save and Refresh.
+- Added Playwright test asserting the Admin per-service zone controls are present.
+- Read-only verification: both tables exist with RLS enabled; anonymous can execute lookup but cannot execute Admin save; authenticated can call Admin save/list RPCs (RPCs themselves enforce Admin membership). Current zone count and service mapping count are both 0; PIN 532201 returns 0 services because no operational zone coverage has yet been entered. No PIN/service availability was invented or seeded.
+- Service zone backend is deployed, but customer-facing service filtering is not yet live until Admin enters actual PIN-code coverage and service mappings and the home/service UI consumes the lookup RPC. Do not claim all areas are configured.
+- Migration applied successfully; no existing ride/OTP/payment/ERS-RRS/push tables or handlers were altered.
