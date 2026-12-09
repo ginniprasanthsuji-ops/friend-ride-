@@ -896,6 +896,17 @@ body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 #home .fr-hs-orange,#home .fr-hs-pink{background:linear-gradient(145deg,#fff4e9,#ffe2c8)}
 #home .fr-hs-yellow,#home .fr-hs-cyan,#home .fr-hs-violet{background:linear-gradient(145deg,#f6f8fc,#e9eef8)}
 </style>
+<style id="fr-customer-ui-phase2">
+/* Phase 2: five-item customer navigation; cart remains available in the global top bar. */
+.fr-customer-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));}
+.fr-customer-bottom-nav button{font-size:11px;min-width:0;padding:2px 1px}
+.fr-customer-bottom-nav button span{font-size:21px}
+.fr-customer-bottom-nav button.active{color:#0c2a65}
+.fr-customer-bottom-nav button.active span{background:#fff0e4;color:#e75c0b}
+.fr-top-cart-btn{position:relative;color:#fff;font-size:20px}
+.fr-top-cart-btn .fr-bottom-cart-count{top:-3px;right:-4px}
+@media(max-width:380px){.fr-customer-bottom-nav button{font-size:10px}.fr-customer-bottom-nav button span{font-size:19px}}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
@@ -941,7 +952,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
 <header class="topbar home-topbar">
  <button class="iconbtn menu-open" aria-label="Open side menu" onclick="openDrawer()">&#9776;</button>
  <div class="location-head" onclick="useHomeLocation()"><b>📍 Your Location</b><span id="homeLocationText">Tap to detect your location</span></div>
- <button id="frTopProfileBtn" class="notify-btn fr-top-profile-btn" aria-label="My Profile" onclick="currentUser?showPage('profile'):openAuth('login','customer')"><span id="frTopProfileAvatar">👤</span></button><button class="notify-btn fr-notify-bell" aria-label="Notifications" onclick="requireLogin(()=>showPage('notifications'))">&#128276;<i></i><span id="frRideUnreadBadge" class="fr-ride-unread-badge" hidden>0</span></button>
+ <button type="button" class="notify-btn fr-top-cart-btn" aria-label="Open shopping cart" onclick="showPage('marketCart')">🛒<b id="frBottomCartCount" class="fr-bottom-cart-count">0</b></button><button id="frTopProfileBtn" class="notify-btn fr-top-profile-btn" aria-label="My Profile" onclick="currentUser?showPage('profile'):openAuth('login','customer')"><span id="frTopProfileAvatar">👤</span></button><button class="notify-btn fr-notify-bell" aria-label="Notifications" onclick="requireLogin(()=>showPage('notifications'))">&#128276;<i></i><span id="frRideUnreadBadge" class="fr-ride-unread-badge" hidden>0</span></button>
 </header>
 <main>
 <section id="home" class="page active">
@@ -1727,21 +1738,18 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 <section id="reports" class="page"><div class="card"><h2>Reports & Analytics</h2><div class="notice">Revenue and activity reports will be populated from verified database records.</div></div></section>
 <section id="settings" class="page"><div class="card"><h2>System Settings</h2><div class="notice">Platform-wide settings must be managed through protected admin APIs.</div></div></section>
 
-<section id="profile" class="page"><div class="card"><h2>My Profile</h2><div id="profileInfo" class="muted">Please log in.</div><button class="btn red" onclick="logout()">Logout</button></div></section>
+<section id="profile" class="page"><div class="card"><h2>My Profile</h2><div id="profileInfo" class="muted">Please log in.</div><button class="btn light" onclick="openDrawer()">More options & dashboards</button><button class="btn red" onclick="logout()">Logout</button></div></section>
 <section id="notifications" class="page"><div class="fr-notify-hero"><span>FRIEND RIDE ALERTS</span><h2>Your ride and order information</h2><p>Rides, orders, and delivery updates — view all notifications here.</p><button class="fr-notify-enable" onclick="frEnableDeviceAlerts()">🔔 Enable notifications</button><div class="fr-alert-preview"><b>🔊 Preview alert sound</b><div class="fr-alert-preview-buttons"><button type="button" onclick="frPreviewAlertTone('order')">🛍️ Order alert</button><button type="button" onclick="frPreviewAlertTone('ride')">🚕 Ride alert</button><button type="button" onclick="frPreviewAlertTone('customer')">🔔 Customer alert</button></div><small>Tap a button to preview its alert sound.</small></div><small id="frNotifyPermissionStatus">Allow FRIEND RIDE notifications on your phone.</small></div><div class="card"><div class="fr-notify-list-head"><h3>Recent activity</h3><span>Latest updates</span></div><div id="frRideNotificationStatus" class="muted" style="font-size:12px;margin:8px 0">Live notifications connect after login.</div><div id="frNotificationFeed" class="empty-state">There are no new notifications right now.</div><div class="fr-notify-marketing"><h3>🛍️ Personalized Notification Marketing</h3><p>Hourly recommendations based on your recent purchases and orders, while notifications are enabled and the app is open.</p><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="frHourlyMarketingOptIn" type="checkbox" style="width:auto"> Enable hourly suggestions</label><div id="frMarketingSuggestion" class="notice">Suggestions will be based on your recent activity when available.</div><button type="button" class="btn light" onclick="frMarketingPreview()">Preview suggestion</button><small id="frMarketingStatus">Hourly reminders require notification permission and this app to remain open; server push scheduling is not yet connected.</small></div></div></section><section id="support" class="page"><div class="card"><h2>Customer Support</h2><p>For ride bookings, orders, deliveries, partner services, payments, or any FRIEND RIDE issue, contact our helpdesk directly.</p><div class="notice"><b>Booking Support • Multi-Service Helpdesk</b><br>24 Hours × 7 Days</div><a class="btn purple" href="tel:02269647121" style="display:block;text-align:center;text-decoration:none;margin:14px 0">☎ Call Support: 02269647121</a><hr><h3>Raise a Support Ticket</h3><p class="muted">Submit an issue securely. You can track it using the ticket number shown after submission.</p><div class="field"><label>Issue Category</label><select id="frSupportCategory"><option value="booking">Booking Support</option><option value="ride">Ride issue</option><option value="payment">Payment</option><option value="refund">Refund</option><option value="account">Account / Login</option><option value="delivery">Delivery</option><option value="food">Food Delivery</option><option value="shop">Friend Mart / Local Store</option><option value="parcel">Parcel Delivery</option><option value="goods">Goods Delivery</option><option value="home_service">Home Services</option><option value="cycle_delivery">Cycle Delivery</option><option value="tasko">TASKO</option><option value="vidyalaya">Vidyalaya</option><option value="safety">Safety concern</option><option value="other">Other</option></select></div><div class="field"><label>Service / Order reference (optional)</label><input id="frSupportService" maxlength="100" placeholder="Ride ID / order ID / service name"></div><div class="field"><label>Describe your issue</label><textarea id="frSupportMessage" rows="4" maxlength="2000" placeholder="Please describe how we can help (5–2000 characters)"></textarea></div><button class="btn purple" id="frSupportSubmitBtn" onclick="frSubmitSupportTicket()">Submit Support Ticket</button><div id="frSupportTicketResult" class="notice" aria-live="polite">Login is required to submit a ticket.</div><small>Tap the call button for urgent help. Ticket submission is available after login.</small></div></section>
 <section id="about" class="page"><div class="card"><h2>About FRIEND RIDE</h2><p>Local Ride • Delivery • Services</p><p class="muted">One app. Every local need.</p></div></section>
 <section id="cart" class="page"><div class="card"><h2>🛒 My Cart</h2><p class="muted">Your Friend Mart / Food Delivery items will appear here.</p><div class="notice">After login, your saved items appear here. Sign in to view the shop list.</div><button class="btn purple" onclick="showPage('shops')">Explore Stores</button><div class="notice" style="margin-top:12px"><b>Charges Transparency</b><br>Platform charge: 2.5% of eligible order value. Delivery charge depends on location, distance, and partner quote and is shown at checkout. The final payable amount appears before payment.</div></div></section>
 </main>
 
-<nav class="bottom premium-bottom">
+<nav class="bottom premium-bottom fr-customer-bottom-nav" aria-label="Customer navigation">
  <button class="active" data-page="home" onclick="showPage('home')"><span>🏠</span>Home</button>
- <button data-page="shops" onclick="showPage('shops')"><span>🛍️</span>Friend<br>Mart</button>
- <button data-page="food" onclick="showPage('food')"><span>🍛</span>Food<br>Delivery</button>
- <button class="cart-tab" data-page="marketCart" onclick="showPage('marketCart')"><span>🛒</span><small>My Cart</small><b id="frBottomCartCount" class="fr-bottom-cart-count">0</b></button>
- <button data-page="explore" onclick="showPage('explore')"><span>☷</span>Categories</button>
+ <button data-page="explore" onclick="showPage('explore')"><span>☷</span>Services</button>
  <button data-page="orders" onclick="requireLogin(()=>showPage('orders'))"><span>🧾</span>Orders</button>
- <button data-page="menu" onclick="openDrawer()"><span>☰</span>Menu</button>
- 
+ <button data-page="support" onclick="showPage('support')"><span>🎧</span>Help</button>
+ <button data-page="profile" onclick="currentUser?showPage('profile'):openAuth('login','customer')"><span>👤</span>Account</button>
 </nav>
 
 <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this)closeDrawer()"><aside class="drawer">
@@ -1930,6 +1938,8 @@ window.frLoadWallet=frLoadWallet;window.frRequestWalletWithdrawal=frRequestWalle
 function showPage(id){
  const target=document.getElementById(id);if(!target||!target.classList.contains('page')){console.warn('FR navigation: unknown page',id);return;}
  document.querySelectorAll('main .page').forEach(p=>p.classList.toggle('active',p.id===id));
+ const navKey=({home:'home',explore:'explore',orders:'orders',support:'support',profile:'profile'})[id]||'explore';
+ document.querySelectorAll('.fr-customer-bottom-nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===navKey));
  try{window.scrollTo({top:0,behavior:'instant'});}catch(_e){window.scrollTo(0,0);}
  if(id==='orders'&&typeof frLoadCustomerCompletionCodes==='function')frLoadCustomerCompletionCodes();
  if(id==='wallet')frLoadWallet();
