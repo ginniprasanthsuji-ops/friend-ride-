@@ -527,3 +527,14 @@ User reprioritized implementation ahead of registration testing: App Vidyalaya, 
 - Corrected the test in Main commit `8bfdfaf` by filling the required Step 1 fields and uploading the shared tiny test PNG before clicking Next. The test now isolates the intended address auto-detect behavior and then verifies Aadhaar guides/upload controls.
 - GitHub status and workflow-run API still return empty entries for this commit; CI execution is unverified. No local Playwright runtime is available through the current connected GitHub actions; do not mark execution passing.
 - Main only; no SQL migrations; Production untouched.
+
+## Customer home hierarchy and role-aware login UI continuation (2026-12-09)
+
+- Main index.html updated to prioritize Ride Booking, Food Delivery, Friend Mart, Parcel, Laundry and Home Services at the top of the customer home service grid. Goods, ERS/RRS, Schedule, All Services and Recharges follow.
+- Clarified the ERS/RRS label as shared and registered rides, and expanded TASKO / Vidyalaya labels into customer-understandable service descriptions.
+- Removed duplicate catalogue shortcuts, duplicate More Services tiles and the legacy full-width Join FRIEND RIDE registration card from the customer home. Kept the compact, collapsible Join as Driver / Partner entry point; removed the partner subscription badge panel from the customer home (partner subscription access remains in the Partner Dashboard).
+- Clarified the existing two-step login UI with Step 1 mobile number and Step 2 OTP labels. Updated the registration-switch label for Driver, Partner and Admin contexts. OTP/authentication handlers and verification logic were not changed.
+- Existing bottom navigation already contains the five destinations Home, Services, Orders, Help and Account; it was preserved unchanged.
+- Main commits: UI c6fef3efe5d0bf25676e30f5a842f9b75481d43f; Playwright regression source cb59696537ccc0e293bd2f0abd9e0c3602c12897.
+- Source-level checks confirm the new service ordering, removal of duplicate home blocks, preservation of OTP handlers, and retention of the five-item bottom navigation. GitHub Actions Main Regression, Playwright Regression and Pages Deploy were triggered by the test commit and were pending/queued at the time of this entry. Do not report test pass or live deployment until those exact runs complete successfully.
+- No SQL/database migrations; no changes to Book Ride, ERS/RRS backend logic, FCM/push handlers, service worker, or payment flows.
