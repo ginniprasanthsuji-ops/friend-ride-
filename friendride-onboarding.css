@@ -95,3 +95,29 @@ header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
 header.topbar.home-topbar #frRideUnreadBadge{background:#ff6b1a!important;color:#fff!important;border:2px solid #071126!important}
 .fr-home-brand .fr-home-logo{display:block;width:54px;height:54px;max-width:54px;object-fit:contain;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 @media(max-width:380px){header.topbar.home-topbar{padding:9px 8px!important;gap:7px!important}header.topbar.home-topbar #frTopProfileBtn,header.topbar.home-topbar .fr-notify-bell{flex-basis:36px;width:36px!important;height:36px!important;min-width:36px!important}.fr-home-brand .fr-home-logo{width:46px;height:46px;max-width:46px}}
+
+
+/* FRIEND RIDE Food Delivery visual alignment — navy, white, orange; additive only */
+.fr-home-welcome{background:radial-gradient(circle at 88% 12%,#294a78 0,transparent 32%),linear-gradient(118deg,#071126 0%,#12315b 72%,#1a4774 100%)!important;box-shadow:0 12px 26px #07112622!important}
+.fr-home-welcome .fr-home-eyebrow{color:#ffbd82!important}
+.fr-home-welcome .fr-home-search{border:1px solid #e2e8f0;box-shadow:0 5px 16px #07112624}
+.fr-home-welcome .fr-home-search button{background:#f47721!important;color:#fff!important}
+.fr-home-section-head h2{color:#10284d!important}
+.fr-home-service-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+.fr-home-service{background:#fff!important;border:1px solid #e2e8f0!important;box-shadow:0 5px 16px #10284d0d!important;border-radius:16px!important;min-height:106px}
+.fr-home-service>span{filter:drop-shadow(0 3px 2px #10284d18)}
+.fr-home-service b{color:#183451}
+.fr-home-quick-actions button{border-color:#e2e8f0!important;color:#173451!important}
+.market-heading h2{color:#10284d}
+.market-store,.market-product,.market-product-3d{border-color:#e2e8f0!important;box-shadow:0 7px 18px #10284d10!important;border-radius:17px!important}
+.market-store-art{background:linear-gradient(135deg,#eaf1fa,#fff0df)!important}
+.market-store-info b,.market-product-info b{color:#173451}
+.market-category-row button,.catalogue-category-pills button{border-color:#dbe4ef;color:#173e68}
+.market-category-row button.active,.catalogue-category-pills button.active{background:#12315b;color:#fff;border-color:#12315b}
+.market-price{color:#12315b!important}
+.fr-cart-top{border-color:#dce5ef!important;box-shadow:0 6px 18px #10284d12!important}
+.fr-cart-top>strong,.fr-cart-heading-count{background:#12315b!important}
+.fr-payment-panel{background:#f5f8fc!important;border-color:#dce5ef!important}
+.fr-payment-method{border-color:#dce5ef!important}
+#frFoodCheckoutStatus{border-radius:12px}
+@media(max-width:360px){.fr-home-service-grid{gap:6px!important}.fr-home-service{min-height:98px;padding:8px 2px}.fr-home-service>span{font-size:27px}.fr-home-service b{font-size:11px}}
