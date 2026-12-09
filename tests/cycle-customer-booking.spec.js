@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem('fr_onboarding_completed_v2', '1')); });
+
 test('Home Cycle Delivery card opens the dedicated customer booking modal', async ({ page }) => {
   await page.goto('/');
   const card = page.locator('#frFeatureLaunchCards .fr-feature-launch-card')
