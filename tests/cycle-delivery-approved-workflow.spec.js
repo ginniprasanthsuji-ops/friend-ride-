@@ -25,7 +25,7 @@ test('Cycle Delivery customer booking validates form and saves local booking dra
   await expect(modal.locator('#frCycleRegistered')).toHaveClass(/selected/);
   await modal.locator('#frCycleLater').click();
   await expect(modal.locator('#frCycleScheduleDate')).toBeVisible();
-  await modal.locator('#frCycleScheduleAt').fill('2026-12-06T10:00');
+  await modal.locator('#frCycleScheduleAt').fill('2026-12-10T10:00');
   await modal.locator('#frCycleCustomerConsent').check();
   await modal.getByRole('button', { name: /Review & Prepare Booking/i }).click();
   await expect(modal.locator('#frCycleCustomerStatus')).toContainText('Booking draft prepared locally');
@@ -33,7 +33,7 @@ test('Cycle Delivery customer booking validates form and saves local booking dra
   expect(saved).toContain('Documents parcel');
   expect(saved).toContain('Tekkali Bus Stand');
   expect(saved).toContain('registered');
-  expect(saved).toContain('2026-12-06T10:00');
+  expect(saved).toContain('2026-12-10T10:00');
 });
 
 test('Cycle Delivery booking blocks submission when required data is missing', async ({ page }) => {
@@ -41,6 +41,6 @@ test('Cycle Delivery booking blocks submission when required data is missing', a
   await page.locator('#frFeatureLaunchCards .fr-feature-launch-card').filter({ hasText: 'Cycle Delivery' }).click();
   const modal=page.locator('#frCycleCustomerModal');
   await modal.getByRole('button', { name: /Review & Prepare Booking/i }).click();
-  await expect(modal.locator('#frCycleCustomerStatus')).toContainText('Please complete required fields');
+  await expect(modal.locator('#frCycleCustomerStatus')).toContainText(/దయచేసి అన్ని తప్పనిసరి వివరాలు|Please complete required fields/);
   expect(await page.evaluate(()=>localStorage.getItem('fr_cycle_delivery_booking_draft_v1'))).toBeNull();
 });
