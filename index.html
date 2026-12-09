@@ -1138,6 +1138,48 @@ body{background:#f8fafc!important}
 @media(hover:hover){#laundryService .fr-super-options button:hover{border-color:#67e8f9;box-shadow:0 8px 20px rgba(8,145,178,.1)}}
 @media(max-width:420px){#homeServices .row{grid-template-columns:1fr}#homeServices>.card:nth-child(2) .btn{flex-basis:100%}#laundryService .fr-super-options{gap:8px}#laundryService .fr-super-options button{min-height:104px;padding:11px}#laundryService>.fr-super-hero{padding:20px 16px}#laundryService .fr-super-hero-icon{right:12px;width:66px;height:66px;font-size:34px}}
 </style>
+
+<style id="fr-tracking-orders-profile-premium-refresh">
+/* Customer tracking, bookings and profile — visual-only layer */
+#orders,#tracking,#profile{padding:12px;background:#f5f8fc}
+#orders>.card,#tracking>.card,#profile>.card{max-width:780px;margin:0 auto 14px;padding:clamp(15px,4vw,23px);border:1px solid #e4ecf4;border-radius:23px;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.055)}
+#orders h2,#tracking h2,#profile h2{margin:0 0 7px;color:#0f172a;font-size:clamp(22px,5vw,28px);font-weight:900;letter-spacing:-.55px}
+#orders h3,#tracking h3,#profile h3{margin:18px 0 10px;color:#1e293b;font-size:16px;font-weight:850}
+#orders .muted,#tracking .muted,#profile .muted{color:#64748b}
+#orders .notice,#tracking .notice{margin:12px 0;padding:13px 14px;border:1px solid #dbeafe;border-radius:14px;background:#eff6ff;color:#1e40af;font-size:13px;line-height:1.5}
+#orders .empty-state{margin:10px 0;padding:18px;border:1px dashed #cbd5e1;border-radius:15px;background:#f8fafc;color:#64748b;text-align:center}
+#orders .btn,#tracking .btn,#profile .btn{min-height:46px;border-radius:13px;font-weight:800}
+#orders>.card>.btn.light{width:100%;margin-top:12px;border:0;background:#0e7490;color:#fff}
+#tracking>.card>h2:after{content:"LOCATION & SAFETY";display:block;width:max-content;margin-top:8px;padding:5px 9px;border-radius:999px;background:#e6f8fb;color:#0e7490;font-size:9px;font-weight:900;letter-spacing:1px}
+#tracking #trackingCategoryTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+#tracking #trackingCategoryTabs button{min-width:0;min-height:44px;padding:8px 5px;border-radius:12px;font-size:12px;font-weight:850}
+#tracking #trackingCategoryTabs .btn.purple{border:0;background:#0e7490;color:#fff}
+#tracking #trackingCategoryTabs .btn.light{border:1px solid #dbe5ef;background:#f8fafc;color:#334155}
+#tracking .track-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+#tracking .track-actions button{min-height:49px;padding:10px;border:1px solid #dbeafe;border-radius:14px;background:#f0f9ff;color:#075985;font-size:13px;font-weight:800;text-align:left}
+#tracking #trackingMap{min-height:190px;overflow:hidden;border:1px solid #dbe5ef;border-radius:18px;background:#eef5f8}
+#tracking .listrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 0;padding:14px;border:1px solid #e2eaf2;border-radius:16px;background:#f8fafc}
+#tracking .listrow b{color:#0f172a;font-size:15px}
+#tracking #trackingPill{flex:0 0 auto;padding:6px 10px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:850}
+#tracking .row{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+#tracking .row>.btn{flex:1 1 145px}
+#tracking .btn.light{border:1px solid #dbe5ef;background:#f8fafc;color:#334155}
+#tracking .btn.red{border:0;background:#fff1f2;color:#be123c}
+#tracking>.card>.card{margin:16px 0 0;padding:16px;border:1px solid #fee2e2;border-radius:19px;background:linear-gradient(145deg,#fff,#fff7f7);box-shadow:none}
+#tracking>.card>.card h3{margin:0 0 12px;color:#9f1239}
+#tracking>.card>.card .row a{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+#tracking>.card>.card .field{margin:12px 0}
+#tracking>.card>.card label{display:block;margin-bottom:6px;color:#334155;font-size:12px;font-weight:750}
+#tracking>.card>.card input{width:100%;min-height:46px;padding:11px 13px;border:1px solid #e2cfd4;border-radius:12px;background:#fff;color:#0f172a}
+#tracking>.card>.card input:focus{border-color:#fb7185;outline:0;box-shadow:0 0 0 3px rgba(244,63,94,.12)}
+#tracking>.card>.card .btn.red{width:100%;min-height:52px;background:#e11d48;color:#fff;box-shadow:0 8px 18px rgba(225,29,72,.16)}
+#tracking #sosStatus{border-color:#fecdd3;background:#fff1f2;color:#9f1239}
+#profile>.card{overflow:hidden}
+#profile>.card h2:before{content:"ACCOUNT";display:block;margin-bottom:9px;color:#0e7490;font-size:10px;font-weight:900;letter-spacing:1.4px}
+#profile #profileInfo{min-height:88px;margin:12px 0;padding:15px;border:1px solid #e2eaf2;border-radius:16px;background:#f8fafc;color:#475569;line-height:1.55}
+#profile>.card>.btn.red{width:100%;min-height:50px;margin-top:12px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+@media(max-width:420px){#tracking #trackingCategoryTabs{gap:5px}#tracking #trackingCategoryTabs button{font-size:11px}#tracking .track-actions{gap:7px}#tracking .track-actions button{font-size:12px;padding:9px}#tracking>.card>.card .row{gap:7px}#tracking>.card>.card .row a{flex:1 1 28%}}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
