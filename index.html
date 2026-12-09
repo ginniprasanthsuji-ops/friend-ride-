@@ -911,6 +911,67 @@ nav.bottom.premium-bottom button span{
 .premium-bottom button{font-size:11px}
 @media(max-width:380px){.premium-bottom button{font-size:10px}.premium-bottom button span{font-size:19px}}
 </style>
+
+<style id="fr-customer-premium-home-refresh">
+/* Visual-only customer home refresh. Existing markup, handlers and data flow remain unchanged. */
+:root{--purple:#0f172a;--purple2:#0e7490;--navy:#0f172a;--bg:#f8fafc;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--green:#059669}
+html,body{background:#f8fafc!important;color:#0f172a}
+body{background:#f8fafc!important}
+.topbar.home-topbar{background:#fff!important;color:#0f172a!important;border-bottom:1px solid #e2e8f0!important;box-shadow:0 3px 14px #0f172a0a!important}
+.home-topbar .iconbtn{background:#f1f5f9!important;color:#0f172a!important}
+.home-topbar .location-head{color:#0f172a!important}
+.home-topbar .location-head span{color:#64748b!important}
+.home-topbar .notify-btn{background:#f1f5f9!important;color:#0f172a!important;border-color:#e2e8f0!important}
+#home .fr-home-welcome{margin:0 -2px 18px;padding:16px 14px 14px;border:1px solid #e2e8f0;border-radius:0 0 24px 24px;background:#fff!important;color:#0f172a!important;box-shadow:0 8px 22px #0f172a08!important}
+#home .fr-home-brand-row{margin-bottom:14px}
+#home .fr-home-brand-row h1{color:#0f172a!important;font-size:23px;letter-spacing:-.35px}
+#home .fr-home-brand-row p{color:#64748b!important}
+#home .fr-home-eyebrow{color:#0891b2!important}
+#home .fr-home-eyebrow.dark{color:#0e7490!important}
+#home .fr-home-profile{background:#ecfeff!important;color:#0e7490!important;border:1px solid #bae6fd!important}
+#home .fr-home-search{background:#f8fafc!important;border:1px solid #e2e8f0!important;box-shadow:none!important;border-radius:15px}
+#home .fr-home-search>span{color:#0891b2!important}
+#home .fr-home-search input{color:#0f172a!important}
+#home .fr-home-search button{background:#0e7490!important;color:#fff!important;border-radius:11px}
+#home .fr-home-section-head{margin:18px 0 11px}
+#home .fr-home-section-head h2{color:#0f172a!important;font-size:18px}
+#home .fr-home-section-head>button{background:#ecfeff!important;color:#0e7490!important;border:1px solid #bae6fd!important}
+#home .fr-home-service-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+#home .fr-home-service{min-height:116px!important;padding:12px 6px 10px!important;border:1px solid #e2e8f0!important;border-radius:18px!important;background:#fff!important;color:#0f172a!important;box-shadow:0 5px 16px #0f172a08!important;gap:6px!important}
+#home .fr-home-service>span{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#ecfeff;font-size:27px!important;filter:none!important}
+#home .fr-home-service b{font-size:11px!important;line-height:1.25;color:#0f172a!important}
+#home .fr-home-service small{font-size:9px!important;color:#64748b!important;line-height:1.25}
+#home .fr-hs-green>span{background:#dcfce7!important}
+#home .fr-hs-orange>span{background:#ffedd5!important}
+#home .fr-hs-yellow>span{background:#fef9c3!important}
+#home .fr-hs-blue>span{background:#e0f2fe!important}
+#home .fr-hs-lime>span{background:#ecfccb!important}
+#home .fr-hs-pink>span{background:#fce7f3!important}
+#home .fr-hs-cyan>span{background:#cffafe!important}
+#home .fr-hs-violet>span{background:#ede9fe!important}
+#home .fr-home-quick-actions{gap:8px}
+#home .fr-home-quick-actions button,#home .fr-home-safety-row button{border:1px solid #e2e8f0!important;border-radius:15px!important;background:#fff!important;color:#0f172a!important;box-shadow:0 4px 14px #0f172a08!important;min-height:76px}
+#home .fr-home-quick-actions small,#home .fr-home-safety-row small{color:#64748b!important}
+#home .fr-home-offer{background:linear-gradient(110deg,#fef3c7,#fffbeb)!important;color:#78350f!important;border:1px solid #fde68a!important;box-shadow:none!important}
+#home .fr-feature-launch{border:1px solid #e2e8f0!important;border-radius:20px!important;background:#fff!important;box-shadow:0 6px 18px #0f172a08!important}
+#home .fr-feature-launch-head h2{color:#0f172a!important}
+#home .fr-feature-launch-card{border:1px solid #e2e8f0!important;border-radius:16px!important;background:#fff!important;box-shadow:0 4px 12px #0f172a08!important;color:#0f172a!important}
+#home .fr-home-help-compact{border:1px solid #bae6fd!important;background:#f0f9ff!important;border-radius:15px!important}
+#home .fr-home-help-compact a{color:#075985!important}
+#home .fr-poster{box-shadow:0 8px 18px #0f172a18!important}
+#home .fr-poster-dots span{background:#cbd5e1!important}
+#home .fr-poster-dots span:first-child{background:#0891b2!important}
+#home .home-section-title h2{color:#0f172a!important}
+#home .store-card{border:1px solid #e2e8f0!important;border-radius:16px!important;background:#fff!important;box-shadow:0 5px 14px #0f172a08!important}
+#home .home-pro-service{border:1px solid #e2e8f0!important;border-radius:17px!important;background:#fff!important;box-shadow:0 5px 14px #0f172a08!important}
+#home .home-pro-service b{color:#0f172a!important}
+.bottom{background:#fffffffa!important;border-top:1px solid #e2e8f0!important;box-shadow:0 -5px 18px #0f172a0a!important}
+.bottom button.active{color:#0e7490!important}
+.bottom button.active span{background:#ecfeff!important}
+@media(max-width:360px){#home .fr-home-service-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}#home .fr-home-service{min-height:108px!important}}
+@media(min-width:650px){#home .fr-home-service-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+</style>
+
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
