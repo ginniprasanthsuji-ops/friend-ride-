@@ -952,11 +952,12 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <button class="fr-home-service fr-hs-orange" onclick="requireLogin(()=>showPage('food'))"><span>🍛</span><b>Food Delivery</b><small>Meals & restaurants</small></button>
   <button class="fr-home-service fr-hs-yellow" onclick="requireLogin(()=>showPage('shops'))"><span>🛒</span><b>Friend Mart</b><small>Local stores</small></button>
   <button class="fr-home-service fr-hs-blue" onclick="requireLogin(()=>showPage('parcel'))"><span>📦</span><b>Parcel Services</b><small>Send anything</small></button>
-  <button class="fr-home-service fr-hs-lime" onclick="requireLogin(()=>showPage('goods'))"><span>🚚</span><b>Goods Services</b><small>Move your goods</small></button>
-  <button class="fr-home-service fr-hs-pink" onclick="requireLogin(()=>showPage('homeServices'))"><span>🧰</span><b>Home Services</b><small>Experts at home</small></button>
-  <button class="fr-home-service fr-hs-cyan" onclick="requireLogin(()=>showPage('scheduled'))"><span>🗓️</span><b>Schedule</b><small>Book in advance</small></button>
-  <button class="fr-home-service fr-hs-violet" onclick="showPage('explore')"><span>☷</span><b>All Services</b><small>Explore more</small></button>   <button class="fr-home-service fr-hs-blue" onclick="menuGo('rideStation');frStationRefresh()"><span>🚦</span><b>ERS / RRS Station</b><small>Live rides • Post ride • Book</small></button>
   <button class="fr-home-service fr-hs-pink" onclick="requireLogin(()=>showPage('laundryService'))"><span>👕</span><b>Laundry</b><small>Wash • Iron • Dry Clean</small></button>
+  <button class="fr-home-service fr-hs-pink" onclick="requireLogin(()=>showPage('homeServices'))"><span>🧰</span><b>Home Services</b><small>Experts at home</small></button>
+  <button class="fr-home-service fr-hs-lime" onclick="requireLogin(()=>showPage('goods'))"><span>🚚</span><b>Goods Services</b><small>Move your goods</small></button>
+  <button class="fr-home-service fr-hs-blue" onclick="menuGo('rideStation');frStationRefresh()"><span>🚦</span><b>ERS / RRS – Shared & Registered Rides</b><small>Join a live ride • Post a ride • Book a seat</small></button>
+  <button class="fr-home-service fr-hs-cyan" onclick="requireLogin(()=>showPage('scheduled'))"><span>🗓️</span><b>Schedule</b><small>Book in advance</small></button>
+  <button class="fr-home-service fr-hs-violet" onclick="showPage('explore')"><span>☷</span><b>All Services</b><small>Explore more</small></button>
   <button class="fr-home-service fr-hs-blue" onclick="requireLogin(()=>showPage('billPayments'))"><span>💳</span><b>Recharges & Bills</b><small>Mobile • Gas • Credit Card</small></button>
  </div>
 
@@ -966,9 +967,9 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <div class="fr-feature-launch-head"><div><span>MORE SERVICES</span><h2>More FRIEND RIDE Services</h2><p>Quick access to your additional service modules</p></div></div>
   <div class="fr-feature-launch-grid">
    <button type="button" class="fr-feature-launch-card" onclick="window.frOpenCycleDeliveryFeature()"><span class="fr-feature-launch-art fr-art-cycle" aria-hidden="true">🚲</span><b>Cycle Delivery</b><small>Local eco delivery</small></button>
-   <button type="button" class="fr-feature-launch-card" onclick="window.frOpenTaskoFeature()"><span class="fr-feature-launch-art fr-art-tasko" aria-hidden="true">🧰</span><b>TASKO</b><small>On-demand daily helpers</small></button>
+   <button type="button" class="fr-feature-launch-card" onclick="window.frOpenTaskoFeature()"><span class="fr-feature-launch-art fr-art-tasko" aria-hidden="true">🧰</span><b>TASKO — Daily Helpers</b><small>On-demand local help</small></button>
    <button type="button" class="fr-feature-launch-card" onclick="window.ufr21OpenSmartGroceryEMI()"><span class="fr-feature-launch-art fr-art-emi" aria-hidden="true">🛒</span><b>Smart Grocery EMI</b><small>Grocery limit • Admin review</small></button>
-    <button type="button" class="fr-feature-launch-card" onclick="window.frOpenVidyalayaFeature()"><span class="fr-feature-launch-art fr-art-vidyalaya" aria-hidden="true">🎓</span><b>Vidyalaya</b><small>School • Homework • Learning</small></button>
+    <button type="button" class="fr-feature-launch-card" onclick="window.frOpenVidyalayaFeature()"><span class="fr-feature-launch-art fr-art-vidyalaya" aria-hidden="true">🎓</span><b>Vidyalaya — Learning Services</b><small>School • Homework • Learning</small></button>
   </div>
  </section>
  <div class="fr-home-quick-actions">
@@ -987,7 +988,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
    <button type="button" onclick="openAuth('login','partner')">Partner Sign In</button>
   </div>
  <button class="fr-home-offer" onclick="showPage('offers')"><span class="fr-offer-icon">🎁</span><span class="fr-offer-copy"><small>REFERRAL REWARDS</small><b>₹50 Customer Referral Reward</b><em>Driver & Partner: 1 Month Free Subscription • Eligibility & T&amp;C apply</em></span><span class="fr-offer-arrow">→</span></button>
- <section id="frSubscriptionBadgeHub" class="fr-sub-badge-hub"><h2>🏅 Partner Subscription Badges</h2><p>Tap your role badge to open the subscription checkout.</p><div class="fr-sub-badge-grid"><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🏪</span><b>Partner</b><small>Subscription Plan</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🧰</span><b>Home Services</b><small>Technician Subscription</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🛠️</span><b>TASKO</b><small>Task Partner Subscription</small><span class="badge-crown">👑</span></a><a class="fr-sub-badge" href="https://rzp.io/rzp/54cMN1g" target="_blank" rel="noopener noreferrer"><span class="badge-art">🚗</span><b>Driver</b><small>Subscription Plan</small><span class="badge-crown">👑</span></a></div></section><style id="fr-sub-badge-hub-style">.fr-sub-badge-hub{margin:14px 0 16px;padding:14px;border-radius:22px;background:linear-gradient(135deg,#fff,#f2f6ff);border:1px solid #d9e5ff}.fr-sub-badge-hub h2{margin:0 0 5px;color:#122d67;font-size:18px}.fr-sub-badge-hub p{margin:0 0 12px;color:#5d6780;font-size:12px}.fr-sub-badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fr-sub-badge{position:relative;text-decoration:none;color:#fff;background:linear-gradient(145deg,#082b76,#1248a4 55%,#f07813);border:2px solid #ffb82d;border-radius:18px;padding:12px 8px 14px;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 5px 12px #142b551f;text-align:center}.fr-sub-badge .badge-art{font-size:35px;filter:drop-shadow(0 3px 3px #0004)}.fr-sub-badge b{font-size:16px}.fr-sub-badge small{font-size:10px;color:#fffce8}.fr-sub-badge .badge-crown{position:absolute;right:7px;top:5px;font-size:18px}@media(min-width:650px){.fr-sub-badge-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}</style></details>
+</details>
  <div class="fr-poster-rail" aria-label="Friend Ride offers and safety posters">
  <button type="button" class="fr-poster fr-poster-gift" onclick="requireLogin(()=>showPage('laundryService'))" aria-label="రెండు ఆర్డర్లు పూర్తి చేసిన వారికి మొదటిసారి ఉచితంగా వాషింగ్ మరియు ఐరన్">
   <span class="fr-poster-copy"><span class="fr-poster-kicker">ప్రత్యేక లాండ్రీ ఆఫర్</span><h3>లాండ్రీ వాషింగ్ &amp; ఐరన్ ఉచితం!</h3><p>గ్రోసరీ, ఫుడ్, రైడ్ లేదా ఇతర డెలివరీలలో ఏవైనా 2 ఆర్డర్లు విజయవంతంగా పూర్తి చేసిన తర్వాత మాత్రమే ఈ ఆఫర్ పొందవచ్చు. మొదటిసారి మాత్రమే — 1 కేజీ బట్టలు లేదా 6 జతల వరకు వాషింగ్ మరియు ఐరన్ ఉచితం.</p><span class="fr-poster-cta">ఇప్పుడే లాండ్రీ బుక్ చేయండి</span></span><span class="fr-poster-art" aria-hidden="true">🧺</span>
@@ -1023,11 +1024,6 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <button onclick="requireLogin(()=>showPage('tracking'))"><span>🆘</span><b>Emergency / SOS</b><small>Open safety & SOS panel</small></button>
  </div>
  <div class="home-section-title"><h2>Shop by Catalogue</h2><button onclick="requireLogin(()=>showPage('shops'))">Explore →</button></div>
- <div class="home-catalog-shortcuts">
-  <button onclick="requireLogin(()=>showPage('shops'))"><b>🛒 Grocery & Local Stores</b><small>Rice, dals, daily essentials</small></button>
-  <button onclick="requireLogin(()=>showPage('food'))"><b>🍽️ Restaurant Menus</b><small>Tiffins, meals, biryani</small></button>
-  <button onclick="requireLogin(()=>showPage('shops'))"><b>🥬 Fresh & Bakery</b><small>Vegetables, fruits, bakery</small></button>
- </div>
  <div class="home-section-title"><h2>Featured Stores</h2><button onclick="showPage('shops')">See All →</button></div>
  <div class="store-strip"><button class="store-card" onclick="requireLogin(()=>showPage('shops'))"><span>🥦</span><b>Fresh Grocery</b><small>Daily essentials</small></button><button class="store-card" onclick="requireLogin(()=>showPage('food'))"><span>🍛</span><b>Popular Food</b><small>Meals & snacks</small></button><button class="store-card" onclick="requireLogin(()=>showPage('shops'))"><span>🏪</span><b>Local Stores</b><small>Shops near you</small></button></div>
  <div class="home-section-title"><h2>Home Services</h2><button onclick="showPage('homeServices')">See All →</button></div>
@@ -1045,8 +1041,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <button class="home-pro-service" style="--svc-a:#ffe0ec;--svc-b:#ec78a7" onclick="requireLogin(()=>openEventService('Beauty Makeover'))"><span class="home-pro-art">💄</span><b>Beauty Makeover</b></button>
  </div>
  <div class="home-section-title"><h2>More Services</h2><button onclick="showPage('explore')">View All →</button></div>
- <div class="home-more-grid"><button onclick="requireLogin(()=>showPage('parcel'))">📦<b>Parcel</b></button><button onclick="requireLogin(()=>showPage('goods'))">🚚<b>Goods</b></button><button onclick="requireLogin(()=>showPage('homeServices'))">🧰<b>Home Services</b></button><button onclick="requireLogin(()=>showPage('scheduled'))">🗓️<b>Schedule</b></button></div>
- <div class="card join-card"><h2>Join FRIEND RIDE</h2><div class="grid"><button class="tile" onclick="openAuth('register','customer')"><span class="emoji">👤</span><b>Customer Registration</b></button><button class="tile" onclick="openAuth('register','driver')"><span class="emoji">🚗</span><b>Driver Registration</b></button><button class="tile" onclick="openAuth('register','partner')"><span class="emoji">🏪</span><b>Partner Registration</b></button><a class="tile" href="./delivery-partner.html" aria-label="Open Delivery Partner Portal" style="display:block;text-decoration:none;color:inherit"><span class="emoji">🚚</span><b>Delivery Partner Portal</b></a></div></div>
+
 </section>
 
 <section id="explore" class="page"><div class="card"><h2>Explore FRIEND RIDE Services</h2><p class="muted">Choose the service you need.</p><div class="fr-explore-service-grid">
@@ -1800,16 +1795,17 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
   <button class="role active" data-role="customer" onclick="chooseRole('customer')">👤 Customer</button>
  </div>
  <div id="loginForm">
-  <div class="field"><label>Mobile Number</label><input id="loginPhone" type="tel" inputmode="numeric" placeholder="10 digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
+  <div class="field"><label>Step 1 · Mobile Number</label><input id="loginPhone" type="tel" inputmode="numeric" placeholder="10 digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
   <button id="loginSendOtpBtn" class="btn" style="width:100%" onclick="sendLoginOtp()">Send OTP</button>
   <div class="hide" id="otpArea">
-   <div class="field"><label>Enter 6-digit OTP</label><input id="loginOtp" type="tel" inputmode="numeric" placeholder="6 digit OTP" autocomplete="one-time-code" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"></div>
+   <p class="muted" style="margin:8px 0 4px;font-weight:800">Step 2 · Enter the OTP sent to your mobile</p>
+   <div class="field"><label>6-digit OTP</label><input id="loginOtp" type="tel" inputmode="numeric" placeholder="6 digit OTP" autocomplete="one-time-code" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"></div>
    <button id="loginVerifyOtpBtn" class="btn light" style="width:100%" onclick="verifyLoginOtp()">Verify OTP & Continue</button>
    <button type="button" class="btn light" style="width:100%;margin-top:7px" onclick="frChangeLoginPhone()">Change Mobile Number</button>
    <small id="loginOtpResendStatus" class="muted" aria-live="polite">You can request a new OTP after 30 seconds.</small>
    <button id="loginResendOtpBtn" class="btn light hide" style="width:100%;margin-top:8px" onclick="sendLoginOtp()" disabled>Resend OTP</button>
   </div>
-  <button class="btn light" style="width:100%;margin-top:8px" onclick="switchAuth('register')">New Customer Registration</button>
+  <button id="loginRegisterSwitchBtn" class="btn light" style="width:100%;margin-top:8px" onclick="switchAuth('register')">New Customer Registration</button>
  </div>
  <div id="registerForm" class="hide">
   <div class="field"><label>Full Name *</label><input id="regName" placeholder="Enter your full name"></div>
@@ -2065,6 +2061,7 @@ function openAuth(mode='login',role='customer'){
  if(modal)modal.classList.toggle('fr-role-special',role!=='customer');
  const title=$('authTitle'),loginForm=$('loginForm'),regForm=$('registerForm');
  const registering=(mode==='register'||mode==='registration');
+ const registerSwitch=$('loginRegisterSwitchBtn');if(registerSwitch)registerSwitch.textContent=role==='driver'?'New Driver Registration':role==='partner'?'New Partner Registration':role==='admin'?'Admin access is invitation-only':'New Customer Registration';
  if(modal){
   modal.classList.add('show','fr-role-locked');
   modal.style.display='flex';modal.style.visibility='visible';modal.style.opacity='1';
