@@ -5982,7 +5982,7 @@ async function frAdminUpdateSupportTicket(id,status){
   const overlay=document.getElementById('frVSchoolOverlay'),content=document.getElementById('frVSchoolContent');
   if(!overlay){alert('Vidyalaya could not load. Refresh and retry.');return;}
   overlay.classList.add('open');
-  if(!window.sb){if(content)content.innerHTML='<div class="fr-vschool-card"><h3>Secure connection unavailable</h3><p>Please check your internet connection and retry.</p></div>';return;}
+  const schoolClient=window.frUnifiedSb||window.sb;if(!schoolClient?.auth){if(content)content.innerHTML='<div class="fr-vschool-card"><h3>Secure connection unavailable</h3><p>The school service could not initialize its secure backend client. Please retry.</p></div>';return;}
   if(typeof window.frVSchoolStart==='function')window.frVSchoolStart();
   else if(content)content.innerHTML='<div class="fr-vschool-card"><h3>Vidyalaya is loading</h3><p>Please wait and retry.</p></div>';
  };
