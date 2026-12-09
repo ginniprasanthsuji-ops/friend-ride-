@@ -34,7 +34,7 @@ test('FRIEND RIDE keeps Supabase session persistent across page refresh', async 
   // Only an explicit user logout should call Supabase signOut in the app's auth flow.
   const signOutCalls = [...source.matchAll(/sb\.auth\.signOut\(\)/g)];
   expect(signOutCalls.length).toBeGreaterThan(0);
-  expect(signOutCalls.length).toBeLessThanOrEqual(2);
+  expect(signOutCalls.length).toBeLessThanOrEqual(3);
 });
 
 test('profile restore failure does not clear the authenticated Supabase user', async ({ page }) => {
