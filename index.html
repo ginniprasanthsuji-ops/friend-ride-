@@ -686,10 +686,6 @@ header.topbar.home-topbar .fr-notify-bell i{border-color:#071126!important}
 .fr-home-service-grid .fr-home-service>span{height:82px!important;min-height:82px!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;font-size:0!important}
 .fr-service-grid{gap:9px!important}
 .fr-service-card .fr-service-art{height:98px!important;min-height:98px!important;background-size:cover!important;background-position:center!important}
-/* Recharges/bills are postponed until a contracted, compliant live provider is approved. */
-#billPayments{display:none!important}
-.fr-home-service-grid .fr-home-service[onclick*="billPayments"]{display:none!important}
-button[onclick*="billPayments"],.menu-item[onclick*="billPayments"]{display:none!important}
 @media(max-width:390px){.fr-home-service-grid .fr-home-service{min-height:132px!important}.fr-home-service-grid .fr-home-service>span{height:74px!important;min-height:74px!important}.fr-unified-addition-btn{min-height:130px!important}}
 </style>
 
@@ -1493,7 +1489,6 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <button class="fr-home-service fr-hs-blue" onclick="menuGo('rideStation');frStationRefresh()"><span>🚦</span><b>ERS / RRS – Shared & Registered Rides</b><small>Join a live ride • Post a ride • Book a seat</small></button>
   <button class="fr-home-service fr-hs-cyan" onclick="requireLogin(()=>showPage('scheduled'))"><span>🗓️</span><b>Schedule</b><small>Book in advance</small></button>
   <button class="fr-home-service fr-hs-violet" onclick="showPage('explore')"><span>☷</span><b>All Services</b><small>Explore more</small></button>
-  <button class="fr-home-service fr-hs-blue" onclick="requireLogin(()=>showPage('billPayments'))"><span>💳</span><b>Recharges & Bills</b><small>Mobile • Gas • Credit Card</small></button>
  </div>
 
  <div class="fr-home-help-compact"><a href="tel:02269647121" aria-label="Call FRIEND RIDE support">🎧 Help & Support <span>24/7 · 02269647121</span></a></div>
@@ -1590,7 +1585,6 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
 <button class="fr-explore-service" onclick="showPage('rideStation')"><span class="fr-explore-art art-station">🚦</span><b>ERS / RRS Station</b><small>Live rides • Post ride • Book</small></button>
 <button class="fr-explore-service" onclick="requireLogin(()=>showPage('laundryService'))"><span class="fr-explore-art art-laundry">👕</span><b>Laundry Services</b><small>Wash • Iron • Dry Clean</small></button>
 <button class="fr-explore-service" onclick="showPage('bankingServices')"><span class="fr-explore-art art-banking">🏦</span><b>Banking & Financial Services</b><small>Banking • Insurance • Tax</small></button>
-<button class="fr-explore-service" onclick="requireLogin(()=>showPage('billPayments'))"><span class="fr-explore-art art-bills">💳</span><b>Recharges & All Bills</b><small>Mobile • Electricity • Gas</small></button>
 <button class="fr-explore-service" onclick="openEventService('Catering Services')"><span class="fr-explore-art art-catering">🍽️</span><b>Catering Services</b><small>Events & functions</small></button>
 <button class="fr-explore-service" onclick="openEventService('DJ – Sound & Lights')"><span class="fr-explore-art art-dj">🎧</span><b>DJ – Sound & Lights</b><small>Events & celebrations</small></button>
 <button class="fr-explore-service" onclick="openEventService('Beauty Makeover')"><span class="fr-explore-art art-beauty">💄</span><b>Beauty Makeover</b><small>Makeup & styling</small></button>
@@ -1736,29 +1730,7 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
   <button class="btn purple" onclick="frSuperServiceNotice('Laundry')">Find Laundry Partners</button>
  </div><div class="notice">Pickup request is submitted for partner confirmation. Final service availability and charges are confirmed before acceptance.</div>
 </section>
-<section id="billPayments" class="page">
- <div class="fr-super-hero bills"><button class="fr-super-back" onclick="showPage('home')">← Home</button><span class="fr-super-kicker">FRIEND RIDE • PAYMENTS HUB</span><h1>Recharges &amp; All Bill Payments</h1><p>Enter your utility-service and bill-reference details.</p><div class="fr-super-hero-icon">💳</div></div>
- <div class="fr-super-section"><h2>Select a Payment Category</h2><div class="fr-super-options bills-grid">
-  <button onclick="frBillSelect('Mobile Recharge')"><span>📱</span><b>Mobile Recharge</b><small>Prepaid / Postpaid</small></button>
-  <button onclick="frBillSelect('Electricity Bill')"><span>💡</span><b>Electricity</b><small>Power Bill</small></button>
-  <button onclick="frBillSelect('LPG Gas Booking')"><span>🔥</span><b>Gas Booking</b><small>LPG Cylinder</small></button>
-  <button onclick="frBillSelect('Piped Gas Bill')"><span>✨</span><b>Piped Gas</b><small>Gas Utility Bill</small></button>
-  <button onclick="frBillSelect('Water Bill')"><span>💧</span><b>Water Bill</b><small>Water Utility</small></button>
-  <button onclick="frBillSelect('DTH Recharge')"><span>📺</span><b>DTH Recharge</b><small>TV Subscription</small></button>
-  <button onclick="frBillSelect('Broadband Bill')"><span>🌐</span><b>Broadband</b><small>Internet Bill</small></button>
-  <button onclick="frBillSelect('Credit Card Bill')"><span>💳</span><b>Credit Card Bill</b><small>Supported issuers</small></button>
-  <button onclick="frBillSelect('FASTag Recharge')"><span>🚘</span><b>FASTag</b><small>Vehicle Tag Recharge</small></button>
-  <button onclick="frBillSelect('Insurance Premium')"><span>🛡️</span><b>Insurance</b><small>Eligible premiums</small></button>
-  <button onclick="frBillSelect('Loan EMI')"><span>🏦</span><b>Loan EMI</b><small>Supported lenders</small></button>
-  <button onclick="frBillSelect('Municipal Tax')"><span>🏛️</span><b>Municipal Bills</b><small>Where supported</small></button>
- </div></div>
- <div class="card fr-super-booking"><h2>Secure Bill Payment Redirect</h2>
-  <div class="field"><label>Selected Category</label><input id="frBillSelected" readonly placeholder="Select a category above"></div>
-  <div class="notice">Bharat Connect is the official customer page. Use your bank or authorized payment channel for bill payment. FRIEND RIDE does not collect your Consumer ID, card number, OTP, PIN, or CVV.</div>
-  <button class="btn purple" onclick="frOpenOfficialBillPayment()">Continue to Official Bill Payment</button>
-  <p><small>External website: www.bharat-connect.com • You will leave FRIEND RIDE. Payment confirmation and receipt are issued by the chosen payment channel, not FRIEND RIDE.</small></p>
- </div><div class="notice">This is a referral to the official Bharat Connect customer guide, not a direct payment gateway or automatic bill-payment integration.</div>
-</section>
+
 <style id="fr-super-services-ui">
 .fr-super-hero{position:relative;overflow:hidden;border-radius:24px;padding:22px 20px 26px;color:#fff;margin:4px 0 16px;min-height:190px}
 .fr-super-hero.laundry{background:radial-gradient(circle at 90% 18%,#9cebd0 0,transparent 27%),linear-gradient(120deg,#075c55,#159b83)}
