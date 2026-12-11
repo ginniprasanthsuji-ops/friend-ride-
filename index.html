@@ -3849,6 +3849,9 @@ async function sendLoginOtp(){
     if(result.ok!==true) throw Error(result.error||'OTP request was not accepted.');
     frRequestedLoginPhone=digits;
     $('otpArea')?.classList.remove('hide');
+    if(result.fallback===true&&/^\\d{6}$/.test(String(result.test_otp||''))){
+      showMessage('SMS failed. Test-mode Random OTP: '+result.test_otp+' (valid 5 minutes).');
+    }
     if(send)send.classList.add('hide');
     if(resend)resend.classList.remove('hide');
     const verify=$('loginVerifyOtpBtn');if(verify)verify.classList.remove('hide');
@@ -3926,7 +3929,11 @@ async function sendRegistrationOtp(){
     const result=await callApitxtOtp({action:'send',mobile:digits});
     if(result.ok!==true)throw Error(result.error||'Registration OTP could not be sent.');
     frRequestedRegPhone=digits;
-    showMessage(result.message||'SMS OTP sent. Verify your mobile; Admin approval comes later.','good');
+    if(result.fallback===true&&/^\\d{6}$/.test(String(result.test_otp||''))){
+      showMessage('SMS failed. Test-mode Random OTP: '+result.test_otp+' (valid 5 minutes).','good');
+    }else{
+      showMessage(result.message||'SMS OTP sent. Verify your mobile; Admin approval comes later.','good');
+    }
   } catch(e){showMessage('Registration OTP: '+e.message);}
 }
 async function verifyRegistrationOtpAndRegister(){
