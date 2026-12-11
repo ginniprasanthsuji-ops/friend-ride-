@@ -37,3 +37,7 @@ assert.ok(cert.includes('noreply@friendride.in'), 'Certificate must retain the f
 assert.ok(cert.includes('www.friendride.in'), 'Certificate must retain the fixed official website footer');
 assert.ok(cert.includes('color:rgba(10,44,104,.25)'), 'Certificate watermark must use 25 percent opacity');
 assert.ok(/fr-company-seal\{[^}]*opacity:\.25/.test(cert), 'Company seal must use 25 percent opacity');
+assert.ok(cert.includes('profile.partner_signature_path'), 'Certificate must fall back to the signed MOU signature saved on the partner profile');
+assert.ok(cert.includes('profile.partner_profile_photo_path'), 'Partner certificate must fall back to the partner profile photo');
+assert.ok(cert.includes('profile.driver_profile_photo_path'), 'Driver certificate must fall back to the driver profile photo');
+assert.ok(cert.includes('profile.business_name||profile.full_name'), 'Certificate name must use the partner business or profile name');
