@@ -48,7 +48,26 @@
      if(error)throw error;
      if(!cert){
        if(status)status.textContent='Application status: '+String(approval||'pending').toUpperCase()+'. Your certificate will be issued automatically after Admin approval.';
-       if(details)details.innerHTML='<p class="muted">Partner ID: <b>'+esc(profile.partner_id||'Assigned during registration')+'</b><br>MOU: '+(profile.partner_mou_accepted_at?'Accepted':'Not recorded')+' · '+esc(profile.partner_mou_version||MOU_VERSION)+'</p>';
+       if(details){
+         details.innerHTML='<p class="muted">Partner ID: <b>'+esc(profile.partner_id||'Assigned during registration')+'</b><br>MOU: '+(profile.partner_mou_accepted_at?'Accepted':'Not recorded')+' · '+esc(profile.partner_mou_version||MOU_VERSION)+'</p>'+
+           (!profile.partner_mou_accepted_at?'<div class="notice"><b>Complete your Partner MOU</b><br>Upload your handwritten signature and accept the MOU. Your certificate will be issued automatically once Admin approval is complete.</div><div class="field"><label>Handwritten MOU signature</label><input id="frExistingMouSignature" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="tiny"><input id="frExistingMouAccept" type="checkbox"> I accept the FRIEND RIDE Partner MOU *</label><button class="btn purple" id="frExistingMouSubmit" type="button">Submit MOU</button>':'');
+         $('frExistingMouSubmit')?.addEventListener('click',async()=>{
+           const file=$('frExistingMouSignature')?.files?.[0];
+           if(!$('frExistingMouAccept')?.checked){alert('Please accept the Partner MOU.');return;}
+           if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){alert('Upload a JPG, PNG or WebP signature image up to 5 MB.');return;}
+           const button=$('frExistingMouSubmit');button.disabled=true;button.textContent='Submitting…';
+           try{
+             const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+             const path=userNow().id+'/mou_signature_'+crypto.randomUUID()+'.'+ext;
+             const {error:uploadError}=await client.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
+             if(uploadError)throw uploadError;
+             const {error:updateError}=await client.from('profiles').update({partner_signature_path:path,partner_mou_accepted_at:new Date().toISOString(),partner_mou_version:MOU_VERSION}).eq('id',userNow().id);
+             if(updateError){await client.storage.from(BUCKET).remove([path]);throw updateError;}
+             try{currentProfile.partner_signature_path=path;currentProfile.partner_mou_accepted_at=new Date().toISOString();currentProfile.partner_mou_version=MOU_VERSION;}catch(_e){}
+             await refreshCertificate();
+           }catch(error){alert('MOU submission failed: '+(error.message||error));button.disabled=false;button.textContent='Submit MOU';}
+         });
+       }
        return;
      }
      if(status)status.textContent=cert.status==='active'?'✓ Certificate issued and active':'Certificate status: '+String(cert.status).toUpperCase();
