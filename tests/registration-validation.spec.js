@@ -91,6 +91,15 @@ test.describe('Registration validation without backend calls', () => {
     await expect(page.locator('#regPartnerPhoto')).toBeHidden();
   });
 
+  test('Partner registration profile photo opens the native file picker, not forced camera capture', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.openAuth('register', 'partner'));
+    const photo = page.locator('#regCustomerPhoto');
+    await expect(photo).toHaveAttribute('type', 'file');
+    await expect(photo).toHaveAttribute('accept', 'image/*');
+    expect(await photo.getAttribute('capture')).toBeNull();
+  });
+
   test('Partner wizard Back navigation preserves owner profile values', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => window.openAuth('register', 'partner'));
