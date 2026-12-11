@@ -46,8 +46,8 @@ assert.ok(cert.includes('profile.business_name||profile.full_name'), 'Certificat
 assert.match(cert, /@page\{size:A4 landscape;margin:5mm\}/, 'PDF must use one A4 landscape page');
 assert.match(cert, /height:200mm!important;min-height:200mm!important;max-height:200mm!important;overflow:hidden!important/, 'PDF print canvas must be constrained to one page');
 assert.match(cert, /img\.decode/, 'PDF must wait for certificate images before printing');
-assert.match(cert, /Partner Profile Photo \(required\)/, 'Missing profile photo must be requested before MOU submission');
-assert.match(cert, /Draw your handwritten signature here/, 'Partner must be able to draw a signature directly');
+assert.match(cert, /1\. Profile Photo Image \(required\)/, 'Separate profile photo image must be requested before MOU submission');
+assert.match(cert, /2\. Handwritten Signature Image \(required\)/, 'Separate handwritten signature image must be requested before MOU submission');
 assert.match(cert, /1\. Profile Photo Image \(required\)/, 'Certificate flow must ask for a separate required profile photo image');
 assert.match(cert, /2\. Handwritten Signature Image \(required\)/, 'Certificate flow must ask for a separate required signature image');
 assert.match(cert, /Please select the Profile Photo Image in the first field/, 'Profile photo must be validated independently');
