@@ -3932,7 +3932,7 @@ async function sendRegistrationOtp(){
 async function verifyRegistrationOtpAndRegister(){
   const uploaded=[];
   try {
-    const v=frValidateRegistration(),digits=v.phone.replace(/\D/g,''),token=frDigits('regOtp');
+    const v=frValidateRegistration(),digits=v.phone.replace(/\D/g,'').replace(/^91/,''),token=frDigits('regOtp');
     if(['driver','partner'].includes(selectedRole)){
       if(!$('frMouAccepted')?.checked)throw Error('Please accept the Partner MOU before continuing.');
       const signatureFile=$('regPartnerSignature')?.files?.[0];
