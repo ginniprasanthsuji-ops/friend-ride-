@@ -11,6 +11,12 @@ assert.match(html, /id="regPartnerSignature"/, 'Handwritten signature upload mus
 assert.match(html, /id="frMouAccepted"/, 'MOU acceptance checkbox must exist');
 assert.match(html, /partner_mou_accepted_at/, 'Registration must persist MOU acceptance');
 assert.match(html, /fr-partner-signatures/, 'Signature must upload to the private signature bucket');
+assert.match(html, /id="frHomeSubscriptionTabs"/, 'Homepage must show the four subscription shortcuts');
+for (const role of ['Partner','Driver','Technician','Non-Technician']) {
+ assert.match(html, new RegExp('data-home-subscription-role="'+role+'"'), 'Homepage subscription shortcut missing: '+role);
+}
+assert.match(html, /function frHomeOpenSubscription\(role,plan\)/, 'Homepage subscription shortcuts must open the existing role selector');
+
 
 assert.match(cert, /fr_partner_certificates/, 'Partner dashboard must read issued certificates');
 assert.match(cert, /Certificate rows are admin-issued\/read-only under RLS/, 'Certificate media repair must not update the admin-issued certificate row');
