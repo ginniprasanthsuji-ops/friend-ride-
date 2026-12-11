@@ -2341,10 +2341,11 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
  </div>
  <div id="loginForm">
   <div class="field"><label>Step 1 · Mobile Number</label><input id="loginPhone" type="tel" inputmode="numeric" placeholder="10 digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
-  <div class="field"><label>OTP Method</label><select id="otpMethodLogin"><option value="random" selected>Random OTP (test mode)</option><option value="sms">SMS OTP</option></select></div>
-  <button id="loginSendOtpBtn" class="btn" style="width:100%" onclick="sendLoginOtp()">Send OTP</button>
+  <div class="field"><label>Verification Method</label><select id="otpMethodLogin"><option value="random" selected>Trusted Device Random Number</option><option value="sms">SMS OTP (new device / verification)</option></select></div>
+  <button id="loginSendOtpBtn" class="btn" style="width:100%" onclick="sendLoginOtp()">Generate Random Number / Send SMS</button>
   <div class="hide" id="otpArea">
-   <p class="muted" style="margin:8px 0 4px;font-weight:800">Step 2 · Enter the OTP sent to your mobile</p>
+   <div id="loginRandomOtpDisplay" class="notice" role="status" aria-live="polite" style="display:none;background:#eef6ff;border:1px solid #9fc5f8;color:#173b67;font-size:22px;font-weight:900;letter-spacing:4px;text-align:center"><div style="font-size:12px;letter-spacing:0;font-weight:700">Generated Random Number – Trusted Device</div><span id="loginRandomOtpValue"></span></div>
+   <p class="muted" style="margin:8px 0 4px;font-weight:800">Step 2 · Enter the displayed Random Number or SMS OTP</p>
    <div class="field"><label>6-digit OTP</label><input id="loginOtp" type="tel" inputmode="numeric" placeholder="6 digit OTP" autocomplete="one-time-code" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"></div>
    <button id="loginVerifyOtpBtn" class="btn light" style="width:100%" onclick="verifyLoginOtp()">Verify OTP & Continue</button>
    <button type="button" class="btn light" style="width:100%;margin-top:7px" onclick="frChangeLoginPhone()">Change Mobile Number</button>
@@ -3797,6 +3798,22 @@ let frActiveRideId = null, frDriverTrackTimer = null, frCustomerTrackTimer = nul
 let frDriverMapMarker = null, frCustomerMapMarker = null, frNearbyMarkers = [];
 let frLastEmergencyRole = 'customer';
 
+function frGetTrustedDeviceToken(){
+  const key='fr_trusted_device_key_v1';
+  try{
+    let token=localStorage.getItem(key)||'';
+    if(!/^[a-f0-9]{64}$/i.test(token)){
+      const bytes=crypto.getRandomValues(new Uint8Array(32));
+      token=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      localStorage.setItem(key,token);
+    }
+    return token;
+  }catch(e){
+    throw new Error('This browser cannot securely remember this device. Enable site storage and retry.');
+  }
+}
+let frLoginOtpMode='random';
+
 async function callApitxtOtp(payload){
   let response;
   try {
@@ -3840,44 +3857,71 @@ async function sendLoginOtp(){
   if(frOtpSendBusy)return;
   try {
     const digits=frDigits('loginPhone');
-    if(!/^[6-9]\d{9}$/.test(digits)) throw Error("Enter a valid 10-digit mobile number.");
+    if(!/^[6-9]\\d{9}$/.test(digits)) throw Error("Enter a valid 10-digit mobile number.");
     if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone)throw Error("Please verify the OTP sent to the original mobile number, or reopen login to change it.");
     frOtpSendBusy=true;
     const send=$('loginSendOtpBtn'),resend=$('loginResendOtpBtn');
     if(send)send.disabled=true;if(resend)resend.disabled=true;
     frAdminLoginMode=(selectedRole==='admin');
-    const otpMode=$('otpMethodLogin')?.value||'sms';
-    const result=await callApitxtOtp({action:otpMode==='random'?'test_send':'send',mobile:digits});
-    if(result.ok!==true) throw Error(result.error||'OTP request was not accepted.');
+    const deviceToken=frGetTrustedDeviceToken();
+    let otpMode=$('otpMethodLogin')?.value||'random';
+    let result=await callApitxtOtp({action:otpMode==='random'?'device_random_send':'send',mobile:digits,device_token:deviceToken});
+    if(otpMode==='random'&&result.require_sms===true){
+      otpMode='sms';frLoginOtpMode='sms';
+      if($('otpMethodLogin'))$('otpMethodLogin').value='sms';
+      showMessage((result.error||'This device needs one-time SMS verification.')+' Sending SMS OTP now.');
+      result=await callApitxtOtp({action:'send',mobile:digits,device_token:deviceToken});
+    }
+    if(result.ok!==true) throw Error(result.error||'Verification request was not accepted.');
+    frLoginOtpMode=otpMode;
     frRequestedLoginPhone=digits;
     $('otpArea')?.classList.remove('hide');
     if(send)send.classList.add('hide');
     if(resend)resend.classList.remove('hide');
     const verify=$('loginVerifyOtpBtn');if(verify)verify.classList.remove('hide');
-    if(result.fallback===true&&/^\d{6}$/.test(String(result.test_otp||''))){
-      showMessage((otpMode==='random'?'Random OTP: ':'SMS failed. Test-mode Random OTP: ')+result.test_otp+' (valid 5 minutes).');
+    const randomDisplay=$('loginRandomOtpDisplay'),randomValue=$('loginRandomOtpValue');
+    if(otpMode==='random'){
+      const generated=String(result.generated_random_number||'');
+      if(!/^\\d{6}$/.test(generated))throw Error('Server did not return a valid Generated Random Number.');
+      if(randomValue)randomValue.textContent=generated;
+      if(randomDisplay)randomDisplay.style.display='block';
+      const label=$('loginOtp')?.previousElementSibling;
+      if(label)label.textContent='Enter Generated Random Number';
     }else{
-      showMessage(result.message||'OTP sent. Enter the code to continue.');
+      if(randomDisplay){randomDisplay.style.display='none';if(randomValue)randomValue.textContent='';}
+      const label=$('loginOtp')?.previousElementSibling;
+      if(label)label.textContent='Enter SMS OTP';
+      showMessage(result.message||'SMS OTP sent. Enter the code to continue.','good');
     }
     frStartLoginOtpCooldown(30);
   } catch(e){
     const send=$('loginSendOtpBtn');if(send){send.disabled=false;send.classList.remove('hide');}
-    showMessage('OTP send failed: '+e.message);
+    showMessage('Verification request failed: '+e.message);
   } finally {frOtpSendBusy=false;}
 }
 async function verifyLoginOtp(){
   try {
     const digits=frDigits('loginPhone'),token=frDigits('loginOtp');
-    if(!/^[6-9]\d{9}$/.test(digits)||!/^\d{6}$/.test(token)) throw Error("Enter a valid 10-digit mobile number and 6-digit OTP.");
-    if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone) throw Error("Verify the OTP sent to this mobile number.");
-    const result=await callApitxtOtp({action:'verify',mobile:digits,otp:token,...(selectedRole==='partner'&&$('otpMethodReg')?.value==='random'?{purpose:'partner_registration_random'}:{})});
+    if(!/^[6-9]\\d{9}$/.test(digits)||!/^\\d{6}$/.test(token)) throw Error("Enter a valid 10-digit mobile number and 6-digit verification code.");
+    if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone) throw Error("Verify the code sent to this mobile number.");
+    const mode=frLoginOtpMode||$('otpMethodLogin')?.value||'random';
+    const result=await callApitxtOtp({
+      action:mode==='random'?'device_random_verify':'verify',
+      mobile:digits,otp:token,device_token:frGetTrustedDeviceToken()
+    });
     const session=result.session||(result.access_token&&result.refresh_token?{access_token:result.access_token,refresh_token:result.refresh_token}:null);
-    if(result.verified!==true||!session?.access_token||!session?.refresh_token) throw Error(result.error||'OTP verification returned no Supabase Auth session.');
+    if(result.verified!==true||!session?.access_token||!session?.refresh_token) throw Error(result.error||'Verification returned no secure Supabase Auth session.');
     const {data,error}=await sb.auth.setSession(session); if(error)throw error; if(!data.user)throw Error("Verified Supabase user session not found.");
     await acceptSession(data.user);
     if(frAdminLoginMode&&selectedRole!=='admin') throw Error("This mobile number is not approved for Admin access.");
     frAdminLoginMode=false;
-  } catch(e){showMessage('OTP verification/login failed: '+e.message);}
+  } catch(e){
+    if(e?.message?.toLowerCase().includes('verify by sms')||e?.require_sms){
+      if($('otpMethodLogin'))$('otpMethodLogin').value='sms';
+      frLoginOtpMode='sms';
+    }
+    showMessage('Verification/login failed: '+e.message);
+  }
 }
 function frRegistrationFile(id,allowed,maxBytes,label){
   const file=$(id)?.files?.[0];
@@ -3942,7 +3986,7 @@ async function sendRegistrationOtp(){
   const button=$('frGenerateRegistrationOtpBtn');
   try {
     if(selectedRole==='admin')throw Error('Admin self-registration is not allowed.');
-    const mode=$('otpMethodReg')?.value||'';
+    let mode=$('otpMethodReg')?.value||'random';
     if(!mode)throw Error('Choose Random Number or SMS OTP first.');
     const phone=normalizePhone($('regPhone')?.value);
     if(!phone)throw Error('Enter a valid 10-digit mobile number.');
@@ -3952,8 +3996,14 @@ async function sendRegistrationOtp(){
     if(number)number.textContent='';
     if(button){button.disabled=true;button.textContent=mode==='random'?'Generating Random Number…':'Sending SMS OTP…';}
     frRequestedRegPhone=null;
-    const action=mode==='random'?(selectedRole==='partner'?'partner_random_send':'test_send'):'send';
-    const result=await callApitxtOtp({action,mobile:digits,...(action==='test_send'?{purpose:'partner_registration'}:{})});
+    const deviceToken=frGetTrustedDeviceToken();
+    let result=await callApitxtOtp({action:mode==='random'?'device_random_send':'send',mobile:digits,device_token:deviceToken});
+    if(mode==='random'&&result.require_sms===true){
+      mode='sms';
+      if($('otpMethodReg'))$('otpMethodReg').value='sms';
+      showMessage((result.error||'New device registration requires SMS verification.')+' Sending SMS OTP now.');
+      result=await callApitxtOtp({action:'send',mobile:digits,device_token:deviceToken});
+    }
     if(result.ok!==true)throw Error(result.error||'Registration code could not be generated.');
     frRequestedRegPhone=digits;
     if(mode==='random'){
@@ -3986,7 +4036,8 @@ async function verifyRegistrationOtpAndRegister(){
     }
     if(!/^\d{6}$/.test(token))throw Error("Enter the 6-digit registration OTP.");
     if(!frRequestedRegPhone||digits!==frRequestedRegPhone)throw Error("Generate a new OTP for this mobile number, then verify it.");
-    const result=await callApitxtOtp({action:'verify',mobile:digits,otp:token});
+    const regMode=$('otpMethodReg')?.value||'sms';
+    const result=await callApitxtOtp({action:regMode==='random'?'device_random_verify':'verify',mobile:digits,otp:token,device_token:frGetTrustedDeviceToken()});
     const session=result.session||(result.access_token&&result.refresh_token?{access_token:result.access_token,refresh_token:result.refresh_token}:null);
     if(result.verified!==true||!session?.access_token||!session?.refresh_token)throw Error(result.error||'Registration verification returned no Supabase Auth session.');
     const {data,error}=await sb.auth.setSession(session);if(error)throw error;if(!data.user)throw Error("OTP verified, but the authenticated user session was not created.");
