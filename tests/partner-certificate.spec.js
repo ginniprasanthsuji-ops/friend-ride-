@@ -27,3 +27,6 @@ test('Partner MOU and certificate module are wired into Main', () => {
   expect(verify).toContain("fr_verify_partner_certificate");
   expect(verify).toContain("CERTIFICATE NOT FOUND");
 });
+
+// Premium certificate design regression assertions
+ test('premium MOU certificate contains gold/navy poster and signature/footer assets', async ({ page }) => { const source = await page.request.get('/friendride-certificates.js').then(r => r.text()); expect(source).toContain('PARTNER AGREEMENT &amp; CERTIFICATE (MOU)'); expect(source).toContain('fr-cert-service-grid'); expect(source).toContain('fr-founder-signature'); expect(source).toContain('support@friendride.in'); expect(source).toContain('friendride-logo.svg'); expect(source).toContain('fr-cert-qr'); });
