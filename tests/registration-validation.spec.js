@@ -86,6 +86,20 @@ test.describe('Registration validation without backend calls', () => {
     expect(source).toContain("const v=frValidateRegistration(),digits=v.phone.replace(/\\\\D/g,'').replace(/^91/,''),token=frDigits('regOtp');");
   });
 
+  test('Login displays the allowlisted test-mode random OTP when SMS fallback is returned', async ({ page }) => {
+    await page.route('**/functions/v1/Sms-otp', route => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, fallback: true, test_otp: '482731', message: 'Test fallback' })
+    }));
+    await page.goto('/');
+    await page.evaluate(() => window.openAuth('login', 'customer'));
+    await page.locator('#loginPhone').fill('9876543210');
+    await page.locator('#loginSendOtpBtn').click();
+    await expect(page.locator('#message')).toContainText('482731');
+    await expect(page.locator('#otpArea')).toBeVisible();
+  });
+
   test('Admin self-registration is rejected before OTP request', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => window.openAuth('register', 'admin'));
