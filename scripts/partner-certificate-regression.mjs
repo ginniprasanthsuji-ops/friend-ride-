@@ -17,6 +17,8 @@ assert.match(cert, /createSignedUrl/, 'Private signature and photo assets must u
 assert.match(cert, /verify-partner\.html\?token=/, 'Certificate must include online verification');
 assert.match(cert, /window\.print\(\)/, 'Certificate must support print-to-PDF');
 assert.match(cert, /frAdminPartnerMouAudit/, 'Admin queue must expose MOU audit details');
+assert.match(cert, /frPartnerCertificatePreview/, 'Issued certificate must render automatically in the partner dashboard');
+assert.match(cert, /certificateWindow/, 'MOU submission must open the issued certificate after successful generation');
 
 assert.match(verify, /fr_verify_partner_certificate/, 'Public verification page must call the safe verification RPC');
 assert.match(verify, /CERTIFICATE NOT FOUND/, 'Unknown verification tokens must not be treated as valid');
