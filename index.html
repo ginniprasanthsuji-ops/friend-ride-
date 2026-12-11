@@ -2341,6 +2341,7 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
  </div>
  <div id="loginForm">
   <div class="field"><label>Step 1 · Mobile Number</label><input id="loginPhone" type="tel" inputmode="numeric" placeholder="10 digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
+  <div class="field"><label>OTP Method</label><select id="otpMethodLogin"><option value="sms">SMS OTP</option><option value="random">Random OTP (approved test numbers only)</option></select></div>
   <button id="loginSendOtpBtn" class="btn" style="width:100%" onclick="sendLoginOtp()">Send OTP</button>
   <div class="hide" id="otpArea">
    <p class="muted" style="margin:8px 0 4px;font-weight:800">Step 2 · Enter the OTP sent to your mobile</p>
@@ -2367,7 +2368,7 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
   <div id="driverExtraFields" class="hide"><div class="field"><label>Aadhaar Number *</label><input id="regAadhaarNumber" inputmode="numeric" maxlength="12" placeholder="12 digit Aadhaar number"></div><div class="field"><label>Driving Licence Number *</label><input id="regLicenseNumber" placeholder="Licence number"></div><div class="field"><label>Driving Experience (Years) *</label><input id="regExperience" type="number" min="0" placeholder="Years"></div><div class="field"><label>Vehicle Number *</label><input id="regVehicleNumber" placeholder="AP00AB1234"></div><div class="field"><label>Vehicle Company *</label><input id="regVehicleCompany" placeholder="Company"></div><div class="field"><label>Vehicle Model *</label><input id="regVehicleModel" placeholder="Model"></div></div><div id="partnerExtraFields" class="hide"><div class="field"><label>GSTIN (Optional)</label><input id="regGSTIN" maxlength="15" placeholder="GSTIN – optional"></div><div class="field"><label>Partner UPI ID *</label><input id="regUPI" placeholder="business@upi"></div><div class="field"><label>Partner QR Code (Optional)</label><input id="regPartnerQR" type="file" accept="image/*"></div><div class="notice"><b>Payment Details</b><br>After an order is completed, your QR Code/UPI ID is shown to the customer.</div><div class="field"><label>Your UPI QR Code Upload (Optional)</label><input id="regProviderQR" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="field"><label>PhonePe Mobile Number *</label><input id="regPhonePe" inputmode="numeric" maxlength="10"></div><div class="notice">Your PhonePe number and UPI details are saved with your partner profile. Admin approval is not required to complete registration; any service-activation checks are handled separately.</div></div>
   <div id="frMouRegistrationFields" class="hide"><div class="field"><label>Upload Your Handwritten MOU Signature *</label><input id="regPartnerSignature" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">Sign on plain white paper and upload a clear photo. JPG, PNG or WebP; max 5 MB.</small></div><div class="notice"><b>Partner MOU Acceptance</b><br>I have read and agree to the FRIENDRIDE TECHNOLOGIES PRIVATE LTD Partner MOU and its service policies. My uploaded handwritten signature is provided as my acknowledgement.</div><label class="tiny"><input id="frMouAccepted" type="checkbox" style="width:auto"> I accept the Partner MOU *</label></div><br><label class="tiny"><input id="terms" type="checkbox" style="width:auto"> I agree to Terms & Privacy Policy *</label>
   <div class="notice">Enter your mobile number and tap Send Registration SMS OTP. OTP is sent without Admin approval, payment verification, MOU, or document review. Complete the application after phone verification. Payment checks and Admin approval happen later; public store listing and partner orders stay locked until approved.</div>
-  <div class="field"><label>Registration OTP</label><input id="regOtp" inputmode="numeric" maxlength="6" placeholder="Enter SMS OTP"></div><button class="btn light" onclick="sendRegistrationOtp()">Send Registration SMS OTP</button><button class="btn" onclick="verifyRegistrationOtpAndRegister()">Verify OTP & Complete Registration →</button><button class="btn light" onclick="switchAuth('login')">Already have an account? Login</button>
+  <div class="field"><label>OTP Method</label><select id="otpMethodReg"><option value="sms">SMS OTP</option><option value="random">Random OTP (approved test numbers only)</option></select></div><div class="field"><label>Registration OTP</label><input id="regOtp" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP"></div><button class="btn light" onclick="sendRegistrationOtp()">Get Registration OTP</button><button class="btn" onclick="verifyRegistrationOtpAndRegister()">Verify OTP & Complete Registration →</button><button class="btn light" onclick="switchAuth('login')">Already have an account? Login</button>
  </div>
 </div></div>
 
@@ -3845,7 +3846,8 @@ async function sendLoginOtp(){
     const send=$('loginSendOtpBtn'),resend=$('loginResendOtpBtn');
     if(send)send.disabled=true;if(resend)resend.disabled=true;
     frAdminLoginMode=(selectedRole==='admin');
-    const result=await callApitxtOtp({action:'send',mobile:digits});
+    const otpMode=$('otpMethodLogin')?.value||'sms';
+    const result=await callApitxtOtp({action:otpMode==='random'?'test_send':'send',mobile:digits});
     if(result.ok!==true) throw Error(result.error||'OTP request was not accepted.');
     frRequestedLoginPhone=digits;
     $('otpArea')?.classList.remove('hide');
@@ -3853,7 +3855,7 @@ async function sendLoginOtp(){
     if(resend)resend.classList.remove('hide');
     const verify=$('loginVerifyOtpBtn');if(verify)verify.classList.remove('hide');
     if(result.fallback===true&&/^\\d{6}$/.test(String(result.test_otp||''))){
-      showMessage('SMS failed. Test-mode Random OTP: '+result.test_otp+' (valid 5 minutes).');
+      showMessage((otpMode==='random'?'Random OTP: ':'SMS failed. Test-mode Random OTP: ')+result.test_otp+' (valid 5 minutes).');
     }else{
       showMessage(result.message||'OTP sent. Enter the code to continue.');
     }
@@ -3927,11 +3929,12 @@ async function sendRegistrationOtp(){
     const phone=normalizePhone($('regPhone')?.value);
     if(!phone)throw Error('Enter a valid 10-digit mobile number to receive SMS OTP.');
     const digits=phone.replace(/\D/g,'').replace(/^91/,'');
-    const result=await callApitxtOtp({action:'send',mobile:digits});
+    const otpMode=$('otpMethodReg')?.value||'sms';
+    const result=await callApitxtOtp({action:otpMode==='random'?'test_send':'send',mobile:digits});
     if(result.ok!==true)throw Error(result.error||'Registration OTP could not be sent.');
     frRequestedRegPhone=digits;
     if(result.fallback===true&&/^\\d{6}$/.test(String(result.test_otp||''))){
-      showMessage('SMS failed. Test-mode Random OTP: '+result.test_otp+' (valid 5 minutes).','good');
+      showMessage((otpMode==='random'?'Random OTP: ':'SMS failed. Test-mode Random OTP: ')+result.test_otp+' (valid 5 minutes).','good');
     }else{
       showMessage(result.message||'SMS OTP sent. Verify your mobile; Admin approval comes later.','good');
     }
