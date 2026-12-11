@@ -16,6 +16,12 @@ This is the consolidated tracker for all Unified FriendRide 2.1 workstreams. New
 - **Cycle Delivery:** separate delivery service.
 - **Smart Grocery:** separate service/workflow.
 
+## User-confirmed feature locks (2026-12-11)
+
+- **MOU Certificate / Partner Certificate:** LOCKED at the user's explicit confirmation. Preserve profile-photo reuse/upload, handwritten signature upload/drawing, private Storage paths, issued-certificate read-only behavior, certificate view/download, public verification, and A4 PDF rendering. Do not change this feature during unrelated work. Any exceptional security fix must be isolated and regression-tested.
+- **Stable core workflows:** Treat existing working Authentication/OTP, background push/FCM, Book Ride, ERS/RRS, and existing dashboard/navigation flows as protected regression surfaces. Do not intentionally redesign or remove them during unrelated fixes. A feature is not marked fully locked/verified merely because it is listed here; retain test evidence and deployment checks.
+- **Change policy:** Main branch only. Require regression checks before and after changes; do not weaken tests to make a workflow pass. Database migrations still require explicit user approval.
+
 ## Master workstreams
 
 ### 1. Authentication and registration
