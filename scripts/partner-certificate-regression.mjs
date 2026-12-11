@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const cert = fs.readFileSync(new URL('../friendride-certificates.js', import.meta.url), 'utf8');
+const verify = fs.readFileSync(new URL('../verify-partner.html', import.meta.url), 'utf8');
+
+assert.match(html, /<script src="\.\/friendride-certificates\.js"><\/script>/, 'Main app must load the certificate module');
+assert.match(html, /id="frMouRegistrationFields"/, 'MOU registration fields must exist');
+assert.match(html, /id="regPartnerSignature"/, 'Handwritten signature upload must exist');
+assert.match(html, /id="frMouAccepted"/, 'MOU acceptance checkbox must exist');
+assert.match(html, /partner_mou_accepted_at/, 'Registration must persist MOU acceptance');
+assert.match(html, /fr-partner-signatures/, 'Signature must upload to the private signature bucket');
+
+assert.match(cert, /fr_partner_certificates/, 'Partner dashboard must read issued certificates');
+assert.match(cert, /createSignedUrl/, 'Private signature and photo assets must use signed URLs');
+assert.match(cert, /verify-partner\.html\?token=/, 'Certificate must include online verification');
+assert.match(cert, /window\.print\(\)/, 'Certificate must support print-to-PDF');
+assert.match(cert, /frAdminPartnerMouAudit/, 'Admin queue must expose MOU audit details');
+
+assert.match(verify, /fr_verify_partner_certificate/, 'Public verification page must call the safe verification RPC');
+assert.match(verify, /CERTIFICATE NOT FOUND/, 'Unknown verification tokens must not be treated as valid');
+
+console.log('Partner MOU & certificate static regression: PASS');
