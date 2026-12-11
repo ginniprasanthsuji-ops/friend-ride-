@@ -5,7 +5,7 @@
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "serve": "http-server . -p 4173 -c-1",
-    "test:sql-regression": "node scripts/cycle-delivery-sql-regression.mjs && node scripts/delivery-partner-portal-regression.mjs",
+    "test:sql-regression": "node scripts/cycle-delivery-sql-regression.mjs && node scripts/delivery-partner-portal-regression.mjs && node scripts/partner-certificate-regression.mjs",
     "test:delivery-partner": "node scripts/delivery-partner-portal-regression.mjs",
     "test:delivery-partner-e2e": "playwright test tests/delivery-partner-portal.spec.js"
   },
