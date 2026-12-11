@@ -47,8 +47,8 @@ assert.match(cert, /@page\{size:A4 landscape;margin:5mm\}/, 'PDF must use one A4
 assert.match(cert, /height:200mm!important;min-height:200mm!important;max-height:200mm!important;overflow:hidden!important/, 'PDF print canvas must be constrained to one page');
 assert.match(cert, /img\.decode/, 'PDF must wait for certificate images before printing');
 assert.match(cert, /1\. Profile Photo Image \(required\)/, 'Separate profile photo image must be requested before MOU submission');
-assert.match(cert, /2\. Handwritten Signature Image \(required\)/, 'Separate handwritten signature image must be requested before MOU submission');
+assert.match(cert, /2\. Handwritten Signature Image \(required\)/, 'Initial MOU must request a signature image when no saved signature exists');
 assert.match(cert, /1\. Profile Photo Image \(required\)/, 'Certificate flow must ask for a separate required profile photo image');
-assert.match(cert, /2\. Handwritten Signature Image \(required\)/, 'Certificate flow must ask for a separate required signature image');
-assert.match(cert, /Please select the Profile Photo Image in the first field/, 'Profile photo must be validated independently');
-assert.match(cert, /Please select the Signature Image in the second field/, 'Signature image must be validated independently');
+assert.match(cert, /Handwritten Signature Image \(required\)/, 'Certificate flow must ask for a signature image when no saved signature exists');
+assert.match(cert, /Please choose a profile photo\./, 'Missing profile photo must be validated before saving certificate media');
+assert.match(cert, /Please upload or draw your handwritten signature\./, 'Missing signature must be validated before saving certificate media');
