@@ -21,6 +21,8 @@ test('Partner MOU and certificate module are wired into Main', () => {
   expect(cert).toContain("window.print()");
   expect(cert).toContain("frAdminPartnerMouAudit");
   expect(cert).toContain("frExistingMouSubmit");
+  expect(cert).toContain("frPartnerCertificatePreview");
+  expect(cert).toContain("certificateWindow");
 
   expect(verify).toContain("fr_verify_partner_certificate");
   expect(verify).toContain("CERTIFICATE NOT FOUND");
