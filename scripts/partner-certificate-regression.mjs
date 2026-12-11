@@ -48,3 +48,7 @@ assert.match(cert, /height:200mm!important;min-height:200mm!important;max-height
 assert.match(cert, /img\.decode/, 'PDF must wait for certificate images before printing');
 assert.match(cert, /Partner Profile Photo \(required\)/, 'Missing profile photo must be requested before MOU submission');
 assert.match(cert, /Draw your handwritten signature here/, 'Partner must be able to draw a signature directly');
+assert.match(cert, /1\. Profile Photo Image \(required\)/, 'Certificate flow must ask for a separate required profile photo image');
+assert.match(cert, /2\. Handwritten Signature Image \(required\)/, 'Certificate flow must ask for a separate required signature image');
+assert.match(cert, /Please select the Profile Photo Image in the first field/, 'Profile photo must be validated independently');
+assert.match(cert, /Please select the Signature Image in the second field/, 'Signature image must be validated independently');
