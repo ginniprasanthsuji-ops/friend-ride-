@@ -1,0 +1,26 @@
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import { parse } from 'acorn';
+
+test('Partner MOU and certificate module are wired into Main', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const cert = fs.readFileSync('friendride-certificates.js', 'utf8');
+  const verify = fs.readFileSync('verify-partner.html', 'utf8');
+
+  expect(html).toContain('<script src="./friendride-certificates.js"></script>');
+  expect(html).toContain('id="frMouRegistrationFields"');
+  expect(html).toContain('id="regPartnerSignature"');
+  expect(html).toContain('id="frMouAccepted"');
+  expect(html).toContain("partner_mou_accepted_at");
+  expect(html).toContain("fr-partner-signatures");
+
+  expect(() => parse(cert, { ecmaVersion: 'latest', sourceType: 'script' })).not.toThrow();
+  expect(cert).toContain("fr_partner_certificates");
+  expect(cert).toContain("createSignedUrl");
+  expect(cert).toContain("verify-partner.html?token=");
+  expect(cert).toContain("window.print()");
+  expect(cert).toContain("frAdminPartnerMouAudit");
+
+  expect(verify).toContain("fr_verify_partner_certificate");
+  expect(verify).toContain("CERTIFICATE NOT FOUND");
+});
