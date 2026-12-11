@@ -6,7 +6,10 @@
  const MOU_VERSION='FR-MOU-2026-01';
  const $=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const sb=()=>window.frUnifiedSb||window.sb;\n const userNow=()=>{try{return currentUser||window.currentUser||null}catch(_e){return window.currentUser||null}};\n const profileNow=()=>{try{return currentProfile||window.currentProfile||{}}catch(_e){return window.currentProfile||{}}};\n const roleNow=()=>{try{return selectedRole||window.selectedRole||''}catch(_e){return window.selectedRole||''}};
+ const sb=()=>window.frUnifiedSb||window.sb;
+ const userNow=()=>{try{return currentUser||window.currentUser||null}catch(_e){return window.currentUser||null}};
+ const profileNow=()=>{try{return currentProfile||window.currentProfile||{}}catch(_e){return window.currentProfile||{}}};
+ const roleNow=()=>{try{return selectedRole||window.selectedRole||''}catch(_e){return window.selectedRole||''}};
 
  function toggleMouFields(role){
    const box=$('frMouRegistrationFields');
@@ -41,7 +44,7 @@
      const {data:profile,error:profileError}=await client.from('profiles').select('partner_id,partner_approval_status,driver_approval_status,partner_mou_accepted_at,partner_mou_version').eq('id',userNow().id).single();
      if(profileError)throw profileError;
      const approval=role==='driver'?profile.driver_approval_status:profile.partner_approval_status;
-     const {data:cert,error}=await client.from('fr_partner_certificates').select('certificate_number,verification_token,partner_id,partner_name,partner_role,service_category,profile_photo_path,signature_path,issued_at,status').eq('partner_user_id',window.currentUser.id).maybeSingle();
+     const {data:cert,error}=await client.from('fr_partner_certificates').select('certificate_number,verification_token,partner_id,partner_name,partner_role,service_category,profile_photo_path,signature_path,issued_at,status').eq('partner_user_id',userNow().id).maybeSingle();
      if(error)throw error;
      if(!cert){
        if(status)status.textContent='Application status: '+String(approval||'pending').toUpperCase()+'. Your certificate will be issued automatically after Admin approval.';
