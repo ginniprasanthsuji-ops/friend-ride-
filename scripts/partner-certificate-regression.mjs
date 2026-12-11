@@ -5,7 +5,7 @@ const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const cert = fs.readFileSync(new URL('../friendride-certificates.js', import.meta.url), 'utf8');
 const verify = fs.readFileSync(new URL('../verify-partner.html', import.meta.url), 'utf8');
 
-assert.match(html, /<script src="\.\/friendride-certificates\.js"><\/script>/, 'Main app must load the certificate module');
+assert.match(html, /<script src="\.\/friendride-certificates\.js(?:\?[^\"]*)?"><\/script>/, 'Main app must load the certificate module (optional cache-busting query is allowed)');
 assert.match(html, /id="frMouRegistrationFields"/, 'MOU registration fields must exist');
 assert.match(html, /id="regPartnerSignature"/, 'Handwritten signature upload must exist');
 assert.match(html, /id="frMouAccepted"/, 'MOU acceptance checkbox must exist');
