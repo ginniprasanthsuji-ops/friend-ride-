@@ -2813,7 +2813,29 @@ async function fr13dCancel(id){if(!currentUser||selectedRole!=='customer'||!/^[0
 
 async function frRrsCreateRide(){if(!currentUser||selectedRole!=='driver'){alert('Driver login required');return;}const f=document.getElementById('frRrsFrom').value.trim(),t=document.getElementById('frRrsTo').value.trim(),fare=Number(document.getElementById('frRrsFare').value),d=document.getElementById('frRrsDepart').value;const out=document.getElementById('frRrsPostStatus');if(!f||!t||!fare||!d){out.textContent='Fill all fields';return;}try{const q=await sb.rpc('fr_road_ride_create',{p_from_label:f,p_to_label:t,p_fare:fare,p_departure_at:new Date(d).toISOString(),p_booking_cutoff_at:null,p_route_note:'ERS/RRS Station • Cash only',p_from_lat:null,p_from_lng:null,p_to_lat:null,p_to_lng:null,p_pickup_radius_km:3});if(q.error)throw q.error;out.textContent='Ride posted.';frStationRefresh();}catch(e){out.textContent='Post failed: '+(e.message||e);}}
 async function frRrsBook(id){if(!currentUser||selectedRole!=='customer'){alert('Customer login required');return;}if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id||''))){alert('Invalid ride ID');return;}const p=prompt('Pickup point along route'),d=prompt('Drop point along route');if(!p||!d)return;try{const q=await sb.rpc('fr_road_ride_book',{p_ride_id:id,p_pickup_label:p,p_drop_label:d});if(q.error)throw q.error;alert('Booking request submitted. Payment CASH ONLY.');frStationRefresh();}catch(e){alert('Booking failed: '+(e.message||e));}}
-function menuGo(id){closeDrawer();if(['customerDashboard','driverDashboard','partnerDashboard','adminDashboard','wallet','orders','tracking','profile','notifications','gst','products','inventory','partnerOrders','users','paymentApprovals','platformBusinessSettings','partnerPaymentSettings','driverApprovals','driverDocumentReviews','partnerApprovals','adminOrders','reports','settings','paymentApprovals','referralApprovals','cashRewardApprovals','crmDashboard'].includes(id)&&!currentUser){afterLoginAction=()=>showPage(id);openAuth('login');return;}if(id==='adminDashboard'||['users','paymentApprovals','platformBusinessSettings','partnerPaymentSettings','driverApprovals','partnerApprovals','adminOrders','reports','settings','paymentApprovals','referralApprovals','cashRewardApprovals','crmDashboard'].includes(id)){if(selectedRole!=='admin'){alert('Admin account required to access this section.');return;}}if(id==='customerDashboard'&&selectedRole!=='customer'){alert('Customer account required to access this section.');return;}if(id==='driverDashboard'&&selectedRole!=='driver'){alert("Driver login required.");return;}if((id==='partnerDashboard'||['partnerOrders','partnerPaymentSettings','catalogue','subscription','referrals','partnerReports','products','inventory'].includes(id))&&selectedRole!=='partner'&&selectedRole!=='admin'){alert("Partner login required.");return;}showPage(id);}
+function menuGo(id){
+ closeDrawer();
+ const dashboardRoles={customerDashboard:'customer',driverDashboard:'driver',partnerDashboard:'partner',adminDashboard:'admin'};
+ const adminOnly=['users','paymentApprovals','platformBusinessSettings','partnerPaymentSettings','driverApprovals','partnerApprovals','adminOrders','reports','settings','referralApprovals','cashRewardApprovals','crmDashboard'];
+ const partnerOnly=['partnerOrders','catalogue','subscription','referrals','partnerReports','products','inventory'];
+ const requiredRole=dashboardRoles[id]||(id==='driverApprovals'?'admin':(adminOnly.includes(id)?'admin':(partnerOnly.includes(id)?'partner':null)));
+ if(requiredRole&&!currentUser){
+   afterLoginAction=()=>{
+     if(selectedRole!==requiredRole){
+       alert('This is a '+requiredRole.toUpperCase()+' section. Please sign out and log in with an approved '+requiredRole.toUpperCase()+' account.');
+       return;
+     }
+     showPage(id);
+   };
+   openAuth('login',requiredRole);
+   return;
+ }
+ if(requiredRole&&currentUser&&selectedRole!==requiredRole){
+   alert('You are currently signed in as '+String(selectedRole||'customer').toUpperCase()+'. To open the '+requiredRole.toUpperCase()+' dashboard, please sign out first, then select '+requiredRole.toUpperCase()+' Dashboard and log in with that account.');
+   return;
+ }
+ showPage(id);
+}
 function useHomeLocation(){window.frOpenLocationPicker?.();}
 window.frOpenLocationPicker=function(){
  let modal=document.getElementById('frManualLocationPicker');
