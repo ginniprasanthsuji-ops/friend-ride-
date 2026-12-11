@@ -6096,7 +6096,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(n===1){if(val('regName').length<2)return 'Enter the owner full name.';if(!/^\d{10}$/.test(val('regPhone').replace(/\D/g,'')))return 'Enter a valid 10-digit mobile number.';}
   if(n===2){if(!val('regPartnerCategory'))return 'Select your business category.';if(val('regBusinessName').length<2)return 'Enter your business name.';if(val('regBusinessAddress').length<8)return 'Enter a complete business address.';if(!val('regBusinessLatitude')||!val('regBusinessLongitude'))return 'Capture the store GPS location before continuing.';}
   if(n===3&&!$('regPartnerPhoto')?.files?.length)return 'Upload the required partner profile photo.';
-  if(n===5){if(!val('regUPI')&&!$('regPartnerQR')?.files?.length&&!$('regProviderQR')?.files?.length)return 'Add a UPI ID or payment QR code.';if(!/^\d{10}$/.test(val('regPhonePe').replace(/\D/g,'')))return 'Enter the 10-digit PhonePe mobile number.';}
+  if(n===5){if(!val('regUPI')&&!$('regPartnerQR')?.files?.length&&!$('regProviderQR')?.files?.length)return 'Add a UPI ID or payment QR code.';if(!/^[6-9][0-9]{9}$/.test(val('regPhonePe').replace(/\D/g,'')))return 'Enter a valid Indian 10-digit PhonePe mobile number starting with 6, 7, 8 or 9.';}
   if(n===6&&!document.querySelector('[data-fr-partner-service]:checked'))return 'Select at least one service or business operation.';
   return '';
  }
