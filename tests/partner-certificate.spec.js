@@ -21,7 +21,8 @@ test('Partner MOU and certificate module are wired into Main', () => {
   expect(cert).toContain("window.print()");
   expect(cert).toContain("frAdminPartnerMouAudit");
   expect(cert).toContain("frExistingMouSubmit");
-  expect(cert).toContain("frPartnerCertificatePreview");
+  expect(cert).toContain("frPartnerCertificateCard");
+  expect(cert).toContain("frExistingMouSubmit");
   expect(cert).toContain("certificateWindow");
 
   expect(verify).toContain("fr_verify_partner_certificate");
@@ -29,4 +30,4 @@ test('Partner MOU and certificate module are wired into Main', () => {
 });
 
 // Premium certificate design regression assertions
- test('premium MOU certificate contains gold/navy poster and signature/footer assets', async ({ page }) => { const source = await page.request.get('/friendride-certificates.js').then(r => r.text()); expect(source).toContain('PARTNER AGREEMENT &amp; CERTIFICATE (MOU)'); expect(source).toContain('fr-cert-service-grid'); expect(source).toContain('fr-founder-signature'); expect(source).toContain('support@friendride.in'); expect(source).toContain('friendride-logo.svg'); expect(source).toContain('fr-cert-qr'); });
+ test('premium MOU certificate contains gold/navy poster and signature/footer assets', async ({ page }) => { const source = await page.request.get('/friendride-certificates.js').then(r => r.text()); expect(source).toContain('PARTNER AGREEMENT &amp; CERTIFICATE (MOU)'); expect(source).toContain('fr-cert-service-grid'); expect(source).toContain('fr-founder-signature'); expect(source).toContain('noreply@friendride.in'); expect(source).toContain('friendride-logo.svg'); expect(source).toContain('fr-cert-qr'); expect(source).toContain('@page{size:A4 landscape;margin:5mm}'); expect(source).toContain('img.decode'); expect(source).toContain('Partner Profile Photo (required)'); expect(source).toContain('Draw your handwritten signature here'); });
