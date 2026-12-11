@@ -13,6 +13,8 @@ assert.match(html, /partner_mou_accepted_at/, 'Registration must persist MOU acc
 assert.match(html, /fr-partner-signatures/, 'Signature must upload to the private signature bucket');
 
 assert.match(cert, /fr_partner_certificates/, 'Partner dashboard must read issued certificates');
+assert.match(cert, /Certificate rows are admin-issued\/read-only under RLS/, 'Certificate media repair must not update the admin-issued certificate row');
+assert.doesNotMatch(cert, /from\('fr_partner_certificates'\)\.update\(/, 'Partner media save must not write to the admin-only certificate table');
 assert.match(cert, /createSignedUrl/, 'Private signature and photo assets must use signed URLs');
 assert.match(cert, /verify-partner\.html\?token=/, 'Certificate must include online verification');
 assert.match(cert, /window\.print\(\)/, 'Certificate must support print-to-PDF');
