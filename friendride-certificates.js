@@ -81,6 +81,7 @@
      $('frDownloadPartnerCertificate')?.addEventListener('click',()=>printCertificate(cert,{photo,signature,qr,verifyUrl}));
      if(options.certificateWindow && !options.certificateWindow.closed) printCertificate(cert,{photo,signature,qr,verifyUrl},options.certificateWindow);
    }catch(error){
+     if(options.certificateWindow && !options.certificateWindow.closed) options.certificateWindow.close();
      if(status)status.textContent='Certificate status could not be loaded: '+(error.message||'Please refresh.');
    }
  }
