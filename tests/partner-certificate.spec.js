@@ -16,6 +16,8 @@ test('Partner MOU and certificate module are wired into Main', () => {
 
   expect(() => parse(cert, { ecmaVersion: 'latest', sourceType: 'script' })).not.toThrow();
   expect(cert).toContain("fr_partner_certificates");
+  expect(cert).toContain("Certificate rows are admin-issued/read-only under RLS");
+  expect(cert).not.toMatch(/from\('fr_partner_certificates'\)\.update\(/);
   expect(cert).toContain("createSignedUrl");
   expect(cert).toContain("verify-partner.html?token=");
   expect(cert).toContain("window.print()");
