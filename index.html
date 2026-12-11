@@ -1502,6 +1502,16 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
     <button type="button" class="fr-feature-launch-card" onclick="window.frOpenVidyalayaFeature()"><span class="fr-feature-launch-art fr-art-vidyalaya" aria-hidden="true">🎓</span><b>Vidyalaya — Learning Services</b><small>School • Homework • Learning</small></button>
   </div>
  </section>
+ <section id="frHomeSubscriptionTabs" class="card" aria-label="Subscription plans">
+  <div class="fr-home-section-head"><div><span class="fr-home-eyebrow dark">JOIN FRIEND RIDE</span><h2>Partner &amp; Service Subscriptions</h2></div></div>
+  <p class="muted">Choose your role to view the existing ₹299 monthly subscription and payment verification steps.</p>
+  <div class="fr-home-service-grid">
+   <button type="button" class="fr-home-service fr-hs-violet" data-home-subscription-role="Partner" onclick="frHomeOpenSubscription('Partner','Business Partner')"><span>🏪</span><b>Partner</b><small>Shop / Business Partner</small></button>
+   <button type="button" class="fr-home-service fr-hs-green" data-home-subscription-role="Driver" onclick="frHomeOpenSubscription('Driver','Driver Partner')"><span>🚗</span><b>Driver</b><small>Driver Partner</small></button>
+   <button type="button" class="fr-home-service fr-hs-blue" data-home-subscription-role="Technician" onclick="frHomeOpenSubscription('Technician','Home Services Technician')"><span>🛠️</span><b>Home Services</b><small>Technician</small></button>
+   <button type="button" class="fr-home-service fr-hs-orange" data-home-subscription-role="Non-Technician" onclick="frHomeOpenSubscription('Non-Technician','Task Service Partner')"><span>🧰</span><b>TASKO</b><small>Non-Technician / Task Partner</small></button>
+  </div>
+ </section>
  <div class="fr-home-quick-actions">
   <button onclick="requireLogin(()=>showPage('orders'))"><span>🧾</span><b>My Orders</b><small>Bookings & orders</small></button>
   <button onclick="requireLogin(()=>showPage('tracking'))"><span>📍</span><b>Track</b><small>Live status</small></button>
