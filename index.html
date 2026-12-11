@@ -2368,7 +2368,7 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
   <div id="driverExtraFields" class="hide"><div class="field"><label>Aadhaar Number *</label><input id="regAadhaarNumber" inputmode="numeric" maxlength="12" placeholder="12 digit Aadhaar number"></div><div class="field"><label>Driving Licence Number *</label><input id="regLicenseNumber" placeholder="Licence number"></div><div class="field"><label>Driving Experience (Years) *</label><input id="regExperience" type="number" min="0" placeholder="Years"></div><div class="field"><label>Vehicle Number *</label><input id="regVehicleNumber" placeholder="AP00AB1234"></div><div class="field"><label>Vehicle Company *</label><input id="regVehicleCompany" placeholder="Company"></div><div class="field"><label>Vehicle Model *</label><input id="regVehicleModel" placeholder="Model"></div></div><div id="partnerExtraFields" class="hide"><div class="field"><label>GSTIN (Optional)</label><input id="regGSTIN" maxlength="15" placeholder="GSTIN – optional"></div><div class="field"><label>Partner UPI ID *</label><input id="regUPI" placeholder="business@upi"></div><div class="field"><label>Partner QR Code (Optional)</label><input id="regPartnerQR" type="file" accept="image/*"></div><div class="notice"><b>Payment Details</b><br>After an order is completed, your QR Code/UPI ID is shown to the customer.</div><div class="field"><label>Your UPI QR Code Upload (Optional)</label><input id="regProviderQR" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="field"><label>PhonePe Mobile Number *</label><input id="regPhonePe" inputmode="numeric" maxlength="10"></div><div class="notice">Your PhonePe number and UPI details are saved with your partner profile. Admin approval is not required to complete registration; any service-activation checks are handled separately.</div></div>
   <div id="frMouRegistrationFields" class="hide"><div class="field"><label>Upload Your Handwritten MOU Signature *</label><input id="regPartnerSignature" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">Sign on plain white paper and upload a clear photo. JPG, PNG or WebP; max 5 MB.</small></div><div class="notice"><b>Partner MOU Acceptance</b><br>I have read and agree to the FRIENDRIDE TECHNOLOGIES PRIVATE LTD Partner MOU and its service policies. My uploaded handwritten signature is provided as my acknowledgement.</div><label class="tiny"><input id="frMouAccepted" type="checkbox" style="width:auto"> I accept the Partner MOU *</label></div><br><label class="tiny"><input id="terms" type="checkbox" style="width:auto"> I agree to Terms & Privacy Policy *</label>
   <div class="notice">Choose Random OTP to display a 6-digit code on this screen, enter that same code and complete registration. SMS OTP is optional. Admin approval is a separate step; partner services and public store listing remain locked until approved.</div>
-  <div class="field"><label>OTP Method</label><select id="otpMethodReg"><option value="random" selected>Random OTP (shown on this screen)</option><option value="sms">SMS OTP</option></select></div><div class="field"><label>Registration OTP</label><input id="regOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter 6-digit OTP"></div><div id="regRandomOtpDisplay" class="notice" role="status" aria-live="polite" style="display:none;font-size:20px;font-weight:800;letter-spacing:5px;text-align:center"></div><button class="btn light" onclick="sendRegistrationOtp()">Get Registration OTP</button><button class="btn" onclick="verifyRegistrationOtpAndRegister()">Verify OTP & Complete Registration →</button><button class="btn light" onclick="switchAuth('login')">Already have an account? Login</button>
+  <div class="field"><label>OTP Method</label><select id="otpMethodReg" onchange="handleRegistrationOtpMethodChange()"><option value="random" selected>Random OTP (shown on this screen)</option><option value="sms">SMS OTP</option></select></div><div class="field"><label id="regOtpLabel">Enter Generated Random Number</label><input id="regOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter 6-digit OTP"></div><div id="regRandomOtpDisplay" class="notice" role="status" aria-live="polite" style="display:none;background:#eef6ff;border:1px solid #9fc5f8;color:#173b67;font-size:20px;font-weight:800;letter-spacing:3px;text-align:center"><div style="font-size:13px;letter-spacing:0;font-weight:700">Generated Random Number</div><span id="regRandomOtpValue"></span><div style="font-size:12px;letter-spacing:0;font-weight:400">Enter this same 6-digit number below. Valid for 5 minutes.</div></div><button class="btn light" onclick="sendRegistrationOtp()">Get Registration OTP</button><button class="btn" onclick="verifyRegistrationOtpAndRegister()">Verify OTP & Complete Registration →</button><button class="btn light" onclick="switchAuth('login')">Already have an account? Login</button>
  </div>
 </div></div>
 
@@ -3921,23 +3921,37 @@ async function frUploadRegistrationFile(bucket,userId,kind,file){
   if(error)throw error;
   return path;
 }
+function handleRegistrationOtpMethodChange(){
+  const mode=$('otpMethodReg')?.value||'random';
+  const display=$('regRandomOtpDisplay'),label=$('regOtpLabel'),input=$('regOtp');
+  if(mode==='random'){
+    if(label)label.textContent='Enter Generated Random Number';
+    if(input){input.value='';input.placeholder='Enter generated 6-digit number';}
+    sendRegistrationOtp();
+  }else{
+    if(display){display.style.display='none';display.textContent='';}
+    if(label)label.textContent='Enter SMS OTP';
+    if(input){input.value='';input.placeholder='Enter SMS OTP';}
+    frRequestedRegPhone=null;
+  }
+}
 async function sendRegistrationOtp(){
   try {
-    // OTP is a phone-verification step only. Do not block it on partner
-    // payment, MOU, documents, full-form validation, or Admin approval.
     if(selectedRole==='admin')throw Error('Admin self-registration is not allowed.');
     const phone=normalizePhone($('regPhone')?.value);
-    if(!phone)throw Error('Enter a valid 10-digit mobile number to receive SMS OTP.');
+    if(!phone)throw Error('Enter a valid 10-digit mobile number.');
     const digits=phone.replace(/\D/g,'').replace(/^91/,'');
     const otpMode=$('otpMethodReg')?.value||'random';
     const action=otpMode==='random'?(selectedRole==='partner'?'partner_random_send':'test_send'):'send';
     const result=await callApitxtOtp({action,mobile:digits});
-    if(result.ok!==true)throw Error(result.error||'Registration OTP could not be generated.');
+    if(result.ok!==true)throw Error(result.error||'Registration code could not be generated.');
     frRequestedRegPhone=digits;
     const display=$('regRandomOtpDisplay');
-    if(otpMode==='random'&&/^\\d{6}$/.test(String(result.test_otp||''))){
-      if(display){display.style.display='block';display.textContent='Your Random OTP: '+result.test_otp+' · Valid for 5 minutes';}
-      showMessage('Random OTP is displayed on this screen. Enter that number below.','good');
+    if(otpMode==='random'){
+      const generated=String(result.test_otp||'');
+      if(!/^\d{6}$/.test(generated))throw Error('Server did not return a valid Generated Random Number.');
+      if(display){display.style.display='block';display.innerHTML='<div style="font-size:13px;letter-spacing:0;font-weight:700">Generated Random Number</div><span id="regRandomOtpValue">'+generated+'</span><div style="font-size:12px;letter-spacing:0;font-weight:400">Enter this same 6-digit number below. Valid for 5 minutes.</div>';}
+      showMessage('Generated Random Number is displayed on this screen. Enter that same number below.','good');
     }else{
       if(display){display.style.display='none';display.textContent='';}
       showMessage(result.message||'SMS OTP sent. Verify your mobile; Admin approval comes later.','good');
