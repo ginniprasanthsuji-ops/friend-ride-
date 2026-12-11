@@ -65,31 +65,46 @@
    });
  }
  async function attachCertificateMediaRepair(details,profile,cert,role,client){
-   // Always collect both certificate images as separate required uploads.
-    const missingPhoto=true;
-    const missingSignature=true;
+   const isDriver=role==='driver';
+   const photoBucket=isDriver?'driver-profile-photos':'partner-profile-photos';
+   const currentPhotoPath=(isDriver?profile.driver_profile_photo_path:profile.partner_profile_photo_path)||cert.profile_photo_path||'';
+   const currentSignaturePath=(isDriver?profile.driver_signature_path:profile.partner_signature_path)||cert.signature_path||'';
    const panel=document.createElement('section');panel.className='card';panel.style.border='2px solid #d6a63a';
-   panel.innerHTML='<h3>Certificate Photo & Signature</h3><p class="muted">Upload both images separately. Both are required to prepare the certificate.</p>';
-   let photoInput=null;
-   {const f=document.createElement('div');f.className='field';f.innerHTML='<label>1. Profile Photo Image (required)</label><input type="file" accept="image/jpeg,image/png,image/webp" required>';photoInput=f.querySelector('input');panel.appendChild(f);}
-    let signatureInput=null;
-    {const f=document.createElement('div');f.className='field';f.innerHTML='<label>2. Handwritten Signature Image (required)</label><input type="file" accept="image/jpeg,image/png,image/webp" required>';signatureInput=f.querySelector('input');panel.appendChild(f);}
-   const save=document.createElement('button');save.type='button';save.className='btn purple';save.textContent='Save Photo / Signature';panel.appendChild(save);details.prepend(panel);
+   panel.innerHTML='<h3>Certificate Photo & Signature</h3><p class="muted">Existing saved images are reused. Upload only what is missing or needs replacement.</p>';
+   let photoInput=null,signatureInput=null,pad=null;
+   if(!currentPhotoPath){
+     const f=document.createElement('div');f.className='field';f.innerHTML='<label>Profile Photo Image (required)</label><input type="file" accept="image/jpeg,image/png,image/webp" required>';photoInput=f.querySelector('input');panel.appendChild(f);
+   }else{
+     const row=document.createElement('p');row.className='muted';row.textContent='✓ Profile photo already saved and will be used on the certificate.';panel.appendChild(row);
+     const change=document.createElement('label');change.className='field';change.innerHTML='Replace Profile Photo (optional)<input type="file" accept="image/jpeg,image/png,image/webp">';photoInput=change.querySelector('input');panel.appendChild(change);
+   }
+   if(!currentSignaturePath){
+     const f=document.createElement('div');f.className='field';f.innerHTML='<label>Handwritten Signature Image (required)</label><input type="file" accept="image/jpeg,image/png,image/webp">';signatureInput=f.querySelector('input');panel.appendChild(f);
+     const padHost=document.createElement('div');padHost.className='field';panel.appendChild(padHost);pad=addSignaturePad(padHost,'Or draw your handwritten signature','frCertificateSignatureCanvas');
+   }else{
+     const row=document.createElement('p');row.className='muted';row.textContent='✓ Handwritten signature already saved and will be used on the certificate.';panel.appendChild(row);
+     const change=document.createElement('label');change.className='field';change.innerHTML='Replace Signature (optional)<input type="file" accept="image/jpeg,image/png,image/webp">';signatureInput=change.querySelector('input');panel.appendChild(change);
+     const padHost=document.createElement('div');padHost.className='field';panel.appendChild(padHost);pad=addSignaturePad(padHost,'Or draw a replacement signature (optional)','frCertificateSignatureCanvas');
+   }
+   const save=document.createElement('button');save.type='button';save.className='btn purple';save.textContent='Save & Update Certificate';panel.appendChild(save);details.prepend(panel);
    save.addEventListener('click',async()=>{
-     save.disabled=true;save.textContent='Saving securely…';
-     const uploaded=[];
+     save.disabled=true;save.textContent='Saving securely…';const uploaded=[];
      try{
        const upload=async(bucket,kind,file)=>{if(!file)return null;const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=userNow().id+'/'+kind+'_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;uploaded.push({bucket,path});return path;};
-       const photoFile=photoInput?.files?.[0];if(!photoFile)throw new Error('Please select the Profile Photo Image in the first field.');if(!/^image\/(jpeg|png|webp)$/.test(photoFile.type)||photoFile.size>3*1024*1024)throw new Error('Profile photo must be JPG, PNG or WebP up to 3 MB.');
-        const signatureFile=signatureInput?.files?.[0];if(!signatureFile)throw new Error('Please select the Signature Image in the second field.');if(!/^image\/(jpeg|png|webp)$/.test(signatureFile.type)||signatureFile.size>5*1024*1024)throw new Error('Signature image must be JPG, PNG or WebP up to 5 MB.');
-        const photoPath=await upload(role==='driver'?'driver-profile-photos':'partner-profile-photos','profile',photoFile);
-        const signaturePath=await upload(BUCKET,'mou_signature',signatureFile);
-       const updates={};if(missingPhoto){if(role==='driver')updates.driver_profile_photo_path=photoPath;else updates.partner_profile_photo_path=photoPath;}
-       if(missingSignature){if(role==='driver')updates.driver_signature_path=signaturePath;else updates.partner_signature_path=signaturePath;}
+       let photoPath=currentPhotoPath;
+       const photoFile=photoInput?.files?.[0]||null;
+       if(photoFile){if(!/^image\/(jpeg|png|webp)$/.test(photoFile.type)||photoFile.size>3*1024*1024)throw new Error('Profile photo must be JPG, PNG or WebP up to 3 MB.');photoPath=await upload(photoBucket,'profile',photoFile);}
+       if(!photoPath)throw new Error('Please choose a profile photo.');
+       let signaturePath=currentSignaturePath;
+       const signatureFile=signatureInput?.files?.[0]||null;
+       if(signatureFile){if(!/^image\/(jpeg|png|webp)$/.test(signatureFile.type)||signatureFile.size>5*1024*1024)throw new Error('Signature image must be JPG, PNG or WebP up to 5 MB.');signaturePath=await upload(BUCKET,'mou_signature',signatureFile);}
+       else if(pad?.hasInk()){const blob=await pad.blob();if(!blob)throw new Error('Could not read the drawn signature. Please draw again.');signaturePath=await upload(BUCKET,'mou_signature',new File([blob],'mou-signature.png',{type:'image/png'}));}
+       if(!signaturePath)throw new Error('Please upload or draw your handwritten signature.');
+       const updates={};if(photoPath!==currentPhotoPath){if(isDriver)updates.driver_profile_photo_path=photoPath;else updates.partner_profile_photo_path=photoPath;}
+       if(signaturePath!==currentSignaturePath){if(isDriver)updates.driver_signature_path=signaturePath;else updates.partner_signature_path=signaturePath;}
        if(Object.keys(updates).length){const {error}=await client.from('profiles').update(updates).eq('id',userNow().id);if(error)throw error;}
-       // Keep media paths on the caller's own profile row. Certificate rows are admin-issued/read-only under RLS; refreshCertificate() merges these profile paths when rendering.
        await refreshCertificate({role});
-     }catch(error){for(const item of uploaded){try{await client.storage.from(item.bucket).remove([item.path]);}catch(_e){}}alert('Could not save certificate details: '+(error.message||error));save.disabled=false;save.textContent='Save Photo / Signature';}
+     }catch(error){for(const item of uploaded){try{await client.storage.from(item.bucket).remove([item.path]);}catch(_e){}}alert('Could not save certificate details: '+(error.message||error));save.disabled=false;save.textContent='Save & Update Certificate';}
    });
  }
  async function refreshCertificate(options={}){
@@ -144,8 +159,8 @@
      }
      cert.partner_name=cert.partner_name||profile.business_name||profile.full_name||'FRIEND RIDE Partner';
      cert.partner_phone=cert.partner_phone||profile.phone||'';
-     cert.profile_photo_path=cert.profile_photo_path||(role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path)||'';
-     cert.signature_path=cert.signature_path||(role==='driver'?profile.driver_signature_path:profile.partner_signature_path)||'';
+     cert.profile_photo_path=(role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path)||cert.profile_photo_path||'';
+     cert.signature_path=(role==='driver'?profile.driver_signature_path:profile.partner_signature_path)||cert.signature_path||'';
      cert.service_category=cert.service_category||profile.partner_category||'';
      if(status)status.textContent=cert.status==='active'?'✓ Certificate issued and active':'Certificate status: '+String(cert.status).toUpperCase();
      const photo=await signedUrl(role==='driver'?'driver-profile-photos':'partner-profile-photos',cert.profile_photo_path).catch(()=> '');
