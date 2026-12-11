@@ -3857,7 +3857,7 @@ async function sendLoginOtp(){
   if(frOtpSendBusy)return;
   try {
     const digits=frDigits('loginPhone');
-    if(!/^[6-9]\\d{9}$/.test(digits)) throw Error("Enter a valid 10-digit mobile number.");
+    if(!/^[6-9]\d{9}$/.test(digits)) throw Error("Enter a valid 10-digit mobile number.");
     if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone)throw Error("Please verify the OTP sent to the original mobile number, or reopen login to change it.");
     frOtpSendBusy=true;
     const send=$('loginSendOtpBtn'),resend=$('loginResendOtpBtn');
@@ -3882,7 +3882,7 @@ async function sendLoginOtp(){
     const randomDisplay=$('loginRandomOtpDisplay'),randomValue=$('loginRandomOtpValue');
     if(otpMode==='random'){
       const generated=String(result.generated_random_number||'');
-      if(!/^\\d{6}$/.test(generated))throw Error('Server did not return a valid Generated Random Number.');
+      if(!/^\d{6}$/.test(generated))throw Error('Server did not return a valid Generated Random Number.');
       if(randomValue)randomValue.textContent=generated;
       if(randomDisplay)randomDisplay.style.display='block';
       const label=$('loginOtp')?.previousElementSibling;
@@ -3902,7 +3902,7 @@ async function sendLoginOtp(){
 async function verifyLoginOtp(){
   try {
     const digits=frDigits('loginPhone'),token=frDigits('loginOtp');
-    if(!/^[6-9]\\d{9}$/.test(digits)||!/^\\d{6}$/.test(token)) throw Error("Enter a valid 10-digit mobile number and 6-digit verification code.");
+    if(!/^[6-9]\d{9}$/.test(digits)||!/^\d{6}$/.test(token)) throw Error("Enter a valid 10-digit mobile number and 6-digit verification code.");
     if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone) throw Error("Verify the code sent to this mobile number.");
     const mode=frLoginOtpMode||$('otpMethodLogin')?.value||'random';
     const result=await callApitxtOtp({
