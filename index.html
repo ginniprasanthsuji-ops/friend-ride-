@@ -6060,7 +6060,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   {title:'Business Documents',desc:'Add available business proof. Document upload is optional in the current backend contract.',selectors:['regBusinessProof']},
   {title:'Payment & QR',desc:'Provide payout UPI and PhonePe contact. QR uploads are optional.',selectors:['regGSTIN','regUPI','regPartnerQR','regProviderQR','regPhonePe']},
   {title:'Services & Catalogue Setup',desc:'Choose what your business offers. Current master catalogue and price setup remains in Partner Dashboard.',selectors:[]},
-  {title:'Review & Submit',desc:'Review your application, accept terms, request SMS OTP, then submit.',selectors:['terms','regOtp']}
+  {title:'Review & Submit',desc:'Review your application, accept terms, verify your mobile by SMS OTP, and complete registration. Admin approval is not required to create your partner profile.',selectors:['terms','regOtp']}
  ];
  let active=1, wizard=null, savedDisplays=new Map(), partnerGroupHidden=new Map();
  const fieldWrap=id=>{const el=$(id);if(!el)return null;return el.closest('.field')||el.parentElement;};
