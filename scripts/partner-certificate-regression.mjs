@@ -30,5 +30,10 @@ console.log('Partner MOU & certificate static regression: PASS');
 assert.match(cert, /PARTNER AGREEMENT &amp; CERTIFICATE \(MOU\)/, 'Certificate must use the premium MOU poster design');
 assert.match(cert, /fr-cert-service-grid/, 'Certificate must show selected service icons and tick marks');
 assert.match(cert, /fr-founder-signature/, 'Certificate must show authorized signatory signature');
-assert.match(cert, /support@friendride\.in/, 'Certificate must show official contact footer');
 assert.match(cert, /friendride-logo\.svg/, 'Certificate must show official FRIEND RIDE logo');
+
+assert.match(cert, /022 6964 7121/, 'Certificate must retain the fixed official phone footer');
+assert.match(cert, /noreply@friendride\\.in/, 'Certificate must retain the fixed official email footer');
+assert.match(cert, /www\\.friendride\\.in/, 'Certificate must retain the fixed official website footer');
+assert.match(cert, /color:rgba\\(10,44,104,\\.25\\)/, 'Certificate watermark must use 25 percent opacity');
+assert.match(cert, /fr-company-seal\\{[^}]*opacity:\\.25/, 'Company seal must use 25 percent opacity');
