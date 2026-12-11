@@ -85,6 +85,8 @@ test.describe('Registration validation without backend calls', () => {
     await page.locator('#frPartnerWizardNext').click();
     await expect(page.locator('#frPartnerWizardStepCount')).toHaveText('Step 2 / 7');
     await expect(page.locator('#frPartnerWizardError')).toContainText(/business category/i);
+    await expect(page.locator('#regPartnerCategory')).toBeVisible();
+    await expect(page.locator('#regPartnerCategory option')).toHaveCount(10);
     await expect(page.locator('#regBusinessName')).toBeVisible();
     await expect(page.locator('#regPartnerPhoto')).toBeHidden();
   });
