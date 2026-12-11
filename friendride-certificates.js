@@ -34,7 +34,7 @@
    return data?.signedUrl||'';
  }
  async function refreshCertificate(options={}){
-   const role=String(profileNow().role||roleNow()||'').toLowerCase();
+   const role=String(options.role||profileNow().role||roleNow()||'').toLowerCase();
    if(!['partner','driver'].includes(role)||!userNow()?.id)return;
    const card=ensureCertificateCard(role);if(!card)return;
    const status=$('frPartnerCertificateStatus'),details=$('frPartnerCertificateDetails');
@@ -171,12 +171,12 @@
    }
    const originalAccept=window.acceptSession;
    if(typeof originalAccept==='function'&&!originalAccept.__frCertWrapped){
-     const wrapped=async function(user){const result=await originalAccept.apply(this,arguments);for(const delay of [0,250,900]){if(delay)await new Promise(resolve=>setTimeout(resolve,delay));const role=String(profileNow().role||roleNow()||'').toLowerCase();if(['driver','partner'].includes(role)&&userNow()?.id){await refreshCertificate();if($('frPartnerCertificateCard'))break;}}return result;};
+     const wrapped=async function(user){const result=await originalAccept.apply(this,arguments);for(const delay of [0,250,900]){if(delay)await new Promise(resolve=>setTimeout(resolve,delay));const role=String(profileNow().role||roleNow()||(document.getElementById('driverDashboard')?.classList.contains('active')?'driver':document.getElementById('partnerDashboard')?.classList.contains('active')?'partner':'' )).toLowerCase();if(['driver','partner'].includes(role)&&userNow()?.id){await refreshCertificate({role});if($('frPartnerCertificateCard'))break;}}return result;};
      wrapped.__frCertWrapped=true;window.acceptSession=wrapped;
    }
    const originalShow=window.showPage;
    if(typeof originalShow==='function'&&!originalShow.__frCertWrapped){
-     const wrapped=function(id){const result=originalShow.apply(this,arguments);if(id==='partnerDashboard'||id==='driverDashboard'){const role=id==='driverDashboard'?'driver':'partner';if(!profileNow().role)window.selectedRole=role;refreshCertificate();}if(id==='partnerApprovals')decorateAdminQueue();return result;};
+     const wrapped=function(id){const result=originalShow.apply(this,arguments);if(id==='partnerDashboard'||id==='driverDashboard'){const role=id==='driverDashboard'?'driver':'partner';if(!profileNow().role)window.selectedRole=role;refreshCertificate({role});}if(id==='partnerApprovals')decorateAdminQueue();return result;};
      wrapped.__frCertWrapped=true;window.showPage=wrapped;
    }
    const originalLoad=window.loadPartnerApprovals;
