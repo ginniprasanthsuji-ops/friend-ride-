@@ -125,36 +125,48 @@
        if(options.certificateWindow && !options.certificateWindow.closed) options.certificateWindow.close();
        if(status)status.textContent='Application status: '+String(approval||'pending').toUpperCase()+'. Your certificate will be issued automatically after Admin approval.';
        if(details){
-         const profilePhotoPath=role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path;
-         details.innerHTML='<p class="muted">Partner ID: <b>'+esc(profile.partner_id||'Assigned during registration')+'</b><br>MOU: '+(profile.partner_mou_accepted_at?'Accepted':'Not recorded')+' · '+esc(profile.partner_mou_version||MOU_VERSION)+'</p>'+
-           (!profile.partner_mou_accepted_at?'<div class="notice"><b>Complete your Partner MOU</b><br>Upload your profile photo and add your handwritten signature. Your certificate will be issued automatically once Admin approval is complete.</div>'+
-           '<div class="field"><label>1. Profile Photo Image (required)</label><input id="frExistingMouPhoto" type="file" accept="image/jpeg,image/png,image/webp" required></div>'+
-            '<div class="field"><label>2. Handwritten Signature Image (required)</label><input id="frExistingMouSignature" type="file" accept="image/jpeg,image/png,image/webp" required></div><label class="tiny"><input id="frExistingMouAccept" type="checkbox"> I accept the FRIEND RIDE Partner MOU *</label><button class="btn purple" id="frExistingMouSubmit" type="button">Submit MOU</button>':'');
-         $('frExistingMouSubmit')?.addEventListener('click',async()=>{
-           const certificateWindow=window.open('about:blank','_blank','width=1200,height=850');
-           const photoFile=$('frExistingMouPhoto')?.files?.[0]||null;
-           const file=$('frExistingMouSignature')?.files?.[0]||null;
-           if(!$('frExistingMouAccept')?.checked){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please accept the Partner MOU.');return;}
-           if(!photoFile){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please upload the Profile Photo Image in the first field.');return;}
-            if(!['image/jpeg','image/png','image/webp'].includes(photoFile.type)||photoFile.size>3*1024*1024){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Profile photo must be JPG, PNG or WebP up to 3 MB.');return;}
-            if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please upload the Handwritten Signature Image in the second field (JPG, PNG or WebP up to 5 MB).');return;}
-           const button=$('frExistingMouSubmit');button.disabled=true;button.textContent='Submitting…';
-           const uploadedPaths=[];
-           try{
-             let photoPath=null;
-              {const photoExt=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';photoPath=userNow().id+'/profile_'+crypto.randomUUID()+'.'+photoExt;const photoBucket=role==='driver'?'driver-profile-photos':'partner-profile-photos';const {error:photoError}=await client.storage.from(photoBucket).upload(photoPath,photoFile,{upsert:false,contentType:photoFile.type});if(photoError)throw photoError;uploadedPaths.push({bucket:photoBucket,path:photoPath});}
-             const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-             const path=userNow().id+'/mou_signature_'+crypto.randomUUID()+'.'+ext;
-             const {error:uploadError}=await client.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
-             if(uploadError)throw uploadError;uploadedPaths.push({bucket:BUCKET,path});
-             const profileUpdates={partner_mou_accepted_at:new Date().toISOString(),partner_mou_version:MOU_VERSION};if(role==='driver')profileUpdates.driver_signature_path=path;else profileUpdates.partner_signature_path=path;
-             if(photoPath){if(role==='driver')profileUpdates.driver_profile_photo_path=photoPath;else profileUpdates.partner_profile_photo_path=photoPath;}
-             const {error:updateError}=await client.from('profiles').update(profileUpdates).eq('id',userNow().id);
-             if(updateError)throw updateError;
-             try{Object.assign(currentProfile,profileUpdates);}catch(_e){}
-             await refreshCertificate({certificateWindow});
-           }catch(error){for(const item of uploadedPaths){try{await client.storage.from(item.bucket).remove([item.path]);}catch(_e){}}if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('MOU submission failed: '+(error.message||error));button.disabled=false;button.textContent='Submit MOU';}
-         });
+         const isDriver=role==='driver';
+        const photoBucket=isDriver?'driver-profile-photos':'partner-profile-photos';
+        const profilePhotoPath=isDriver?profile.driver_profile_photo_path:profile.partner_profile_photo_path;
+        const profileSignaturePath=isDriver?(profile.driver_signature_path||profile.partner_signature_path):profile.partner_signature_path;
+        let existingPhotoUrl='',existingSignatureUrl='';
+        try{if(profilePhotoPath)existingPhotoUrl=await signedUrl(photoBucket,profilePhotoPath);}catch(_e){}
+        try{if(profileSignaturePath)existingSignatureUrl=await signedUrl(BUCKET,profileSignaturePath);}catch(_e){}
+        const photoReady=!!existingPhotoUrl,signatureReady=!!existingSignatureUrl;
+        details.innerHTML='<p class="muted">Partner ID: <b>'+esc(profile.partner_id||'Assigned during registration')+'</b><br>MOU: '+(profile.partner_mou_accepted_at?'Accepted':'Not recorded')+' · '+esc(profile.partner_mou_version||MOU_VERSION)+'</p>'+
+          (!profile.partner_mou_accepted_at?'<div class="notice"><b>Complete your Partner MOU</b><br>Saved profile photo/signature will be reused automatically. Add only missing items, then accept the MOU.</div>'+
+          (photoReady?'<p class="muted">✓ Existing profile photo found and will be reused.</p>':'<div class="field"><label>1. Profile Photo Image (required)</label><input id="frExistingMouPhoto" type="file" accept="image/jpeg,image/png,image/webp" required></div>')+
+          (signatureReady?'<p class="muted">✓ Existing handwritten signature found and will be reused.</p>':'<div class="field"><label>2. Handwritten Signature Image (upload OR draw)</label><input id="frExistingMouSignature" type="file" accept="image/jpeg,image/png,image/webp"></div><div id="frExistingMouPadHost" class="field"></div>')+
+          '<label class="tiny"><input id="frExistingMouAccept" type="checkbox"> I accept the FRIEND RIDE Partner MOU *</label><button class="btn purple" id="frExistingMouSubmit" type="button">Submit MOU</button>':'');
+        const mouPadHost=$('frExistingMouPadHost');
+        const mouPad=mouPadHost?addSignaturePad(mouPadHost,'Or draw your handwritten signature','frExistingMouSignatureCanvas'):null;
+        $('frExistingMouSubmit')?.addEventListener('click',async()=>{
+          const certificateWindow=window.open('about:blank','_blank','width=1200,height=850');
+          const photoFile=$('frExistingMouPhoto')?.files?.[0]||null;
+          const signatureFile=$('frExistingMouSignature')?.files?.[0]||null;
+          if(!$('frExistingMouAccept')?.checked){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please accept the Partner MOU.');return;}
+          if(!photoReady&&!photoFile){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please upload the Profile Photo Image.');return;}
+          if(photoFile&&(!['image/jpeg','image/png','image/webp'].includes(photoFile.type)||photoFile.size>3*1024*1024)){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Profile photo must be JPG, PNG or WebP up to 3 MB.');return;}
+          if(!signatureReady&&!signatureFile&&!mouPad?.hasInk()){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please upload or draw your handwritten signature.');return;}
+          if(signatureFile&&(!['image/jpeg','image/png','image/webp'].includes(signatureFile.type)||signatureFile.size>5*1024*1024)){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Signature must be JPG, PNG or WebP up to 5 MB.');return;}
+          const button=$('frExistingMouSubmit');button.disabled=true;button.textContent='Submitting…';
+          const uploadedPaths=[];
+          try{
+            let photoPath=photoReady?profilePhotoPath:null;
+            if(photoFile){const ext=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';photoPath=userNow().id+'/profile_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from(photoBucket).upload(photoPath,photoFile,{upsert:false,contentType:photoFile.type});if(error)throw error;uploadedPaths.push({bucket:photoBucket,path:photoPath});}
+            let signaturePath=signatureReady?profileSignaturePath:null;
+            let signatureUpload=signatureFile;
+            if(!signatureUpload&&mouPad?.hasInk()){const blob=await mouPad.blob();if(!blob)throw new Error('Could not read the drawn signature. Please draw again.');signatureUpload=new File([blob],'mou-signature.png',{type:'image/png'});}
+            if(signatureUpload){const ext=signatureUpload.type==='image/png'?'png':signatureUpload.type==='image/webp'?'webp':'jpg';signaturePath=userNow().id+'/mou_signature_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from(BUCKET).upload(signaturePath,signatureUpload,{upsert:false,contentType:signatureUpload.type});if(error)throw error;uploadedPaths.push({bucket:BUCKET,path:signaturePath});}
+            const profileUpdates={partner_mou_accepted_at:new Date().toISOString(),partner_mou_version:MOU_VERSION};
+            if(role==='driver'){if(signaturePath)profileUpdates.driver_signature_path=signaturePath;if(photoPath)profileUpdates.driver_profile_photo_path=photoPath;}
+            else{if(signaturePath)profileUpdates.partner_signature_path=signaturePath;if(photoPath)profileUpdates.partner_profile_photo_path=photoPath;}
+            const {error:updateError}=await client.from('profiles').update(profileUpdates).eq('id',userNow().id);
+            if(updateError)throw updateError;
+            try{Object.assign(currentProfile,profileUpdates);}catch(_e){}
+            await refreshCertificate({certificateWindow,role});
+          }catch(error){for(const item of uploadedPaths){try{await client.storage.from(item.bucket).remove([item.path]);}catch(_e){}}if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('MOU submission failed: '+(error.message||error));button.disabled=false;button.textContent='Submit MOU';}
+        });
        }
        return;
      }
