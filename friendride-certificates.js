@@ -126,7 +126,7 @@
            const uploadedPaths=[];
            try{
              let photoPath=null;
-              {const photoExt=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';photoPath=userNow().id+'/profile_'+crypto.randomUUID()+'.'+photoExt;const photoBucket=role==='driver'?'driver-profile-photos':'partner-profile-photos';const {error:photoError}=await client.storage.from(photoBucket).upload(photoPath,photoFile,{upsert:false,contentType:photoFile.type});if(photoError)throw photoError;uploadedPaths.push({bucket:photoBucket,path:photoPath});
+              {const photoExt=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';photoPath=userNow().id+'/profile_'+crypto.randomUUID()+'.'+photoExt;const photoBucket=role==='driver'?'driver-profile-photos':'partner-profile-photos';const {error:photoError}=await client.storage.from(photoBucket).upload(photoPath,photoFile,{upsert:false,contentType:photoFile.type});if(photoError)throw photoError;uploadedPaths.push({bucket:photoBucket,path:photoPath});}
              const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
              const path=userNow().id+'/mou_signature_'+crypto.randomUUID()+'.'+ext;
              const {error:uploadError}=await client.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
