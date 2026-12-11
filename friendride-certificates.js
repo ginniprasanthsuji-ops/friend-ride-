@@ -171,12 +171,12 @@
    }
    const originalAccept=window.acceptSession;
    if(typeof originalAccept==='function'&&!originalAccept.__frCertWrapped){
-     const wrapped=async function(user){const result=await originalAccept.apply(this,arguments);await refreshCertificate();return result;};
+     const wrapped=async function(user){const result=await originalAccept.apply(this,arguments);for(const delay of [0,250,900]){if(delay)await new Promise(resolve=>setTimeout(resolve,delay));const role=String(profileNow().role||roleNow()||'').toLowerCase();if(['driver','partner'].includes(role)&&userNow()?.id){await refreshCertificate();if($('frPartnerCertificateCard'))break;}}return result;};
      wrapped.__frCertWrapped=true;window.acceptSession=wrapped;
    }
    const originalShow=window.showPage;
    if(typeof originalShow==='function'&&!originalShow.__frCertWrapped){
-     const wrapped=function(id){const result=originalShow.apply(this,arguments);if(id==='partnerDashboard'||id==='driverDashboard')refreshCertificate();if(id==='partnerApprovals')decorateAdminQueue();return result;};
+     const wrapped=function(id){const result=originalShow.apply(this,arguments);if(id==='partnerDashboard'||id==='driverDashboard'){const role=id==='driverDashboard'?'driver':'partner';if(!profileNow().role)window.selectedRole=role;refreshCertificate();}if(id==='partnerApprovals')decorateAdminQueue();return result;};
      wrapped.__frCertWrapped=true;window.showPage=wrapped;
    }
    const originalLoad=window.loadPartnerApprovals;
