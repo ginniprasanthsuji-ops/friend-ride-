@@ -7105,7 +7105,7 @@ async function frAdminUpdateSupportTicket(id,status){
    m.classList.remove('open');
    if(typeof window.showPage==='function')window.showPage('subscription');
    if(typeof window.frSelectSubscriptionRole==='function'){
-    const target=document.querySelector('.fr-sub-select[onclick*="frSelectSubscriptionRole(\\''+role+'\\'"]');
+    const target=document.querySelector('.fr-sub-role[data-sub-role="'+role+'"] .fr-sub-select');
     if(target)window.frSelectSubscriptionRole(role,labels[role],target);
    }
   }));
