@@ -32,6 +32,66 @@
    if(error)throw error;
    return data?.signedUrl||'';
  }
+ function addSignaturePad(container,label,id){
+   const wrap=document.createElement('div');wrap.className='field';
+   const title=document.createElement('label');title.textContent=label||'Draw your handwritten signature';
+   const canvas=document.createElement('canvas');canvas.id=id||'frMouSignatureCanvas';canvas.width=900;canvas.height=240;
+   canvas.style.cssText='display:block;width:100%;height:150px;border:1px solid #b9bfd0;border-radius:10px;background:#fff;touch-action:none';
+   const hint=document.createElement('small');hint.className='muted';hint.textContent='Sign inside the box using your finger or mouse. Use Clear to start again.';
+   const clear=document.createElement('button');clear.type='button';clear.className='btn light';clear.textContent='Clear Signature';clear.style.width='auto';
+   wrap.append(title,canvas,hint,clear);container.appendChild(wrap);
+   const ctx=canvas.getContext('2d');ctx.strokeStyle='#111827';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
+   let drawing=false,hasInk=false;
+   const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};};
+   canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture?.(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+   canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();hasInk=true;});
+   const stop=()=>{drawing=false;};
+   canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+   clear.addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);hasInk=false;});
+   return {canvas,hasInk:()=>hasInk,blob:()=>new Promise(resolve=>canvas.toBlob(resolve,'image/png'))};
+ }
+ function attachRegistrationSignaturePad(){
+   const input=$('regPartnerSignature');if(!input||input.dataset.frPadReady)return;
+   input.dataset.frPadReady='1';
+   const host=input.closest('.field')||input.parentElement;
+   const pad=addSignaturePad(host,'Or draw your signature here (upload OR draw)','frRegistrationSignatureCanvas');
+   const help=document.createElement('small');help.className='muted';help.textContent='A drawn signature is saved securely as your MOU signature. Uploading an image is optional if you sign above.';
+   host.appendChild(help);
+   pad.canvas.addEventListener('pointerup',async()=>{
+     if(!pad.hasInk())return;
+     const blob=await pad.blob();if(!blob)return;
+     const file=new File([blob],'mou-signature.png',{type:'image/png'});
+     try{const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;}catch(_e){}
+   });
+ }
+ async function attachCertificateMediaRepair(details,profile,cert,role,client){
+   const missingPhoto=!(cert.profile_photo_path||(role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path));
+   const missingSignature=!(cert.signature_path||profile.partner_signature_path);
+   if(!missingPhoto&&!missingSignature)return;
+   const panel=document.createElement('section');panel.className='card';panel.style.border='2px solid #d6a63a';
+   panel.innerHTML='<h3>Complete Certificate Photo & Signature</h3><p class="muted">Your certificate needs a clear profile photo and handwritten signature. Add the missing item(s) below, then save.</p>';
+   let photoInput=null;
+   if(missingPhoto){const f=document.createElement('div');f.className='field';f.innerHTML='<label>Partner Profile Photo (required)</label><input type="file" accept="image/jpeg,image/png,image/webp">';photoInput=f.querySelector('input');panel.appendChild(f);}
+   let signatureInput=null,pad=null;
+   if(missingSignature){const f=document.createElement('div');f.className='field';f.innerHTML='<label>Upload signature (optional if drawn below)</label><input type="file" accept="image/jpeg,image/png,image/webp">';signatureInput=f.querySelector('input');panel.appendChild(f);pad=addSignaturePad(panel,'Draw handwritten signature','frCertificateSignatureCanvas');}
+   const save=document.createElement('button');save.type='button';save.className='btn purple';save.textContent='Save Photo / Signature';panel.appendChild(save);details.prepend(panel);
+   save.addEventListener('click',async()=>{
+     save.disabled=true;save.textContent='Saving securely…';
+     const uploaded=[];
+     try{
+       const upload=async(bucket,kind,file)=>{if(!file)return null;const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=userNow().id+'/'+kind+'_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;uploaded.push({bucket,path});return path;};
+       let photoPath=cert.profile_photo_path||(role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path)||null;
+       if(missingPhoto){const file=photoInput?.files?.[0];if(!file)throw new Error('Please select your profile photo.');if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3*1024*1024)throw new Error('Use JPG, PNG or WebP up to 3 MB.');photoPath=await upload(role==='driver'?'driver-profile-photos':'partner-profile-photos','profile',file);}
+       let signaturePath=cert.signature_path||profile.partner_signature_path||null;
+       if(missingSignature){let file=signatureInput?.files?.[0]||null;if(!file&&pad?.hasInk()){const blob=await pad.blob();if(blob)file=new File([blob],'mou-signature.png',{type:'image/png'});}if(!file)throw new Error('Please upload or draw your handwritten signature.');if(file.size>5*1024*1024)throw new Error('Signature image must be 5 MB or smaller.');signaturePath=await upload(BUCKET,'mou_signature',file);}
+       const updates={};if(missingPhoto){if(role==='driver')updates.driver_profile_photo_path=photoPath;else updates.partner_profile_photo_path=photoPath;}
+       if(missingSignature)updates.partner_signature_path=signaturePath;
+       if(Object.keys(updates).length){const {error}=await client.from('profiles').update(updates).eq('id',userNow().id);if(error)throw error;}
+       const {error:certError}=await client.from('fr_partner_certificates').update({profile_photo_path:photoPath,signature_path:signaturePath}).eq('partner_user_id',userNow().id);if(certError)throw certError;
+       await refreshCertificate({role});
+     }catch(error){for(const item of uploaded){try{await client.storage.from(item.bucket).remove([item.path]);}catch(_e){}}alert('Could not save certificate details: '+(error.message||error));save.disabled=false;save.textContent='Save Photo / Signature';}
+   });
+ }
  async function refreshCertificate(options={}){
    const role=String(options.role||profileNow().role||roleNow()||'').toLowerCase();
    if(!['partner','driver'].includes(role)||!userNow()?.id)return;
@@ -85,6 +145,7 @@
      const founderSignature='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAAA4CAQAAADH0atBAAAC6ElEQVR42u1by3LDMAjMZvj/X94eOp06roQQoEcacWpaW4bVLiDq4MHH1XD5mbfPx44dO3bs2LFjx44de2Pbs7nnck9DBx9sDSdefofpfjifKBsCiuLGc7FShoLKQWxvc4MTuYoItHDCiQyZ5IgtPX9+f+Z4+WvSZJBD6yFNNlke9G4DxgR/ns1HtCHFP4I0xZ4mjrbCjsCCbXmJEfIfzyJuSrVBLdWM4rGf9JM2GR8NKZUeFblMXdvirILzem5Ll/8cSFfxlE29Ih6/LGQpl3UBUCBOyKvPBEiZwhdO6QVgaBB10F3yhwMaOu7CNu2VVqxdBUu68xxTBI9CaJw6hypFwkv1/xmqhJiqQ0pVIDCHgMduLX95RPTIbqlGlBPLtLR/EIluHzBk5Uqhqi8EBWJ2hYN06dJ0JY13MAwpv58mHQKhM7v+dRNBdrBbEewoUqiubUyP0hESCjC07yzN1TMEB2WTWQGLro3S/l48mUlAfln5yS84GAshmy0cK6crVjsW1n2RMKRYBKnt3QBbV1xXHQorNEu3hCBlEC5LQ1YPFQ6f7q3TFTIo191XRqylyhX+PXiY2Mii9GhSgeX0BpMP5qZSgpBGhIvG+nxhFJR63JNC2DWLoidW6QYDpnrZChPFq2lagcrJjOrmwQG/gziSLnu/k7Z/wvHCs/q0gJUmajigv6C2hhnRKSu7N43KoQNNGNgoPt6hj2tKhY4ds9Z2+6AC7u25Nz4YpKVOUK8NBlJ2DJ0Mh+FwzGpOz3mby7NSgYpS2O88Z+FMDlQaGjo2bBw/WYJVXGm8PX1FGH5ezmyssHcdP1P71GgI1lTAW7nhy7GY28CJ1aD2lx5UnM/sQ3qGghsydUQ+9kFp6Vo4+4sULJyJYGjOMOhYkQNmmleS5rx/ZzElnUz0S5KkSpW5q3LzovdmJemRqJxwxjEyS+YDTBbyaO/iNhlUGq+a+62njew5MEzuHPg7grpC/G8OKlxc/Rj7AgYWFqgRz7i4AAAAAElFTkSuQmCC';
      if(details)details.innerHTML=buildPremiumCertificate(cert,{photo,signature,qr,verifyUrl,founderSignature})+
        '<div class="row" style="margin-top:12px"><button class="btn purple" type="button" id="frDownloadPartnerCertificate">Download / Save PDF</button><a class="btn light" href="'+esc(verifyUrl)+'" target="_blank" rel="noopener">Verify Certificate</a></div>';
+     await attachCertificateMediaRepair(details,profile,cert,role,client);
      $('frDownloadPartnerCertificate')?.addEventListener('click',()=>printCertificate(cert,{photo,signature,qr,verifyUrl,founderSignature}));
      if(options.certificateWindow && !options.certificateWindow.closed) printCertificate(cert,{photo,signature,qr,verifyUrl,founderSignature},options.certificateWindow);
    }catch(error){
@@ -132,7 +193,7 @@
    if(!w){alert('Allow pop-ups to download the certificate as PDF.');return;}
    const markup=buildPremiumCertificate(cert,assets);
    w.document.open();
-   w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(cert.certificate_number)+'</title><style>@page{size:A4 landscape;margin:7mm}html,body{margin:0;background:#fff;font-family:Arial,sans-serif}body{padding:0}.fr-cert-poster{width:100%!important;max-width:none!important;margin:0!important;min-height:180mm;box-shadow:none!important;break-inside:avoid}.fr-cert-head{grid-template-columns:112px 1fr 112px!important}.fr-cert-main{grid-template-columns:112px minmax(0,1fr) 112px!important}.fr-cert-service-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important}.fr-service-tile:nth-child(n){border-top:0!important}.fr-service-tile:nth-child(3){border-right:1px solid #8b9ab3!important}.fr-service-tile:last-child{border-right:0!important}.fr-terms{grid-template-columns:1fr 1fr!important}.fr-cert-signatures{grid-template-columns:1fr 100px 1fr!important}.fr-cert-footer{flex-wrap:nowrap!important;font-size:9px!important}@media print{button{display:none}}</style></head><body>'+markup+'<script>window.onload=()=>setTimeout(()=>window.print(),500);<\/script></body></html>');
+   w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(cert.certificate_number)+'</title><style>@page{size:A4 landscape;margin:7mm}html,body{margin:0!important;padding:0!important;background:#fff;font-family:Arial,sans-serif}body{width:100%;height:196mm;overflow:hidden}.fr-cert-poster{box-sizing:border-box!important;width:121.95%!important;max-width:none!important;height:239mm!important;min-height:239mm!important;max-height:239mm!important;margin:0!important;padding:8px!important;zoom:.82;overflow:hidden!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}.fr-cert-head{grid-template-columns:112px 1fr 112px!important}.fr-cert-main{grid-template-columns:112px minmax(0,1fr) 112px!important}.fr-cert-service-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;margin:7px 2px!important;padding:5px 3px!important}.fr-service-tile:nth-child(n){border-top:0!important}.fr-service-tile:nth-child(3){border-right:1px solid #8b9ab3!important}.fr-service-tile:last-child{border-right:0!important}.fr-terms{grid-template-columns:1fr 1fr!important;padding:8px!important;gap:8px!important}.fr-terms-title{margin-top:4px!important}.fr-cert-signatures{grid-template-columns:1fr 100px 1fr!important;margin:5px!important}.fr-cert-footer{flex-wrap:nowrap!important;font-size:9px!important;margin-top:5px!important}.fr-cert-validity{margin:5px 0!important}@media print{button{display:none}}</style></head><body>'+markup+'<script>window.onload=()=>setTimeout(()=>window.print(),500);<\/script></body></html>');
    w.document.close();
  }
  async function decorateAdminQueue(){
@@ -159,6 +220,9 @@
    }catch(error){host.textContent='MOU audit details unavailable: '+(error.message||'Admin permission required.');}
  }
  function bind(){
+   attachRegistrationSignaturePad();
+   const registrationObserver=new MutationObserver(()=>attachRegistrationSignaturePad());
+   if(document.body)registrationObserver.observe(document.body,{childList:true,subtree:true});
    const originalOpen=window.openAuth;
    if(typeof originalOpen==='function'&&!originalOpen.__frMouWrapped){
      const wrapped=function(mode,role){const r=role||window.selectedRole||'customer';const result=originalOpen.apply(this,arguments);toggleMouFields(r);return result;};
