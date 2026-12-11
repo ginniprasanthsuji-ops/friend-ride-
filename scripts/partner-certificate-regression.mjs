@@ -36,4 +36,4 @@ assert.match(cert, /022 6964 7121/, 'Certificate must retain the fixed official 
 assert.ok(cert.includes('noreply@friendride.in'), 'Certificate must retain the fixed official email footer');
 assert.ok(cert.includes('www.friendride.in'), 'Certificate must retain the fixed official website footer');
 assert.ok(cert.includes('color:rgba(10,44,104,.25)'), 'Certificate watermark must use 25 percent opacity');
-assert.ok(/fr-company-seal\\{[^}]*opacity:\\.25/.test(cert), 'Company seal must use 25 percent opacity');
+assert.ok(/fr-company-seal\{[^}]*opacity:\.25/.test(cert), 'Company seal must use 25 percent opacity');
