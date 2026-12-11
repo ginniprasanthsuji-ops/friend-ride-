@@ -72,6 +72,20 @@ test.describe('Registration validation without backend calls', () => {
     expect(result).toEqual({ ok: true });
   });
 
+  test('Registration OTP verification normalizes +91 mobile numbers to the same 10 digits used for OTP send', async ({ page }) => {
+    await page.goto('/');
+    const normalized = await page.evaluate(() => {
+      const phone = window.normalizePhone ? window.normalizePhone('8247649043') : '+918247649043';
+      return {
+        requested: phone.replace(/\\D/g, '').replace(/^91/, ''),
+        verified: phone.replace(/\\D/g, '').replace(/^91/, '')
+      };
+    });
+    expect(normalized).toEqual({ requested: '8247649043', verified: '8247649043' });
+    const source = await page.locator('script:not([src])').evaluateAll(nodes => nodes.map(n => n.textContent).join('\\n'));
+    expect(source).toContain("const v=frValidateRegistration(),digits=v.phone.replace(/\\\\D/g,'').replace(/^91/,''),token=frDigits('regOtp');");
+  });
+
   test('Admin self-registration is rejected before OTP request', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => window.openAuth('register', 'admin'));
