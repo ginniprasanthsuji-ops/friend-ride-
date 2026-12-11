@@ -6071,7 +6071,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   {title:'Business Documents',desc:'Add available business proof. Document upload is optional in the current backend contract.',selectors:['regBusinessProof']},
   {title:'Payment & QR',desc:'Provide payout UPI and PhonePe contact. QR uploads are optional.',selectors:['regGSTIN','regUPI','regPartnerQR','regProviderQR','regPhonePe']},
   {title:'Services & Catalogue Setup',desc:'Choose what your business offers. Current master catalogue and price setup remains in Partner Dashboard.',selectors:[]},
-  {title:'Review & Submit',desc:'Review your application, accept terms, verify your mobile by SMS OTP, and complete registration. Admin approval is not required to create your partner profile.',selectors:['terms','regOtp']}
+  {title:'Review & Submit',desc:'Review your application, accept terms, get your selected OTP (Random OTP is shown on screen for approved test numbers, or SMS OTP), and complete registration. Admin approval is separate and may remain Pending after profile creation.',selectors:['terms','regOtp']}
  ];
  let active=1, wizard=null, savedDisplays=new Map(), partnerGroupHidden=new Map();
  const fieldWrap=id=>{const el=$(id);if(!el)return null;return el.closest('.field')||el.parentElement;};
@@ -6111,7 +6111,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(n===6&&!document.querySelector('[data-fr-partner-service]:checked'))return 'Select at least one service or business operation.';
   return '';
  }
- function summary(){const val=id=>($(id)?.value||'').trim()||'—';const cat=$('regPartnerCategory')?.selectedOptions?.[0]?.text||'—';const chosen=[...document.querySelectorAll('[data-fr-partner-service]:checked')].map(x=>x.parentElement.textContent.trim());return '<b>Owner:</b> '+esc(val('regName'))+'<br><b>Mobile:</b> '+esc(val('regPhone'))+'<br><b>Business:</b> '+esc(val('regBusinessName'))+'<br><b>Category:</b> '+esc(cat)+'<br><b>Address:</b> '+esc(val('regBusinessAddress'))+'<br><b>GPS:</b> '+esc(val('regBusinessLatitude'))+', '+esc(val('regBusinessLongitude'))+'<br><b>UPI:</b> '+esc(val('regUPI'))+'<br><b>PhonePe:</b> '+esc(val('regPhonePe'))+'<br><b>Selected services:</b> '+esc(chosen.join(', ')||'—')+'<br><b>Registration:</b> Complete after SMS OTP verification';}
+ function summary(){const val=id=>($(id)?.value||'').trim()||'—';const cat=$('regPartnerCategory')?.selectedOptions?.[0]?.text||'—';const chosen=[...document.querySelectorAll('[data-fr-partner-service]:checked')].map(x=>x.parentElement.textContent.trim());return '<b>Owner:</b> '+esc(val('regName'))+'<br><b>Mobile:</b> '+esc(val('regPhone'))+'<br><b>Business:</b> '+esc(val('regBusinessName'))+'<br><b>Category:</b> '+esc(cat)+'<br><b>Address:</b> '+esc(val('regBusinessAddress'))+'<br><b>GPS:</b> '+esc(val('regBusinessLatitude'))+', '+esc(val('regBusinessLongitude'))+'<br><b>UPI:</b> '+esc(val('regUPI'))+'<br><b>PhonePe:</b> '+esc(val('regPhonePe'))+'<br><b>Selected services:</b> '+esc(chosen.join(', ')||'—')+'<br><b>Registration:</b> Complete after selected OTP verification; Admin approval shown separately as Pending';}
  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function render(){
   if(!wizard)return;steps.forEach(s=>s.selectors.forEach(id=>{const w=fieldWrap(id);if(w)w.style.display='none';}));
