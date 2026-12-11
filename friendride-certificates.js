@@ -41,7 +41,7 @@
    if(status)status.textContent='Checking approval and certificate status…';
    try{
      const client=sb();
-     const {data:profile,error:profileError}=await client.from('profiles').select('partner_id,partner_approval_status,driver_approval_status,partner_mou_accepted_at,partner_mou_version').eq('id',userNow().id).single();
+     const {data:profile,error:profileError}=await client.from('profiles').select('partner_id,partner_approval_status,driver_approval_status,partner_mou_accepted_at,partner_mou_version,full_name,business_name,phone,partner_category,partner_profile_photo_path,driver_profile_photo_path,partner_signature_path').eq('id',userNow().id).single();
      if(profileError)throw profileError;
      const approval=role==='driver'?profile.driver_approval_status:profile.partner_approval_status;
      const {data:cert,error}=await client.from('fr_partner_certificates').select('certificate_number,verification_token,partner_id,partner_name,partner_phone,partner_role,service_category,profile_photo_path,signature_path,issued_at,status').eq('partner_user_id',userNow().id).maybeSingle();
@@ -72,6 +72,11 @@
        }
        return;
      }
+     cert.partner_name=cert.partner_name||profile.business_name||profile.full_name||'FRIEND RIDE Partner';
+     cert.partner_phone=cert.partner_phone||profile.phone||'';
+     cert.profile_photo_path=cert.profile_photo_path||(role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path)||'';
+     cert.signature_path=cert.signature_path||profile.partner_signature_path||'';
+     cert.service_category=cert.service_category||profile.partner_category||'';
      if(status)status.textContent=cert.status==='active'?'✓ Certificate issued and active':'Certificate status: '+String(cert.status).toUpperCase();
      const photo=await signedUrl(role==='driver'?'driver-profile-photos':'partner-profile-photos',cert.profile_photo_path).catch(()=> '');
      const signature=await signedUrl(BUCKET,cert.signature_path).catch(()=> '');
