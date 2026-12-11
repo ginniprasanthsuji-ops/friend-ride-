@@ -100,6 +100,7 @@
        if(signatureFile){if(!/^image\/(jpeg|png|webp)$/.test(signatureFile.type)||signatureFile.size>5*1024*1024)throw new Error('Signature image must be JPG, PNG or WebP up to 5 MB.');signaturePath=await upload(BUCKET,'mou_signature',signatureFile);}
        else if(pad?.hasInk()){const blob=await pad.blob();if(!blob)throw new Error('Could not read the drawn signature. Please draw again.');signaturePath=await upload(BUCKET,'mou_signature',new File([blob],'mou-signature.png',{type:'image/png'}));}
        if(!signaturePath)throw new Error('Please upload or draw your handwritten signature.');
+       // Certificate rows are admin-issued/read-only under RLS; update only the caller's own profile media paths.
        const updates={};if(photoPath!==currentPhotoPath){if(isDriver)updates.driver_profile_photo_path=photoPath;else updates.partner_profile_photo_path=photoPath;}
        if(signaturePath!==currentSignaturePath){if(isDriver)updates.driver_signature_path=signaturePath;else updates.partner_signature_path=signaturePath;}
        if(Object.keys(updates).length){const {error}=await client.from('profiles').update(updates).eq('id',userNow().id);if(error)throw error;}
