@@ -3854,7 +3854,7 @@ async function sendLoginOtp(){
     if(send)send.classList.add('hide');
     if(resend)resend.classList.remove('hide');
     const verify=$('loginVerifyOtpBtn');if(verify)verify.classList.remove('hide');
-    if(result.fallback===true&&/^\\d{6}$/.test(String(result.test_otp||''))){
+    if(result.fallback===true&&/^\d{6}$/.test(String(result.test_otp||''))){
       showMessage((otpMode==='random'?'Random OTP: ':'SMS failed. Test-mode Random OTP: ')+result.test_otp+' (valid 5 minutes).');
     }else{
       showMessage(result.message||'OTP sent. Enter the code to continue.');
