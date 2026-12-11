@@ -3428,6 +3428,14 @@ function submitPartnerPriceRequest(label,addressId,itemsId,partnerId,askId){
  if($(askId)?.checked){alert(label+'Price on Request items are available for details. Restaurant quote and order creation backend is not connected yet.');}
  else{alert(label+'Details validated. Restaurant cart/order backend needs to be connected.');}
 }
+function frHomeOpenSubscription(role,plan){
+ if(!document.querySelector('.fr-sub-role[data-sub-role="'+role+'"]')){alert('This subscription category is temporarily unavailable. Please contact support.');return;}
+ showPage('subscription');
+ const target=document.querySelector('.fr-sub-role[data-sub-role="'+role+'"] .fr-sub-select');
+ if(target)frSelectSubscriptionRole(role,plan,target);
+ const status=$('subscriptionStatus');
+ if(status)status.textContent=plan+' selected. Use the existing FRIEND RIDE payment link; Admin verification is required before activation.';
+}
 let frSelectedSubscriptionRole=null,frSelectedSubscriptionPlan=null;
 function frSelectSubscriptionRole(role,plan,btn){frSelectedSubscriptionRole=role;frSelectedSubscriptionPlan=plan;document.querySelectorAll('.fr-sub-role .fr-sub-select').forEach(b=>{b.setAttribute('aria-pressed','false');b.classList.remove('purple');b.classList.add('light');});if(btn){btn.setAttribute('aria-pressed','true');btn.classList.remove('light');btn.classList.add('purple');}const pay=$('frUnifiedSubscriptionPay');if(pay)pay.disabled=false;const status=$('subscriptionStatus');if(status)status.textContent=role+' selected. All categories use the same FRIEND RIDE subscription link; activation after verification.';}
 function frOpenSelectedSubscriptionPayment(){if(!frSelectedSubscriptionRole){alert('Select your subscription category first.');return;}frOpenSubscriptionPayment(frSelectedSubscriptionRole,frSelectedSubscriptionPlan);}
