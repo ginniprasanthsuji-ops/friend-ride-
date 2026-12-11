@@ -7089,7 +7089,28 @@ async function frAdminUpdateSupportTicket(id,status){
   'Cycle Delivery':{emoji:'🚲',desc:'Cycle Delivery dashboard — pickups, active deliveries and completed orders',groups:[['New Delivery Orders','Incoming delivery jobs'],['Active Deliveries','Pickup, on-way and delivery status'],['Completed Deliveries','Delivered orders and history'],['Earnings','Delivery earnings summary']]}
  };
  function modal(){let m=document.getElementById('frUi21Modal');if(!m){m=document.createElement('div');m.id='frUi21Modal';m.className='fr-ui21-modal';document.body.appendChild(m)}return m}
- function open(name,view){if(!modules[name])return;const m=modal();m.innerHTML='<div class="fr-ui21-shell"><div class="fr-ui21-head"><h2>'+modules[name].emoji+' '+name+' Dashboard</h2><button type="button" class="btn light" onclick="frUi21Close()">✕ Close</button></div><p>'+modules[name].desc+'</p><div class="fr-ui21-grid">'+modules[name].groups.map((g,i)=>'<button type="button" class="fr-ui21-stat fr-ui21-action" data-dash-action="'+i+'"><strong>'+g[0]+'</strong><small>'+g[1]+'</small></button>').join('')+'</div><div id="frUi21Content" class="fr-ui21-stat"><strong>Dashboard workspace</strong><small>Select a dashboard tile above. Live order/task/student records will appear when their backend workflows are connected.</small></div></div>';m.classList.add('open');m.querySelectorAll('[data-dash-action]').forEach(btn=>btn.onclick=()=>{const g=modules[name].groups[Number(btn.dataset.dashAction)];const panel=m.querySelector('#frUi21Content');panel.innerHTML='<strong>'+g[0]+'</strong><small>'+g[1]+'</small><p>Backend data and actions are not connected in this dashboard yet. No sample records or fake status counts are shown.</p>'})}
+ function open(name,view){if(!modules[name])return;const m=modal();m.innerHTML='<div class="fr-ui21-shell"><div class="fr-ui21-head"><h2>'+modules[name].emoji+' '+name+' Dashboard</h2><button type="button" class="btn light" onclick="frUi21Close()">✕ Close</button></div><p>'+modules[name].desc+'</p><div class="fr-ui21-grid">'+modules[name].groups.map((g,i)=>'<button type="button" class="fr-ui21-stat fr-ui21-action" data-dash-action="'+i+'"><strong>'+g[0]+'</strong><small>'+g[1]+'</small></button>').join('')+'</div><div id="frUi21Content" class="fr-ui21-stat"><strong>Dashboard workspace</strong><small>Select a dashboard tile above. Live order/task/student records will appear when their backend workflows are connected.</small></div></div>';if(name==='TASKO'){
+  const plans=document.createElement('section');
+  plans.className='fr-ui21-stat';
+  plans.style.cssText='margin-top:14px;padding:14px;background:#f5f9ff;border:1px solid #d9e6f2;border-radius:16px';
+  plans.innerHTML='<strong>💎 Home Services Subscription Plans</strong><small style="display:block;margin:5px 0 12px">Choose one of the four subscription tabs for your TASKO / Home Services work.</small><div class="fr-ui21-grid" style="margin:0">'+
+   '<button type="button" class="fr-ui21-stat" data-tasko-plan="Partner"><strong>Shop / Business Partner</strong><small>Partner plan</small></button>'+
+   '<button type="button" class="fr-ui21-stat" data-tasko-plan="Driver"><strong>Driver Partner</strong><small>Driver plan</small></button>'+
+   '<button type="button" class="fr-ui21-stat" data-tasko-plan="Technician"><strong>Home Services Technician</strong><small>AC • Electrical • Plumbing</small></button>'+
+   '<button type="button" class="fr-ui21-stat" data-tasko-plan="Non-Technician"><strong>Task Service Partner</strong><small>Helper • Packing • House Help</small></button></div>';
+  m.querySelector('.fr-ui21-shell').appendChild(plans);
+  plans.querySelectorAll('[data-tasko-plan]').forEach(btn=>btn.addEventListener('click',()=>{
+   const role=btn.dataset.taskoPlan;
+   const labels={Partner:'Business Partner',Driver:'Driver Partner',Technician:'Home Services Technician','Non-Technician':'Task Service Partner'};
+   m.classList.remove('open');
+   if(typeof window.showPage==='function')window.showPage('subscription');
+   if(typeof window.frSelectSubscriptionRole==='function'){
+    const target=document.querySelector('.fr-sub-select[onclick*="frSelectSubscriptionRole(\\''+role+'\\'"]');
+    if(target)window.frSelectSubscriptionRole(role,labels[role],target);
+   }
+  }));
+ }
+ m.classList.add('open');m.querySelectorAll('[data-dash-action]').forEach(btn=>btn.onclick=()=>{const g=modules[name].groups[Number(btn.dataset.dashAction)];const panel=m.querySelector('#frUi21Content');panel.innerHTML='<strong>'+g[0]+'</strong><small>'+g[1]+'</small><p>Backend data and actions are not connected in this dashboard yet. No sample records or fake status counts are shown.</p>'})}
  window.frUi21Module=open;window.frUi21Close=function(){modal().classList.remove('open')};
  function openCyclePartnerDashboard(){
   const m=modal();
