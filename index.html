@@ -3849,13 +3849,14 @@ async function sendLoginOtp(){
     if(result.ok!==true) throw Error(result.error||'OTP request was not accepted.');
     frRequestedLoginPhone=digits;
     $('otpArea')?.classList.remove('hide');
-    if(result.fallback===true&&/^\\d{6}$/.test(String(result.test_otp||''))){
-      showMessage('SMS failed. Test-mode Random OTP: '+result.test_otp+' (valid 5 minutes).');
-    }
     if(send)send.classList.add('hide');
     if(resend)resend.classList.remove('hide');
     const verify=$('loginVerifyOtpBtn');if(verify)verify.classList.remove('hide');
-    showMessage(result.message||'OTP sent. Enter the code to continue.');
+    if(result.fallback===true&&/^\\d{6}$/.test(String(result.test_otp||''))){
+      showMessage('SMS failed. Test-mode Random OTP: '+result.test_otp+' (valid 5 minutes).');
+    }else{
+      showMessage(result.message||'OTP sent. Enter the code to continue.');
+    }
     frStartLoginOtpCooldown(30);
   } catch(e){
     const send=$('loginSendOtpBtn');if(send){send.disabled=false;send.classList.remove('hide');}
