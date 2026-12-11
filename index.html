@@ -7107,6 +7107,8 @@ async function frAdminUpdateSupportTicket(id,status){
    if(typeof window.frSelectSubscriptionRole==='function'){
     const target=document.querySelector('.fr-sub-role[data-sub-role="'+role+'"] .fr-sub-select');
     if(target)window.frSelectSubscriptionRole(role,labels[role],target);
+    const status=document.getElementById('subscriptionStatus');
+    if(status)status.textContent=labels[role]+' selected. Existing FRIEND RIDE approval/payment link is used for checkout; Admin verification is required before activation.';
    }
   }));
  }
