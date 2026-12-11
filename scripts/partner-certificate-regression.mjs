@@ -24,3 +24,9 @@ assert.match(verify, /fr_verify_partner_certificate/, 'Public verification page 
 assert.match(verify, /CERTIFICATE NOT FOUND/, 'Unknown verification tokens must not be treated as valid');
 
 console.log('Partner MOU & certificate static regression: PASS');
+
+assert.match(cert, /PARTNER AGREEMENT &amp; CERTIFICATE \(MOU\)/, 'Certificate must use the premium MOU poster design');
+assert.match(cert, /fr-cert-service-grid/, 'Certificate must show selected service icons and tick marks');
+assert.match(cert, /fr-founder-signature/, 'Certificate must show authorized signatory signature');
+assert.match(cert, /support@friendride\.in/, 'Certificate must show official contact footer');
+assert.match(cert, /friendride-logo\.svg/, 'Certificate must show official FRIEND RIDE logo');
