@@ -6057,15 +6057,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   {title:'Services & Catalogue Setup',desc:'Choose what your business offers. Current master catalogue and price setup remains in Partner Dashboard.',selectors:[]},
   {title:'Review & Submit',desc:'Review your application, accept terms, request SMS OTP, then submit.',selectors:['terms','regOtp']}
  ];
- let active=1, wizard=null, savedDisplays=new Map();
+ let active=1, wizard=null, savedDisplays=new Map(), partnerGroupHidden=new Map();
  const fieldWrap=id=>{const el=$(id);if(!el)return null;return el.closest('.field')||el.parentElement;};
  function captureAndHide(id){const el=$(id);if(!el)return;const wrap=fieldWrap(id)||el; if(!savedDisplays.has(wrap))savedDisplays.set(wrap,wrap.style.display);wrap.dataset.frWizardHidden='1';wrap.style.display='none';}
  function show(id){const el=$(id);if(!el)return;const wrap=fieldWrap(id)||el;wrap.style.display=savedDisplays.get(wrap)||'';delete wrap.dataset.frWizardHidden;}
- function restore(){savedDisplays.forEach((v,el)=>{el.style.display=v;delete el.dataset.frWizardHidden;});savedDisplays.clear();wizard?.remove();wizard=null;}
+ function restore(){savedDisplays.forEach((v,el)=>{el.style.display=v;delete el.dataset.frWizardHidden;});savedDisplays.clear();partnerGroupHidden.forEach((wasHidden,el)=>{if(wasHidden)el.classList.add('hide');});partnerGroupHidden.clear();wizard?.remove();wizard=null;}
  function findButtonByOnclick(text){return [...document.querySelectorAll('#registerForm button')].find(b=>(b.getAttribute('onclick')||'').includes(text));}
  function findButtonByText(text){return [...document.querySelectorAll('#registerForm button')].find(b=>b.textContent.trim().includes(text));}
  function create(){
   const form=$('registerForm');if(!form||wizard)return;
+  ['partnerRegFields','partnerExtraFields'].forEach(id=>{const group=$(id);if(group){partnerGroupHidden.set(group,group.classList.contains('hide'));group.classList.remove('hide');}});
   wizard=document.createElement('section');wizard.id='frPartnerWizard';wizard.className='fr-partner-wizard';wizard.innerHTML='<div class="fr-partner-wizard-head"><span>🏪 Partner Registration Wizard</span><span id="frPartnerWizardStepCount">Step 1 / 7</span></div><div class="fr-partner-wizard-progress"><span id="frPartnerWizardProgress" style="width:14.28%"></span></div><div class="fr-partner-wizard-step" id="frPartnerWizardStepTitle"></div><div class="fr-partner-wizard-desc" id="frPartnerWizardStepDesc"></div><div id="frPartnerWizardServices" class="fr-partner-wizard-services"></div><div id="frPartnerWizardSummary" class="fr-partner-wizard-summary" style="display:none"></div><div class="fr-partner-wizard-nav"><button type="button" id="frPartnerWizardBack" class="btn light">← Back</button><button type="button" id="frPartnerWizardNext" class="btn purple">Next →</button></div><div id="frPartnerWizardError" class="notice" role="status"></div>';
   const name=fieldWrap('regName'),phone=fieldWrap('regPhone'),email=fieldWrap('regEmail');
   const gender=document.querySelector('.fr-gender-avatar-field');
