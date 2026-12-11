@@ -33,7 +33,7 @@
    if(error)throw error;
    return data?.signedUrl||'';
  }
- async function refreshCertificate(){
+ async function refreshCertificate(options={}){
    const role=String(profileNow().role||roleNow()||'').toLowerCase();
    if(!['partner','driver'].includes(role)||!userNow()?.id)return;
    const card=ensureCertificateCard(role);if(!card)return;
@@ -47,14 +47,16 @@
      const {data:cert,error}=await client.from('fr_partner_certificates').select('certificate_number,verification_token,partner_id,partner_name,partner_phone,partner_role,service_category,profile_photo_path,signature_path,issued_at,status').eq('partner_user_id',userNow().id).maybeSingle();
      if(error)throw error;
      if(!cert){
+       if(options.certificateWindow && !options.certificateWindow.closed) options.certificateWindow.close();
        if(status)status.textContent='Application status: '+String(approval||'pending').toUpperCase()+'. Your certificate will be issued automatically after Admin approval.';
        if(details){
          details.innerHTML='<p class="muted">Partner ID: <b>'+esc(profile.partner_id||'Assigned during registration')+'</b><br>MOU: '+(profile.partner_mou_accepted_at?'Accepted':'Not recorded')+' · '+esc(profile.partner_mou_version||MOU_VERSION)+'</p>'+
            (!profile.partner_mou_accepted_at?'<div class="notice"><b>Complete your Partner MOU</b><br>Upload your handwritten signature and accept the MOU. Your certificate will be issued automatically once Admin approval is complete.</div><div class="field"><label>Handwritten MOU signature</label><input id="frExistingMouSignature" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="tiny"><input id="frExistingMouAccept" type="checkbox"> I accept the FRIEND RIDE Partner MOU *</label><button class="btn purple" id="frExistingMouSubmit" type="button">Submit MOU</button>':'');
          $('frExistingMouSubmit')?.addEventListener('click',async()=>{
+           const certificateWindow=window.open('about:blank','_blank','width=900,height=700');
            const file=$('frExistingMouSignature')?.files?.[0];
-           if(!$('frExistingMouAccept')?.checked){alert('Please accept the Partner MOU.');return;}
-           if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){alert('Upload a JPG, PNG or WebP signature image up to 5 MB.');return;}
+           if(!$('frExistingMouAccept')?.checked){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please accept the Partner MOU.');return;}
+           if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Upload a JPG, PNG or WebP signature image up to 5 MB.');return;}
            const button=$('frExistingMouSubmit');button.disabled=true;button.textContent='Submitting…';
            try{
              const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
@@ -64,8 +66,8 @@
              const {error:updateError}=await client.from('profiles').update({partner_signature_path:path,partner_mou_accepted_at:new Date().toISOString(),partner_mou_version:MOU_VERSION}).eq('id',userNow().id);
              if(updateError){await client.storage.from(BUCKET).remove([path]);throw updateError;}
              try{currentProfile.partner_signature_path=path;currentProfile.partner_mou_accepted_at=new Date().toISOString();currentProfile.partner_mou_version=MOU_VERSION;}catch(_e){}
-             await refreshCertificate();
-           }catch(error){alert('MOU submission failed: '+(error.message||error));button.disabled=false;button.textContent='Submit MOU';}
+             await refreshCertificate({certificateWindow});
+           }catch(error){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('MOU submission failed: '+(error.message||error));button.disabled=false;button.textContent='Submit MOU';}
          });
        }
        return;
@@ -77,12 +79,13 @@
      const qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data='+encodeURIComponent(verifyUrl);
      if(details)details.innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0"><div><b>'+esc(cert.partner_name)+'</b><br><small>'+esc(cert.partner_id)+' · '+esc(cert.service_category)+'</small><br><small>Certificate: '+esc(cert.certificate_number)+'<br>Mobile: '+esc(cert.partner_phone||'—')+'</small></div>'+(photo?'<img src="'+esc(photo)+'" alt="Partner photo" style="width:64px;height:64px;object-fit:cover;border-radius:12px">':'')+'</div><p class="muted">Issued: '+esc(new Date(cert.issued_at).toLocaleDateString('en-IN'))+' · Verification: '+esc(cert.status.toUpperCase())+'</p><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">'+(signature?'<img src="'+esc(signature)+'" alt="Partner signature" style="max-width:130px;max-height:65px;object-fit:contain;border:1px solid #dbe5ef;border-radius:8px;padding:5px">':'')+'<img src="'+esc(qr)+'" alt="Certificate verification QR" style="width:110px;height:110px"></div><div class="row" style="margin-top:12px"><button class="btn purple" type="button" id="frDownloadPartnerCertificate">Download / Save PDF</button><a class="btn light" href="'+esc(verifyUrl)+'" target="_blank" rel="noopener">Verify Certificate</a></div>';
      $('frDownloadPartnerCertificate')?.addEventListener('click',()=>printCertificate(cert,{photo,signature,qr,verifyUrl}));
+     if(options.certificateWindow && !options.certificateWindow.closed) printCertificate(cert,{photo,signature,qr,verifyUrl},options.certificateWindow);
    }catch(error){
      if(status)status.textContent='Certificate status could not be loaded: '+(error.message||'Please refresh.');
    }
  }
- function printCertificate(cert,assets){
-   const w=window.open('','_blank','width=900,height=700');
+ function printCertificate(cert,assets,targetWindow){
+   const w=targetWindow||window.open('','_blank','width=900,height=700');
    if(!w){alert('Allow pop-ups to download the certificate as PDF.');return;}
    const html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(cert.certificate_number)+'</title><style>@page{size:A4;margin:18mm}body{font-family:Arial,sans-serif;color:#17334d;margin:0}.sheet{border:8px double #1c617c;padding:34px;min-height:720px;position:relative}.top{text-align:center;border-bottom:1px solid #b8ccd8;padding-bottom:18px}.brand{font-size:13px;letter-spacing:3px;font-weight:bold;color:#0d6a83}.title{font-size:28px;margin:16px 0 6px}.sub{color:#597487}.cin{font-size:11px;color:#597487;margin-top:5px}.body{font-size:16px;line-height:1.8;text-align:center;margin:35px 8px}.name{font-size:27px;font-weight:bold;color:#0e526f;border-bottom:1px solid #b8ccd8;display:inline-block;padding:4px 18px}.meta{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-top:55px}.photo{width:92px;height:108px;object-fit:cover;border:1px solid #ccd8df}.sig{max-width:145px;max-height:65px;object-fit:contain}.qr{width:112px;height:112px}.small{font-size:11px;color:#587083}.authorized{margin-top:34px;text-align:right;font-size:12px;color:#36556b}.signline{display:inline-block;width:190px;border-top:1px solid #36556b;margin-top:38px;padding-top:7px;text-align:center}.foot{text-align:center;margin-top:24px;font-size:10px;color:#60798b}@media print{button{display:none}}</style></head><body><main class="sheet"><header class="top"><div class="brand">FRIENDRIDE TECHNOLOGIES PRIVATE LTD</div><div class="cin">CIN: U63122AP2026OPC129662</div><div class="title">PARTNER AUTHORIZATION CERTIFICATE</div><div class="sub">Certificate of registration and service authorization</div></header><section class="body">This is to certify that<br><div class="name">'+esc(cert.partner_name)+'</div><p>Partner ID: <b>'+esc(cert.partner_id)+'</b><br>Partner Phone: <b>'+esc(cert.partner_phone||'—')+'</b></p><p>has been approved as a FRIEND RIDE <b>'+esc(cert.service_category)+'</b> partner.</p><p class="small">Certificate No: '+esc(cert.certificate_number)+'<br>Issued: '+esc(new Date(cert.issued_at).toLocaleDateString('en-IN'))+'</p></section><section class="meta"><div>'+(assets.photo?'<img class="photo" src="'+esc(assets.photo)+'">':'')+'<p class="small">Partner photograph</p>'+(assets.signature?'<img class="sig" src="'+esc(assets.signature)+'">':'')+'<p class="small">Partner Signature</p></div><div style="text-align:center"><img class="qr" src="'+esc(assets.qr)+'"><p class="small">Scan to verify certificate</p></div></section><section class="authorized"><b>For FRIENDRIDE TECHNOLOGIES PRIVATE LTD</b><br><span class="signline">Authorized Signatory</span></section><footer class="foot">CIN: U63122AP2026OPC129662<br>FRIEND RIDE · '+esc(cert.certificate_number)+' · This certificate is valid only while its online verification status is ACTIVE.</footer></main><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script></body></html>';
    w.document.open();w.document.write(html);w.document.close();
