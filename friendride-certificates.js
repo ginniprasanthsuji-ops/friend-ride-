@@ -161,7 +161,7 @@
      cert.partner_name=cert.partner_name||profile.business_name||profile.full_name||'FRIEND RIDE Partner';
      cert.partner_phone=cert.partner_phone||profile.phone||'';
      cert.profile_photo_path=(role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path)||cert.profile_photo_path||'';
-     cert.signature_path=(role==='driver'?profile.driver_signature_path:profile.partner_signature_path)||cert.signature_path||'';
+     cert.signature_path=(role==='driver'?(profile.driver_signature_path||profile.partner_signature_path):profile.partner_signature_path)||cert.signature_path||'';
      cert.service_category=cert.service_category||profile.partner_category||'';
      if(status)status.textContent=cert.status==='active'?'✓ Certificate issued and active':'Certificate status: '+String(cert.status).toUpperCase();
      const photo=cert.profile_photo_path?await signedUrl(role==='driver'?'driver-profile-photos':'partner-profile-photos',cert.profile_photo_path):'';
