@@ -16,14 +16,13 @@
    if(box)box.classList.toggle('hide',!['driver','partner'].includes(String(role||'').toLowerCase()));
  }
  function ensureCertificateCard(role){
-   const target=$(role==='driver'?'driverDashboard':'partnerDashboard');
-   if(!target)return null;
    let card=$('frPartnerCertificateCard');
    if(!card){
      card=document.createElement('section');card.id='frPartnerCertificateCard';card.className='card';
-     card.innerHTML='<h3>📜 Partner Authorization Certificate</h3><div id="frPartnerCertificateStatus" class="notice">Checking approval and certificate status…</div><div id="frPartnerCertificateDetails"></div>';
-     const hero=target.querySelector('.card.hero');
-     if(hero)hero.insertAdjacentElement('afterend',card);else target.prepend(card);
+     card.style.cssText='position:fixed;right:14px;bottom:14px;z-index:10050;width:min(760px,calc(100vw - 28px));max-height:82vh;overflow:auto;background:#fff;border:2px solid #d6a63a;border-radius:16px;box-shadow:0 12px 38px #061b3b40;padding:12px';
+     card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0;color:#102b5b">📜 MOU Certificate</h3><button type="button" id="frCertificateToggle" class="btn light" aria-expanded="false">View / Hide</button></div><div id="frPartnerCertificateBody" hidden><div id="frPartnerCertificateStatus" class="notice">Checking approval and certificate status…</div><div id="frPartnerCertificateDetails"></div></div>';
+     document.body.appendChild(card);
+     $('frCertificateToggle')?.addEventListener('click',()=>{const body=$('frPartnerCertificateBody'),button=$('frCertificateToggle');if(!body)return;body.hidden=!body.hidden;button.setAttribute('aria-expanded',String(!body.hidden));button.textContent=body.hidden?'View Certificate':'Hide Certificate';});
    }
    return card;
  }
@@ -102,7 +101,8 @@
      {name:'Service Partner',icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13 7 5h18l3 8M3 13h26M6 13v14h20V13M12 27V18h8v9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M4 13c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>',keys:['service','merchant','shop']},
      {name:'Vidyalaya',icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m2 11 14-7 14 7-14 7Z M8 14v8c5 4 11 4 16 0v-8M29 12v10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><circle cx="29" cy="24" r="2" fill="currentColor"/></svg>',keys:['vidyalaya','education','teacher']},
      {name:'TASKO',icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m6 4 6 6-3 3-6-6M20 18l8 8-3 3-8-8M8 24 24 8M20 5l7-2 2 2-2 7-5 1-4-4Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',keys:['tasko','task','home service']},
-     {name:'Cycle Delivery',icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="7" cy="23" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="25" cy="23" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 23 6-11 6 11H7l5-8h9l4 8M16 8h4M13 8h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',keys:['cycle','eco delivery']}
+     {name:'Cycle Delivery',icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="7" cy="23" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="25" cy="23" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 23 6-11 6 11H7l5-8h9l4 8M16 8h4M13 8h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',keys:['cycle','eco delivery']},
+     {name:'Home Services',icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 15 13-11 13 11M7 13v15h18V13M13 28v-9h6v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',keys:['home service','home_services','household']}
    ];
    const tiles=services.map(x=>{const active=x.keys.some(k=>selected.includes(k));return '<div class="fr-service-tile '+(active?'active':'')+'"><span class="fr-service-check">'+(active?'✓':'')+'</span><span class="fr-service-icon">'+x.icon+'</span><b>'+x.name+'</b></div>';}).join('');
    const logo=new URL('./friendride-logo.svg?v=4',location.href).href;
@@ -176,7 +176,7 @@
    }
    const originalShow=window.showPage;
    if(typeof originalShow==='function'&&!originalShow.__frCertWrapped){
-     const wrapped=function(id){const result=originalShow.apply(this,arguments);if(id==='partnerDashboard'||id==='driverDashboard'){const role=id==='driverDashboard'?'driver':'partner';if(!profileNow().role)window.selectedRole=role;refreshCertificate({role});}if(id==='partnerApprovals')decorateAdminQueue();return result;};
+     const wrapped=function(id){const result=originalShow.apply(this,arguments);if(id==='partnerDashboard'||id==='driverDashboard'){const role=id==='driverDashboard'?'driver':'partner';if(!profileNow().role)window.selectedRole=role;refreshCertificate({role});}else if(userNow()?.id){const role=String(profileNow().role||roleNow()||'').toLowerCase();if(['partner','driver'].includes(role))refreshCertificate({role});}if(id==='partnerApprovals')decorateAdminQueue();return result;};
      wrapped.__frCertWrapped=true;window.showPage=wrapped;
    }
    const originalLoad=window.loadPartnerApprovals;
@@ -185,6 +185,12 @@
      wrapped.__frCertWrapped=true;window.loadPartnerApprovals=wrapped;
    }
    toggleMouFields(window.selectedRole||'customer');
+   if(!window.__frCertificateDashboardObserver){
+     window.__frCertificateDashboardObserver=new MutationObserver(()=>{
+       if(userNow()?.id){const role=String(profileNow().role||roleNow()||'').toLowerCase();if(['partner','driver'].includes(role)&&!$('frPartnerCertificateCard'))refreshCertificate({role});}
+     });
+     window.__frCertificateDashboardObserver.observe(document.body,{childList:true,subtree:true});
+   }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
  window.frRefreshPartnerCertificate=refreshCertificate;
