@@ -163,8 +163,9 @@
      cert.signature_path=(role==='driver'?profile.driver_signature_path:profile.partner_signature_path)||cert.signature_path||'';
      cert.service_category=cert.service_category||profile.partner_category||'';
      if(status)status.textContent=cert.status==='active'?'✓ Certificate issued and active':'Certificate status: '+String(cert.status).toUpperCase();
-     const photo=await signedUrl(role==='driver'?'driver-profile-photos':'partner-profile-photos',cert.profile_photo_path).catch(()=> '');
-     const signature=await signedUrl(BUCKET,cert.signature_path).catch(()=> '');
+     const photo=cert.profile_photo_path?await signedUrl(role==='driver'?'driver-profile-photos':'partner-profile-photos',cert.profile_photo_path):'';
+     const signature=cert.signature_path?await signedUrl(BUCKET,cert.signature_path):'';
+     if(!photo||!signature){if(status)status.textContent='Certificate media is incomplete: '+(!photo?'profile photo ':'')+(!signature?'handwritten signature':'')+'. Please save the missing image below.';}
      const verifyUrl=location.origin+'/verify-partner.html?token='+encodeURIComponent(cert.verification_token);
      const qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data='+encodeURIComponent(verifyUrl);
 
