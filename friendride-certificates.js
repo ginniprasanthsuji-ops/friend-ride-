@@ -109,24 +109,38 @@
        if(options.certificateWindow && !options.certificateWindow.closed) options.certificateWindow.close();
        if(status)status.textContent='Application status: '+String(approval||'pending').toUpperCase()+'. Your certificate will be issued automatically after Admin approval.';
        if(details){
+         const profilePhotoPath=role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path;
          details.innerHTML='<p class="muted">Partner ID: <b>'+esc(profile.partner_id||'Assigned during registration')+'</b><br>MOU: '+(profile.partner_mou_accepted_at?'Accepted':'Not recorded')+' · '+esc(profile.partner_mou_version||MOU_VERSION)+'</p>'+
-           (!profile.partner_mou_accepted_at?'<div class="notice"><b>Complete your Partner MOU</b><br>Upload your handwritten signature and accept the MOU. Your certificate will be issued automatically once Admin approval is complete.</div><div class="field"><label>Handwritten MOU signature</label><input id="frExistingMouSignature" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="tiny"><input id="frExistingMouAccept" type="checkbox"> I accept the FRIEND RIDE Partner MOU *</label><button class="btn purple" id="frExistingMouSubmit" type="button">Submit MOU</button>':'');
+           (!profile.partner_mou_accepted_at?'<div class="notice"><b>Complete your Partner MOU</b><br>Upload your profile photo and add your handwritten signature. Your certificate will be issued automatically once Admin approval is complete.</div>'+
+           (!profilePhotoPath?'<div class="field"><label>Partner Profile Photo (required)</label><input id="frExistingMouPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>':'')+
+           '<div class="field"><label>Upload handwritten signature (optional if drawn below)</label><input id="frExistingMouSignature" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="tiny"><input id="frExistingMouAccept" type="checkbox"> I accept the FRIEND RIDE Partner MOU *</label><button class="btn purple" id="frExistingMouSubmit" type="button">Submit MOU</button>':'');
+         let existingMouPad=null;
+         if(!profile.partner_mou_accepted_at){existingMouPad=addSignaturePad(details,'Draw your handwritten signature here','frExistingMouSignatureCanvas');}
          $('frExistingMouSubmit')?.addEventListener('click',async()=>{
-           const certificateWindow=window.open('about:blank','_blank','width=900,height=700');
-           const file=$('frExistingMouSignature')?.files?.[0];
+           const certificateWindow=window.open('about:blank','_blank','width=1200,height=850');
+           const photoFile=$('frExistingMouPhoto')?.files?.[0]||null;
+           let file=$('frExistingMouSignature')?.files?.[0]||null;
+           if(!file&&existingMouPad?.hasInk()){const blob=await existingMouPad.blob();if(blob)file=new File([blob],'mou-signature.png',{type:'image/png'});}
            if(!$('frExistingMouAccept')?.checked){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please accept the Partner MOU.');return;}
-           if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Upload a JPG, PNG or WebP signature image up to 5 MB.');return;}
+           if(!profilePhotoPath&&!photoFile){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please select your Partner Profile Photo.');return;}
+           if(photoFile&&(!['image/jpeg','image/png','image/webp'].includes(photoFile.type)||photoFile.size>3*1024*1024)){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Profile photo must be JPG, PNG or WebP up to 3 MB.');return;}
+           if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please upload or draw a signature. Use JPG, PNG or WebP up to 5 MB.');return;}
            const button=$('frExistingMouSubmit');button.disabled=true;button.textContent='Submitting…';
+           const uploadedPaths=[];
            try{
+             let photoPath=profilePhotoPath||null;
+             if(photoFile){const photoExt=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';photoPath=userNow().id+'/profile_'+crypto.randomUUID()+'.'+photoExt;const {error:photoError}=await client.storage.from(role==='driver'?'driver-profile-photos':'partner-profile-photos').upload(photoPath,photoFile,{upsert:false,contentType:photoFile.type});if(photoError)throw photoError;uploadedPaths.push({bucket:role==='driver'?'driver-profile-photos':'partner-profile-photos',path:photoPath});}
              const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
              const path=userNow().id+'/mou_signature_'+crypto.randomUUID()+'.'+ext;
              const {error:uploadError}=await client.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
-             if(uploadError)throw uploadError;
-             const {error:updateError}=await client.from('profiles').update({partner_signature_path:path,partner_mou_accepted_at:new Date().toISOString(),partner_mou_version:MOU_VERSION}).eq('id',userNow().id);
-             if(updateError){await client.storage.from(BUCKET).remove([path]);throw updateError;}
-             try{currentProfile.partner_signature_path=path;currentProfile.partner_mou_accepted_at=new Date().toISOString();currentProfile.partner_mou_version=MOU_VERSION;}catch(_e){}
+             if(uploadError)throw uploadError;uploadedPaths.push({bucket:BUCKET,path});
+             const profileUpdates={partner_signature_path:path,partner_mou_accepted_at:new Date().toISOString(),partner_mou_version:MOU_VERSION};
+             if(photoPath){if(role==='driver')profileUpdates.driver_profile_photo_path=photoPath;else profileUpdates.partner_profile_photo_path=photoPath;}
+             const {error:updateError}=await client.from('profiles').update(profileUpdates).eq('id',userNow().id);
+             if(updateError)throw updateError;
+             try{Object.assign(currentProfile,profileUpdates);}catch(_e){}
              await refreshCertificate({certificateWindow});
-           }catch(error){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('MOU submission failed: '+(error.message||error));button.disabled=false;button.textContent='Submit MOU';}
+           }catch(error){for(const item of uploadedPaths){try{await client.storage.from(item.bucket).remove([item.path]);}catch(_e){}}if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('MOU submission failed: '+(error.message||error));button.disabled=false;button.textContent='Submit MOU';}
          });
        }
        return;
@@ -189,11 +203,24 @@
  }
 
  function printCertificate(cert,assets,targetWindow){
-   const w=targetWindow||window.open('','_blank','width=1000,height=800');
+   const w=targetWindow||window.open('','_blank','width=1200,height=850');
    if(!w){alert('Allow pop-ups to download the certificate as PDF.');return;}
    const markup=buildPremiumCertificate(cert,assets);
    w.document.open();
-   w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(cert.certificate_number)+'</title><style>@page{size:A4 landscape;margin:7mm}html,body{margin:0!important;padding:0!important;background:#fff;font-family:Arial,sans-serif}body{width:100%;height:196mm;overflow:hidden}.fr-cert-poster{box-sizing:border-box!important;width:121.95%!important;max-width:none!important;height:239mm!important;min-height:239mm!important;max-height:239mm!important;margin:0!important;padding:8px!important;zoom:.82;overflow:hidden!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}.fr-cert-head{grid-template-columns:112px 1fr 112px!important}.fr-cert-main{grid-template-columns:112px minmax(0,1fr) 112px!important}.fr-cert-service-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;margin:7px 2px!important;padding:5px 3px!important}.fr-service-tile:nth-child(n){border-top:0!important}.fr-service-tile:nth-child(3){border-right:1px solid #8b9ab3!important}.fr-service-tile:last-child{border-right:0!important}.fr-terms{grid-template-columns:1fr 1fr!important;padding:8px!important;gap:8px!important}.fr-terms-title{margin-top:4px!important}.fr-cert-signatures{grid-template-columns:1fr 100px 1fr!important;margin:5px!important}.fr-cert-footer{flex-wrap:nowrap!important;font-size:9px!important;margin-top:5px!important}.fr-cert-validity{margin:5px 0!important}@media print{button{display:none}}</style></head><body>'+markup+'<script>window.onload=()=>setTimeout(()=>window.print(),500);<\/script></body></html>');
+   w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(cert.certificate_number)+'</title><style>'+
+    '@page{size:A4 landscape;margin:5mm}'+
+    'html,body{margin:0!important;padding:0!important;background:#fff!important;font-family:Arial,sans-serif!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
+    'body{width:287mm!important;height:200mm!important;min-height:200mm!important;max-height:200mm!important;overflow:hidden!important}'+
+    '.fr-cert-poster{box-sizing:border-box!important;width:318.8889mm!important;height:222.2222mm!important;min-height:222.2222mm!important;max-height:222.2222mm!important;max-width:none!important;margin:0!important;padding:5mm!important;zoom:.9;overflow:hidden!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}'+
+    '.fr-cert-head{grid-template-columns:112px 1fr 112px!important}.fr-cert-main{grid-template-columns:112px minmax(0,1fr) 112px!important}'+
+    '.fr-cert-service-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;margin:5px 2px!important;padding:4px 3px!important}'+
+    '.fr-service-tile:nth-child(n){border-top:0!important}.fr-service-tile:nth-child(3){border-right:1px solid #8b9ab3!important}.fr-service-tile:last-child{border-right:0!important}'+
+    '.fr-terms{grid-template-columns:1fr 1fr!important;padding:6px!important;gap:7px!important}.fr-terms-title{margin-top:3px!important;padding:4px!important}'+
+    '.fr-cert-signatures{grid-template-columns:1fr 100px 1fr!important;margin:4px!important}.fr-cert-footer{flex-wrap:nowrap!important;font-size:9px!important;margin-top:4px!important;padding:7px!important}.fr-cert-validity{margin:4px 0!important}'+
+    'img{break-inside:avoid!important}button{display:none!important}'+
+    '</style></head><body>'+markup+'<script>'+
+    'window.addEventListener("load",async()=>{const imgs=[...document.images];await Promise.all(imgs.map(img=>img.decode?img.decode().catch(()=>{}):new Promise(resolve=>{if(img.complete)return resolve();img.onload=img.onerror=resolve;})));if(document.fonts?.ready)await document.fonts.ready;setTimeout(()=>window.print(),250);});'+
+    '<\\/script></body></html>');
    w.document.close();
  }
  async function decorateAdminQueue(){
