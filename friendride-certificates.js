@@ -64,11 +64,11 @@
      try{const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;}catch(_e){}
    });
  }
- async function attachCertificateMediaRepair(details,profile,cert,role,client){
+ async function attachCertificateMediaRepair(details,profile,cert,role,client,mediaStatus={}){
    const isDriver=role==='driver';
    const photoBucket=isDriver?'driver-profile-photos':'partner-profile-photos';
-   const currentPhotoPath=(isDriver?profile.driver_profile_photo_path:profile.partner_profile_photo_path)||cert.profile_photo_path||'';
-   const currentSignaturePath=(isDriver?profile.driver_signature_path:profile.partner_signature_path)||cert.signature_path||'';
+   const currentPhotoPath=mediaStatus.photo?((isDriver?profile.driver_profile_photo_path:profile.partner_profile_photo_path)||cert.profile_photo_path||''):'';
+   const currentSignaturePath=mediaStatus.signature?((isDriver?profile.driver_signature_path:profile.partner_signature_path)||cert.signature_path||''):'';
    const panel=document.createElement('section');panel.className='card';panel.style.border='2px solid #d6a63a';
    panel.innerHTML='<h3>Certificate Photo & Signature</h3><p class="muted">Existing saved images are reused. Upload only what is missing or needs replacement.</p>';
    let photoInput=null,signatureInput=null,pad=null;
@@ -173,7 +173,7 @@
      const founderSignature='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAAA4CAQAAADH0atBAAAC6ElEQVR42u1by3LDMAjMZvj/X94eOp06roQQoEcacWpaW4bVLiDq4MHH1XD5mbfPx44dO3bs2LFjx44de2Pbs7nnck9DBx9sDSdefofpfjifKBsCiuLGc7FShoLKQWxvc4MTuYoItHDCiQyZ5IgtPX9+f+Z4+WvSZJBD6yFNNlke9G4DxgR/ns1HtCHFP4I0xZ4mjrbCjsCCbXmJEfIfzyJuSrVBLdWM4rGf9JM2GR8NKZUeFblMXdvirILzem5Ll/8cSFfxlE29Ih6/LGQpl3UBUCBOyKvPBEiZwhdO6QVgaBB10F3yhwMaOu7CNu2VVqxdBUu68xxTBI9CaJw6hypFwkv1/xmqhJiqQ0pVIDCHgMduLX95RPTIbqlGlBPLtLR/EIluHzBk5Uqhqi8EBWJ2hYN06dJ0JY13MAwpv58mHQKhM7v+dRNBdrBbEewoUqiubUyP0hESCjC07yzN1TMEB2WTWQGLro3S/l48mUlAfln5yS84GAshmy0cK6crVjsW1n2RMKRYBKnt3QBbV1xXHQorNEu3hCBlEC5LQ1YPFQ6f7q3TFTIo191XRqylyhX+PXiY2Mii9GhSgeX0BpMP5qZSgpBGhIvG+nxhFJR63JNC2DWLoidW6QYDpnrZChPFq2lagcrJjOrmwQG/gziSLnu/k7Z/wvHCs/q0gJUmajigv6C2hhnRKSu7N43KoQNNGNgoPt6hj2tKhY4ds9Z2+6AC7u25Nz4YpKVOUK8NBlJ2DJ0Mh+FwzGpOz3mby7NSgYpS2O88Z+FMDlQaGjo2bBw/WYJVXGm8PX1FGH5ezmyssHcdP1P71GgI1lTAW7nhy7GY28CJ1aD2lx5UnM/sQ3qGghsydUQ+9kFp6Vo4+4sULJyJYGjOMOhYkQNmmleS5rx/ZzElnUz0S5KkSpW5q3LzovdmJemRqJxwxjEyS+YDTBbyaO/iNhlUGq+a+62njew5MEzuHPg7grpC/G8OKlxc/Rj7AgYWFqgRz7i4AAAAAElFTkSuQmCC';
      if(details)details.innerHTML=buildPremiumCertificate(cert,{photo,signature,qr,verifyUrl,founderSignature})+
        '<div class="row" style="margin-top:12px"><button class="btn purple" type="button" id="frDownloadPartnerCertificate">Download / Save PDF</button><a class="btn light" href="'+esc(verifyUrl)+'" target="_blank" rel="noopener">Verify Certificate</a></div>';
-     await attachCertificateMediaRepair(details,profile,cert,role,client);
+     await attachCertificateMediaRepair(details,profile,cert,role,client,{photo:!!photo,signature:!!signature});
      $('frDownloadPartnerCertificate')?.addEventListener('click',()=>printCertificate(cert,{photo,signature,qr,verifyUrl,founderSignature}));
      if(options.certificateWindow && !options.certificateWindow.closed) printCertificate(cert,{photo,signature,qr,verifyUrl,founderSignature},options.certificateWindow);
    }catch(error){
