@@ -4109,7 +4109,8 @@ async function verifyRegistrationOtpAndRegister(){
       ['driver_profile_photo_path','driving_license_document_path','driver_aadhaar_document_path','vehicle_rc_document_path','partner_profile_photo_path'].forEach(k=>{if(row[k])profilePaths[k]=row[k];});
       if(providerQrPath)profilePaths.provider_qr_path=providerQrPath;
       if(partnerSignaturePath){
-        profilePaths.partner_signature_path=partnerSignaturePath;
+        if(selectedRole==='driver')profilePaths.driver_signature_path=partnerSignaturePath;
+        else profilePaths.partner_signature_path=partnerSignaturePath;
         profilePaths.partner_mou_accepted_at=new Date().toISOString();
         profilePaths.partner_mou_version='FR-MOU-2026-01';
       }
