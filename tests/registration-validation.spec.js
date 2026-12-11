@@ -49,6 +49,29 @@ test.describe('Registration validation without backend calls', () => {
     expect(otpRequests).toEqual([]);
   });
 
+  test('Partner accepts a valid 10-digit PhonePe number without an Admin approval gate', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.openAuth('register', 'partner'));
+    await page.locator('#regName').fill('PhonePe Validation Partner');
+    await page.locator('#regPhone').fill('9876543210');
+    await page.locator('#regPartnerCategory').selectOption('local_store');
+    await page.locator('#regBusinessName').fill('Test Local Store');
+    await page.locator('#regBusinessAddress').fill('12 Market Road, Tekkali');
+    await page.locator('#regBusinessLatitude').evaluate(el => { el.value = '18.605'; });
+    await page.locator('#regBusinessLongitude').evaluate(el => { el.value = '84.235'; });
+    await page.locator('#regUPI').fill('teststore@upi');
+    await page.locator('#regPhonePe').fill('9876543210');
+    await page.locator('#regPartnerPhoto').setInputFiles({
+      name: 'partner.png', mimeType: 'image/png', buffer: Buffer.from('partner-photo')
+    });
+    await page.locator('#terms').check();
+    const result = await page.evaluate(() => {
+      try { window.frValidateRegistration(); return { ok: true }; }
+      catch (error) { return { ok: false, message: error.message }; }
+    });
+    expect(result).toEqual({ ok: true });
+  });
+
   test('Admin self-registration is rejected before OTP request', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => window.openAuth('register', 'admin'));
