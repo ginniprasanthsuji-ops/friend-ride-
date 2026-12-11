@@ -7,7 +7,7 @@ test('Partner MOU and certificate module are wired into Main', () => {
   const cert = fs.readFileSync('friendride-certificates.js', 'utf8');
   const verify = fs.readFileSync('verify-partner.html', 'utf8');
 
-  expect(html).toMatch(/<script src="\.\/friendride-certificates\.js(?:\?[^\"]*)?"><\/script>/);
+  expect(html).toMatch(/<script src="\.\/friendride-certificates\.js(?:\?[^\"]*)?"><\/script>/);\n  expect(html.match(/friendride-certificates\\.js/g) || []).toHaveLength(1);
   expect(html).toContain('id="frMouRegistrationFields"');
   expect(html).toContain('id="regPartnerSignature"');
   expect(html).toContain('id="frMouAccepted"');
@@ -32,4 +32,4 @@ test('Partner MOU and certificate module are wired into Main', () => {
 });
 
 // Premium certificate design regression assertions
- test('premium MOU certificate contains gold/navy poster and signature/footer assets', async ({ page }) => { const source = await page.request.get('/friendride-certificates.js').then(r => r.text()); expect(source).toContain('PARTNER AGREEMENT &amp; CERTIFICATE (MOU)'); expect(source).toContain('fr-cert-service-grid'); expect(source).toContain('fr-founder-signature'); expect(source).toContain('noreply@friendride.in'); expect(source).toContain('friendride-logo.svg'); expect(source).toContain('fr-cert-qr'); expect(source).toContain('@page{size:A4 landscape;margin:5mm}'); expect(source).toContain('img.decode'); expect(source).toContain('1. Profile Photo Image (required)'); expect(source).toContain('1. Profile Photo Image (required)'); expect(source).toContain('2. Handwritten Signature Image (required)'); expect(source).toContain('Please select the Profile Photo Image in the first field'); expect(source).toContain('Please select the Signature Image in the second field'); expect(source).toContain('2. Handwritten Signature Image (required)'); });
+ test('premium MOU certificate contains gold/navy poster and signature/footer assets', async ({ page }) => { const source = await page.request.get('/friendride-certificates.js').then(r => r.text()); expect(source).toContain('PARTNER AGREEMENT &amp; CERTIFICATE (MOU)'); expect(source).toContain('fr-cert-service-grid'); expect(source).toContain('fr-founder-signature'); expect(source).toContain('noreply@friendride.in'); expect(source).toContain('friendride-logo.svg'); expect(source).toContain('fr-cert-qr'); expect(source).toContain('@page{size:A4 landscape;margin:5mm}'); expect(source).toContain('img.decode'); expect(source).toContain('Profile Photo Image (required)'); expect(source).toContain('Handwritten Signature Image (required)'); expect(source).toContain('Existing saved images are reused'); expect(source).toContain('Save & Update Certificate'); expect(source).toContain('Or draw your handwritten signature'); expect(source).toContain('Certificate media is incomplete'); expect(source).toContain('driver_signature_path'); expect(source).toContain('partner_signature_path'); });
