@@ -85,7 +85,7 @@
         const photoPath=await upload(role==='driver'?'driver-profile-photos':'partner-profile-photos','profile',photoFile);
         const signaturePath=await upload(BUCKET,'mou_signature',signatureFile);
        const updates={};if(missingPhoto){if(role==='driver')updates.driver_profile_photo_path=photoPath;else updates.partner_profile_photo_path=photoPath;}
-       if(missingSignature)updates.partner_signature_path=signaturePath;
+       if(missingSignature){if(role==='driver')updates.driver_signature_path=signaturePath;else updates.partner_signature_path=signaturePath;}
        if(Object.keys(updates).length){const {error}=await client.from('profiles').update(updates).eq('id',userNow().id);if(error)throw error;}
        // Keep media paths on the caller's own profile row. Certificate rows are admin-issued/read-only under RLS; refreshCertificate() merges these profile paths when rendering.
        await refreshCertificate({role});
@@ -100,7 +100,7 @@
    if(status)status.textContent='Checking approval and certificate status…';
    try{
      const client=sb();
-     const {data:profile,error:profileError}=await client.from('profiles').select('partner_id,partner_approval_status,driver_approval_status,partner_mou_accepted_at,partner_mou_version,full_name,business_name,phone,partner_category,partner_profile_photo_path,driver_profile_photo_path,partner_signature_path').eq('id',userNow().id).single();
+     const {data:profile,error:profileError}=await client.from('profiles').select('partner_id,partner_approval_status,driver_approval_status,partner_mou_accepted_at,partner_mou_version,full_name,business_name,phone,partner_category,partner_profile_photo_path,driver_profile_photo_path,partner_signature_path,driver_signature_path').eq('id',userNow().id).single();
      if(profileError)throw profileError;
      const approval=role==='driver'?profile.driver_approval_status:profile.partner_approval_status;
      const {data:cert,error}=await client.from('fr_partner_certificates').select('certificate_number,verification_token,partner_id,partner_name,partner_phone,partner_role,service_category,profile_photo_path,signature_path,issued_at,status').eq('partner_user_id',userNow().id).maybeSingle();
@@ -131,7 +131,7 @@
              const path=userNow().id+'/mou_signature_'+crypto.randomUUID()+'.'+ext;
              const {error:uploadError}=await client.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
              if(uploadError)throw uploadError;uploadedPaths.push({bucket:BUCKET,path});
-             const profileUpdates={partner_signature_path:path,partner_mou_accepted_at:new Date().toISOString(),partner_mou_version:MOU_VERSION};
+             const profileUpdates={partner_mou_accepted_at:new Date().toISOString(),partner_mou_version:MOU_VERSION};if(role==='driver')profileUpdates.driver_signature_path=path;else profileUpdates.partner_signature_path=path;
              if(photoPath){if(role==='driver')profileUpdates.driver_profile_photo_path=photoPath;else profileUpdates.partner_profile_photo_path=photoPath;}
              const {error:updateError}=await client.from('profiles').update(profileUpdates).eq('id',userNow().id);
              if(updateError)throw updateError;
@@ -145,7 +145,7 @@
      cert.partner_name=cert.partner_name||profile.business_name||profile.full_name||'FRIEND RIDE Partner';
      cert.partner_phone=cert.partner_phone||profile.phone||'';
      cert.profile_photo_path=cert.profile_photo_path||(role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path)||'';
-     cert.signature_path=cert.signature_path||profile.partner_signature_path||'';
+     cert.signature_path=cert.signature_path||(role==='driver'?profile.driver_signature_path:profile.partner_signature_path)||'';
      cert.service_category=cert.service_category||profile.partner_category||'';
      if(status)status.textContent=cert.status==='active'?'✓ Certificate issued and active':'Certificate status: '+String(cert.status).toUpperCase();
      const photo=await signedUrl(role==='driver'?'driver-profile-photos':'partner-profile-photos',cert.profile_photo_path).catch(()=> '');
