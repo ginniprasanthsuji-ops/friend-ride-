@@ -47,7 +47,9 @@ assert.match(cert, /@page\{size:A4 landscape;margin:5mm\}/, 'PDF must use one A4
 assert.match(cert, /height:200mm!important;min-height:200mm!important;max-height:200mm!important;overflow:hidden!important/, 'PDF print canvas must be constrained to one page');
 assert.match(cert, /img\.decode/, 'PDF must wait for certificate images before printing');
 assert.match(cert, /1\. Profile Photo Image \(required\)/, 'Separate profile photo image must be requested before MOU submission');
-assert.match(cert, /2\. Handwritten Signature Image \(required\)/, 'Initial MOU must request a signature image when no saved signature exists');
+assert.match(cert, /Handwritten Signature Image \(upload OR draw\)/, 'Initial MOU must allow signature upload or drawing when no saved signature exists');
+assert.match(cert, /const photoReady=!!existingPhotoUrl,signatureReady=!!existingSignatureUrl/, 'Initial MOU must reuse valid saved profile photo and signature URLs');
+assert.match(cert, /frExistingMouSignatureCanvas/, 'Initial MOU must provide a touch-enabled signature drawing pad');
 assert.match(cert, /1\. Profile Photo Image \(required\)/, 'Certificate flow must ask for a separate required profile photo image');
 assert.match(cert, /Handwritten Signature Image \(required\)/, 'Certificate flow must ask for a signature image when no saved signature exists');
 assert.match(cert, /Please choose a profile photo\./, 'Missing profile photo must be validated before saving certificate media');
