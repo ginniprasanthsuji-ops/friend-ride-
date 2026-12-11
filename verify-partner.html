@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FRIEND RIDE Certificate Verification</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7fb;color:#17334d;font-family:Arial,sans-serif;padding:22px}
+main{max-width:620px;margin:6vh auto;background:#fff;border:1px solid #dce7ef;border-radius:20px;padding:26px;box-shadow:0 12px 34px #183a5012}
+.brand{font-size:12px;letter-spacing:3px;color:#0e7490;font-weight:900}h1{font-size:24px;margin:12px 0}p{line-height:1.6;color:#52697b}
+.status{display:inline-block;padding:7px 12px;border-radius:999px;background:#e2e8f0;color:#334155;font-weight:800;font-size:12px}
+dl{display:grid;grid-template-columns:145px 1fr;gap:10px;font-size:14px;margin-top:22px}dt{color:#6b7f90}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body><main>
+<div class="brand">FRIEND RIDE</div><h1>Certificate Verification</h1>
+<p>This page checks the live certificate record in FRIEND RIDE.</p>
+<div id="result" class="status">Checking certificate…</div>
+<dl id="details"></dl>
+</main>
+<script>
+(async()=>{
+ const result=document.getElementById('result'),details=document.getElementById('details');
+ const token=new URLSearchParams(location.search).get('token');
+ if(!token||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)){
+   result.textContent='INVALID VERIFICATION LINK';return;
+ }
+ try{
+   const client=window.supabase.createClient('https://fglyplxcczdjtfwobtzh.supabase.co','sb_publishable_P55B8imGKyE4_8HwLRiaQA_EE81kwVz');
+   const {data,error}=await client.rpc('fr_verify_partner_certificate',{p_token:token});
+   if(error)throw error;
+   const cert=Array.isArray(data)?data[0]:data;
+   if(!cert){result.textContent='CERTIFICATE NOT FOUND';return;}
+   result.textContent=String(cert.status).toUpperCase()==='ACTIVE'?'✓ VERIFIED · ACTIVE':'CERTIFICATE '+String(cert.status).toUpperCase();
+   result.style.background=String(cert.status).toLowerCase()==='active'?'#dcfce7':'#fee2e2';
+   result.style.color=String(cert.status).toLowerCase()==='active'?'#166534':'#991b1b';
+   const rows=[['Certificate No.',cert.certificate_number],['Partner ID',cert.partner_id],['Name',cert.partner_name],['Role',cert.partner_role],['Service',cert.service_category],['Issued',new Date(cert.issued_at).toLocaleDateString('en-IN')]];
+   details.replaceChildren(...rows.flatMap(([k,v])=>{const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v||'—';return [dt,dd];}));
+ }catch(error){result.textContent='VERIFICATION UNAVAILABLE';details.textContent=error.message||'Please retry later.';}
+})();
+</script></body></html>
