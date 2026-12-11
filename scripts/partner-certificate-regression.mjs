@@ -42,7 +42,7 @@ assert.ok(cert.includes('profile.partner_profile_photo_path'), 'Partner certific
 assert.ok(cert.includes('profile.driver_profile_photo_path'), 'Driver certificate must fall back to the driver profile photo');
 assert.ok(cert.includes('profile.business_name||profile.full_name'), 'Certificate name must use the partner business or profile name');
 assert.match(cert, /@page\\{size:A4 landscape;margin:5mm\\}/, 'PDF must use one A4 landscape page');
-assert.match(cert, /height:200mm!important;max-height:200mm!important;overflow:hidden!important/, 'PDF print canvas must be constrained to one page');
+assert.match(cert, /height:200mm!important;min-height:200mm!important;max-height:200mm!important;overflow:hidden!important/, 'PDF print canvas must be constrained to one page');
 assert.match(cert, /img\\.decode/, 'PDF must wait for certificate images before printing');
 assert.match(cert, /Partner Profile Photo \\(required\\)/, 'Missing profile photo must be requested before MOU submission');
 assert.match(cert, /Draw your handwritten signature here/, 'Partner must be able to draw a signature directly');
