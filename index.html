@@ -3940,7 +3940,7 @@ async function verifyRegistrationOtpAndRegister(){
       if(!['image/jpeg','image/png','image/webp'].includes(signatureFile.type)||signatureFile.size>5*1024*1024)throw Error('Signature must be JPG, PNG or WebP and no larger than 5 MB.');
     }
     if(!/^\d{6}$/.test(token))throw Error("Enter the 6-digit registration OTP.");
-    if(frRequestedRegPhone&&digits!==frRequestedRegPhone)throw Error("Verify the OTP sent to this mobile number.");
+    if(!frRequestedRegPhone||digits!==frRequestedRegPhone)throw Error("Request an SMS OTP for this mobile number, then verify it.");
     const result=await callApitxtOtp({action:'verify',mobile:digits,otp:token});
     const session=result.session||(result.access_token&&result.refresh_token?{access_token:result.access_token,refresh_token:result.refresh_token}:null);
     if(result.verified!==true||!session?.access_token||!session?.refresh_token)throw Error(result.error||'Registration verification returned no Supabase Auth session.');
