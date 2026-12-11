@@ -3902,7 +3902,7 @@ function frValidateRegistration(){
     frRegistrationFile('regPartnerPhoto',['image/jpeg','image/png','image/webp'],3*1024*1024,'Partner Passport Photo');
     if($('regProviderQR')?.files?.[0])frRegistrationFile('regProviderQR',['image/jpeg','image/png','image/webp'],2*1024*1024,'Partner UPI QR');
     if(['regPartnerCategory','regBusinessName','regBusinessAddress','regBusinessLatitude','regBusinessLongitude','regUPI','regPhonePe'].some(id=>!$(id)?.value.trim()))throw Error("Complete the Partner business, address, GPS, UPI, and PhonePe details.");
-    if(!/^[6-9]\\d{9}$/.test(frDigits('regPhonePe')))throw Error("Enter a valid 10-digit Partner PhonePe number.");
+    if(!/^[6-9][0-9]{9}$/.test(frDigits('regPhonePe')))throw Error("Enter a valid 10-digit Partner PhonePe number.");
   }
   if(!$('terms')?.checked)throw Error("Please read the Terms and Privacy Policy.");
   return {name,phone,address};
@@ -4010,7 +4010,7 @@ async function verifyRegistrationOtpAndRegister(){
     try{await sb.auth.updateUser({data:{gender:$('regCustomerGender')?.value||'male',profile_avatar:$('regCustomerAvatar')?.value||'male'}});}catch(metaError){console.warn('Avatar metadata save warning',metaError);}
     uploaded.length=0;
     await acceptSession(data.user);
-    showMessage('Registration verified. Driver/Partner approval is pending.','good');
+    showMessage('Registration completed successfully. Your partner profile is saved. Service activation status is shown separately in your dashboard.','good');
   } catch(e){
     if(uploaded.length){try{await Promise.all(uploaded.map(x=>sb.storage.from(x.bucket).remove([x.path])));}catch(_cleanup){}}
     showMessage('Registration failed: '+e.message);
@@ -6100,7 +6100,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(n===6&&!document.querySelector('[data-fr-partner-service]:checked'))return 'Select at least one service or business operation.';
   return '';
  }
- function summary(){const val=id=>($(id)?.value||'').trim()||'—';const cat=$('regPartnerCategory')?.selectedOptions?.[0]?.text||'—';const chosen=[...document.querySelectorAll('[data-fr-partner-service]:checked')].map(x=>x.parentElement.textContent.trim());return '<b>Owner:</b> '+esc(val('regName'))+'<br><b>Mobile:</b> '+esc(val('regPhone'))+'<br><b>Business:</b> '+esc(val('regBusinessName'))+'<br><b>Category:</b> '+esc(cat)+'<br><b>Address:</b> '+esc(val('regBusinessAddress'))+'<br><b>GPS:</b> '+esc(val('regBusinessLatitude'))+', '+esc(val('regBusinessLongitude'))+'<br><b>UPI:</b> '+esc(val('regUPI'))+'<br><b>PhonePe:</b> '+esc(val('regPhonePe'))+'<br><b>Selected services:</b> '+esc(chosen.join(', ')||'—')+'<br><b>Admin approval:</b> Required after registration';}
+ function summary(){const val=id=>($(id)?.value||'').trim()||'—';const cat=$('regPartnerCategory')?.selectedOptions?.[0]?.text||'—';const chosen=[...document.querySelectorAll('[data-fr-partner-service]:checked')].map(x=>x.parentElement.textContent.trim());return '<b>Owner:</b> '+esc(val('regName'))+'<br><b>Mobile:</b> '+esc(val('regPhone'))+'<br><b>Business:</b> '+esc(val('regBusinessName'))+'<br><b>Category:</b> '+esc(cat)+'<br><b>Address:</b> '+esc(val('regBusinessAddress'))+'<br><b>GPS:</b> '+esc(val('regBusinessLatitude'))+', '+esc(val('regBusinessLongitude'))+'<br><b>UPI:</b> '+esc(val('regUPI'))+'<br><b>PhonePe:</b> '+esc(val('regPhonePe'))+'<br><b>Selected services:</b> '+esc(chosen.join(', ')||'—')+'<br><b>Registration:</b> Complete after SMS OTP verification';}
  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function render(){
   if(!wizard)return;steps.forEach(s=>s.selectors.forEach(id=>{const w=fieldWrap(id);if(w)w.style.display='none';}));
