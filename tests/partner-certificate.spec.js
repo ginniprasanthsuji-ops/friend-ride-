@@ -7,7 +7,8 @@ test('Partner MOU and certificate module are wired into Main', () => {
   const cert = fs.readFileSync('friendride-certificates.js', 'utf8');
   const verify = fs.readFileSync('verify-partner.html', 'utf8');
 
-  expect(html).toMatch(/<script src="\.\/friendride-certificates\.js(?:\?[^\"]*)?"><\/script>/);\n  expect(html.match(/friendride-certificates\\.js/g) || []).toHaveLength(1);
+  expect(html).toMatch(/<script src="\.\/friendride-certificates\.js(?:\?[^\"]*)?"><\/script>/);
+  expect(html.match(/friendride-certificates\.js/g) || []).toHaveLength(1);
   expect(html).toContain('id="frMouRegistrationFields"');
   expect(html).toContain('id="regPartnerSignature"');
   expect(html).toContain('id="frMouAccepted"');
