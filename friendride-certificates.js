@@ -65,25 +65,25 @@
    });
  }
  async function attachCertificateMediaRepair(details,profile,cert,role,client){
-   const missingPhoto=!(cert.profile_photo_path||(role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path));
-   const missingSignature=!(cert.signature_path||profile.partner_signature_path);
-   if(!missingPhoto&&!missingSignature)return;
+   // Always collect both certificate images as separate required uploads.
+    const missingPhoto=true;
+    const missingSignature=true;
    const panel=document.createElement('section');panel.className='card';panel.style.border='2px solid #d6a63a';
-   panel.innerHTML='<h3>Complete Certificate Photo & Signature</h3><p class="muted">Your certificate needs a clear profile photo and handwritten signature. Add the missing item(s) below, then save.</p>';
+   panel.innerHTML='<h3>Certificate Photo & Signature</h3><p class="muted">Upload both images separately. Both are required to prepare the certificate.</p>';
    let photoInput=null;
-   if(missingPhoto){const f=document.createElement('div');f.className='field';f.innerHTML='<label>Partner Profile Photo (required)</label><input type="file" accept="image/jpeg,image/png,image/webp">';photoInput=f.querySelector('input');panel.appendChild(f);}
-   let signatureInput=null,pad=null;
-   if(missingSignature){const f=document.createElement('div');f.className='field';f.innerHTML='<label>Upload signature (optional if drawn below)</label><input type="file" accept="image/jpeg,image/png,image/webp">';signatureInput=f.querySelector('input');panel.appendChild(f);pad=addSignaturePad(panel,'Draw handwritten signature','frCertificateSignatureCanvas');}
+   {const f=document.createElement('div');f.className='field';f.innerHTML='<label>1. Profile Photo Image (required)</label><input type="file" accept="image/jpeg,image/png,image/webp" required>';photoInput=f.querySelector('input');panel.appendChild(f);}
+    let signatureInput=null;
+    {const f=document.createElement('div');f.className='field';f.innerHTML='<label>2. Handwritten Signature Image (required)</label><input type="file" accept="image/jpeg,image/png,image/webp" required>';signatureInput=f.querySelector('input');panel.appendChild(f);}
    const save=document.createElement('button');save.type='button';save.className='btn purple';save.textContent='Save Photo / Signature';panel.appendChild(save);details.prepend(panel);
    save.addEventListener('click',async()=>{
      save.disabled=true;save.textContent='Saving securely…';
      const uploaded=[];
      try{
        const upload=async(bucket,kind,file)=>{if(!file)return null;const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=userNow().id+'/'+kind+'_'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;uploaded.push({bucket,path});return path;};
-       let photoPath=cert.profile_photo_path||(role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path)||null;
-       if(missingPhoto){const file=photoInput?.files?.[0];if(!file)throw new Error('Please select your profile photo.');if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3*1024*1024)throw new Error('Use JPG, PNG or WebP up to 3 MB.');photoPath=await upload(role==='driver'?'driver-profile-photos':'partner-profile-photos','profile',file);}
-       let signaturePath=cert.signature_path||profile.partner_signature_path||null;
-       if(missingSignature){let file=signatureInput?.files?.[0]||null;if(!file&&pad?.hasInk()){const blob=await pad.blob();if(blob)file=new File([blob],'mou-signature.png',{type:'image/png'});}if(!file)throw new Error('Please upload or draw your handwritten signature.');if(file.size>5*1024*1024)throw new Error('Signature image must be 5 MB or smaller.');signaturePath=await upload(BUCKET,'mou_signature',file);}
+       const photoFile=photoInput?.files?.[0];if(!photoFile)throw new Error('Please select the Profile Photo Image in the first field.');if(!/^image\/(jpeg|png|webp)$/.test(photoFile.type)||photoFile.size>3*1024*1024)throw new Error('Profile photo must be JPG, PNG or WebP up to 3 MB.');
+        const signatureFile=signatureInput?.files?.[0];if(!signatureFile)throw new Error('Please select the Signature Image in the second field.');if(!/^image\/(jpeg|png|webp)$/.test(signatureFile.type)||signatureFile.size>5*1024*1024)throw new Error('Signature image must be JPG, PNG or WebP up to 5 MB.');
+        const photoPath=await upload(role==='driver'?'driver-profile-photos':'partner-profile-photos','profile',photoFile);
+        const signaturePath=await upload(BUCKET,'mou_signature',signatureFile);
        const updates={};if(missingPhoto){if(role==='driver')updates.driver_profile_photo_path=photoPath;else updates.partner_profile_photo_path=photoPath;}
        if(missingSignature)updates.partner_signature_path=signaturePath;
        if(Object.keys(updates).length){const {error}=await client.from('profiles').update(updates).eq('id',userNow().id);if(error)throw error;}
@@ -112,24 +112,21 @@
          const profilePhotoPath=role==='driver'?profile.driver_profile_photo_path:profile.partner_profile_photo_path;
          details.innerHTML='<p class="muted">Partner ID: <b>'+esc(profile.partner_id||'Assigned during registration')+'</b><br>MOU: '+(profile.partner_mou_accepted_at?'Accepted':'Not recorded')+' · '+esc(profile.partner_mou_version||MOU_VERSION)+'</p>'+
            (!profile.partner_mou_accepted_at?'<div class="notice"><b>Complete your Partner MOU</b><br>Upload your profile photo and add your handwritten signature. Your certificate will be issued automatically once Admin approval is complete.</div>'+
-           (!profilePhotoPath?'<div class="field"><label>Partner Profile Photo (required)</label><input id="frExistingMouPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>':'')+
-           '<div class="field"><label>Upload handwritten signature (optional if drawn below)</label><input id="frExistingMouSignature" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="tiny"><input id="frExistingMouAccept" type="checkbox"> I accept the FRIEND RIDE Partner MOU *</label><button class="btn purple" id="frExistingMouSubmit" type="button">Submit MOU</button>':'');
-         let existingMouPad=null;
-         if(!profile.partner_mou_accepted_at){existingMouPad=addSignaturePad(details,'Draw your handwritten signature here','frExistingMouSignatureCanvas');}
+           '<div class="field"><label>1. Profile Photo Image (required)</label><input id="frExistingMouPhoto" type="file" accept="image/jpeg,image/png,image/webp" required></div>'+
+            '<div class="field"><label>2. Handwritten Signature Image (required)</label><input id="frExistingMouSignature" type="file" accept="image/jpeg,image/png,image/webp" required></div><label class="tiny"><input id="frExistingMouAccept" type="checkbox"> I accept the FRIEND RIDE Partner MOU *</label><button class="btn purple" id="frExistingMouSubmit" type="button">Submit MOU</button>':'');
          $('frExistingMouSubmit')?.addEventListener('click',async()=>{
            const certificateWindow=window.open('about:blank','_blank','width=1200,height=850');
            const photoFile=$('frExistingMouPhoto')?.files?.[0]||null;
-           let file=$('frExistingMouSignature')?.files?.[0]||null;
-           if(!file&&existingMouPad?.hasInk()){const blob=await existingMouPad.blob();if(blob)file=new File([blob],'mou-signature.png',{type:'image/png'});}
+           const file=$('frExistingMouSignature')?.files?.[0]||null;
            if(!$('frExistingMouAccept')?.checked){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please accept the Partner MOU.');return;}
-           if(!profilePhotoPath&&!photoFile){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please select your Partner Profile Photo.');return;}
-           if(photoFile&&(!['image/jpeg','image/png','image/webp'].includes(photoFile.type)||photoFile.size>3*1024*1024)){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Profile photo must be JPG, PNG or WebP up to 3 MB.');return;}
-           if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please upload or draw a signature. Use JPG, PNG or WebP up to 5 MB.');return;}
+           if(!photoFile){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please upload the Profile Photo Image in the first field.');return;}
+            if(!['image/jpeg','image/png','image/webp'].includes(photoFile.type)||photoFile.size>3*1024*1024){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Profile photo must be JPG, PNG or WebP up to 3 MB.');return;}
+            if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){if(certificateWindow&&!certificateWindow.closed)certificateWindow.close();alert('Please upload the Handwritten Signature Image in the second field (JPG, PNG or WebP up to 5 MB).');return;}
            const button=$('frExistingMouSubmit');button.disabled=true;button.textContent='Submitting…';
            const uploadedPaths=[];
            try{
-             let photoPath=profilePhotoPath||null;
-             if(photoFile){const photoExt=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';photoPath=userNow().id+'/profile_'+crypto.randomUUID()+'.'+photoExt;const {error:photoError}=await client.storage.from(role==='driver'?'driver-profile-photos':'partner-profile-photos').upload(photoPath,photoFile,{upsert:false,contentType:photoFile.type});if(photoError)throw photoError;uploadedPaths.push({bucket:role==='driver'?'driver-profile-photos':'partner-profile-photos',path:photoPath});}
+             let photoPath=null;
+              {const photoExt=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';photoPath=userNow().id+'/profile_'+crypto.randomUUID()+'.'+photoExt;const photoBucket=role==='driver'?'driver-profile-photos':'partner-profile-photos';const {error:photoError}=await client.storage.from(photoBucket).upload(photoPath,photoFile,{upsert:false,contentType:photoFile.type});if(photoError)throw photoError;uploadedPaths.push({bucket:photoBucket,path:photoPath});
              const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
              const path=userNow().id+'/mou_signature_'+crypto.randomUUID()+'.'+ext;
              const {error:uploadError}=await client.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
