@@ -87,7 +87,7 @@
        const updates={};if(missingPhoto){if(role==='driver')updates.driver_profile_photo_path=photoPath;else updates.partner_profile_photo_path=photoPath;}
        if(missingSignature)updates.partner_signature_path=signaturePath;
        if(Object.keys(updates).length){const {error}=await client.from('profiles').update(updates).eq('id',userNow().id);if(error)throw error;}
-       const {error:certError}=await client.from('fr_partner_certificates').update({profile_photo_path:photoPath,signature_path:signaturePath}).eq('partner_user_id',userNow().id);if(certError)throw certError;
+       // Keep media paths on the caller's own profile row. Certificate rows are admin-issued/read-only under RLS; refreshCertificate() merges these profile paths when rendering.
        await refreshCertificate({role});
      }catch(error){for(const item of uploaded){try{await client.storage.from(item.bucket).remove([item.path]);}catch(_e){}}alert('Could not save certificate details: '+(error.message||error));save.disabled=false;save.textContent='Save Photo / Signature';}
    });
