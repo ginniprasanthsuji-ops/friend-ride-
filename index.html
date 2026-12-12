@@ -4130,6 +4130,7 @@ async function verifyRegistrationOtpAndRegister(){
       const {data:registrationResult,error:registrationError}=await sb.rpc('fr_register_driver_partner',{p_role:selectedRole,p_profile:row});
       if(registrationError)throw registrationError;
       if(!registrationResult?.ok)throw Error("Driver/Partner registration database confirmation is unavailable.");
+      if(String(registrationResult.role||'').toLowerCase()!==String(selectedRole).toLowerCase())throw Error("Registration role mismatch. Expected "+selectedRole.toUpperCase()+" but database confirmed "+String(registrationResult.role||'UNKNOWN').toUpperCase()+". Please do not continue into another dashboard.");
       if(selectedRole==='partner'){
         const loc=await sb.rpc('fr_partner_save_location',{p_latitude:Number($('regBusinessLatitude').value),p_longitude:Number($('regBusinessLongitude').value)});
         if(loc.error)throw loc.error;
@@ -4167,8 +4168,8 @@ async function verifyRegistrationOtpAndRegister(){
     }
     try{await sb.auth.updateUser({data:{gender:$('regCustomerGender')?.value||'male',profile_avatar:$('regCustomerAvatar')?.value||'male'}});}catch(metaError){console.warn('Avatar metadata save warning',metaError);}
     uploaded.length=0;
-    await acceptSession(data.user);
-    showMessage('Registration completed successfully. Your partner profile is saved. Service activation status is shown separately in your dashboard.','good');
+    await acceptSession(data.user,selectedRole);
+    showMessage('Registration completed successfully. Your '+selectedRole+' profile is saved. Admin approval status is shown separately in your dashboard.','good');
   } catch(e){
     if(uploaded.length){try{await Promise.all(uploaded.map(x=>sb.storage.from(x.bucket).remove([x.path])));}catch(_cleanup){}}
     showMessage('Registration failed: '+e.message);
