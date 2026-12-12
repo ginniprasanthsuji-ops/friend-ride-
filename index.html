@@ -7337,7 +7337,7 @@ function frStartMarketPayCountdown(id,expiresAt,extensionUsed){
  }
  window.frAdminLoadShopPaymentOrders=async function(){
   const out=document.getElementById('frAdminShopPaymentOrders');if(!out)return;
-  if(!window.currentUser||String(window.selectedRole||'').toLowerCase()!=='admin'){out.textContent='Admin login required.';return;}
+  if((typeof currentUser==='undefined'||!currentUser)||String(typeof selectedRole==='undefined'?'':selectedRole).toLowerCase()!=='admin'){out.textContent='Admin login required.';return;}
   out.innerHTML='<div class="notice">Loading Shop orders…</div>';
   try{
    const {data,error}=await sb.rpc('fr_admin_list_market_payment_test_orders');if(error)throw error;
@@ -7349,7 +7349,7 @@ function frStartMarketPayCountdown(id,expiresAt,extensionUsed){
  };
  window.frAdminOpenShopPaymentTest=async function(id){
   const panel=document.getElementById('frAdminShopPaymentPanel');if(!panel)return;
-  if(!window.currentUser||String(window.selectedRole||'').toLowerCase()!=='admin'){panel.textContent='Admin login required.';return;}
+  if((typeof currentUser==='undefined'||!currentUser)||String(typeof selectedRole==='undefined'?'':selectedRole).toLowerCase()!=='admin'){panel.textContent='Admin login required.';return;}
   panel.innerHTML='<div class="notice">Loading exact payment amount and Partner UPI details…</div>';
   try{
    const {data,error}=await sb.rpc('fr_customer_market_payment_details',{p_order_id:id});if(error)throw error;
