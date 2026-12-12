@@ -19,6 +19,8 @@ assert.match(html, /function frHomeOpenSubscription\(role,plan\)/, 'Homepage sub
 
 
 assert.match(cert, /fr_partner_certificates/, 'Partner dashboard must read issued certificates');
+assert.match(cert, /No separate certificate approval is required/, 'Approved accounts must not require a second certificate approval');
+assert.match(cert, /generated automatically after MOU acceptance and signature/, 'Dashboard must explain automatic issuance after accepted/signed MOU');
 assert.match(cert, /Certificate rows are admin-issued\/read-only under RLS/, 'Certificate media repair must not update the admin-issued certificate row');
 assert.doesNotMatch(cert, /from\('fr_partner_certificates'\)\.update\(/, 'Partner media save must not write to the admin-only certificate table');
 assert.match(cert, /createSignedUrl/, 'Private signature and photo assets must use signed URLs');
