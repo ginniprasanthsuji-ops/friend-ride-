@@ -7231,6 +7231,49 @@ async function frAdminUpdateSupportTicket(id,status){
 
 
 
+
+<script id="fr-direct-upi-payment-ui-main-override">
+/* Unified direct-Partner UPI payment UI: one exact server-calculated order total. */
+async function frCustomerOpenMarketPayment(id){
+ const panel=$('frPayPanel_'+id);if(!panel)return;
+ panel.innerHTML='<div class="notice">Partner payment details loading…</div>';
+ try{
+  const {data,error}=await sb.rpc('fr_customer_market_payment_details',{p_order_id:id});
+  if(error)throw error;
+  const d=Array.isArray(data)?data[0]:data;if(!d)throw Error('Payment details unavailable');
+  const upi=String(d.upi_id||'').trim();
+  const phone=String(d.phonepe_number||'').replace(/\\D/g,'');
+  const amountPaise=Number(d.total_amount_paise),amount=amountPaise/100;
+  if(!Number.isSafeInteger(amountPaise)||amountPaise<=0||!Number.isFinite(amount))throw Error('Final accepted quotation amount is invalid.');
+  const note='FRIEND RIDE '+String(d.order_number||'Order').replace(/[^a-zA-Z0-9 -]/g,'').slice(0,35);
+  const params=upi?new URLSearchParams({pa:upi,pn:'FRIEND RIDE Shop',am:amount.toFixed(2),cu:'INR',tn:note}):null;
+  const payUri=params?'upi://pay?'+params.toString():'';
+  const phonePeIntent=params?'intent://pay?'+params.toString()+'#Intent;scheme=upi;package=com.phonepe.app;end':'';
+  let qr='';
+  if(payUri){
+   const primary='https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data='+encodeURIComponent(payUri);
+   const fallback='https://quickchart.io/qr?size=280&text='+encodeURIComponent(payUri);
+   qr='<img id="frMarketDynamicQr_'+id+'" class="fr-pay-qr" src="'+frMarketEsc(primary)+'" data-fallback="'+frMarketEsc(fallback)+'" alt="UPI QR for exact amount ₹'+amount.toFixed(2)+'" style="display:block;width:260px;height:260px;max-width:100%;object-fit:contain;margin:14px auto;background:#fff;border:1px solid #dbe4ee;border-radius:12px;padding:8px">';
+  }else if(d.qr_path){
+   const signed=await sb.storage.from('provider-payment-qr').createSignedUrl(d.qr_path,600);
+   if(!signed.error&&signed.data?.signedUrl)qr='<img class="fr-pay-qr" src="'+frMarketEsc(signed.data.signedUrl)+'" alt="Partner UPI QR Code" style="display:block;max-width:260px;width:100%;height:auto;margin:14px auto;background:#fff;border:1px solid #dbe4ee;border-radius:12px;padding:8px">';
+  }
+  const copyBtn=(value,label)=>'<button type="button" class="btn light" data-fr-copy-value="'+frMarketEsc(value)+'" data-fr-copy-label="'+label+'">Copy '+label+'</button>';
+  const upiInfo=upi?'<div class="notice"><b>UPI ID:</b> '+frMarketEsc(upi)+'</div>'+copyBtn(upi,'UPI ID'):'<div class="notice">Partner UPI ID is not registered.</div>';
+  const phoneInfo=phone?'<div class="notice" style="margin-top:10px"><b>PhonePe Number:</b> '+frMarketEsc(phone)+'</div>'+copyBtn(phone,'PhonePe Number'):'';
+  const appButtons=payUri
+   ?'<a class="btn purple" style="display:block;text-decoration:none;text-align:center;margin-top:10px" href="'+frMarketEsc(phonePeIntent)+'">Open PhonePe • ₹'+amount.toFixed(2)+'</a><a class="btn light" style="display:block;text-decoration:none;text-align:center;margin-top:8px" href="'+frMarketEsc(payUri)+'">Open Any UPI App • ₹'+amount.toFixed(2)+'</a>'
+   :'';
+  panel.innerHTML='<div class="fr-pay-box"><h3>Pay Directly to Shop Partner</h3><div class="fr-pay-total" style="text-align:center;font-size:28px">₹'+amount.toFixed(2)+'</div><p class="tiny" style="text-align:center">Same exact accepted quotation amount in QR and UPI app.</p>'+qr+upiInfo+phoneInfo+appButtons+'<div class="fr-pay-timer" id="frPayTimer_'+id+'">Payment window loading…</div><p class="tiny muted" style="text-align:center">UPI apps may ask you to confirm the amount before paying. Check that it is exactly ₹'+amount.toFixed(2)+'.</p><div class="notice">Payment late అయితే UTR Number లేదా Transaction ID — ఈ రెండింటిలో ఏ ఒక్కటి అయినా కింద నమోదు చేసి Shop Partnerకు పంపండి. Partner తన UPI/bank historyలో credit verify చేసిన తర్వాతే Paid అవుతుంది.</div><div class="field"><label>UTR Number / Transaction ID (ఏదో ఒకటి)</label><input id="frMarketPaymentReference_'+id+'" autocomplete="off" maxlength="160" placeholder="Enter UTR or Transaction ID"></div><button class="btn purple" type="button" id="frSubmitPaymentReference_'+id+'">Submit UTR / Transaction ID</button><div class="tiny muted">Submitting an ID does not itself confirm payment. Partner must verify the actual credit.</div><button class="btn light" type="button" id="frRefreshPayment_'+id+'">Refresh Payment Status</button></div>';
+  panel.querySelectorAll('[data-fr-copy-value]').forEach(b=>b.addEventListener('click',()=>frCopyPaymentText(b.dataset.frCopyValue,b.dataset.frCopyLabel||'Text')));
+  const qrImg=$('frMarketDynamicQr_'+id);
+  if(qrImg)qrImg.addEventListener('error',function(){if(this.dataset.fallback){const u=this.dataset.fallback;this.dataset.fallback='';this.src=u;}else this.style.display='none';});
+  $('frSubmitPaymentReference_'+id)?.addEventListener('click',()=>frCustomerClaimMarketPayment(id));
+  $('frRefreshPayment_'+id)?.addEventListener('click',()=>frLoadCustomerMarketOrders());
+  frStartMarketPayCountdown(id,d.expires_at,d.extension_used);
+ }catch(e){panel.innerHTML='<div class="notice">'+frMarketEsc(e.message||e)+'</div>';}
+}
+</script>
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
