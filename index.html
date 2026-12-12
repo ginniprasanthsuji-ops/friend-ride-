@@ -4750,7 +4750,10 @@ function frV8UrlBase64ToUint8Array(base64String){
   const raw=atob(base64);
   return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
 }
+let frDevicePushRestorePromise=null;
 async function frEnsureDevicePushSubscription(askPermission=false){
+ if(frDevicePushRestorePromise)return frDevicePushRestorePromise;
+ frDevicePushRestorePromise=(async()=>{
  const out=document.getElementById('frNotifyPermissionStatus');
  const button=document.querySelector('.fr-notify-enable');
  const setButton=(enabled)=>{if(button){button.hidden=!enabled;button.textContent=enabled?'🔔 Enable notifications':'🔔 Notifications enabled on this device';}};
@@ -4787,6 +4790,8 @@ async function frEnsureDevicePushSubscription(askPermission=false){
   if(out)out.textContent='Background notification setup needs attention: '+(e.message||e);
   setButton(true);return false;
  }
+ })();
+ try{return await frDevicePushRestorePromise;}finally{frDevicePushRestorePromise=null;}
 }
 async function frEnableDeviceAlerts(){
  frUnlockAlertAudio();
