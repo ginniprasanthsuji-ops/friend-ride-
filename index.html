@@ -3214,10 +3214,7 @@ async function frGeocodeAddress(address){
    const valid=results.filter(x=>Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lon)));
    const local=valid.find(x=>/tekkali|temburu|srikakulam/i.test(String(x.display_name||'')));
    if(local)return [Number(local.lat),Number(local.lon)];
-   if(valid.length&&/tekkali|temburu|srikakulam/i.test(query)){
-    const india=valid.find(x=>/andhra pradesh|india/i.test(String(x.display_name||'')));
-    if(india)return [Number(india.lat),Number(india.lon)];
-   }
+   // Never accept a generic India result for a Tekkali address; it can silently route to the wrong city.
   }catch(e){failures.push(e?.message||'Photon lookup failed');}
  }
  for(const query of unique){
