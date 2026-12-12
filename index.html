@@ -3901,12 +3901,41 @@ function frStartLoginOtpCooldown(seconds=30){
   };
   tick();frOtpCooldownTimer=setInterval(tick,1000);
 }
+// Strict phone-to-role separation. Never silently route one account through another portal.
+async function frAssertPhoneRole(digits,requestedRole){
+  const phoneDigits=String(digits||'').replace(/\D/g,'').replace(/^91/,'');
+  if(!/^[6-9]\d{9}$/.test(phoneDigits))throw Error('Enter a valid 10-digit mobile number.');
+  const {data:matches,error}=await sb.from('profiles').select('id,role,phone').ilike('phone','%'+phoneDigits).limit(2);
+  if(error)throw Error('Account role check failed: '+error.message);
+  if(!matches?.length)throw Error('No registered account was found for this number. Please use the correct registration portal.');
+  if(matches.length>1)throw Error('This mobile number has multiple account records. Please contact FRIEND RIDE support.');
+  let actualRole=String(matches[0].role||'customer').toLowerCase();
+  const {data:admin,error:adminError}=await sb.from('admin_users').select('user_id').eq('user_id',matches[0].id).maybeSingle();
+  if(adminError)throw Error('Admin role check failed: '+adminError.message);
+  if(admin)actualRole='admin';
+  if(actualRole!==String(requestedRole||'customer').toLowerCase()){
+    const labels={customer:'Customer',partner:'Partner',driver:'Driver',admin:'Admin'};
+    throw Error('This mobile number is registered as '+(labels[actualRole]||actualRole)+'. Please use '+(labels[actualRole]||actualRole)+' Login.');
+  }
+  return actualRole;
+}
+async function frAssertRegistrationPhoneAvailable(digits,requestedRole){
+  const phoneDigits=String(digits||'').replace(/\D/g,'').replace(/^91/,'');
+  const {data:matches,error}=await sb.from('profiles').select('id,role').ilike('phone','%'+phoneDigits).limit(2);
+  if(error)throw Error('Existing account check failed: '+error.message);
+  if(matches?.length){
+    const role=String(matches[0].role||'customer').toLowerCase();
+    const labels={customer:'Customer',partner:'Partner',driver:'Driver',admin:'Admin'};
+    throw Error('This mobile number already has a '+(labels[role]||role)+' account. Use a separate mobile number for '+(labels[String(requestedRole).toLowerCase()]||requestedRole)+' registration.');
+  }
+}
 async function sendLoginOtp(){
   if(frOtpSendBusy)return;
   try {
     const digits=frDigits('loginPhone');
     if(!/^[6-9]\d{9}$/.test(digits)) throw Error("Enter a valid 10-digit mobile number.");
     if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone)throw Error("Please verify the OTP sent to the original mobile number, or reopen login to change it.");
+    await frAssertPhoneRole(digits,selectedRole);
     frOtpSendBusy=true;
     const send=$('loginSendOtpBtn'),resend=$('loginResendOtpBtn');
     if(send)send.disabled=true;if(resend)resend.disabled=true;
@@ -3952,6 +3981,8 @@ async function verifyLoginOtp(){
     const digits=frDigits('loginPhone'),token=frDigits('loginOtp');
     if(!/^[6-9]\d{9}$/.test(digits)||!/^\d{6}$/.test(token)) throw Error("Enter a valid 10-digit mobile number and 6-digit verification code.");
     if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone) throw Error("Verify the code sent to this mobile number.");
+    const requestedRole=selectedRole;
+    await frAssertPhoneRole(digits,requestedRole);
     const mode=frLoginOtpMode||$('otpMethodLogin')?.value||'random';
     const result=await callApitxtOtp({
       action:mode==='random'?'device_random_verify':'verify',
@@ -3960,7 +3991,7 @@ async function verifyLoginOtp(){
     const session=result.session||(result.access_token&&result.refresh_token?{access_token:result.access_token,refresh_token:result.refresh_token}:null);
     if(result.verified!==true||!session?.access_token||!session?.refresh_token) throw Error(result.error||'Verification returned no secure Supabase Auth session.');
     const {data,error}=await sb.auth.setSession(session); if(error)throw error; if(!data.user)throw Error("Verified Supabase user session not found.");
-    await acceptSession(data.user);
+    await acceptSession(data.user,requestedRole);
     if(frAdminLoginMode&&selectedRole!=='admin') throw Error("This mobile number is not approved for Admin access.");
     frAdminLoginMode=false;
   } catch(e){
@@ -4039,6 +4070,7 @@ async function sendRegistrationOtp(){
     const phone=normalizePhone($('regPhone')?.value);
     if(!phone)throw Error('Enter a valid 10-digit mobile number.');
     const digits=phone.replace(/\D/g,'').replace(/^91/,'');
+    await frAssertRegistrationPhoneAvailable(digits,selectedRole);
     const display=$('regRandomOtpDisplay'),number=$('regRandomOtpValue');
     if(display&&mode==='random'){display.style.display='block';display.textContent='Generating Random Number…';}
     if(number)number.textContent='';
@@ -4167,7 +4199,7 @@ async function register(){return sendRegistrationOtp();}
 async function forgotPassword(){showMessage("Password login is not available in FRIEND RIDE. Use SMS OTP.");}
 
 // Role-aware session routing. Pending drivers/partners can enter their dashboard but remain restricted.
-async function acceptSession(authUser){
+async function acceptSession(authUser,expectedRole=null){
   currentUser=authUser;
   let q=await sb.from('profiles').select('*').eq('id',authUser.id).maybeSingle();
   if(q.error)throw q.error;
@@ -4181,13 +4213,16 @@ async function acceptSession(authUser){
   if(adminCheck.error)throw Error((window.frRestoringSession?'Session':'Admin')+' role check failed: '+adminCheck.error.message);
   if(adminCheck.data){
     role='admin';
-    selectedRole='admin';
-  } else {
-    // OTP-authenticated profile role is authoritative for every non-admin account.
-    // Role selection is only a hint; never reject a valid OTP because the UI selected
-    // Customer/Driver/Partner/Admin incorrectly or defaulted to a stale role.
-    selectedRole=role;
   }
+  // The selected login portal must match the account's authoritative database role.
+  // Restored sessions pass no expectedRole and continue to route by the stored role.
+  if(expectedRole && role!==String(expectedRole).toLowerCase()){
+    await sb.auth.signOut();
+    currentUser=null;currentProfile=null;
+    const roleLabel={customer:'CUSTOMER',partner:'PARTNER',driver:'DRIVER',admin:'ADMIN'};
+    throw Error('This mobile number is registered as '+(roleLabel[role]||role.toUpperCase())+'. Please use '+(roleLabel[role]||role.toUpperCase())+' Login.');
+  }
+  selectedRole=role;window.selectedRole=role;
   const addr=currentProfile.address||'';
   ['foodAddress','shopAddress','shoppingAddress','homeServiceAddress','goodsPickup'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=addr;});
   let profilePhotoUrl='';
