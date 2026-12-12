@@ -123,7 +123,7 @@
      if(error)throw error;
      if(!cert){
        if(options.certificateWindow && !options.certificateWindow.closed) options.certificateWindow.close();
-       if(status){const approved=String(approval||'pending').toLowerCase()==='approved';status.textContent=approved?'✓ Account APPROVED. No separate certificate approval is required. Your MOU certificate is generated automatically after MOU acceptance and signature.':'Application status: '+String(approval||'pending').toUpperCase()+'. Your certificate will be generated automatically after account approval and MOU acceptance/signature.';}
+       if(status){const approved=String(approval||'pending').toLowerCase()==='approved';status.textContent=approved?'✓ Account APPROVED. No separate MOU or certificate approval is required. Your MOU certificate is generated automatically from your account approval.':'Application status: '+String(approval||'pending').toUpperCase()+'. Your certificate will be generated automatically after account approval and MOU acceptance/signature.';}
        if(details){
          const isDriver=role==='driver';
         const photoBucket=isDriver?'driver-profile-photos':'partner-profile-photos';
