@@ -5129,7 +5129,9 @@ async function frCustomerEstimateMarketDelivery(id){
   if(!validPair(pickup))throw Error('Store pickup GPS is invalid. Ask the Store to save its exact map pin.');
   if(!validPair(drop))throw Error('Destination GPS is invalid. Choose the exact delivery point on the map and save the pin.');
   const route=await frFetchRoadRoute(pickup,drop);
-  const km=Number(route.distance)/1000;if(!Number.isFinite(km)||km<=0)throw Error('A valid one-way road distance could not be calculated.');
+  const routeMeters=Math.round(Number(route.distance));
+  if(!Number.isFinite(routeMeters)||routeMeters<1)throw Error('A valid one-way road distance of at least 1 metre could not be calculated.');
+  const km=routeMeters/1000;
   const kind=vehicle.value,rate=kind==='Bike'?7.5:kind==='Auto'?12:15;
   const {data:save,error:saveError}=await sb.rpc('fr_customer_set_market_delivery_estimate',{
    p_order_id:id,p_route_distance_km:Number(km.toFixed(3)),p_vehicle_type:kind,
@@ -5141,7 +5143,8 @@ async function frCustomerEstimateMarketDelivery(id){
   const savedFee=Number(result.delivery_fee_paise)/100;
   if(result.ok===false||!Number.isFinite(savedFee)||savedFee<=0)throw Error('The server did not save a valid delivery charge. Store payment remains blocked.');
   const onlineAmount=Number(card.dataset.marketOnlineAmount||0);
-  out.innerHTML='<b>'+safe(src.store_name||'Store')+'</b> → Your delivery address<br>Estimated one-way road distance: <b>'+km.toFixed(3)+' km</b><br>'+safe(kind)+' × ₹'+rate.toFixed(2)+'/km = <b style="color:#b45309">₹'+savedFee.toFixed(2)+'</b><br>Store online payment (items + 2.5% platform charge): <b>₹'+onlineAmount.toFixed(2)+'</b><br>Delivery charge payable at doorstep: <b>₹'+savedFee.toFixed(2)+'</b><br>Estimated total out-of-pocket cost: <b>₹'+(onlineAmount+savedFee).toFixed(2)+'</b><br><small>Pay the Store online amount now. Pay the delivery charge directly to the assigned delivery partner after receiving the order. Delivery charge is not included in online payment.</small>';
+  const distanceLabel=routeMeters<1000?routeMeters+' metres':km.toFixed(3)+' km';
+  out.innerHTML='<b>'+safe(src.store_name||'Store')+'</b> → Your delivery address<br>Estimated one-way road distance: <b>'+distanceLabel+'</b><br>'+safe(kind)+' × ₹'+rate.toFixed(2)+'/km = <b style="color:#b45309">₹'+savedFee.toFixed(2)+'</b><br>Store online payment (items + 2.5% platform charge): <b>₹'+onlineAmount.toFixed(2)+'</b><br>Delivery charge payable at doorstep: <b>₹'+savedFee.toFixed(2)+'</b><br>Estimated total out-of-pocket cost: <b>₹'+(onlineAmount+savedFee).toFixed(2)+'</b><br><small>Distance is billed proportionally by metre, not rounded up to a full kilometre. Pay the Store online amount now. Pay the delivery charge directly to the assigned delivery partner after receiving the order. Delivery charge is not included in online payment.</small>';
   card.dataset.deliveryEstimate='ready';card.dataset.deliveryFee=String(savedFee);card.dataset.routeKm=String(km);card.dataset.deliveryVehicle=kind;
   if(accept){accept.disabled=false;accept.textContent='Confirm Store Quote & Pay Store';}
  }catch(e){
