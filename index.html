@@ -4750,33 +4750,65 @@ function frV8UrlBase64ToUint8Array(base64String){
   const raw=atob(base64);
   return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
 }
-async function frEnableDeviceAlerts(){
+async function frEnsureDevicePushSubscription(askPermission=false){
  const out=document.getElementById('frNotifyPermissionStatus');
- frUnlockAlertAudio();
- if(!currentUser?.id){if(out)out.textContent='Customer or Driver login required.';return;}
- if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){if(out)out.textContent='Push notifications are not supported here. Try Chrome.';return;}
+ const button=document.querySelector('.fr-notify-enable');
+ const setButton=(enabled)=>{if(button){button.hidden=!enabled;button.textContent=enabled?'🔔 Enable notifications':'🔔 Notifications enabled on this device';}};
+ if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){
+  if(out)out.textContent='Background notifications are not supported in this browser. Use Chrome and keep FRIEND RIDE installed.';
+  setButton(true);return false;
+ }
  try{
-  if(Notification.permission==='denied'){if(out)out.textContent='Notifications are blocked. Enable them in Android and site settings.';return;}
-  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
-  if(permission!=='granted'){if(out)out.textContent='Permission denied. Enable FRIEND RIDE notifications in phone settings.';return;}
+  let permission=Notification.permission;
+  if(permission==='default'&&askPermission)permission=await Notification.requestPermission();
+  if(permission!=='granted'){
+   if(out)out.textContent=permission==='denied'?'Notifications are blocked by this device. Allow them in Android App info / site settings; FRIEND RIDE cannot override a device-level block.':'Enable notifications once on this device to keep background alerts active.';
+   setButton(true);return false;
+  }
   const registration=await navigator.serviceWorker.register('./service-worker.js');
   await navigator.serviceWorker.ready;
   if(!FR_VAPID_PUBLIC_KEY)throw Error('VAPID public key missing');
   const key=frV8UrlBase64ToUint8Array(FR_VAPID_PUBLIC_KEY);
   let subscription=await registration.pushManager.getSubscription();
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-  const json=subscription.toJSON();
-  const {data:pushSubscriptionId,error}=await sb.rpc('fr_register_push_subscription',{
-   p_endpoint:json.endpoint,
-   p_p256dh:json.keys?.p256dh,
-   p_auth_key:json.keys?.auth,
-   p_user_agent:navigator.userAgent
-  });
-  if(error)throw error;
-  if(!pushSubscriptionId)throw Error('Push subscription could not be saved. Please try again.');
-  if(out)out.textContent='Push registration successful. Background notifications are enabled.';
- }catch(e){if(out)out.textContent='Push setup failed: '+(e.message||e);}
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  }
+  if(currentUser?.id){
+   const json=subscription.toJSON();
+   const {data:pushSubscriptionId,error}=await sb.rpc('fr_register_push_subscription',{
+    p_endpoint:json.endpoint,p_p256dh:json.keys?.p256dh,p_auth_key:json.keys?.auth,p_user_agent:navigator.userAgent
+   });
+   if(error)throw error;
+   if(!pushSubscriptionId)throw Error('Device subscription could not be saved to your account.');
+  }
+  if(out)out.textContent=currentUser?.id?'Notifications are enabled and locked to this device. They will reconnect automatically when you sign in again.':'This device has notification permission. Sign in to link background alerts to your account.';
+  setButton(false);return true;
+ }catch(e){
+  if(out)out.textContent='Background notification setup needs attention: '+(e.message||e);
+  setButton(true);return false;
+ }
 }
+async function frEnableDeviceAlerts(){
+ frUnlockAlertAudio();
+ if(!currentUser?.id){const out=document.getElementById('frNotifyPermissionStatus');if(out)out.textContent='Please sign in first. This device will be linked to your account.';return;}
+ await frEnsureDevicePushSubscription(true);
+}
+function frRestoreDeviceAlerts(){
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ frEnsureDevicePushSubscription(false);
+}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+ window.addEventListener('load',frRestoreDeviceAlerts);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)frRestoreDeviceAlerts();});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',frRestoreDeviceAlerts,{once:true});
+ else Promise.resolve().then(frRestoreDeviceAlerts);
+}
+if(sb?.auth?.onAuthStateChange){
+ sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_IN'&&session?.user)frRestoreDeviceAlerts();
+ });
+}
+
 
 (function frRideInstallHooks(){
   if(typeof acceptSession==='function'){
