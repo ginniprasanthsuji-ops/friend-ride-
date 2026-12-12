@@ -347,6 +347,26 @@ small,.tiny,.muted{letter-spacing:0}
 input,textarea,select{font-size:14px;font-weight:400}
 .status,.pill,.badge{font-weight:600}
 
+
+/* Home screen declutter: secondary actions stay available but start collapsed */
+#home .fr-home-collapsible{padding:0;overflow:hidden}
+#home .fr-home-collapsible>summary{list-style:none;cursor:pointer;padding:14px 15px;font-size:14px;font-weight:650;color:#304b70}
+#home .fr-home-collapsible>summary::-webkit-details-marker{display:none}
+#home .fr-home-collapsible>summary:after{content:"＋";float:right;color:#718096}
+#home .fr-home-collapsible[open]>summary:after{content:"−"}
+#home .fr-home-collapsible[open]>:not(summary){margin-left:14px;margin-right:14px}
+#home .fr-home-collapsible[open]>:last-child{margin-bottom:14px}
+#home #frJoinPartnerHub{background:#fff;border:1px solid #e6ebf1;border-radius:14px;padding:0;overflow:hidden}
+#home #frJoinPartnerHub>summary{padding:13px 14px;font-size:13px;font-weight:650;color:#304b70;cursor:pointer}
+#home #frJoinPartnerHub>p,#home #frJoinPartnerHub>.fr-join-actions,#home #frJoinPartnerHub>.fr-home-offer{margin-left:12px;margin-right:12px}
+#home .fr-poster-rail{display:none}
+#home .fr-home-section-head{margin:12px 2px 10px}
+#home .fr-home-welcome{padding-bottom:4px}
+#home .fr-home-service-grid{gap:9px}
+#home .fr-home-service{border-radius:14px;box-shadow:none}
+#home .fr-home-service small{font-size:11px}
+#home .fr-home-quick-actions{gap:8px}
+
 </style><style>
 /* FRIEND RIDE visual refresh: colourful marketplace-style home */
 body{background:#fffaf7;color:#171717;padding-bottom:calc(170px + env(safe-area-inset-bottom))}
@@ -1581,7 +1601,8 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
     <button type="button" class="fr-feature-launch-card" onclick="window.frOpenVidyalayaFeature()"><span class="fr-feature-launch-art fr-art-vidyalaya" aria-hidden="true">🎓</span><b>Vidyalaya — Learning Services</b><small>School • Homework • Learning</small></button>
   </div>
  </section>
- <section id="frHomeSubscriptionTabs" class="card" aria-label="Subscription plans">
+ <details id="frHomeSubscriptionTabs" class="card fr-home-collapsible" aria-label="Subscription plans">
+  <summary>Partner &amp; Service Subscriptions</summary>
   <div class="fr-home-section-head"><div><span class="fr-home-eyebrow dark">JOIN FRIEND RIDE</span><h2>Partner &amp; Service Subscriptions</h2></div></div>
   <p class="muted">Choose your role to view the existing ₹299 monthly subscription and payment verification steps.</p>
   <div class="fr-home-service-grid">
@@ -1590,14 +1611,14 @@ window.frAdminLoadRideFareRates=async function(){const status=document.getElemen
    <button type="button" class="fr-home-service fr-hs-blue" data-home-subscription-role="Technician" onclick="frHomeOpenSubscription('Technician','Home Services Technician')"><span>🛠️</span><b>Home Services</b><small>Technician</small></button>
    <button type="button" class="fr-home-service fr-hs-orange" data-home-subscription-role="Non-Technician" onclick="frHomeOpenSubscription('Non-Technician','Task Service Partner')"><span>🧰</span><b>TASKO</b><small>Non-Technician / Task Partner</small></button>
   </div>
- </section>
+ </details>
  <div class="fr-home-quick-actions">
   <button onclick="requireLogin(()=>showPage('orders'))"><span>🧾</span><b>My Orders</b><small>Bookings & orders</small></button>
   <button onclick="requireLogin(()=>showPage('tracking'))"><span>📍</span><b>Track</b><small>Live status</small></button>
   <button onclick="requireLogin(()=>showPage('profile'))"><span>🏠</span><b>Saved Address</b><small>Profile address</small></button>
   <button onclick="requireLogin(()=>showPage('shops'))"><span>♡</span><b>Favorites</b><small>Browse stores</small></button>
  </div>
- <details id="frJoinPartnerHub" class="fr-join-partner-hub" open>
+ <details id="frJoinPartnerHub" class="fr-join-partner-hub">
   <summary>🤝 FRIEND RIDE Registrations & Partner Portal</summary>
   <p>Choose the correct registration or open the dedicated Delivery Partner Portal.</p>
   <div class="fr-join-actions">
