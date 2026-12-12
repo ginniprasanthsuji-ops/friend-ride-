@@ -5032,7 +5032,7 @@ async function frLoadCustomerMarketOrders(){
    const lines=items.map(i=>'<div class="listrow"><span>'+safe(i.item_name)+' × '+safe(i.quantity)+'</span><b>'+(i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise))+'</b>'+(o.status==='quoted'?'<input id="frCounter_'+safe(i.id)+'" type="number" min="0.01" step="0.01" placeholder="Enter counter price ₹" style="max-width:140px">':'')+'</div>').join('');
    const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');
    let actions='';
-   if(o.status==='quoted')actions='<div class="fr-market-route-estimate" style="margin-top:12px;padding:12px;border:1px solid #d9d1e8;border-radius:14px;background:#fbfaff"><b>Delivery charge estimate — before Store payment</b><p class="muted" style="margin:6px 0">Store pickup → Your delivery address • One-way road distance</p><label for="frMarketVehicle_'+safe(o.order_id)+'">Delivery vehicle</label><select id="frMarketVehicle_'+safe(o.order_id)+'" style="width:100%;padding:10px;border-radius:9px;margin:6px 0"><option value="Bike">Bike — ₹7.50/km</option><option value="Auto">Auto — ₹12/km</option><option value="Car">Car — ₹15/km</option></select><div id="frMarketEstimate_'+safe(o.order_id)+'" class="notice">Calculate the route to see the delivery charge.</div><button class="btn light" type="button" onclick="frCustomerEstimateMarketDelivery(\''+safe(o.order_id)+'\')">Calculate Delivery Charge</button><button class="btn purple" type="button" id="frMarketAccept_'+safe(o.order_id)+'" disabled onclick="frCustomerAcceptQuote(\''+safe(o.order_id)+'\')">Confirm Store Quote & Pay Store</button><button class="btn light" onclick="frCustomerSendCounter(\''+safe(o.order_id)+'\')">Submit Counter Price</button></div>';
+   if(o.status==='quoted')actions='<div class="fr-market-route-estimate" style="margin-top:12px;padding:12px;border:1px solid #d9d1e8;border-radius:14px;background:#fbfaff"><b>Delivery charge estimate — before Store payment</b><p class="muted" style="margin:6px 0">Store pickup → Your delivery address • One-way road distance</p><label for="frMarketVehicle_'+safe(o.order_id)+'">Delivery vehicle</label><select id="frMarketVehicle_'+safe(o.order_id)+'" onchange="frCustomerInvalidateMarketEstimate(\''+safe(o.order_id)+'\')" style="width:100%;padding:10px;border-radius:9px;margin:6px 0"><option value="Bike">Bike — ₹7.50/km</option><option value="Auto">Auto — ₹12/km</option><option value="Car">Car — ₹15/km</option></select><button class="btn light" type="button" onclick="frCustomerChooseMarketDeliveryPin(\''+safe(o.order_id)+'\')">📍 Choose exact delivery point on map</button><div id="frMarketEstimate_'+safe(o.order_id)+'" class="notice">Calculate the route to see the delivery charge.</div><button class="btn light" type="button" onclick="frCustomerEstimateMarketDelivery(\''+safe(o.order_id)+'\')">Calculate Delivery Charge</button><button class="btn purple" type="button" id="frMarketAccept_'+safe(o.order_id)+'" disabled onclick="frCustomerAcceptQuote(\''+safe(o.order_id)+'\')">Confirm Store Quote & Pay Store</button><button class="btn light" onclick="frCustomerSendCounter(\''+safe(o.order_id)+'\')">Submit Counter Price</button></div>';
    else if(o.status==='payment_pending'||o.payment_status==='paid'||o.status==='accepted'||o.status==='preparing'||o.status==='ready'||o.status==='out_for_delivery'||o.status==='delivered'){
     const fee=Number(o.delivery_fee_paise||0)/100;
     const collected=String(o.delivery_fee_payment_status||'due')==='collected';
@@ -5042,6 +5042,58 @@ async function frLoadCustomerMarketOrders(){
   }).join('');
  }catch(e){el.innerHTML='<div class="notice">Shop Orders failed to load: '+safe(e.message||e)+'</div>';}
 }
+window.frMarketDeliveryDropPins=window.frMarketDeliveryDropPins||Object.create(null);
+let frMarketDeliveryPickerMap=null,frMarketDeliveryPickerMarker=null,frMarketDeliveryPickerId=null,frMarketDeliveryPickerPoint=null;
+window.frCustomerInvalidateMarketEstimate=function(id){
+ const card=document.querySelector('[data-market-order-id="'+CSS.escape(id)+'"]');
+ if(!card)return;
+ card.dataset.deliveryEstimate='';
+ delete card.dataset.deliveryFee;delete card.dataset.routeKm;delete card.dataset.deliveryVehicle;
+ const accept=$('frMarketAccept_'+id);if(accept)accept.disabled=true;
+ const out=$('frMarketEstimate_'+id);if(out)out.textContent='Vehicle or delivery pin changed. Recalculate the one-way road distance before Store payment.';
+};
+window.frCustomerChooseMarketDeliveryPin=async function(id){
+ if(!window.L){alert('Map is unavailable. Please refresh FRIEND RIDE and try again.');return;}
+ const card=document.querySelector('[data-market-order-id="'+CSS.escape(id)+'"]');
+ if(!card)return;
+ frMarketDeliveryPickerId=id;frMarketDeliveryPickerPoint=null;
+ const root=document.createElement('div');root.id='frMarketDeliveryPinPicker';
+ root.style.cssText='position:fixed;inset:0;z-index:100900;background:#100b18dd;display:flex;align-items:center;justify-content:center;padding:10px';
+ root.innerHTML='<section style="width:min(100%,560px);background:#fff;border-radius:20px;padding:14px;max-height:96vh;overflow:auto"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b style="font-size:17px">Choose exact delivery point</b><button type="button" id="frMarketPinClose" class="btn light" style="width:auto;margin:0">Close</button></div><p style="font-size:13px;color:#625b70;margin:7px 0">Move the map and tap the exact customer delivery entrance. A pin is required; FRIEND RIDE will not guess the location.</p><div id="frMarketDeliveryPinMap" style="height:min(55vh,430px);min-height:280px;border-radius:14px;border:1px solid #ddd;margin:8px 0"></div><div id="frMarketDeliveryPinStatus" class="notice">Tap the map to place the delivery pin, or use your current GPS.</div><div style="display:flex;gap:8px"><button type="button" id="frMarketPinGps" class="btn light">Use my current GPS</button><button type="button" id="frMarketPinSave" class="btn purple" disabled>Save pin & calculate charge</button></div></section>';
+ document.body.appendChild(root);
+ const close=()=>{if(frMarketDeliveryPickerMap){frMarketDeliveryPickerMap.remove();frMarketDeliveryPickerMap=null;}frMarketDeliveryPickerMarker=null;root.remove();frMarketDeliveryPickerId=null;frMarketDeliveryPickerPoint=null;};
+ root.querySelector('#frMarketPinClose').onclick=close;
+ const status=root.querySelector('#frMarketDeliveryPinStatus'),save=root.querySelector('#frMarketPinSave');
+ const setPoint=(lat,lon,label)=>{
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180){status.textContent='Invalid GPS point. Tap the map again.';return;}
+  frMarketDeliveryPickerPoint=[lat,lon];
+  if(frMarketDeliveryPickerMarker)frMarketDeliveryPickerMarker.setLatLng([lat,lon]);
+  else frMarketDeliveryPickerMarker=L.marker([lat,lon]).addTo(frMarketDeliveryPickerMap);
+  status.textContent=(label||'Delivery pin selected')+' • '+lat.toFixed(6)+', '+lon.toFixed(6);
+  save.disabled=false;
+ };
+ let center=[18.605,84.24],zoom=13;
+ try{
+  const {data,error}=await sb.rpc('fr_customer_market_route_source',{p_order_id:id});
+  if(!error){const src=Array.isArray(data)?data[0]:data;if(src?.pickup_lat!=null&&src?.pickup_lng!=null){center=[Number(src.pickup_lat),Number(src.pickup_lng)];zoom=15;}else if(src?.pickup_address){center=await frGeocodeAddress(src.pickup_address);zoom=15;}}
+ }catch(e){console.warn('Could not center delivery pin map on Store:',e);}
+ frMarketDeliveryPickerMap=L.map('frMarketDeliveryPinMap').setView(center,zoom);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(frMarketDeliveryPickerMap);
+ frMarketDeliveryPickerMap.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng,'Map pin selected'));
+ setTimeout(()=>frMarketDeliveryPickerMap?.invalidateSize(),120);
+ root.querySelector('#frMarketPinGps').onclick=()=>{
+  if(!navigator.geolocation){status.textContent='GPS is not supported by this device.';return;}
+  status.textContent='Getting your current GPS…';
+  navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;frMarketDeliveryPickerMap.setView([lat,lon],18);setPoint(lat,lon,'Current GPS selected');},err=>{status.textContent='GPS unavailable: '+(err.message||'Allow location permission and try again.');},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+ };
+ save.onclick=()=>{
+  if(!frMarketDeliveryPickerPoint)return;
+  window.frMarketDeliveryDropPins[id]=[...frMarketDeliveryPickerPoint];
+  window.frCustomerInvalidateMarketEstimate(id);
+  close();
+  window.frCustomerEstimateMarketDelivery(id);
+ };
+};
 async function frCustomerEstimateMarketDelivery(id){
  const card=document.querySelector('[data-market-order-id="'+CSS.escape(id)+'"]');
  const out=$('frMarketEstimate_'+id),vehicle=$('frMarketVehicle_'+id),accept=$('frMarketAccept_'+id);
@@ -5049,16 +5101,19 @@ async function frCustomerEstimateMarketDelivery(id){
  const button=card.querySelector('button[onclick*="frCustomerEstimateMarketDelivery"]');
  if(button){button.disabled=true;button.textContent='Calculating road route…';}
  if(accept)accept.disabled=true;
+ card.dataset.deliveryEstimate='';
+ delete card.dataset.deliveryFee;delete card.dataset.routeKm;delete card.dataset.deliveryVehicle;
  try{
   const {data,error}=await sb.rpc('fr_customer_market_route_source',{p_order_id:id});if(error)throw error;
   const src=Array.isArray(data)?data[0]:data;if(!src)throw Error('Store pickup and drop address were not returned.');
   if((src.pickup_lat==null||src.pickup_lng==null)&&!src.pickup_address)throw Error('Store pickup GPS or address is missing. Ask the Store to save its map pin.');
-  if(!src.drop_address)throw Error('Your delivery address is missing. Update it before checkout.');
+  if(!src.drop_address&&!window.frMarketDeliveryDropPins[id])throw Error('Your delivery address is missing. Choose the exact delivery point on the map.');
   const pickup=(src.pickup_lat!=null&&src.pickup_lng!=null)?[Number(src.pickup_lat),Number(src.pickup_lng)]:await frGeocodeAddress(src.pickup_address);
-  const drop=await frGeocodeAddress(src.drop_address);
+  const savedPin=window.frMarketDeliveryDropPins[id];
+  const drop=savedPin?[Number(savedPin[0]),Number(savedPin[1])]:await frGeocodeAddress(src.drop_address);
   const route=await frFetchRoadRoute(pickup,drop);
   const km=Number(route.distance)/1000;if(!Number.isFinite(km)||km<=0)throw Error('A valid one-way road distance could not be calculated.');
-  const kind=vehicle.value,rate=kind==='Bike'?7.5:kind==='Auto'?12:15,fee=Math.round(km*rate*100)/100;
+  const kind=vehicle.value,rate=kind==='Bike'?7.5:kind==='Auto'?12:15;
   const {data:save,error:saveError}=await sb.rpc('fr_customer_set_market_delivery_estimate',{
    p_order_id:id,p_route_distance_km:Number(km.toFixed(3)),p_vehicle_type:kind,
    p_pickup_lat:Number(pickup[0]),p_pickup_lng:Number(pickup[1]),
@@ -5066,12 +5121,17 @@ async function frCustomerEstimateMarketDelivery(id){
   });
   if(saveError)throw saveError;
   const result=save||{};
-  const savedFee=Number(result.delivery_fee_paise??Math.round(fee*100))/100;
-  const onlineAmount=Number(card.dataset.marketOnlineAmount||0);out.innerHTML='<b>'+safe(src.store_name||'Store')+'</b> → Your delivery address<br>Estimated one-way road distance: <b>'+km.toFixed(3)+' km</b><br>'+safe(kind)+' × ₹'+rate.toFixed(2)+'/km = <b style="color:#b45309">₹'+savedFee.toFixed(2)+'</b><br>Store online payment (items + 2.5% platform charge): <b>₹'+onlineAmount.toFixed(2)+'</b><br>Delivery charge payable at doorstep: <b>₹'+savedFee.toFixed(2)+'</b><br>Estimated total out-of-pocket cost: <b>₹'+(onlineAmount+savedFee).toFixed(2)+'</b><br><small>Pay the Store online amount now. Pay the delivery charge directly to the assigned delivery partner after receiving the order. Delivery charge is not included in online payment.</small>';
+  const savedFee=Number(result.delivery_fee_paise)/100;
+  if(result.ok===false||!Number.isFinite(savedFee)||savedFee<=0)throw Error('The server did not save a valid delivery charge. Store payment remains blocked.');
+  const onlineAmount=Number(card.dataset.marketOnlineAmount||0);
+  out.innerHTML='<b>'+safe(src.store_name||'Store')+'</b> → Your delivery address<br>Estimated one-way road distance: <b>'+km.toFixed(3)+' km</b><br>'+safe(kind)+' × ₹'+rate.toFixed(2)+'/km = <b style="color:#b45309">₹'+savedFee.toFixed(2)+'</b><br>Store online payment (items + 2.5% platform charge): <b>₹'+onlineAmount.toFixed(2)+'</b><br>Delivery charge payable at doorstep: <b>₹'+savedFee.toFixed(2)+'</b><br>Estimated total out-of-pocket cost: <b>₹'+(onlineAmount+savedFee).toFixed(2)+'</b><br><small>Pay the Store online amount now. Pay the delivery charge directly to the assigned delivery partner after receiving the order. Delivery charge is not included in online payment.</small>';
   card.dataset.deliveryEstimate='ready';card.dataset.deliveryFee=String(savedFee);card.dataset.routeKm=String(km);card.dataset.deliveryVehicle=kind;
   if(accept){accept.disabled=false;accept.textContent='Confirm Store Quote & Pay Store';}
- }catch(e){out.textContent='Delivery estimate failed: '+(e.message||e)+'. Check that the Store and delivery addresses are correct.';}
- finally{if(button){button.disabled=false;button.textContent='Recalculate Delivery Charge';}}
+ }catch(e){
+  card.dataset.deliveryEstimate='failed';
+  if(accept)accept.disabled=true;
+  out.textContent='Delivery estimate unavailable — '+(e.message||e)+'. Delivery charge is NOT ₹0.00. Choose the exact map pin or correct the Store location; Store payment stays blocked until a valid road distance and charge are saved.';
+ }finally{if(button){button.disabled=false;button.textContent='Recalculate Delivery Charge';}}
 }
 async function frCustomerAcceptQuote(id){
  const card=document.querySelector('[data-market-order-id="'+CSS.escape(id)+'"]');
