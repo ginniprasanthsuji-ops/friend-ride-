@@ -68,6 +68,27 @@ test('Delivery prices use one-way distance and agreed vehicle rates',()=>{
  expect(migrations).toContain('v_total:=v_subtotal+v_platform_fee');
 });
 
+
+test('Parcel delivery uses one road route, single-side KM and vehicle-based charge',()=>{
+ const start=customer.indexOf('const cfg={ride:');
+ const end=customer.indexOf('window.frUpdatePricingEstimate=',start);
+ const pricing=customer.slice(start,end);
+ expect(pricing).toContain('parcel:{pickup:"parcelPickup",drop:"parcelDrop",box:"frParcelPricingEstimate",both:false');
+ expect(pricing).toContain('return route.distance/1000');
+ expect(pricing).toContain('const billableKm=s.bothSides?Math.ceil(routeKm*2):Math.ceil(routeKm)');
+ expect(pricing).toContain('Bike:7.5,Auto:12,Car:15');
+ const displayStart=customer.indexOf('window.frUpdatePricingEstimate=');
+ const displayEnd=customer.indexOf('const estimateTimers=',displayStart);
+ const display=customer.slice(displayStart,displayEnd);
+ expect(display).toContain('if(kind==="parcel")');
+ expect(display).toContain('Single-side distance');
+ expect(display).toContain('Delivery amount');
+ expect(display).not.toContain('Platform charge');
+ expect(display).not.toContain('"/KM"');
+ expect(customer).toContain('p_route_distance_km:Number((await frGetPricingEstimate(\'parcel\')).routeKm.toFixed(3))');
+ expect(customer).toContain('p_vehicle_type:$('+'parcelVehicleType'+').value');
+});
+
 test('Tekkali geocoding never accepts a generic India result as a false location',()=>{
  const geocoder=customer.slice(customer.indexOf('async function frGeocodeAddress'),customer.indexOf('async function frDrawRideRoute'));
  expect(geocoder).toContain('Tekkali, Srikakulam, Andhra Pradesh, India');
