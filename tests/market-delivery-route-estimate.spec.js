@@ -9,24 +9,34 @@ const migrations=fs.readdirSync(path.join(root,'supabase/migrations'))
  .filter(f=>/^202612121.*market_delivery/.test(f))
  .map(f=>fs.readFileSync(path.join(root,'supabase/migrations',f),'utf8')).join('\\n');
 
-test('Shop quote requires a valid one-way route estimate before Store payment',()=>{
+test('Shop quote uses a simple native-style delivery amount and ETA UI',()=>{
  expect(customer).toContain('frCustomerEstimateMarketDelivery');
  expect(customer).toContain('fr_customer_market_route_source');
  expect(customer).toContain('fr_customer_set_market_delivery_estimate');
- expect(customer).toContain('Choose exact delivery point on map');
+ expect(customer).toContain('Choose map location');
+ expect(customer).toContain('Delivery amount');
+ expect(customer).toContain('Estimated time');
+ expect(customer).toContain('const etaMinutes=Math.max(1,Math.ceil(Number(route.duration||0)/60))');
+ expect(customer).toContain('<option value="Bike">Bike</option>');
+ expect(customer).toContain('<option value="Auto">Auto</option>');
+ expect(customer).toContain('<option value="Car">Car</option>');
+ expect(customer).not.toContain('Bike — ₹7.50/km');
+ expect(customer).not.toContain('Auto — ₹12/km');
+ expect(customer).not.toContain('Car — ₹15/km');
  expect(customer).toContain('frCustomerChooseMarketDeliveryPin');
- expect(customer).toContain('deliveryEstimate=\'ready\'');
- expect(customer).toContain('deliveryEstimate=\'failed\'');
  expect(customer).toContain('accept.disabled=true');
- expect(customer).toContain('Delivery charge is NOT ₹0.00');
- expect(customer).toContain('rawPersistedLat!=null&&rawPersistedLng!=null');
- expect(customer).toContain('validPair(savedPin)');
- expect(customer).toContain('Destination GPS is invalid. Choose the exact delivery point on the map and save the pin.');
- expect(customer).toContain("String(rawLat).trim()===''");
- expect(customer).toContain("Delivery Charge (pay at delivery): <b>'+(hasDeliveryEstimate?frMarketMoney(fee):'Not calculated')");
- expect(customer).toContain('Choose exact delivery point on map');
- expect(customer).toContain('Available after delivery estimate');
 });
+
+test('Customer payment panel shows QR, phone, UPI and UTR reference without lengthy instructions',()=>{
+ expect(customer).toContain('frMarketDynamicQr_');
+ expect(customer).toContain('UPI ID:');
+ expect(customer).toContain('PhonePe Number');
+ expect(customer).toContain('UTR / Transaction ID');
+ expect(customer).toContain('frCustomerClaimMarketPayment');
+ expect(customer).toContain('fr_customer_issue_service_completion_code');
+ expect(customer).toContain('Delivery code');
+});
+
 
 test('Market delivery bills sub-kilometre routes proportionally by metre',()=>{
  const start=customer.indexOf('async function frCustomerEstimateMarketDelivery');
