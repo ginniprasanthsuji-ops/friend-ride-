@@ -3769,7 +3769,7 @@ function renderMarketCart(){
  $('marketCartTotal').textContent=frMarketCart.some(x=>x.price==null)?'Quotation pending for Ask Price items':'₹'+frMarketCart.reduce((n,x)=>n+(x.price||0)*x.qty,0).toFixed(2);
  const p=$('frPaymentOptions');if(p)p.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();
 }
-async async function frCopyPaymentText(value,label){
+async function frCopyPaymentText(value,label){
  const textValue=String(value||'').trim();if(!textValue){alert(label+' not available.');return false;}
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(textValue);alert(label+' copied.');return true;}}catch(_){}
  try{const el=document.createElement('textarea');el.value=textValue;el.setAttribute('readonly','');el.setAttribute('aria-label','Copy '+label);el.style.position='fixed';el.style.zIndex='2147483647';el.style.left='16px';el.style.right='16px';el.style.bottom='90px';el.style.width='calc(100% - 32px)';el.style.padding='16px';el.style.fontSize='18px';el.style.background='#fff';el.style.color='#111';el.style.border='2px solid #087eaa';el.style.borderRadius='10px';el.style.opacity='1';document.body.appendChild(el);el.focus();el.select();el.setSelectionRange(0,el.value.length);const ok=document.execCommand('copy');if(ok){el.remove();alert(label+' copied.');return true;}el.addEventListener('click',()=>el.select());alert('Text selected. Long-press and choose Copy, then close this field.');return false;}catch(_){}
