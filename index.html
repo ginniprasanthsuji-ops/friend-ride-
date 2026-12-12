@@ -5038,7 +5038,7 @@ async function frLoadCustomerMarketOrders(){
     const collected=String(o.delivery_fee_payment_status||'due')==='collected';
     actions='<div class="notice" style="margin-top:10px"><b>Delivery estimate:</b> '+(o.route_distance_km?Number(o.route_distance_km).toFixed(3)+' km · '+safe(o.vehicle_type||o.delivery_vehicle_type||'Vehicle')+' @ ₹'+Number(o.rate_per_km||0).toFixed(2)+'/km · ':'')+'₹'+fee.toFixed(2)+'<br><b>Delivery charge status:</b> '+(collected?'Paid to delivery partner':'Pay directly to delivery partner at delivery')+'<br><b>Online Store payment:</b> Items + 2.5% platform charge only. Delivery charge is excluded.</div>';
    }
-   return '<div class="card" data-market-order-id="'+safe(o.order_id)+'" data-market-online-amount="'+(Number(o.total_amount_paise||((Number(o.quote_subtotal_paise||0)+Math.round(Number(o.quote_subtotal_paise||0)*0.025))))/100).toFixed(2)+'" style="margin:10px 0;padding:14px"><div class="row"><b>'+safe(o.order_number)+'</b><span class="pill">'+safe(o.payment_status==="paid"?"PAYMENT SUCCESSFUL":o.payment_status==="expired"?"PAYMENT EXPIRED":o.payment_status==="failed"?"PAYMENT FAILED":(({requested:"Order submitted",quote_requested:"Price requested from partner",quoted:"Partner quoted",customer_quote_accepted:"Customer accepted quote — payment pending",accepted:"Quote accepted",countered:"Counter offer sent",payment_pending:"Payment pending",partner_confirmed:"Partner confirmation pending",confirmed:"Order confirmed",preparing:"Preparing order",ready:"Ready for delivery",out_for_delivery:"Out for delivery",delivered:"Delivered",completed:"Completed",cancelled:"Cancelled",rejected:"Rejected"})[String(o.status||"").toLowerCase()]||o.status||"Status unknown"))+'</span></div><p>Partner: '+safe(o.partner_name)+'</p><p>Partner Phone: '+(phone?'<a href="tel:'+safe(phone)+'">'+safe(phone)+' • Call</a>':'Unavailable')+'</p><p>Delivery: '+safe(o.delivery_address)+'</p>'+lines+(o.status==='quoted'?'<p><b>Store payment online now (items + platform fee): ₹'+frPaiseToRupees(o.total_amount_paise||((Number(o.quote_subtotal_paise||0)+Math.round(Number(o.quote_subtotal_paise||0)*0.025))))+'</b></p>':'')+actions+'</div>';
+   return '<div class="card" data-market-order-id="'+safe(o.order_id)+'" data-market-online-amount="'+(Number(o.total_amount_paise||((Number(o.quote_subtotal_paise||0)+Math.round(Number(o.quote_subtotal_paise||0)*0.025))))/100).toFixed(2)+'" data-market-drop-lat="'+(o.drop_lat==null?'':safe(o.drop_lat))+'" data-market-drop-lng="'+(o.drop_lng==null?'':safe(o.drop_lng))+'" style="margin:10px 0;padding:14px"><div class="row"><b>'+safe(o.order_number)+'</b><span class="pill">'+safe(o.payment_status==="paid"?"PAYMENT SUCCESSFUL":o.payment_status==="expired"?"PAYMENT EXPIRED":o.payment_status==="failed"?"PAYMENT FAILED":(({requested:"Order submitted",quote_requested:"Price requested from partner",quoted:"Partner quoted",customer_quote_accepted:"Customer accepted quote — payment pending",accepted:"Quote accepted",countered:"Counter offer sent",payment_pending:"Payment pending",partner_confirmed:"Partner confirmation pending",confirmed:"Order confirmed",preparing:"Preparing order",ready:"Ready for delivery",out_for_delivery:"Out for delivery",delivered:"Delivered",completed:"Completed",cancelled:"Cancelled",rejected:"Rejected"})[String(o.status||"").toLowerCase()]||o.status||"Status unknown"))+'</span></div><p>Partner: '+safe(o.partner_name)+'</p><p>Partner Phone: '+(phone?'<a href="tel:'+safe(phone)+'">'+safe(phone)+' • Call</a>':'Unavailable')+'</p><p>Delivery: '+safe(o.delivery_address)+'</p>'+lines+(o.status==='quoted'?'<p><b>Store payment online now (items + platform fee): ₹'+frPaiseToRupees(o.total_amount_paise||((Number(o.quote_subtotal_paise||0)+Math.round(Number(o.quote_subtotal_paise||0)*0.025))))+'</b></p>':'')+actions+'</div>';
   }).join('');
  }catch(e){el.innerHTML='<div class="notice">Shop Orders failed to load: '+safe(e.message||e)+'</div>';}
 }
@@ -5080,6 +5080,11 @@ window.frCustomerChooseMarketDeliveryPin=async function(id){
  frMarketDeliveryPickerMap=L.map('frMarketDeliveryPinMap').setView(center,zoom);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(frMarketDeliveryPickerMap);
  frMarketDeliveryPickerMap.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng,'Map pin selected'));
+ const existingLat=Number(card.dataset.marketDropLat),existingLng=Number(card.dataset.marketDropLng);
+ if(card.dataset.marketDropLat!==''&&card.dataset.marketDropLng!==''&&Number.isFinite(existingLat)&&Number.isFinite(existingLng)){
+  frMarketDeliveryPickerMap.setView([existingLat,existingLng],18);
+  setPoint(existingLat,existingLng,'Previously saved delivery pin');
+ }
  setTimeout(()=>frMarketDeliveryPickerMap?.invalidateSize(),120);
  root.querySelector('#frMarketPinGps').onclick=()=>{
   if(!navigator.geolocation){status.textContent='GPS is not supported by this device.';return;}
@@ -5110,7 +5115,8 @@ async function frCustomerEstimateMarketDelivery(id){
   if(!src.drop_address&&!window.frMarketDeliveryDropPins[id])throw Error('Your delivery address is missing. Choose the exact delivery point on the map.');
   const pickup=(src.pickup_lat!=null&&src.pickup_lng!=null)?[Number(src.pickup_lat),Number(src.pickup_lng)]:await frGeocodeAddress(src.pickup_address);
   const savedPin=window.frMarketDeliveryDropPins[id];
-  const drop=savedPin?[Number(savedPin[0]),Number(savedPin[1])]:await frGeocodeAddress(src.drop_address);
+  const persistedDrop=(card.dataset.marketDropLat!==''&&card.dataset.marketDropLng!=='')?[Number(card.dataset.marketDropLat),Number(card.dataset.marketDropLng)]:null;
+  const drop=savedPin?[Number(savedPin[0]),Number(savedPin[1])]:(persistedDrop||await frGeocodeAddress(src.drop_address));
   const route=await frFetchRoadRoute(pickup,drop);
   const km=Number(route.distance)/1000;if(!Number.isFinite(km)||km<=0)throw Error('A valid one-way road distance could not be calculated.');
   const kind=vehicle.value,rate=kind==='Bike'?7.5:kind==='Auto'?12:15;
