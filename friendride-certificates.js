@@ -22,8 +22,28 @@
      card.style.cssText='position:relative;z-index:1;width:100%;max-width:100%;max-height:none;overflow:visible;box-sizing:border-box;margin:20px 0 28px;padding:14px;background:#fff;border:2px solid #d6a63a;border-radius:16px;box-shadow:0 6px 20px #061b3b18;scroll-margin-bottom:24px';
      card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0;color:#102b5b">📜 MOU Certificate</h3><button type="button" id="frCertificateToggle" class="btn light" aria-expanded="false">View Certificate</button></div><div id="frPartnerCertificateBody" hidden><div id="frPartnerCertificateStatus" class="notice">Checking approval and certificate status…</div><div id="frPartnerCertificateDetails"></div></div>';
    }
+   // Force the non-floating dashboard layout on both new and already-existing cards.
+   card.style.setProperty('position','static','important');
+   card.style.setProperty('inset','auto','important');
+   card.style.setProperty('right','auto','important');
+   card.style.setProperty('bottom','auto','important');
+   card.style.setProperty('left','auto','important');
+   card.style.setProperty('top','auto','important');
+   card.style.setProperty('transform','none','important');
+   card.style.setProperty('z-index','1','important');
+   card.style.setProperty('width','100%','important');
+   card.style.setProperty('max-width','100%','important');
+   card.style.setProperty('max-height','none','important');
+   card.style.setProperty('overflow','visible','important');
+   card.style.setProperty('box-sizing','border-box','important');
+   card.style.setProperty('margin','20px 0 36px','important');
+   card.style.setProperty('scroll-margin-bottom','36px','important');
    const dashboard=document.getElementById(String(role||'').toLowerCase()==='driver'?'driverDashboard':'partnerDashboard');
-   if(dashboard && card.parentElement!==dashboard) dashboard.appendChild(card);
+   // Append as the final dashboard child, never as a body-level floating overlay.
+   if(dashboard) {
+     dashboard.appendChild(card);
+     dashboard.style.setProperty('padding-bottom','max(28px, env(safe-area-inset-bottom))','important');
+   }
    const toggle=card.querySelector('#frCertificateToggle');
    if(toggle && !toggle.dataset.frBound){
      toggle.dataset.frBound='1';
