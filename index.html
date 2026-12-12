@@ -5252,17 +5252,27 @@ async function frLoadCustomerMarketOrders(){
  try{
   const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
   if(!data?.length){el.innerHTML='<div class="empty-state">No shop orders available.</div>';return;}
-  el.innerHTML=data.map(o=>{
+  const enriched=await Promise.all(data.map(async o=>{try{const r=await sb.rpc('fr_customer_market_delivery_details',{p_order_id:o.order_id});if(r.error)throw r.error;return {...o,...(r.data||{})};}catch(e){console.warn('Delivery detail unavailable for '+o.order_id,e);return o;}}));
+  el.innerHTML=enriched.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
    const lines=items.map(i=>'<div class="listrow"><span>'+frMarketEsc(i.item_name)+' × '+frMarketEsc(i.quantity)+'</span><b>'+(i.partner_quote_paise==null?'Price pending':frMarketMoney(Number(i.partner_quote_paise)*Number(i.quantity)))+'</b></div>').join('');
-   let actions='';
-   if(o.status==='quoted')actions='<div class="fr-quote-total"><div>Items Total: <b>'+frMarketMoney(o.quote_subtotal_paise)+'</b></div><div>Delivery Charge: <b>'+frMarketMoney(o.delivery_fee_paise)+'</b></div><div>Total Amount: <span class="fr-pay-total">'+frMarketMoney(o.total_amount_paise)+'</span></div></div><button class="btn green" onclick="frCustomerAcceptQuote(\''+o.order_id+'\')">Confirm Quotation & Pay</button><button class="btn light" onclick="frCustomerSendCounter(\''+o.order_id+'\')">Counter Price</button>';
-   else if(o.status==='payment_pending')actions='<div class="fr-quote-total"><b>Total to Pay: </b><span class="fr-pay-total">'+frMarketMoney(o.total_amount_paise)+'</span></div><button class="btn green" onclick="frCustomerOpenMarketPayment(\''+o.order_id+'\')">Open Shop QR / Pay Now</button><div id="frPayPanel_'+o.order_id+'"></div>';
-   else if(o.payment_status==='paid')actions='<div class="notice" style="background:#e8f8ef;color:#087b43"><b>✓ Payment Successful</b><br>Shop Partner verified the payment receipt. Your order is confirmed.<br><b>Thank You! ❤️ Use Again.</b></div>';
-   else if(o.status==='accepted')actions='<div class="notice" style="background:#fff8e8;color:#8a5a00">Order accepted. Payment confirmation is being checked.</div>';
-   else if(o.status==='cancelled')actions='<div class="notice">Order cancelled. Payment was not confirmed within the payment window.</div>';
+   const subtotal=Number(o.quote_subtotal_paise||0);
+   const onlinePaise=Number(o.total_amount_paise||0)>0?Number(o.total_amount_paise):subtotal+Math.round(subtotal*0.025);
+   const fee=Number(o.delivery_fee_paise||0);
    const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');
-   return '<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>'+frMarketEsc(o.order_number)+'</b><span class="pill">'+frMarketEsc(o.status)+'</span></div><p>Shop: '+frMarketEsc(o.partner_name)+'</p><p>Shop Phone: '+(phone?'<a href="tel:'+frMarketEsc(phone)+'">'+frMarketEsc(phone)+'</a>':'Unavailable')+'</p><p>Delivery: '+frMarketEsc(o.delivery_address)+'</p>'+lines+actions+'</div>';
+   let actions='';
+   if(o.status==='quoted'){
+    actions='<div class="fr-market-route-estimate" style="margin-top:12px;padding:12px;border:1px solid #d9d1e8;border-radius:14px;background:#fbfaff"><b>Delivery charge estimate — before Store payment</b><p class="muted" style="margin:6px 0">Store pickup → Your delivery address • One-way road distance</p><label for="frMarketVehicle_'+frMarketEsc(o.order_id)+'">Delivery vehicle</label><select id="frMarketVehicle_'+frMarketEsc(o.order_id)+'" style="width:100%;padding:10px;border-radius:9px;margin:6px 0"><option value="Bike">Bike — ₹7.50/km</option><option value="Auto">Auto — ₹12/km</option><option value="Car">Car — ₹15/km</option></select><div id="frMarketEstimate_'+frMarketEsc(o.order_id)+'" class="notice">Calculate the route to see the delivery charge.</div><div class="fr-quote-total"><div>Items Total: <b>'+frMarketMoney(subtotal)+'</b></div><div>Store online payment (items + 2.5% platform charge): <b>'+frMarketMoney(onlinePaise)+'</b></div><div>Delivery Charge (pay at delivery): <b>'+frMarketMoney(fee)+'</b></div><div>Estimated total out-of-pocket: <b>'+frMarketMoney(onlinePaise+fee)+'</b></div></div><button class="btn light" type="button" onclick="frCustomerEstimateMarketDelivery(\''+frMarketEsc(o.order_id)+'\')">Calculate Delivery Charge</button><button class="btn green" type="button" id="frMarketAccept_'+frMarketEsc(o.order_id)+'" disabled onclick="frCustomerAcceptQuote(\''+frMarketEsc(o.order_id)+'\')">Confirm Quotation & Pay</button><button class="btn light" type="button" onclick="frCustomerSendCounter(\''+frMarketEsc(o.order_id)+'\')">Counter Price</button></div>';
+   }else if(o.status==='payment_pending'){
+    actions='<div class="fr-quote-total"><b>Shop payment (items + 2.5% platform charge): </b><span class="fr-pay-total">'+frMarketMoney(o.total_amount_paise)+'</span><br>Delivery charge: '+frMarketMoney(fee)+' (pay delivery partner after delivery)</div><button class="btn green" type="button" onclick="frCustomerOpenMarketPayment(\''+frMarketEsc(o.order_id)+'\')">Open Shop QR / Pay Now</button><div id="frPayPanel_'+frMarketEsc(o.order_id)+'"></div>';
+   }else if(o.payment_status==='paid'){
+    actions='<div class="notice" style="background:#e8f8ef;color:#087b43"><b>✓ Payment Successful</b><br>Shop Partner verified the payment receipt.</div>';
+   }else if(o.status==='accepted'){
+    actions='<div class="notice">Order accepted. Payment confirmation is being checked.</div>';
+   }else if(o.status==='cancelled'){
+    actions='<div class="notice">Order cancelled. Payment was not confirmed within the payment window.</div>';
+   }
+   return '<div class="card" data-market-order-id="'+frMarketEsc(o.order_id)+'" data-market-online-amount="'+(onlinePaise/100).toFixed(2)+'" data-delivery-estimate="'+(o.route_distance_km?'ready':'')+'" style="margin:10px 0;padding:14px"><div class="row"><b>'+frMarketEsc(o.order_number)+'</b><span class="pill">'+frMarketEsc(o.payment_status==='paid'?'PAYMENT SUCCESSFUL':o.status)+'</span></div><p>Shop: '+frMarketEsc(o.partner_name)+'</p><p>Shop Phone: '+(phone?'<a href="tel:'+frMarketEsc(phone)+'">'+frMarketEsc(phone)+'</a>':'Unavailable')+'</p><p>Delivery: '+frMarketEsc(o.delivery_address)+'</p>'+lines+actions+'</div>';
   }).join('');
  }catch(e){el.innerHTML='<div class="notice">Could not load shop orders: '+frMarketEsc(e.message||e)+'</div>';}
 }
