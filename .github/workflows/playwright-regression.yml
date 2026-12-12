@@ -37,6 +37,9 @@ jobs:
       - name: Run Delivery Partner Portal Playwright tests
         timeout-minutes: 7
         run: npm run test:delivery-partner-e2e
+      - name: Run Market Delivery route estimate regression
+        timeout-minutes: 3
+        run: npx playwright test tests/market-delivery-route-estimate.spec.js --retries=0 --timeout=30000
       - name: Run Playwright regression
         timeout-minutes: 7
         run: npm test
