@@ -6,16 +6,19 @@ const root=process.cwd();
 const customer=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const partner=fs.readFileSync(path.join(root,'delivery-partner.html'),'utf8');
 const migrations=fs.readdirSync(path.join(root,'supabase/migrations'))
- .filter(f=>/^202612121[0-2].*market_delivery/.test(f))
- .map(f=>fs.readFileSync(path.join(root,'supabase/migrations',f),'utf8')).join('\n');
+ .filter(f=>/^202612121.*market_delivery/.test(f))
+ .map(f=>fs.readFileSync(path.join(root,'supabase/migrations',f),'utf8')).join('\\n');
 
-test('Shop quote requires route estimate before Store payment',()=>{
+test('Shop quote requires a valid one-way route estimate before Store payment',()=>{
  expect(customer).toContain('frCustomerEstimateMarketDelivery');
  expect(customer).toContain('fr_customer_market_route_source');
  expect(customer).toContain('fr_customer_set_market_delivery_estimate');
- expect(customer).toContain('First calculate and review the delivery route and charge.');
- expect(customer).toContain('delivery charge to the delivery partner after receiving the order');
- expect(customer).toContain('Estimated total cost (Store online amount + delivery)');
+ expect(customer).toContain('Choose exact delivery point on map');
+ expect(customer).toContain('frCustomerChooseMarketDeliveryPin');
+ expect(customer).toContain('deliveryEstimate=\'ready\'');
+ expect(customer).toContain('deliveryEstimate=\'failed\'');
+ expect(customer).toContain('accept.disabled=true');
+ expect(customer).toContain('Delivery charge is NOT ₹0.00');
 });
 
 test('Delivery prices use one-way distance and agreed vehicle rates',()=>{
@@ -23,7 +26,15 @@ test('Delivery prices use one-way distance and agreed vehicle rates',()=>{
  expect(migrations).toContain("when 'AUTO' then 12.00");
  expect(migrations).toContain("when 'CAR' then 15.00");
  expect(migrations).toContain('billable_distance_km=v_distance');
- expect(migrations).toContain("v_total:=v_subtotal+v_platform_fee");
+ expect(migrations).toContain('v_total:=v_subtotal+v_platform_fee');
+});
+
+test('Tekkali geocoding never accepts a generic India result as a false location',()=>{
+ const geocoder=customer.slice(customer.indexOf('async function frGeocodeAddress'),customer.indexOf('async function frDrawRideRoute'));
+ expect(geocoder).toContain('Tekkali, Srikakulam, Andhra Pradesh, India');
+ expect(geocoder).toContain('tekkali|temburu|srikakulam');
+ expect(geocoder).not.toContain('const india=valid.find');
+ expect(geocoder).toContain('could not be matched confidently to a Tekkali map location');
 });
 
 test('Courier collects delivery fee before random delivery code can complete grocery order',()=>{
