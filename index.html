@@ -5134,8 +5134,33 @@ async function frLoadCustomerMarketOrders(){
  }catch(e){el.innerHTML='<div class="notice">Could not load shop orders: '+frMarketEsc(e.message||e)+'</div>';}
 }
 async function frCustomerAcceptQuote(id){
- try{const {error}=await sb.rpc('fr_customer_accept_market_quote',{p_order_id:id});if(error)throw error;await frLoadCustomerMarketOrders();frCustomerOpenMarketPayment(id);}
- catch(e){alert(e.message||e);}
+ const btn=[...document.querySelectorAll('#frCustomerMarketOrders button')].find(b=>b.getAttribute('onclick')?.includes("frCustomerAcceptQuote('"+id+"'"));
+ if(btn){btn.disabled=true;btn.textContent='Opening payment…';}
+ try{
+  const {error}=await sb.rpc('fr_customer_accept_market_quote',{p_order_id:id});
+  if(error)throw error;
+  const {data,error:detailsError}=await sb.rpc('fr_customer_market_payment_details',{p_order_id:id});
+  if(detailsError)throw detailsError;
+  const d=Array.isArray(data)?data[0]:data;
+  if(!d)throw new Error('Quotation accepted, but the payment window is not active. Refresh Orders and try again.');
+  const amount=Number(d.total_amount_paise)/100;
+  if(!Number.isFinite(amount)||amount<=0)throw new Error('The accepted quotation has no valid final payment amount.');
+  showPage('marketCart');
+  const panel=$('frPaymentOptions');
+  const methods=$('frPaymentMethods');
+  if(panel)panel.style.display='block';
+  if(methods)methods.innerHTML='<div class="notice">Opening secure shop payment details…</div>';
+  await frLoadStorePaymentOptions(null,amount,d.order_number||'Order',id);
+  if(panel){panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'start'});}
+  if(methods&&!methods.innerHTML.trim())methods.innerHTML='<div class="notice">Payment details could not be displayed. Please refresh Orders and try again.</div>';
+  await frLoadCustomerMarketOrders();
+  showMessage('Quotation accepted. Review the exact amount and scan the shop QR to pay.','good');
+ }catch(e){
+  await frLoadCustomerMarketOrders();
+  alert(e.message||e);
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent='Accept Partner Quote';}
+ }
 }
 async function frCustomerOpenMarketPayment(id){
  const panel=$('frPayPanel_'+id);if(!panel)return;
