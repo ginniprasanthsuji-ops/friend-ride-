@@ -4906,7 +4906,16 @@ async function frPartnerSendQuote(orderId){
 async function frLoadCustomerMarketOrders(){
  const el=$('frCustomerMarketOrders');if(!el||!currentUser)return;
  el.innerHTML='<div class="notice">Shop Orders loading…</div>';
- try{const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
+ try{
+  const isAdmin=String(currentProfile?.role||selectedRole||"").toLowerCase()==="admin";
+  if(isAdmin){
+   const {data,error}=await sb.rpc('fr_admin_list_market_payment_test_orders');if(error)throw error;
+   const rows=(data||[]).filter(o=>o.payment_status!=='paid');
+   if(!rows.length){el.innerHTML='<div class="empty-state">No unpaid Shop orders found in the last 30 days.</div>';return;}
+   el.innerHTML='<div class="row"><b>Shop Orders • Admin Payment Test</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+rows.map(o=>'<div class="card" style="margin:10px 0;padding:14px"><div class="row"><b>'+frMarketEsc(o.order_number)+'</b><span class="pill">'+frMarketEsc(o.payment_status||o.status)+'</span></div><p>Partner: '+frMarketEsc(o.partner_name)+'</p><p>Order status: '+frMarketEsc(o.status)+'</p><p><b>Order amount: ₹'+(Number(o.total_amount_paise||0)/100).toFixed(2)+'</b></p><button class="btn purple" type="button" onclick="frAdminOpenShopPaymentTest(\''+frMarketEsc(o.order_id)+'\')">Open QR / Payment Test</button></div>').join('');
+   return;
+  }
+  const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
   if(!data?.length){el.innerHTML='<div class="empty-state">No Shop Orders yet.</div>'; return;}
   el.innerHTML='<div class="row"><b>Orders</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+data.map(o=>{const items=Array.isArray(o.items)?o.items:[];const lines=items.map(i=>`<div class="listrow"><span>${safe(i.item_name)} × ${safe(i.quantity)}</span><b>${i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise)}</b>${o.status==='quoted'?`<input id="frCounter_${i.id}" type="number" min="0.01" step="0.01" placeholder="Enter counter price ₹" style="max-width:140px">`:''}</div>`).join('');
    const phone=(o.partner_phone||'').replace(/[^0-9+]/g,'');let actions='';if(o.status==='quoted')actions=`<button class="btn purple" onclick="frCustomerAcceptQuote('${o.order_id}')">Accept Partner Quote</button><button class="btn light" onclick="frCustomerSendCounter('${o.order_id}')">Submit Counter Price</button>`;
@@ -8102,7 +8111,8 @@ window.frAdminMarkCustomerRewardPaid=frAdminMarkCustomerRewardPaid;
 async function frLoadCustomerAllBookings(){
  const activeOnly=window.frCustomerBookingsFilter==="active";window.frCustomerBookingsFilter="all";
  const host=$("frCustomerAllBookings");if(!host)return;
- if(!currentUser||currentProfile?.role!=="customer"){host.textContent="Customer login required.";return;}
+ if(!currentUser){host.textContent="Please sign in to view bookings.";return;}
+ if(String(currentProfile?.role||selectedRole||"").toLowerCase()==="admin"){host.innerHTML='<div class="notice">Admin account active. Customer-owned ride, food and service booking records remain private. Use the Shop Orders section below to open Shop payment QR and test the complete UPI reference flow.</div>';return;}
  host.textContent="Loading rides, orders and service bookings…";
  const specs=[
   {table:"rides",owner:"customer_id",status:"status",label:"Ride Booking",date:"created_at",select:"id,status,created_at,vehicle_type,pickup_text,drop_text"},
