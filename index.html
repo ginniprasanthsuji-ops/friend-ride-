@@ -3762,9 +3762,9 @@ function addMarketCart(name,partner,pricing,catalogueItemId,price,imageUrl){
  renderMarketCart();showMessage(pricing==='fixed'?'Item added to cart at the listed price.':'Ask-Price item added to cart. Shop quotation will be requested.','good');
 }
 const FR_PLATFORM_PAYMENT_LINK='https://rzp.io/rzp/VDAnsnXS';
-function frCalcPlatformCharge(base){const n=Math.max(0,Number(base)||0);return Math.round(Math.min(25,n*0.025)*100)/100;}
+function frCalcPlatformCharge(base){const n=Math.max(0,Number(base)||0);return Math.round(n*0.025*100)/100;}
 function frPlatformPaymentLinkOpen(base,label='Platform Charge'){const amount=frCalcPlatformCharge(base);if(amount<=0){alert('Platform fee amount is zero.');return;}const note=label+' — base ₹'+Number(base).toFixed(2)+', FRIEND RIDE platform fee (2.5%, capped at ₹25) ₹'+amount.toFixed(2)+', customer total ₹'+(Number(base)+amount).toFixed(2)+'. Partner receives the full base amount separately via QR.';alert(note+'\n\nRazorpay payment link opens next. Confirm the amount shown in Razorpay before paying.');window.open(FR_PLATFORM_PAYMENT_LINK,'_blank','noopener,noreferrer');}
-function frUpdateRidePlatformEstimate(){const inp=$('frRideFeeBase');const out=$('frRideFeeResult');if(!inp||!out)return;const base=Math.max(0,Number(inp.value)||0);const fee=frCalcPlatformCharge(base);out.textContent='Base amount: ₹'+base.toFixed(2)+' • FRIEND RIDE platform fee (2.5%, max ₹25): ₹'+fee.toFixed(2)+' • Partner/driver receives full base: ₹'+base.toFixed(2)+' • Customer total: ₹'+(base+fee).toFixed(2);const btn=$('frRideFeePayBtn');if(btn)btn.disabled=base<=0;}
+function frUpdateRidePlatformEstimate(){const inp=$('frRideFeeBase');const out=$('frRideFeeResult');if(!inp||!out)return;const base=Math.max(0,Number(inp.value)||0);const fee=frCalcPlatformCharge(base);out.textContent='Base amount: ₹'+base.toFixed(2)+' • FRIEND RIDE platform fee (2.5%): ₹'+fee.toFixed(2)+' • Partner/driver receives full base: ₹'+base.toFixed(2)+' • Customer total: ₹'+(base+fee).toFixed(2);const btn=$('frRideFeePayBtn');if(btn)btn.disabled=base<=0;}
 function frUpdatePlatformFeeEstimate(){const el=$('frPlatformFeeEstimate');if(el)el.textContent='No customer platform fee. Pay the confirmed order amount directly to the shop.';}
 function frChangeCartQty(i,delta){if(!frMarketCart[i])return;frMarketCart[i].qty+=delta;if(frMarketCart[i].qty<=0)frMarketCart.splice(i,1);renderMarketCart();}
 function renderMarketCart(){
@@ -3823,19 +3823,30 @@ async function frLoadStorePaymentOptions(storeId,amount,orderNo,orderId){
  const panel=$('frPaymentOptions'),methods=$('frPaymentMethods');if(!panel||!methods)return null;
  panel.style.display='block';methods.innerHTML='<div class="notice">Verified order payment details loading…</div>';
  try{
-  const {data,error}=await sb.rpc('fr_customer_market_payment_details',{p_order_id:orderId});if(error)throw error;
+  const {data,error}=await sb.rpc('fr_customer_market_payment_breakdown',{p_order_id:orderId});if(error)throw error;
   const p=Array.isArray(data)?data[0]:data;if(!p)throw new Error('Payment window is not active. Accept the Partner quotation first.');
-  const total=Number(p.total_amount_paise)/100;if(!Number.isFinite(total)||total<=0)throw new Error('Verified order total is unavailable.');
-  const note='FRIEND RIDE '+String(p.order_number||orderNo||'Order').replace(/[^a-zA-Z0-9 -]/g,'').slice(0,40);
-  const upiUrl=p.upi_id?'upi://pay?'+new URLSearchParams({pa:p.upi_id,am:total.toFixed(2),cu:'INR',tn:note}).toString():'';
-  let out='<div class="fr-payment-method" style="text-align:center"><b>Pay Partner • '+safe(p.order_number||orderNo)+'</b><div style="font-size:28px;font-weight:800;margin:10px 0">₹'+total.toFixed(2)+'</div><div class="tiny">Exact accepted quotation total</div>';
+  const base=Number(p.base_amount_paise)/100,fee=Number(p.platform_fee_paise)/100,total=Number(p.total_amount_paise)/100;
+  if(!Number.isFinite(base)||!Number.isFinite(fee)||!Number.isFinite(total)||base<=0||total<=0||Math.round((base+fee)*100)!==Math.round(total*100))throw new Error('Verified payment breakdown is invalid. Please refresh the order.');
+  const orderRef=String(p.order_number||orderNo||'FRIENDRIDE').replace(/[^a-zA-Z0-9-]/g,'').slice(0,25);
+  const upiUrl=p.upi_id?'upi://pay?'+new URLSearchParams({pa:String(p.upi_id).trim(),pn:String(p.payee_name||'FRIEND RIDE Partner').slice(0,50),am:total.toFixed(2),cu:'INR',tr:orderRef,tn:'FRIEND RIDE '+orderRef}).toString():'';
+  let out='<div class="fr-payment-method" style="text-align:center"><b>Pay Partner • '+safe(p.order_number||orderNo)+'</b>'+
+   '<div style="font-size:28px;font-weight:800;margin:10px 0">₹'+total.toFixed(2)+'</div>'+
+   '<div class="tiny">Total amount to Partner • Pay exactly this amount</div>'+
+   '<div class="listrow" style="display:block;text-align:left;margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span>Partner fixed amount + delivery</span><b>₹'+base.toFixed(2)+'</b></div>'+
+   '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px"><span>FRIEND RIDE platform charge (2.5%)</span><b>₹'+fee.toFixed(2)+'</b></div>'+
+   '<hr><div style="display:flex;justify-content:space-between;gap:8px;font-weight:900"><span>Customer QR total (paid to Partner)</span><b>₹'+total.toFixed(2)+'</b></div></div>';
   if(upiUrl){
-   const qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data='+encodeURIComponent(upiUrl);
-   const fallbackQrUrl='https://quickchart.io/qr?size=260&text='+encodeURIComponent(upiUrl);
-   out+='<img src="'+qrUrl+'" data-fallback="'+safe(fallbackQrUrl)+'" onerror="if(this.dataset.fallback){const fallback=this.dataset.fallback;this.dataset.fallback=\'\';this.onerror=function(){this.style.display=\'none\';const note=document.createElement(\'div\');note.className=\'notice\';note.textContent=\'QR image could not load. Use Open PhonePe / UPI App or Copy UPI ID below.\';this.insertAdjacentElement(\'afterend\',note);};this.src=fallback;}" alt="Dynamic UPI QR for ₹'+total.toFixed(2)+'" style="display:block;width:240px;height:240px;max-width:100%;object-fit:contain;margin:14px auto;border:1px solid #dbe4ee;border-radius:12px;background:#fff;padding:8px"><a class="btn purple" href="'+safe(upiUrl)+'" target="_self" rel="noopener" style="display:block;text-decoration:none;text-align:center">Open PhonePe / Any UPI App • ₹'+total.toFixed(2)+'</a><div class="tiny" style="margin-top:8px">Confirm exactly ₹'+total.toFixed(2)+' in your UPI app.</div><div class="tiny">UPI ID: '+safe(p.upi_id)+'</div><button class="btn light" type="button" data-fr-payment-action="copy" data-fr-payment-value="'+safe(p.upi_id)+'" data-fr-payment-label="UPI ID">Copy UPI ID</button>';
-  }else out+='<div class="notice">Partner UPI ID is not registered.</div>';
-  if(p.phonepe_number)out+='<div style="margin-top:12px"><b>PhonePe Number</b><div style="font-size:20px">'+safe(p.phonepe_number)+'</div><button class="btn light" type="button" data-fr-payment-action="copy" data-fr-payment-value="'+safe(p.phonepe_number)+'" data-fr-payment-label="PhonePe Number">Copy PhonePe Number</button></div>';
-  out+='<div id="frMarketPaymentTimer" class="notice" style="margin-top:12px">Payment time loading…</div><div id="frMarketPaymentStatus" class="notice">Checking payment confirmation…</div><button class="btn light" type="button" data-fr-payment-action="refresh" data-fr-payment-order="'+safe(orderId)+'">Refresh Payment Status</button><div class="notice" style="margin-top:12px">UPI QR payment is not automatically verified by this direct Partner UPI flow. Keep the UTR and wait for verified confirmation.</div></div>';
+   const qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data='+encodeURIComponent(upiUrl);
+   const fallbackQrUrl='https://quickchart.io/qr?size=280&text='+encodeURIComponent(upiUrl);
+   out+='<img src="'+qrUrl+'" data-fallback="'+safe(fallbackQrUrl)+'" onerror="if(this.dataset.fallback){const fallback=this.dataset.fallback;this.dataset.fallback=\'\';this.onerror=function(){this.style.display=\'none\';const note=document.createElement(\'div\');note.className=\'notice\';note.textContent=\'QR image could not load. Use Open UPI App or copy the Partner UPI ID.\';this.insertAdjacentElement(\'afterend\',note);};this.src=fallback;}" alt="Dynamic UPI QR for ₹'+total.toFixed(2)+'" style="display:block;width:250px;height:250px;max-width:100%;object-fit:contain;margin:14px auto;border:1px solid #dbe4ee;border-radius:12px;background:#fff;padding:8px">'+
+   '<a class="btn purple" href="'+safe(upiUrl)+'" target="_self" rel="noopener" style="display:block;text-decoration:none;text-align:center">Open PhonePe / Any UPI App • ₹'+total.toFixed(2)+'</a>'+
+   '<div class="tiny" style="margin-top:8px">If PhonePe declines this UPI ID for security reasons, use another UPI app or ask the Partner to verify their UPI account with their bank/UPI provider.</div>'+
+   '<div class="tiny">Partner UPI ID: '+safe(p.upi_id)+'</div><button class="btn light" type="button" data-fr-payment-action="copy" data-fr-payment-value="'+safe(p.upi_id)+'" data-fr-payment-label="UPI ID">Copy UPI ID</button>';
+  }else{
+   out+='<div class="notice">Partner UPI ID is not registered. Contact the Partner to add a valid UPI ID or QR code.</div>';
+  }
+  if(p.phonepe_number)out+='<div style="margin-top:12px"><b>Partner PhonePe Number</b><div style="font-size:20px">'+safe(p.phonepe_number)+'</div><button class="btn light" type="button" data-fr-payment-action="copy" data-fr-payment-value="'+safe(p.phonepe_number)+'" data-fr-payment-label="PhonePe Number">Copy PhonePe Number</button></div>';
+  out+='<div id="frMarketPaymentTimer" class="notice" style="margin-top:12px">Payment time loading…</div><div id="frMarketPaymentStatus" class="notice">Checking payment confirmation…</div><button class="btn light" type="button" data-fr-payment-action="refresh" data-fr-payment-order="'+safe(orderId)+'">Refresh Payment Status</button><div class="notice" style="margin-top:12px">UPI payment is not automatically verified by this direct Partner UPI flow. Submit the UTR and wait for the Partner to verify actual bank credit. Do not retry repeatedly after a security decline.</div></div>';
   methods.innerHTML=out;
   methods.onclick=async(event)=>{
    const btn=event.target&&event.target.closest?event.target.closest('[data-fr-payment-action]'):null;if(!btn)return;
