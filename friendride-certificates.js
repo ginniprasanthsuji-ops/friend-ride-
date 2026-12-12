@@ -19,11 +19,12 @@
    let card=$('frPartnerCertificateCard');
    if(!card){
      card=document.createElement('section');card.id='frPartnerCertificateCard';card.className='card';
-     card.style.cssText='position:fixed;right:14px;bottom:14px;z-index:10050;width:min(760px,calc(100vw - 28px));max-height:82vh;overflow:auto;background:#fff;border:2px solid #d6a63a;border-radius:16px;box-shadow:0 12px 38px #061b3b40;padding:12px';
-     card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0;color:#102b5b">📜 MOU Certificate</h3><button type="button" id="frCertificateToggle" class="btn light" aria-expanded="false">View / Hide</button></div><div id="frPartnerCertificateBody" hidden><div id="frPartnerCertificateStatus" class="notice">Checking approval and certificate status…</div><div id="frPartnerCertificateDetails"></div></div>';
-     document.body.appendChild(card);
+     card.style.cssText='position:relative;z-index:1;width:100%;max-width:100%;max-height:none;overflow:visible;box-sizing:border-box;margin:20px 0 28px;padding:14px;background:#fff;border:2px solid #d6a63a;border-radius:16px;box-shadow:0 6px 20px #061b3b18;scroll-margin-bottom:24px';
+     card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0;color:#102b5b">📜 MOU Certificate</h3><button type="button" id="frCertificateToggle" class="btn light" aria-expanded="false">View Certificate</button></div><div id="frPartnerCertificateBody" hidden><div id="frPartnerCertificateStatus" class="notice">Checking approval and certificate status…</div><div id="frPartnerCertificateDetails"></div></div>';
      $('frCertificateToggle')?.addEventListener('click',()=>{const body=$('frPartnerCertificateBody'),button=$('frCertificateToggle');if(!body)return;body.hidden=!body.hidden;button.setAttribute('aria-expanded',String(!body.hidden));button.textContent=body.hidden?'View Certificate':'Hide Certificate';});
    }
+   const dashboard=document.getElementById(String(role||'').toLowerCase()==='driver'?'driverDashboard':'partnerDashboard');
+   if(dashboard && card.parentElement!==dashboard) dashboard.appendChild(card);
    return card;
  }
  async function signedUrl(bucket,path){
