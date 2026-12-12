@@ -3167,9 +3167,11 @@ function initTrackingMap(){if(!window.L||!$('trackingMap')||trackingMap)return;t
 async function frFetchRoadRoute(from,to,options={}){
  // Routing services require [latitude, longitude] input but OSRM URLs use longitude,latitude.
  const point=(value,label)=>{
-  const lat=Number(Array.isArray(value)?value[0]:value?.lat);
-  const lon=Number(Array.isArray(value)?value[1]:(value?.lon??value?.lng));
-  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180)throw new Error(label+' coordinates are invalid. Select the location again on the map.');
+  const rawLat=Array.isArray(value)?value[0]:value?.lat;
+  const rawLon=Array.isArray(value)?value[1]:(value?.lon??value?.lng);
+  if(rawLat==null||rawLon==null||String(rawLat).trim()===''||String(rawLon).trim()==='')throw new Error(label+' GPS coordinates are missing. Select the exact location on the map.');
+  const lat=Number(rawLat),lon=Number(rawLon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180)throw new Error(label+' GPS coordinates are invalid. Select the location again on the map.');
   return [lat,lon];
  };
  const a=point(from,'Pickup'),b=point(to,'Destination');
@@ -5077,8 +5079,9 @@ window.frCustomerChooseMarketDeliveryPin=async function(id){
  frMarketDeliveryPickerMap=L.map('frMarketDeliveryPinMap').setView(center,zoom);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(frMarketDeliveryPickerMap);
  frMarketDeliveryPickerMap.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng,'Map pin selected'));
- const existingLat=Number(card.dataset.marketDropLat),existingLng=Number(card.dataset.marketDropLng);
- if(card.dataset.marketDropLat!==''&&card.dataset.marketDropLng!==''&&Number.isFinite(existingLat)&&Number.isFinite(existingLng)){
+ const rawExistingLat=card.dataset.marketDropLat,rawExistingLng=card.dataset.marketDropLng;
+ const existingLat=Number(rawExistingLat),existingLng=Number(rawExistingLng);
+ if(rawExistingLat!=null&&rawExistingLng!=null&&String(rawExistingLat).trim()!==''&&String(rawExistingLng).trim()!==''&&Number.isFinite(existingLat)&&Number.isFinite(existingLng)&&existingLat>=-90&&existingLat<=90&&existingLng>=-180&&existingLng<=180){
   frMarketDeliveryPickerMap.setView([existingLat,existingLng],18);
   setPoint(existingLat,existingLng,'Previously saved delivery pin');
  }
@@ -5109,11 +5112,22 @@ async function frCustomerEstimateMarketDelivery(id){
   const {data,error}=await sb.rpc('fr_customer_market_route_source',{p_order_id:id});if(error)throw error;
   const src=Array.isArray(data)?data[0]:data;if(!src)throw Error('Store pickup and drop address were not returned.');
   if((src.pickup_lat==null||src.pickup_lng==null)&&!src.pickup_address)throw Error('Store pickup GPS or address is missing. Ask the Store to save its map pin.');
-  if(!src.drop_address&&!window.frMarketDeliveryDropPins[id])throw Error('Your delivery address is missing. Choose the exact delivery point on the map.');
-  const pickup=(src.pickup_lat!=null&&src.pickup_lng!=null)?[Number(src.pickup_lat),Number(src.pickup_lng)]:await frGeocodeAddress(src.pickup_address);
   const savedPin=window.frMarketDeliveryDropPins[id];
-  const persistedDrop=(card.dataset.marketDropLat!==''&&card.dataset.marketDropLng!=='')?[Number(card.dataset.marketDropLat),Number(card.dataset.marketDropLng)]:null;
-  const drop=savedPin?[Number(savedPin[0]),Number(savedPin[1])]:(persistedDrop||await frGeocodeAddress(src.drop_address));
+  const rawPersistedLat=card.dataset.marketDropLat,rawPersistedLng=card.dataset.marketDropLng;
+  let persistedDrop=null;
+  if(rawPersistedLat!=null&&rawPersistedLng!=null&&String(rawPersistedLat).trim()!==''&&String(rawPersistedLng).trim()!==''){
+   const plat=Number(rawPersistedLat),plng=Number(rawPersistedLng);
+   if(Number.isFinite(plat)&&Number.isFinite(plng)&&plat>=-90&&plat<=90&&plng>=-180&&plng<=180)persistedDrop=[plat,plng];
+  }
+  const validPair=(pair)=>Array.isArray(pair)&&pair.length>=2&&pair[0]!=null&&pair[1]!=null&&String(pair[0]).trim()!==''&&String(pair[1]).trim()!==''&&Number.isFinite(Number(pair[0]))&&Number.isFinite(Number(pair[1]))&&Number(pair[0])>=-90&&Number(pair[0])<=90&&Number(pair[1])>=-180&&Number(pair[1])<=180;
+  const pickup=validPair([src.pickup_lat,src.pickup_lng])?[Number(src.pickup_lat),Number(src.pickup_lng)]:await frGeocodeAddress(src.pickup_address);
+  let drop=null;
+  if(validPair(savedPin))drop=[Number(savedPin[0]),Number(savedPin[1])];
+  else if(persistedDrop)drop=persistedDrop;
+  else if(src.drop_address)drop=await frGeocodeAddress(src.drop_address);
+  else throw Error('Your delivery GPS is missing. Choose the exact delivery point on the map.');
+  if(!validPair(pickup))throw Error('Store pickup GPS is invalid. Ask the Store to save its exact map pin.');
+  if(!validPair(drop))throw Error('Destination GPS is invalid. Choose the exact delivery point on the map and save the pin.');
   const route=await frFetchRoadRoute(pickup,drop);
   const km=Number(route.distance)/1000;if(!Number.isFinite(km)||km<=0)throw Error('A valid one-way road distance could not be calculated.');
   const kind=vehicle.value,rate=kind==='Bike'?7.5:kind==='Auto'?12:15;
