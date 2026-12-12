@@ -3822,11 +3822,18 @@ async function frLoadStorePaymentOptions(storeId,amount,orderNo,orderId){
   let out='<div class="fr-payment-method" style="text-align:center"><b>Pay Partner • '+safe(p.order_number||orderNo)+'</b><div style="font-size:28px;font-weight:800;margin:10px 0">₹'+total.toFixed(2)+'</div><div class="tiny">Exact accepted quotation total</div>';
   if(upiUrl){
    const qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data='+encodeURIComponent(upiUrl);
-   out+='<img src="'+qrUrl+'" alt="Dynamic UPI QR for ₹'+total.toFixed(2)+'" style="display:block;width:240px;height:240px;max-width:100%;object-fit:contain;margin:14px auto;border:1px solid #dbe4ee;border-radius:12px;background:#fff;padding:8px"><button class="btn purple" type="button" onclick="frOpenUpiApp('+JSON.stringify(upiUrl)+')">Open PhonePe / UPI App • ₹'+total.toFixed(2)+'</button><div class="tiny" style="margin-top:8px">Confirm exactly ₹'+total.toFixed(2)+' in your UPI app.</div><div class="tiny">UPI ID: '+safe(p.upi_id)+'</div><button class="btn light" type="button" onclick="frCopyPaymentText('+JSON.stringify(p.upi_id)+',\'UPI ID\')">Copy UPI ID</button>';
+   out+='<img src="'+qrUrl+'" alt="Dynamic UPI QR for ₹'+total.toFixed(2)+'" style="display:block;width:240px;height:240px;max-width:100%;object-fit:contain;margin:14px auto;border:1px solid #dbe4ee;border-radius:12px;background:#fff;padding:8px"><button class="btn purple" type="button" data-fr-payment-action="open-upi" data-fr-payment-value="'+safe(upiUrl)+'">Open PhonePe / UPI App • ₹'+total.toFixed(2)+'</button><div class="tiny" style="margin-top:8px">Confirm exactly ₹'+total.toFixed(2)+' in your UPI app.</div><div class="tiny">UPI ID: '+safe(p.upi_id)+'</div><button class="btn light" type="button" data-fr-payment-action="copy" data-fr-payment-value="'+safe(p.upi_id)+'" data-fr-payment-label="UPI ID">Copy UPI ID</button>';
   }else out+='<div class="notice">Partner UPI ID is not registered.</div>';
-  if(p.phonepe_number)out+='<div style="margin-top:12px"><b>PhonePe Number</b><div style="font-size:20px">'+safe(p.phonepe_number)+'</div><button class="btn light" type="button" onclick="frCopyPaymentText('+JSON.stringify(p.phonepe_number)+',\'PhonePe Number\')">Copy PhonePe Number</button></div>';
-  out+='<div id="frMarketPaymentTimer" class="notice" style="margin-top:12px">Payment time loading…</div><div id="frMarketPaymentStatus" class="notice">Checking payment confirmation…</div><button class="btn light" type="button" onclick="frRefreshMarketPaymentStatus('+JSON.stringify(orderId)+')">Refresh Payment Status</button><div class="notice" style="margin-top:12px">UPI QR payment is not automatically verified by this direct Partner UPI flow. Keep the UTR and wait for verified confirmation.</div></div>';
-  methods.innerHTML=out;frStartMarketPaymentTimer(p.expires_at,orderId);await frRefreshMarketPaymentStatus(orderId);
+  if(p.phonepe_number)out+='<div style="margin-top:12px"><b>PhonePe Number</b><div style="font-size:20px">'+safe(p.phonepe_number)+'</div><button class="btn light" type="button" data-fr-payment-action="copy" data-fr-payment-value="'+safe(p.phonepe_number)+'" data-fr-payment-label="PhonePe Number">Copy PhonePe Number</button></div>';
+  out+='<div id="frMarketPaymentTimer" class="notice" style="margin-top:12px">Payment time loading…</div><div id="frMarketPaymentStatus" class="notice">Checking payment confirmation…</div><button class="btn light" type="button" data-fr-payment-action="refresh" data-fr-payment-order="'+safe(orderId)+'">Refresh Payment Status</button><div class="notice" style="margin-top:12px">UPI QR payment is not automatically verified by this direct Partner UPI flow. Keep the UTR and wait for verified confirmation.</div></div>';
+  methods.innerHTML=out;
+  methods.querySelectorAll('[data-fr-payment-action]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const action=btn.getAttribute('data-fr-payment-action');
+   if(action==='copy')await frCopyPaymentText(btn.getAttribute('data-fr-payment-value'),btn.getAttribute('data-fr-payment-label')||'Text');
+   else if(action==='open-upi')frOpenUpiApp(btn.getAttribute('data-fr-payment-value'));
+   else if(action==='refresh')await frRefreshMarketPaymentStatus(btn.getAttribute('data-fr-payment-order'));
+  }));
+  frStartMarketPaymentTimer(p.expires_at,orderId);await frRefreshMarketPaymentStatus(orderId);
   if(window.frMarketPaymentPollHandle)clearInterval(window.frMarketPaymentPollHandle);
   window.frMarketPaymentPollHandle=setInterval(()=>frRefreshMarketPaymentStatus(orderId),5000);
   return p;
@@ -3863,7 +3870,6 @@ async function marketCheckout(){
   const orderNo=result?.order_number||String(orderId||'').slice(0,8);
   if(!orderId)throw Error("Order ID is missing. Check the Supabase RPC response.");
   frMarketCart=[];renderMarketCart();try{localStorage.removeItem('fr_market_checkout_request');}catch(_){}
-  const panel=$('frPaymentOptions');if(panel)panel.style.display='block';
   const panel=$('frPaymentOptions');if(panel)panel.style.display='none';
   const methods=$('frPaymentMethods');if(methods)methods.innerHTML='';
   const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Order '+orderNo+' submitted to Partner. Wait for the Partner quotation, then tap Accept Partner Quote. Payment QR will appear only for the accepted final amount.';
