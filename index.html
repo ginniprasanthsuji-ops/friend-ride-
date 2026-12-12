@@ -3197,7 +3197,41 @@ async function frFetchRoadRoute(from,to,options={}){
  }
  throw new Error('Road route providers could not calculate this route. '+failures.join(' | '));
 }
-async function frGeocodeAddress(address){const q=String(address||'').trim();if(!q)throw Error("Pickup or drop-off address was not found on the map.");const queries=[q,q+', Tekkali, Srikakulam, Andhra Pradesh 532201, India',q.replace(/opposite\\s+tekkali/i,'Tekkali')+', Tekkali, Srikakulam, Andhra Pradesh, India','Temburu Road Church, Tekkali, Srikakulam, Andhra Pradesh, India','Living Stone Church, J64H+4J7, Temburu Road, Tekkali, Andhra Pradesh 532201, India'];const failures=[];for(const query of [...new Set(queries)]){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=in&q='+encodeURIComponent(query));if(!r.ok){failures.push('Map service HTTP '+r.status);continue;}const a=await r.json();if(Array.isArray(a)&&a.length){const best=a.find(x=>Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lon)));if(best)return [Number(best.lat),Number(best.lon)];}}catch(e){failures.push(e?.message||'Map lookup failed');}}throw Error('Address not found on the map after trying the full address and Tekkali locality. Please select the exact delivery point using the map pin, or save its GPS coordinates. '+failures.join(' | '));}
+async function frGeocodeAddress(address){
+ const raw=String(address||'').trim();
+ if(!raw)throw Error("Pickup or drop-off address was not found on the map.");
+ const normalized=raw.replace(/\\s+/g,' ').replace(/\\bopposite\\b/ig,'near').trim();
+ const queries=[normalized,normalized+', Tekkali, Srikakulam, Andhra Pradesh, India',normalized.replace(/,?\\s*(Andhra Pradesh|India).*$/i,'')+', Tekkali, Srikakulam, Andhra Pradesh, India','Temburu Road Church, Tekkali, Srikakulam, Andhra Pradesh, India'];
+ const unique=[...new Set(queries)];
+ const failures=[];
+ // Try Photon first; Nominatim is a fallback. Prefer results explicitly in the Tekkali/Srikakulam area.
+ for(const query of unique){
+  try{
+   const response=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=8&lang=en');
+   if(!response.ok){failures.push('Photon HTTP '+response.status);continue;}
+   const body=await response.json();
+   const results=frNormalizeAddressResults(body?.features,'photon');
+   const valid=results.filter(x=>Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lon)));
+   const local=valid.find(x=>/tekkali|temburu|srikakulam/i.test(String(x.display_name||'')));
+   if(local)return [Number(local.lat),Number(local.lon)];
+   if(valid.length&&/tekkali|temburu|srikakulam/i.test(query)){
+    const india=valid.find(x=>/andhra pradesh|india/i.test(String(x.display_name||'')));
+    if(india)return [Number(india.lat),Number(india.lon)];
+   }
+  }catch(e){failures.push(e?.message||'Photon lookup failed');}
+ }
+ for(const query of unique){
+  try{
+   const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=in&accept-language=en&q='+encodeURIComponent(query));
+   if(!response.ok){failures.push('Nominatim HTTP '+response.status);continue;}
+   const results=frNormalizeAddressResults(await response.json(),'nominatim');
+   const valid=results.filter(x=>Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lon)));
+   const local=valid.find(x=>/tekkali|temburu|srikakulam/i.test(String(x.display_name||'')));
+   if(local)return [Number(local.lat),Number(local.lon)];
+  }catch(e){failures.push(e?.message||'Nominatim lookup failed');}
+ }
+ throw Error('This address could not be matched confidently to a Tekkali map location. Please choose the exact delivery point from the address suggestions / map pin; we will not guess GPS coordinates. '+failures.slice(0,3).join(' | '));
+}
 async function frDrawRideRoute(){initTrackingMap();if(!trackingMap)throw Error("Map failed to load. Check your internet connection.");const ride=frTrackingRideData||{};let from=null,to=null;if(ride.pickup_lat!=null&&ride.pickup_lng!=null)from=[Number(ride.pickup_lat),Number(ride.pickup_lng)];else if(pickupCoords)from=[Number(pickupCoords.lat),Number(pickupCoords.lon)];else from=await frGeocodeAddress(ride.pickup||ride.pickup_text||$('pickup')?.value);if(ride.drop_lat!=null&&ride.drop_lng!=null)to=[Number(ride.drop_lat),Number(ride.drop_lng)];else if(dropCoords)to=[Number(dropCoords.lat),Number(dropCoords.lon)];else to=await frGeocodeAddress(ride.drop||ride.drop_text||$('drop')?.value);const route=await frFetchRoadRoute(from,to,{geometry:true});const latlngs=route.geometry.coordinates.map(p=>[p[1],p[0]]);if(frRouteLayer)trackingMap.removeLayer(frRouteLayer);frRouteLayer=L.polyline(latlngs,{color:'#e8792d',weight:6,opacity:.9}).addTo(trackingMap);if(window.frRouteMarkers)window.frRouteMarkers.forEach(m=>trackingMap.removeLayer(m));window.frRouteMarkers=[L.marker(from).addTo(trackingMap).bindPopup('Pickup'),L.marker(to).addTo(trackingMap).bindPopup('Drop')];trackingMap.fitBounds(frRouteLayer.getBounds().pad(.15));$('trackingStatus').textContent='Calculating route… • '+(route.distance/1000).toFixed(1)+' km • Approx. '+Math.round(route.duration/60)+' minutes (estimated)';}
 let frTrackingCategory='ride';
 function selectTrackingCategory(category){
