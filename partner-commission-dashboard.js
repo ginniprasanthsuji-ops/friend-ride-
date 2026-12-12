@@ -64,7 +64,6 @@ async function loadAdmin(){
   await loadAdmin();
  }));
 }
-}
 window.frLoadPartnerCommissionPanel=loadPartner;window.frLoadAdminPartnerCommissionPanel=loadAdmin;
 const oldShow=window.showPage;
 if(typeof oldShow==='function')window.showPage=function(id){const result=oldShow.apply(this,arguments);if(id==='partnerDashboard')loadPartner();if(id==='adminDashboard')loadAdmin();return result;};
