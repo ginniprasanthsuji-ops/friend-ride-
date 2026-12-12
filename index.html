@@ -3200,8 +3200,8 @@ async function frFetchRoadRoute(from,to,options={}){
 async function frGeocodeAddress(address){
  const raw=String(address||'').trim();
  if(!raw)throw Error("Pickup or drop-off address was not found on the map.");
- const normalized=raw.replace(/\\s+/g,' ').replace(/\\bopposite\\b/ig,'near').trim();
- const queries=[normalized,normalized+', Tekkali, Srikakulam, Andhra Pradesh, India',normalized.replace(/,?\\s*(Andhra Pradesh|India).*$/i,'')+', Tekkali, Srikakulam, Andhra Pradesh, India','Temburu Road Church, Tekkali, Srikakulam, Andhra Pradesh, India'];
+ const normalized=raw.replace(/\s+/g,' ').replace(/\bopposite\b/ig,'near').trim();
+ const queries=[normalized,normalized+', Tekkali, Srikakulam, Andhra Pradesh, India',normalized.replace(/,?\s*(Andhra Pradesh|India).*$/i,'')+', Tekkali, Srikakulam, Andhra Pradesh, India','Temburu Road Church, Tekkali, Srikakulam, Andhra Pradesh, India'];
  const unique=[...new Set(queries)];
  const failures=[];
  // Try Photon first; Nominatim is a fallback. Prefer results explicitly in the Tekkali/Srikakulam area.
