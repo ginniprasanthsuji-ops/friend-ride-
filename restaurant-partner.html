@@ -52,7 +52,7 @@ body{background:#f4f7fb;color:#183451}
 <section id="registerPanel" class="panel hidden"><h2>Register your restaurant</h2><p class="muted">Your registration will remain pending until FRIEND RIDE admin approval.</p>
 <form id="registerForm"><div class="field"><label>Restaurant name *</label><input name="restaurant_name" required maxlength="120"></div><div class="row"><div class="field"><label>Contact phone *</label><input name="phone" required inputmode="tel" maxlength="20"></div><div class="field"><label>FSSAI licence number</label><input name="fssai_license_no" maxlength="80"></div></div><div class="field"><label>Restaurant address *</label><textarea name="address" required maxlength="500"></textarea></div><div class="field"><label>City / Town *</label><input name="city" required maxlength="100"></div><button class="btn" type="submit">Submit Restaurant Registration</button></form></section>
 <section id="workspace" class="hidden">
-<nav class="tabs" aria-label="Restaurant sections"><button class="active" data-tab="overview">Overview</button><button data-tab="orders">Orders</button><button data-tab="menu">Menu Management</button><button data-tab="profile">Restaurant Profile</button></nav>
+<nav class="tabs" aria-label="Restaurant sections"><button class="active" data-tab="overview">Overview</button><button data-tab="orders">Orders</button><button data-tab="menu">Menu Management</button><button data-tab="profile">Restaurant Profile</button><button data-tab="commission">Commission</button></nav>
 <section class="view active" id="view-overview"><div class="stats"><div class="stat"><small>Orders Today</small><strong id="todayCount">—</strong></div><div class="stat"><small>New Orders</small><strong id="newCount">—</strong></div><div class="stat"><small>Menu Items</small><strong id="menuCount">—</strong></div><div class="stat"><small>Restaurant Status</small><strong id="openState" style="font-size:14px">—</strong></div></div><div class="panel"><button class="btn secondary" id="toggleRestaurantStatus" type="button">Change Restaurant Status</button></div><div class="panel"><h2>Restaurant Operations</h2><p class="muted">Your orders and menu are loaded from the approved restaurant record using your signed-in account.</p><div class="notice">Order status changes and restaurant availability are protected by owner-only backend RPCs. Only approved restaurant owners can use these controls.</div></div></section>
 <section class="view" id="view-orders"><div class="panel"><div class="hero-row"><div><h2>Incoming Orders</h2><p class="muted">Latest orders placed for your restaurant.</p></div><button class="btn secondary" id="refreshOrders" type="button">Refresh</button></div><div id="ordersList"><div class="empty">Loading orders…</div></div></div></section>
 <section class="view" id="view-menu"><div class="panel"><h2>Menu Management</h2><p class="muted">Add menu items and update price or availability. Changes are protected by restaurant-owner RLS.</p><form id="addItemForm"><div class="row"><div class="field"><label>Food item name *</label><input name="item_name" required maxlength="120"></div><div class="field"><label>Price (₹) *</label><input name="price" type="number" min="0" step="0.01" required></div></div><div class="row"><div class="field"><label>Category *</label><select name="category_id" id="categorySelect" required><option value="">Select category</option></select></div><div class="field"><label>Food type</label><select name="is_veg"><option value="true">Veg</option><option value="false">Non-Veg</option></select></div></div><div class="field"><label>Description</label><textarea name="description" maxlength="500"></textarea></div><button class="btn" type="submit">Add Menu Item</button></form><hr style="border-color:#4a4b57;margin:17px 0"><div id="menuList"><div class="empty">Loading menu…</div></div></div></section>
@@ -66,6 +66,8 @@ body{background:#f4f7fb;color:#183451}
 <button class="btn" id="saveFoodPaymentProfile" type="button">Save Food Payment Details</button>
 <div id="foodPaymentProfileStatus" class="muted" role="status" style="margin-top:8px"></div>
 </div></div></section>
+<section class="view" id="view-commission"><div class="panel"><h2>FRIEND RIDE Commission</h2><p class="muted">Your 2.5% partner commission is calculated on eligible paid and completed food orders. No additional 2.5% fee is charged to the customer.</p><div class="stats"><div class="stat"><small>Lifetime Sales</small><strong id="commissionSales">₹0.00</strong></div><div class="stat"><small>Lifetime Commission</small><strong id="commissionLifetime">₹0.00</strong></div><div class="stat"><small>Outstanding</small><strong id="commissionDue">₹0.00</strong></div><div class="stat"><small>Commission Paid</small><strong id="commissionPaid">₹0.00</strong></div></div><div id="commissionNotice" class="notice">Loading commission summary…</div></div><div class="panel"><h2>Commission Statements</h2><div id="commissionStatements"><div class="empty">Loading statements…</div></div></div></section>
+</section>
 </section>
 </main>
 <script>
@@ -95,7 +97,7 @@ async function load(){
  $('foodPaymentUpi').value=restaurant.upi_id||'';renderFoodPaymentQr();
  $('profileDetails').innerHTML='<p><b>'+esc(restaurant.restaurant_name)+'</b></p><p>'+esc(restaurant.address)+', '+esc(restaurant.city)+'</p><p>Contact: '+esc(restaurant.phone)+'</p><p>FSSAI: '+esc(restaurant.fssai_license_no||'Not provided')+'</p><p>Approval: '+esc(restaurant.approval_status)+'</p>';
  if(restaurant.approval_status!=='approved'){message('Your restaurant registration is '+restaurant.approval_status+'. Menu changes are available only after approval.','');}
- await Promise.all([loadCategories(),loadMenu(),loadOrders()]);
+ await Promise.all([loadCategories(),loadMenu(),loadOrders(),loadCommission()]);
 }
 async function renderFoodPaymentQr(){
  const host=$('foodPaymentQrPreview');if(!host)return;
@@ -165,6 +167,32 @@ async function loadOrders(){
  if(lineError){$('ordersList').innerHTML='<div class="empty">Order items could not be loaded: '+esc(lineError.message)+'</div>';return}
  $('ordersList').innerHTML=orders.map(o=>{const its=(lines||[]).filter(x=>x.order_id===o.id);return '<article class="order-card"><div class="order-top"><b>Order #'+esc(o.order_number)+'</b><span class="status '+(o.order_status==='delivered'?'ok':o.order_status==='placed'?'warn':'')+'">'+esc(o.order_status.replaceAll('_',' ').toUpperCase())+'</span></div><div class="order-meta"><span class="chip">'+new Date(o.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+'</span><span class="chip">'+esc(o.delivery_type==='friend_ride'?'FRIEND RIDE delivery':'Restaurant delivery')+'</span><span class="chip">'+esc(o.payment_method.toUpperCase())+' · '+esc(o.payment_status.toUpperCase())+'</span></div><div class="items">'+its.map(x=>esc(x.item_name)+' × '+esc(x.quantity)+' — '+money(x.line_total)).join('<br>')+'</div><div class="order-top" style="margin-top:9px"><span class="muted">Subtotal '+money(o.subtotal)+' · Delivery '+money(o.delivery_fee)+'</span><strong class="money">'+money(o.total_amount)+'</strong></div>'+(o.payment_method==='upi'||o.payment_method==='qr_code'?'<div class="menu-actions"><span class="muted">Payment reference: '+(o.payment_reference?esc(o.payment_reference):'Not submitted yet')+'</span>'+(o.payment_status!=='paid'&&o.payment_reference?'<button class="btn" data-verify-food-payment="'+esc(o.id)+'">Verify UPI / QR Payment</button>':'')+'</div>':'')+(o.special_instructions?'<p class="muted">Instruction: '+esc(o.special_instructions)+'</p>':'')+(o.order_status==='placed'?'<div class="menu-actions"><button class="btn" data-order-status="'+esc(o.id)+'" data-next-status="accepted">Accept Order</button><button class="btn danger" data-order-status="'+esc(o.id)+'" data-next-status="rejected">Reject</button></div>':o.order_status==='accepted'?'<div class="menu-actions"><button class="btn" data-order-status="'+esc(o.id)+'" data-next-status="preparing">Start Preparing</button></div>':o.order_status==='preparing'?'<div class="menu-actions"><button class="btn" data-order-status="'+esc(o.id)+'" data-next-status="ready">Mark Ready</button></div>':'')+'</article>'}).join('');
 }
+
+async function loadCommission(){
+ const notice=$('commissionNotice'),host=$('commissionStatements');
+ try{
+  const [summaryResult,statementResult]=await Promise.all([
+   db.rpc('fr_partner_commission_my_summary'),
+   db.rpc('fr_partner_commission_my_statements')
+  ]);
+  if(summaryResult.error)throw summaryResult.error;
+  if(statementResult.error)throw statementResult.error;
+  const s=summaryResult.data||{};
+  $('commissionSales').textContent=money(s.lifetime_sales);
+  $('commissionLifetime').textContent=money(s.lifetime_commission);
+  $('commissionDue').textContent=money(s.commission_due);
+  $('commissionPaid').textContent=money(s.commission_paid);
+  notice.textContent='Commission rate: 2.5%. Statements: '+Number(s.statement_count||0)+'. Payments are marked paid only after FRIEND RIDE admin verifies the collection.';
+  notice.className='notice good';
+  const rows=statementResult.data||[];
+  host.innerHTML=rows.length?rows.map(x=>'<article class="order-card"><div class="order-top"><b>'+esc(x.period_start)+' – '+esc(x.period_end)+'</b><span class="status '+(x.status==='paid'?'ok':'warn')+'">'+esc(String(x.status||'pending').toUpperCase())+'</span></div><div class="order-meta"><span class="chip">Sales '+money(x.sales_total)+'</span><span class="chip">Commission '+money(x.commission_total)+'</span><span class="chip">Adjustments '+money(x.adjustments_total)+'</span></div><div class="order-top"><span class="muted">Paid '+money(x.amount_paid)+'</span><strong class="money">Due '+money(x.outstanding)+'</strong></div></article>').join(''):'<div class="empty">No commission statements generated yet.</div>';
+ }catch(e){
+  notice.textContent='Commission details are not available for this signed-in account: '+(e.message||e);
+  notice.className='notice';
+  host.innerHTML='<div class="empty">No statements available.</div>';
+ }
+}
+
 $('refreshOrders').addEventListener('click',loadOrders);
 $('ordersList').addEventListener('click',async e=>{const verify=e.target.closest('[data-verify-food-payment]');if(verify){verify.disabled=true;verify.textContent='Verifying…';const {data,error}=await db.rpc('fr_restaurant_verify_food_payment',{p_order_id:verify.dataset.verifyFoodPayment});if(error){message('Payment verification failed: '+error.message,'error');verify.disabled=false;verify.textContent='Retry verification';return}message('UPI / QR payment verified. Payment status is PAID.','good');await loadOrders();return}const btn=e.target.closest('[data-order-status]');if(!btn)return;const orderId=btn.dataset.orderStatus,nextStatus=btn.dataset.nextStatus;btn.disabled=true;const {data,error}=await db.rpc('fr_restaurant_set_order_status',{p_order_id:orderId,p_new_status:nextStatus});if(error){message('Order status was not updated: '+error.message,'error');btn.disabled=false;return}message('Order status updated to '+String(data||nextStatus).toUpperCase()+'.','good');await loadOrders();});
 $('toggleRestaurantStatus').addEventListener('click',async()=>{if(!restaurant)return;const next=!restaurant.accepting_orders;const btn=$('toggleRestaurantStatus');btn.disabled=true;const {data,error}=await db.rpc('fr_restaurant_set_accepting_orders',{p_accepting:next});btn.disabled=false;if(error){message('Restaurant status was not changed: '+error.message,'error');return}restaurant.accepting_orders=Boolean(data??next);$('openState').textContent=restaurant.accepting_orders?'Open':'Closed';btn.textContent=restaurant.accepting_orders?'Close Restaurant':'Open Restaurant';message(restaurant.accepting_orders?'Restaurant is now accepting orders.':'Restaurant is now closed to new orders.','good');});
