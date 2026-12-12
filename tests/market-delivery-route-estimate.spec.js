@@ -19,6 +19,10 @@ test('Shop quote requires a valid one-way route estimate before Store payment',(
  expect(customer).toContain('deliveryEstimate=\'failed\'');
  expect(customer).toContain('accept.disabled=true');
  expect(customer).toContain('Delivery charge is NOT ₹0.00');
+ expect(customer).toContain('rawPersistedLat!=null&&rawPersistedLng!=null');
+ expect(customer).toContain('validPair(savedPin)');
+ expect(customer).toContain('Destination GPS is invalid. Choose the exact delivery point on the map and save the pin.');
+ expect(customer).toContain("String(rawLat).trim()===''");
 });
 
 test('Delivery prices use one-way distance and agreed vehicle rates',()=>{
