@@ -5277,6 +5277,8 @@ async function frLoadCustomerMarketOrders(){
  }catch(e){el.innerHTML='<div class="notice">Could not load shop orders: '+frMarketEsc(e.message||e)+'</div>';}
 }
 async function frCustomerAcceptQuote(id){
+ const quoteCard=document.querySelector('[data-market-order-id="'+CSS.escape(id)+'"]');
+ if(!quoteCard||quoteCard.dataset.deliveryEstimate!=='ready'){alert('Calculate and review the one-way delivery route and charge before confirming the quotation.');return;}
  const btn=[...document.querySelectorAll('#frCustomerMarketOrders button')].find(b=>b.getAttribute('onclick')?.includes("frCustomerAcceptQuote('"+id+"'"));
  if(btn){btn.disabled=true;btn.textContent='Opening payment…';}
  try{
