@@ -3832,7 +3832,7 @@ async function frLoadStorePaymentOptions(storeId,amount,orderNo,orderId){
   if(upiUrl){
    const qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data='+encodeURIComponent(upiUrl);
    const fallbackQrUrl='https://quickchart.io/qr?size=260&text='+encodeURIComponent(upiUrl);
-   out+='<img src="'+qrUrl+'" data-fallback="'+safe(fallbackQrUrl)+'" onerror="if(this.dataset.fallback){const fallback=this.dataset.fallback;this.dataset.fallback=\'\';this.onerror=function(){this.style.display=\'none\';const note=document.createElement(\'div\');note.className=\'notice\';note.textContent=\'QR image could not load. Use Open PhonePe / UPI App or Copy UPI ID below.\';this.insertAdjacentElement(\'afterend\',note);};this.src=fallback;}" alt="Dynamic UPI QR for ₹'+total.toFixed(2)+'" style="display:block;width:240px;height:240px;max-width:100%;object-fit:contain;margin:14px auto;border:1px solid #dbe4ee;border-radius:12px;background:#fff;padding:8px"><a class="btn purple" href="'+safe(upiUrl)+'" target="_self" rel="noopener" style="display:block;text-decoration:none;text-align:center">Open PhonePe / UPI App • ₹'+total.toFixed(2)+'</a><div class="tiny" style="margin-top:8px">Confirm exactly ₹'+total.toFixed(2)+' in your UPI app.</div><div class="tiny">UPI ID: '+safe(p.upi_id)+'</div><button class="btn light" type="button" data-fr-payment-action="copy" data-fr-payment-value="'+safe(p.upi_id)+'" data-fr-payment-label="UPI ID">Copy UPI ID</button>';
+   out+='<img src="'+qrUrl+'" data-fallback="'+safe(fallbackQrUrl)+'" onerror="if(this.dataset.fallback){const fallback=this.dataset.fallback;this.dataset.fallback=\'\';this.onerror=function(){this.style.display=\'none\';const note=document.createElement(\'div\');note.className=\'notice\';note.textContent=\'QR image could not load. Use Open PhonePe / UPI App or Copy UPI ID below.\';this.insertAdjacentElement(\'afterend\',note);};this.src=fallback;}" alt="Dynamic UPI QR for ₹'+total.toFixed(2)+'" style="display:block;width:240px;height:240px;max-width:100%;object-fit:contain;margin:14px auto;border:1px solid #dbe4ee;border-radius:12px;background:#fff;padding:8px"><a class="btn purple" href="'+safe(upiUrl)+'" target="_self" rel="noopener" style="display:block;text-decoration:none;text-align:center">Open PhonePe / Any UPI App • ₹'+total.toFixed(2)+'</a><div class="tiny" style="margin-top:8px">Confirm exactly ₹'+total.toFixed(2)+' in your UPI app.</div><div class="tiny">UPI ID: '+safe(p.upi_id)+'</div><button class="btn light" type="button" data-fr-payment-action="copy" data-fr-payment-value="'+safe(p.upi_id)+'" data-fr-payment-label="UPI ID">Copy UPI ID</button>';
   }else out+='<div class="notice">Partner UPI ID is not registered.</div>';
   if(p.phonepe_number)out+='<div style="margin-top:12px"><b>PhonePe Number</b><div style="font-size:20px">'+safe(p.phonepe_number)+'</div><button class="btn light" type="button" data-fr-payment-action="copy" data-fr-payment-value="'+safe(p.phonepe_number)+'" data-fr-payment-label="PhonePe Number">Copy PhonePe Number</button></div>';
   out+='<div id="frMarketPaymentTimer" class="notice" style="margin-top:12px">Payment time loading…</div><div id="frMarketPaymentStatus" class="notice">Checking payment confirmation…</div><button class="btn light" type="button" data-fr-payment-action="refresh" data-fr-payment-order="'+safe(orderId)+'">Refresh Payment Status</button><div class="notice" style="margin-top:12px">UPI QR payment is not automatically verified by this direct Partner UPI flow. Keep the UTR and wait for verified confirmation.</div></div>';
@@ -3882,10 +3882,22 @@ async function marketCheckout(){
   frMarketCart=[];renderMarketCart();try{localStorage.removeItem('fr_market_checkout_request');}catch(_){}
   const panel=$('frPaymentOptions');if(panel)panel.style.display='none';
   const methods=$('frPaymentMethods');if(methods)methods.innerHTML='';
-  const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Order '+orderNo+' submitted. Open Orders to track the Partner quotation. Payment QR appears only after you accept the Partner\'s final quotation.';
-  showPage('orders');
-  try{await frLoadCustomerMarketOrders();}catch(refreshError){console.warn('Order saved; order-list refresh failed:',refreshError);}
-  showMessage('Order '+orderNo+' submitted successfully. Track the Partner quotation in Orders. Payment is not due yet.','good');
+  if(String(result?.status||'').toLowerCase()==='payment_pending'){
+   const {data:paymentData,error:paymentError}=await sb.rpc('fr_customer_market_payment_details',{p_order_id:orderId});
+   if(paymentError)throw paymentError;
+   const payment=Array.isArray(paymentData)?paymentData[0]:paymentData;
+   if(!payment)throw Error('Fixed-price order created, but payment details are unavailable. Open Orders and refresh.');
+   await frLoadStorePaymentOptions(null,Number(payment.total_amount_paise)/100,payment.order_number,orderId);
+   const paymentPanel=$('frPaymentOptions');if(paymentPanel)paymentPanel.style.display='block';
+   showPage('marketCart');
+   const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Fixed-price order '+orderNo+' is ready. Pay the exact amount shown below.';
+   showMessage('Order '+orderNo+' placed. Continue to direct Partner payment.','good');
+  }else{
+   const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Order '+orderNo+' submitted. Partner quotation is required only for items without a confirmed catalogue price. After you accept the quotation, the exact payment QR will open.';
+   showPage('orders');
+   try{await frLoadCustomerMarketOrders();}catch(refreshError){console.warn('Order saved; order-list refresh failed:',refreshError);}
+   showMessage('Order '+orderNo+' submitted. Track the Partner quotation in Orders.','good');
+  }
  }catch(e){alert('Order save failed: '+(e.message||e));}
  finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Place Order & Pay Partner';}}
 }
