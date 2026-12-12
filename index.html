@@ -5171,11 +5171,30 @@ async function frCustomerOpenMarketPayment(id){
  try{
   const {data,error}=await sb.rpc('fr_customer_market_payment_details',{p_order_id:id});if(error)throw error;
   const d=Array.isArray(data)?data[0]:data;if(!d)throw Error('Payment details unavailable');
+  const upi=String(d.upi_id||'').trim();
+  const amount=Number(d.total_amount_paise)/100;
+  if(!Number.isFinite(amount)||amount<=0)throw Error('Final payment amount is unavailable.');
+  const payUri=upi?'upi://pay?'+new URLSearchParams({pa:upi,pn:'FRIEND RIDE Shop',am:amount.toFixed(2),cu:'INR',tn:'FRIEND RIDE '+String(d.order_number||'Order')}).toString():'';
   let qr='';
-  if(d.qr_path){const signed=await sb.storage.from('provider-payment-qr').createSignedUrl(d.qr_path,600);if(!signed.error&&signed.data?.signedUrl)qr='<img class="fr-pay-qr" src="'+frMarketEsc(signed.data.signedUrl)+'" alt="Shop UPI QR Code">';}
-  const upi=d.upi_id||'';
-  const payUri=upi?'upi://pay?pa='+encodeURIComponent(upi)+'&pn='+encodeURIComponent('FRIEND RIDE Shop')+'&am='+(Number(d.total_amount_paise)/100).toFixed(2)+'&cu=INR&tn='+encodeURIComponent('FRIEND RIDE '+d.order_number):'';
-  panel.innerHTML='<div class="fr-pay-box"><h3>Pay to Shop / UPI QR</h3><div class="fr-pay-total" style="text-align:center">'+frMarketMoney(d.total_amount_paise)+'</div>'+qr+(upi?'<p style="text-align:center"><b>UPI ID:</b> '+frMarketEsc(upi)+'</p>':'')+(payUri?'<a class="fr-pay-link" href="'+frMarketEsc(payUri)+'">Open UPI App & Pay</a>':'')+'<div class="fr-pay-timer" id="frPayTimer_'+id+'">05:00</div><p class="tiny muted" style="text-align:center">First 5 minutes + automatic 3-minute extension. Same Shop QR remains active.</p><div class="notice">After payment, the Shop Owner must verify the receipt in their bank/UPI account and confirm it. Scanning the QR or sending a screenshot alone does not confirm payment.</div><div class="field"><label>Payment Reference / UPI Transaction ID</label><input id="frMarketPaymentReference_'+id+'" placeholder="Enter UPI transaction reference (min 4 chars)"></div><button class="btn purple" onclick="frCustomerClaimMarketPayment(\''+id+'\')">Submit Payment Reference to Shop</button><p class="tiny muted">Submitting a reference is only a payment claim. Shop must independently check its bank/UPI receipt. This does not mark payment verified.</p><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh Payment Status</button></div>';
+  if(payUri){
+   const primary='https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&data='+encodeURIComponent(payUri);
+   const fallback='https://quickchart.io/qr?size=280&text='+encodeURIComponent(payUri);
+   qr='<img id="frMarketDynamicQr_'+id+'" class="fr-pay-qr" src="'+frMarketEsc(primary)+'" data-fallback="'+frMarketEsc(fallback)+'" alt="Dynamic UPI QR for ₹'+amount.toFixed(2)+'" style="display:block;width:260px;height:260px;max-width:100%;object-fit:contain;margin:14px auto;background:#fff;border:1px solid #dbe4ee;border-radius:12px;padding:8px">';
+  }else if(d.qr_path){
+   const signed=await sb.storage.from('provider-payment-qr').createSignedUrl(d.qr_path,600);
+   if(!signed.error&&signed.data?.signedUrl)qr='<img class="fr-pay-qr" src="'+frMarketEsc(signed.data.signedUrl)+'" alt="Shop UPI QR Code">';
+  }
+  panel.innerHTML='<div class="fr-pay-box"><h3>Pay to Shop / UPI QR</h3><div class="fr-pay-total" style="text-align:center">'+frMarketMoney(d.total_amount_paise)+'</div>'+qr+(upi?'<p style="text-align:center"><b>UPI ID:</b> '+frMarketEsc(upi)+'</p>':'<div class="notice">Shop UPI ID is not registered. Contact the Shop Owner.</div>')+(payUri?'<a class="fr-pay-link" href="'+frMarketEsc(payUri)+'">Open PhonePe / UPI App • ₹'+amount.toFixed(2)+'</a>':'')+'<div class="fr-pay-timer" id="frPayTimer_'+id+'">05:00</div><p class="tiny muted" style="text-align:center">Pay the exact accepted quotation amount within the payment window.</p><div class="notice">After payment, the Shop Owner must verify the receipt in their bank/UPI account and confirm it. Scanning the QR or sending a screenshot alone does not confirm payment.</div><div class="field"><label>Payment Reference / UPI Transaction ID</label><input id="frMarketPaymentReference_'+id+'" placeholder="Enter UPI transaction reference (min 4 chars)"></div><button class="btn purple" onclick="frCustomerClaimMarketPayment(\''+id+'\')">Submit Payment Reference to Shop</button><p class="tiny muted">Submitting a reference is only a payment claim. Shop must independently check its bank/UPI receipt. This does not mark payment verified.</p><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh Payment Status</button></div>';
+  const qrImg=$('frMarketDynamicQr_'+id);
+  if(qrImg){
+   qrImg.addEventListener('error',function(){
+    const fallback=this.dataset.fallback;
+    if(fallback){this.dataset.fallback='';this.src=fallback;return;}
+    this.style.display='none';
+    const note=document.createElement('div');note.className='notice';note.textContent='QR image could not load. Use Open PhonePe / UPI App or Copy UPI ID below.';
+    this.insertAdjacentElement('afterend',note);
+   });
+  }
   frStartMarketPayCountdown(id,d.expires_at,d.extension_used);
  }catch(e){panel.innerHTML='<div class="notice">'+frMarketEsc(e.message||e)+'</div>';await frLoadCustomerMarketOrders();}
 }
