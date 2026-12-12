@@ -579,12 +579,28 @@ async function loadPartnerProfile(){
         FOOD:['assigned','picked_up','out_for_delivery','on_the_way'],
         SHOP:['assigned','accepted','picked_up','out_for_delivery','on_the_way'],
         GOODS:['out_for_delivery'],
-        GROCERY:['accepted','ready','out_for_delivery','on_the_way'],
+        GROCERY:['out_for_delivery','on_the_way'],
         LAUNDRY:['assigned','accepted','in_progress','ready_for_delivery','out_for_delivery'],
         SERVICE:['assigned','accepted','in_progress','in progress'],
         ERS_RRS:['assigned'],STATION:['assigned'],
         CYCLE:['on the way','on_the_way']
        };
+       if(completionType==='GROCERY'&&['out_for_delivery','on_the_way'].includes(completionStatus)){
+        const fee=Number(j.amount||0);
+        const feeNote=document.createElement('small');feeNote.textContent='Delivery fee to collect from customer: ₹'+fee.toFixed(2)+' (separate from Store online payment).';feeNote.style.cssText='display:block;color:#9a4b00;font-weight:800;margin:8px 0';statusCell.appendChild(feeNote);
+        const collect=document.createElement('button');collect.className='btn';collect.textContent='Collect Delivery Charge';collect.addEventListener('click',async()=>{
+         if(!Number.isFinite(fee)||fee<0){alert('Delivery fee amount is unavailable. Refresh the assignment.');return}
+         if(fee===0){alert('No delivery fee is due for this order.');return}
+         const method=(prompt('How did the customer pay the delivery charge? Enter CASH or UPI.','CASH')||'').trim().toLowerCase();
+         if(!['cash','upi'].includes(method)){alert('Choose CASH or UPI.');return}
+         let reference=null;if(method==='upi'){reference=prompt('Enter the verified UPI UTR / transaction reference:');if(!reference||reference.trim().length<4){alert('A valid UPI reference is required.');return}}
+         if(!confirm('Confirm that you received ₹'+fee.toFixed(2)+' from the customer? The 6-digit delivery code will be verified after collection.'))return;
+         collect.disabled=true;collect.textContent='Recording collection…';
+         const result=await client.rpc('fr_partner_collect_market_delivery_fee',{p_order_id:j.source_id,p_method:method,p_reference:reference});
+         if(result.error||result.data?.ok!==true){alert('Delivery fee collection failed: '+(result.error?.message||'Not confirmed'));collect.disabled=false;collect.textContent='Retry collection';return}
+         alert('Delivery charge recorded as collected. Now ask the customer for the 6-digit code after handing over the order.');await loadJobs();
+        });statusCell.appendChild(collect);
+       }
        const completionReady=(completionStatuses[completionType]||[]).includes(completionStatus);
        if(completionReady){const otp=document.createElement('input');otp.inputMode='numeric';otp.maxLength=6;otp.placeholder='Customer Random 6-digit Delivery Code';otp.setAttribute('aria-label','Customer random delivery code');otp.style.cssText='width:150px;padding:9px;border:1px solid #a8d8b8;border-radius:9px;margin-top:8px';const verify=document.createElement('button');verify.className='btn';verify.textContent='Confirm Delivery with Random Code';verify.addEventListener('click',async()=>{if(!/^\d{6}$/.test(otp.value.trim())){alert('Ask the customer for the 6-digit completion code after the service is complete.');return}verify.disabled=true;verify.textContent='Verifying…';const result=await client.rpc('fr_partner_verify_service_completion_code',{p_service_type:completionType,p_booking_id:j.source_id,p_code:otp.value.trim()});if(result.error||result.data!==true){alert('Completion code not verified. Check the customer code and assignment.');verify.disabled=false;verify.textContent='Retry verification';return}alert('Customer confirmed completion successfully.');await loadJobs()});statusCell.append(otp,verify);const hint=document.createElement('small');hint.textContent='Ask the customer for the random delivery code only after the delivery is complete.';hint.style.cssText='display:block;color:#287344;font-weight:700;margin-top:5px';statusCell.appendChild(hint)}
        if(String(j.source_type||'').toUpperCase()==='FOOD'&&String(j.status||'').toLowerCase()==='delivered'){const collect=document.createElement('button');collect.className='btn';collect.textContent='Confirm COD Cash Collected';collect.addEventListener('click',async()=>{collect.disabled=true;collect.textContent='Checking order total…';const order=await client.from('fr_food_orders').select('total_amount,payment_method,payment_status').eq('id',j.source_id).maybeSingle();if(order.error||!order.data){alert('Could not load the assigned food order amount: '+(order.error?.message||'Order not found'));collect.disabled=false;collect.textContent='Retry COD collection';return}if(order.data.payment_method!=='cod'){alert('This order is not Cash on Delivery.');collect.remove();return}if(order.data.payment_status==='paid'){alert('COD payment is already recorded as collected.');await loadJobs();return}const amount=Number(order.data.total_amount);if(!Number.isFinite(amount)||amount<=0){alert('Invalid food order total.');collect.disabled=false;collect.textContent='Retry COD collection';return}if(!confirm('Confirm that you physically collected ₹'+amount.toFixed(2)+' cash from the customer?')){collect.disabled=false;collect.textContent='Confirm COD Cash Collected';return}collect.textContent='Saving collection…';const result=await client.rpc('fr_delivery_partner_collect_food_cod',{p_order_id:j.source_id,p_amount:amount});if(result.error||result.data?.ok!==true){alert('COD collection was not recorded: '+(result.error?.message||result.data?.code||'Server did not confirm.'));collect.disabled=false;collect.textContent='Retry COD collection';return}alert('COD cash collection recorded. Food order payment is now PAID.');await loadJobs()});statusCell.appendChild(collect)}
