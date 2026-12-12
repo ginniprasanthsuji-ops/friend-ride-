@@ -23,6 +23,9 @@ test('Shop quote requires a valid one-way route estimate before Store payment',(
  expect(customer).toContain('validPair(savedPin)');
  expect(customer).toContain('Destination GPS is invalid. Choose the exact delivery point on the map and save the pin.');
  expect(customer).toContain("String(rawLat).trim()===''");
+ expect(customer).toContain("Delivery Charge (pay at delivery): <b>'+(hasDeliveryEstimate?frMarketMoney(fee):'Not calculated')");
+ expect(customer).toContain('Choose exact delivery point on map');
+ expect(customer).toContain('Available after delivery estimate');
 });
 
 test('Delivery prices use one-way distance and agreed vehicle rates',()=>{
