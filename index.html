@@ -2146,13 +2146,13 @@ async function frSuperServiceNotice(service){
   <div class="notice" id="frCartQuoteNotice">After the partner confirms prices, the final total is displayed.</div>
   <div id="marketCartItems"></div>
   <div class="listrow"><b>Estimated Total</b><strong id="marketCartTotal">Price pending</strong></div>
-  <div class="notice">No extra FRIEND RIDE fee is charged to the customer. Pay the confirmed order amount directly to the shop using its registered QR/UPI. FRIEND RIDE partner commission is settled separately by the partner.</div>
+  <div class="notice">Customer payment includes the Partner fixed amount plus FRIEND RIDE 2.5% platform charge. The full QR total is paid to the Partner; FRIEND RIDE commission is recorded and collected through weekly settlement.</div>
   <div class="field"><label>Delivery Address</label><textarea id="marketCartAddress" placeholder="Enter / confirm delivery address"></textarea></div>
-  <div class="notice">Price-on-request items must be quoted by the shop first. Once all prices are confirmed, use the single button below to place the order and display the shop's registered QR/UPI details. No FRIEND RIDE fee is added.</div>
+  <div class="notice">Price-on-request items must be quoted by the Partner first. After confirmation, the payment QR shows the fixed amount plus the 2.5% FRIEND RIDE platform charge.</div>
   <button class="btn purple" id="frContinuePaymentBtn" onclick="marketCheckout()">Place Order & Pay Partner</button>
   <div id="frPaymentOptions" class="fr-payment-panel" style="display:none">
-   <h3>Pay the shop directly</h3>
-   <p class="muted">Scan the registered shop QR or use its UPI details to pay the confirmed order amount directly.</p>
+   <h3>Pay the Partner</h3>
+   <p class="muted">Scan the dynamic QR or open a UPI app. The complete amount shown below is credited to the Partner.</p>
    <div id="frPaymentMethods"></div>
    <div class="notice">Check the amount and shop name before paying. Payment confirmation must be recorded against this order by the shop/admin.</div>
   </div>
@@ -3765,7 +3765,7 @@ const FR_PLATFORM_PAYMENT_LINK='https://rzp.io/rzp/VDAnsnXS';
 function frCalcPlatformCharge(base){const n=Math.max(0,Number(base)||0);return Math.round(n*0.025*100)/100;}
 function frPlatformPaymentLinkOpen(base,label='Platform Charge'){const amount=frCalcPlatformCharge(base);if(amount<=0){alert('Platform fee amount is zero.');return;}const note=label+' — base ₹'+Number(base).toFixed(2)+', FRIEND RIDE platform fee (2.5%, capped at ₹25) ₹'+amount.toFixed(2)+', customer total ₹'+(Number(base)+amount).toFixed(2)+'. Partner receives the full base amount separately via QR.';alert(note+'\n\nRazorpay payment link opens next. Confirm the amount shown in Razorpay before paying.');window.open(FR_PLATFORM_PAYMENT_LINK,'_blank','noopener,noreferrer');}
 function frUpdateRidePlatformEstimate(){const inp=$('frRideFeeBase');const out=$('frRideFeeResult');if(!inp||!out)return;const base=Math.max(0,Number(inp.value)||0);const fee=frCalcPlatformCharge(base);out.textContent='Base amount: ₹'+base.toFixed(2)+' • FRIEND RIDE platform fee (2.5%): ₹'+fee.toFixed(2)+' • Partner/driver receives full base: ₹'+base.toFixed(2)+' • Customer total: ₹'+(base+fee).toFixed(2);const btn=$('frRideFeePayBtn');if(btn)btn.disabled=base<=0;}
-function frUpdatePlatformFeeEstimate(){const el=$('frPlatformFeeEstimate');if(el)el.textContent='No customer platform fee. Pay the confirmed order amount directly to the shop.';}
+function frUpdatePlatformFeeEstimate(){const el=$('frPlatformFeeEstimate');if(el)el.textContent='Customer QR total includes the Partner fixed amount plus FRIEND RIDE 2.5% platform charge. The full QR amount is paid to the Partner; commission is settled weekly.';}
 function frChangeCartQty(i,delta){if(!frMarketCart[i])return;frMarketCart[i].qty+=delta;if(frMarketCart[i].qty<=0)frMarketCart.splice(i,1);renderMarketCart();}
 function renderMarketCart(){
  const el=$('marketCartItems');if(!el)return;
