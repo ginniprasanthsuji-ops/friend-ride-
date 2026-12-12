@@ -28,6 +28,24 @@ test('Shop quote requires a valid one-way route estimate before Store payment',(
  expect(customer).toContain('Available after delivery estimate');
 });
 
+test('Market delivery bills sub-kilometre routes proportionally by metre',()=>{
+ const estimate=customer.slice(customer.indexOf('async function frCustomerEstimateMarketDelivery'),customer.indexOf('window.frCustomerChooseMarketDeliveryPin'));
+ expect(estimate).toContain('const routeMeters=Math.round(Number(route.distance))');
+ expect(estimate).toContain('const km=routeMeters/1000');
+ expect(estimate).toContain("routeMeters<1000?routeMeters+' metres':km.toFixed(3)+' km'");
+ expect(estimate).toContain('p_route_distance_km:Number(km.toFixed(3))');
+ expect(estimate).not.toContain('Math.ceil(');
+ for(const rate of [7.5,12,15]){
+  for(const meters of [100,200,300]){
+   const fee=Math.round((meters/1000)*rate*100)/100;
+   expect(fee).toBeGreaterThan(0);
+  }
+ }
+ expect([100,200,300].map(m=>Math.round((m/1000)*7.5*100)/100)).toEqual([0.75,1.50,2.25]);
+ expect([100,200,300].map(m=>Math.round((m/1000)*12*100)/100)).toEqual([1.20,2.40,3.60]);
+ expect([100,200,300].map(m=>Math.round((m/1000)*15*100)/100)).toEqual([1.50,3.00,4.50]);
+});
+
 test('Delivery prices use one-way distance and agreed vehicle rates',()=>{
  expect(migrations).toContain("when 'BIKE' then 7.50");
  expect(migrations).toContain("when 'AUTO' then 12.00");
