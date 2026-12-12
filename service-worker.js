@@ -1,5 +1,5 @@
 /* FRIEND RIDE service worker: notification display + safe app-shell cache */
-const CACHE='friendride-shell-v10';
+const CACHE='friendride-shell-v11';;
 const SHELL=['./','./index.html'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).catch(()=>{}));self.skipWaiting();});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})());});
