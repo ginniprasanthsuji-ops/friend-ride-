@@ -2214,6 +2214,12 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 <section id="referrals" class="page"><div class="card"><h2>Partner Referral Program</h2><div class="kpi-grid"><div class="kpi"><strong id="referralCode">FR-PARTNER</strong><span>Referral Code</span></div><div class="kpi"><strong>0</strong><span>Joined Partners</span></div><div class="kpi"><strong>₹0</strong><span>Rewards</span></div><div class="kpi"><strong>0</strong><span>Pending</span></div></div><button class="btn purple" onclick="sharePartnerReferral()">Share Referral</button><div class="notice">Reward eligibility and payouts require server-side validation.</div></div></section>
 <section id="partnerReports" class="page"><div class="card"><h2>Partner Reports</h2><div class="kpi-grid"><div class="kpi"><strong>₹0</strong><span>Gross Sales</span></div><div class="kpi"><strong>₹0</strong><span>Commission</span></div><div class="kpi"><strong>₹0</strong><span>Net Settlement</span></div><div class="kpi"><strong>0</strong><span>Completed Orders</span></div></div><div class="notice">Sales and settlement reports load from verified order/payment records after schema mapping.</div></div></section>
 <section id="adminDashboard" class="page"><div class="card hero"><div class="eyebrow">SUPER CONTROL PANEL</div><h1>Admin Dashboard</h1><p>Authorised platform administration</p></div>
+<div class="card" id="frAdminShopPaymentShortcut">
+ <h3>🏪 Shop QR / UPI Payment Test</h3>
+ <p class="muted">Open approved shops, view their live catalogue, add products and follow the same verified shop-payment flow. The shop's registered UPI / QR details are loaded for each order; this does not create a platform payment destination.</p>
+ <button class="btn purple" type="button" onclick="showPage('storeBrowse');loadApprovedStores()">Open Shop Catalogue & Payment</button>
+ <div class="notice" style="margin-top:10px">Payment is shown only after the shop confirms the final quotation. Copy UPI, PhonePe launch and QR are payment methods only; an order is marked paid only after actual shop/admin verification.</div>
+</div>
 <div class="card" id="frAdminServiceZones">
  <h3>📍 Service Zones · Per-Service Availability</h3>
  <p class="muted">Create a service area using six-digit PIN codes and choose exactly which services are active there.</p>
