@@ -7321,6 +7321,64 @@ function frStartMarketPayCountdown(id,expiresAt,extensionUsed){
  tick();window.frMarketPayTimer=setInterval(tick,1000);
 }
 </script>
+
+<script id="fr-admin-shop-payment-test-main">
+(function(){
+ function install(){
+  const host=document.getElementById('adminDashboard');
+  if(!host||document.getElementById('frAdminShopPaymentTest'))return;
+  const box=document.createElement('div');
+  box.id='frAdminShopPaymentTest';
+  box.className='card';
+  box.style.cssText='margin:16px 0;padding:16px;border:2px solid #6d55c7;border-radius:14px';
+  box.innerHTML='<h3>🧪 Shop UPI Payment — Admin Test</h3><p class="tiny">Admin loginతో Customer login అవసరం లేకుండా Shop payment flow పరీక్షించండి. UTR submit చేస్తే payment automatically Paid కాదు.</p><button type="button" class="btn purple" id="frAdminLoadShopPaymentOrders">Load Recent Shop Orders</button><div id="frAdminShopPaymentOrders" style="margin-top:12px"></div><div id="frAdminShopPaymentPanel" style="margin-top:12px"></div>';
+  host.appendChild(box);
+  document.getElementById('frAdminLoadShopPaymentOrders').addEventListener('click',frAdminLoadShopPaymentOrders);
+ }
+ window.frAdminLoadShopPaymentOrders=async function(){
+  const out=document.getElementById('frAdminShopPaymentOrders');if(!out)return;
+  if(!window.currentUser||String(window.selectedRole||'').toLowerCase()!=='admin'){out.textContent='Admin login required.';return;}
+  out.innerHTML='<div class="notice">Loading Shop orders…</div>';
+  try{
+   const {data,error}=await sb.rpc('fr_admin_list_market_payment_test_orders');if(error)throw error;
+   const rows=(data||[]).filter(x=>x.payment_status!=='paid');
+   if(!rows.length){out.innerHTML='<div class="notice">No unpaid Shop orders found in the last 30 days.</div>';return;}
+   out.innerHTML=rows.map(o=>'<div class="card" style="margin:8px 0;padding:10px"><b>'+frMarketEsc(o.order_number)+'</b> • ₹'+(Number(o.total_amount_paise||0)/100).toFixed(2)+'<p class="tiny">Shop: '+frMarketEsc(o.partner_name)+' • '+frMarketEsc(o.status)+' / '+frMarketEsc(o.payment_status)+'</p><button type="button" class="btn light" data-fr-admin-pay-order="'+frMarketEsc(o.order_id)+'">Open Payment Test</button></div>').join('');
+   out.querySelectorAll('[data-fr-admin-pay-order]').forEach(b=>b.addEventListener('click',()=>frAdminOpenShopPaymentTest(b.dataset.frAdminPayOrder)));
+  }catch(e){out.innerHTML='<div class="notice">Admin Shop orders failed: '+frMarketEsc(e.message||e)+'</div>';}
+ };
+ window.frAdminOpenShopPaymentTest=async function(id){
+  const panel=document.getElementById('frAdminShopPaymentPanel');if(!panel)return;
+  if(!window.currentUser||String(window.selectedRole||'').toLowerCase()!=='admin'){panel.textContent='Admin login required.';return;}
+  panel.innerHTML='<div class="notice">Loading exact payment amount and Partner UPI details…</div>';
+  try{
+   const {data,error}=await sb.rpc('fr_customer_market_payment_details',{p_order_id:id});if(error)throw error;
+   const d=Array.isArray(data)?data[0]:data;if(!d)throw Error('Payment details unavailable');
+   const amountPaise=Number(d.total_amount_paise),amount=amountPaise/100;
+   if(!Number.isSafeInteger(amountPaise)||amountPaise<=0)throw Error('Invalid accepted order amount');
+   const upi=String(d.upi_id||'').trim(),phone=String(d.phonepe_number||'').replace(/\\D/g,'');
+   const note='FRIEND RIDE '+String(d.order_number||'Order').replace(/[^a-zA-Z0-9 -]/g,'').slice(0,35);
+   const params=upi?new URLSearchParams({pa:upi,pn:'FRIEND RIDE Shop',am:amount.toFixed(2),cu:'INR',tn:note}):null;
+   const uri=params?'upi://pay?'+params.toString():'';
+   const phoneIntent=params?'intent://pay?'+params.toString()+'#Intent;scheme=upi;package=com.phonepe.app;end':'';
+   const qr=uri?'https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data='+encodeURIComponent(uri):'';
+   panel.innerHTML='<div class="card" style="padding:14px"><h3>Admin Payment Test • '+frMarketEsc(d.order_number)+'</h3><div style="font-size:28px;font-weight:900;text-align:center">₹'+amount.toFixed(2)+'</div><p class="tiny" style="text-align:center">Exact accepted order amount • No Razorpay</p>'+(qr?'<img src="'+frMarketEsc(qr)+'" alt="Exact amount UPI QR" style="display:block;width:240px;max-width:100%;margin:12px auto;background:white">':'<div class="notice">Partner UPI ID not registered; QR unavailable.</div>')+(upi?'<p>UPI ID: <b>'+frMarketEsc(upi)+'</b></p><button type="button" class="btn light" id="frAdminCopyUpi">Copy UPI ID</button>':'')+(phone?'<p>PhonePe: <b>'+frMarketEsc(phone)+'</b></p><button type="button" class="btn light" id="frAdminCopyPhone">Copy PhonePe Number</button>':'')+(uri?'<a class="btn purple" style="display:block;text-align:center;margin-top:8px;text-decoration:none" href="'+frMarketEsc(phoneIntent)+'">Open PhonePe • ₹'+amount.toFixed(2)+'</a><a class="btn light" style="display:block;text-align:center;margin-top:8px;text-decoration:none" href="'+frMarketEsc(uri)+'">Open Any UPI App • ₹'+amount.toFixed(2)+'</a>':'')+'<div class="notice" style="margin-top:12px">Admin test: actual payment creditను UPI/bank statementలో చూసి మాత్రమే UTR నమోదు చేయండి. UTR submit చేయడం మాత్రమే Paid కాదు.</div><label>UTR Number / Transaction ID</label><input id="frAdminShopPaymentRef" maxlength="160" placeholder="Enter actual UTR / Transaction ID"><button type="button" class="btn purple" id="frAdminSubmitShopPaymentRef">Submit Reference for Verification</button><div id="frAdminShopPaymentResult" class="tiny"></div></div>';
+   document.getElementById('frAdminCopyUpi')?.addEventListener('click',()=>frCopyPaymentText(upi,'UPI ID'));
+   document.getElementById('frAdminCopyPhone')?.addEventListener('click',()=>frCopyPaymentText(phone,'PhonePe Number'));
+   document.getElementById('frAdminSubmitShopPaymentRef')?.addEventListener('click',async()=>{
+    const ref=String(document.getElementById('frAdminShopPaymentRef')?.value||'').trim();
+    if(ref.length<4||ref.length>160){alert('Enter valid UTR / Transaction ID (4–160 characters).');return;}
+    if(!confirm('Submit this reference? This will NOT mark payment Paid.'))return;
+    const result=document.getElementById('frAdminShopPaymentResult');
+    try{const {data,error}=await sb.rpc('fr_customer_claim_market_payment',{p_order_id:id,p_reference:ref});if(error)throw error;if(result)result.textContent='Reference submitted. Payment remains verification pending until Partner verifies actual bank credit.';await frAdminLoadShopPaymentOrders();}
+    catch(e){if(result)result.textContent=e.message||String(e);}
+   });
+  }catch(e){panel.innerHTML='<div class="notice">'+frMarketEsc(e.message||e)+'</div>';}
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+ const observer=new MutationObserver(install);observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
