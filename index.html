@@ -2148,7 +2148,7 @@ async function frSuperServiceNotice(service){
   <div class="listrow"><b>Estimated Total</b><strong id="marketCartTotal">Price pending</strong></div>
   <div class="notice">No extra FRIEND RIDE fee is charged to the customer. Pay the confirmed order amount directly to the shop using its registered QR/UPI. FRIEND RIDE partner commission is settled separately by the partner.</div>
   <div class="field"><label>Delivery Address</label><textarea id="marketCartAddress" placeholder="Enter / confirm delivery address"></textarea></div>
-  <div class="notice">Price on Request items are sent to the selected partner for a quote. Payment can be initiated only after partner price confirmation and secure payment integration.</div>
+  <div class="notice">Price-on-request items must be quoted by the shop first. Once all prices are confirmed, use the single button below to place the order and display the shop's registered QR/UPI details. No FRIEND RIDE fee is added.</div>
   <button class="btn purple" id="frContinuePaymentBtn" onclick="marketCheckout()">Place Order & Pay Partner</button>
   <div id="frPaymentOptions" class="fr-payment-panel" style="display:none">
    <h3>Pay the shop directly</h3>
@@ -3822,7 +3822,7 @@ async function marketCheckout(){
   showPage('marketCart');
   alert('Order '+orderNo+' placed. Scan the shop QR and pay ₹'+total.toFixed(2)+' directly to the shop.');
  }catch(e){alert('Order save failed: '+(e.message||e));}
- finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Continue to Payment';}}
+ finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Place Order & Pay Partner';}}
 }
 
 document.addEventListener('DOMContentLoaded',()=>{renderRestaurantList();renderMarketCart();frCartUpdateBadges();});
