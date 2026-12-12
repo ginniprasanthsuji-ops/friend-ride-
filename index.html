@@ -5148,11 +5148,13 @@ async function frCustomerAcceptQuote(id){
   showPage('marketCart');
   const panel=$('frPaymentOptions');
   const methods=$('frPaymentMethods');
-  if(panel)panel.style.display='block';
-  if(methods)methods.innerHTML='<div class="notice">Opening secure shop payment details…</div>';
-  await frLoadStorePaymentOptions(null,amount,d.order_number||'Order',id);
-  if(panel){panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'start'});}
-  if(methods&&!methods.innerHTML.trim())methods.innerHTML='<div class="notice">Payment details could not be displayed. Please refresh Orders and try again.</div>';
+  if(!panel||!methods)throw new Error('Payment page section is missing. Please refresh FRIEND RIDE and accept the quotation again.');
+  panel.style.display='block';
+  methods.innerHTML='<div class="notice">Opening secure shop payment details…</div>';
+  const paymentDetails=await frLoadStorePaymentOptions(null,amount,d.order_number||'Order',id);
+  if(!paymentDetails)throw new Error(methods.textContent?.trim()||'Payment QR details could not be loaded. Please refresh Orders and try again.');
+  panel.style.display='block';
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
   await frLoadCustomerMarketOrders();
   showMessage('Quotation accepted. Review the exact amount and scan the shop QR to pay.','good');
  }catch(e){
