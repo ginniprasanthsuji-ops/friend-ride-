@@ -3788,17 +3788,25 @@ function frStartMarketPaymentTimer(expiresAt,orderId){
 }
 async function frRefreshMarketPaymentStatus(orderId){
  try{
-  const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
-  const rows=Array.isArray(data)?data:[];
-  const order=rows.find(x=>String(x.order_id||x.id)===String(orderId));
+  const tick=await sb.rpc('fr_customer_tick_market_payment',{p_order_id:orderId});if(tick.error)throw tick.error;
+  const state=tick.data||{};
   const el=document.getElementById('frMarketPaymentStatus');
-  if(order&&String(order.payment_status||'').toLowerCase()==='paid'){
-   if(el){el.textContent='Payment confirmed • Paid ₹'+(Number(order.total_amount_paise||0)/100).toFixed(2);el.className='notice status ok';}
+  if(state.payment_status==='paid'){
+   if(el){el.textContent='Payment confirmed • Paid';el.className='notice status ok';}
    const timer=document.getElementById('frMarketPaymentTimer');if(timer)timer.textContent='Payment confirmed.';
    if(window.frMarketPaymentTimerHandle)clearInterval(window.frMarketPaymentTimerHandle);
+   if(window.frMarketPaymentPollHandle)clearInterval(window.frMarketPaymentPollHandle);
    return true;
   }
-  if(el)el.textContent='Payment is not yet confirmed. If you already paid, enter/share your UPI UTR with the Partner/Admin for verification.';
+  if(state.payment_status==='expired'||state.status==='cancelled'){
+   if(el){el.textContent='Payment time expired. This order is cancelled. Please place a new order.';el.className='notice status error';}
+   const timer=document.getElementById('frMarketPaymentTimer');if(timer)timer.textContent='5-minute payment window expired.';
+   if(window.frMarketPaymentTimerHandle)clearInterval(window.frMarketPaymentTimerHandle);
+   if(window.frMarketPaymentPollHandle)clearInterval(window.frMarketPaymentPollHandle);
+   return false;
+  }
+  if(state.expires_at)frStartMarketPaymentTimer(state.expires_at,orderId);
+  if(el)el.textContent='Payment is not yet confirmed. If you already paid, share your UPI UTR with the Partner/Admin for verification.';
  }catch(e){const el=document.getElementById('frMarketPaymentStatus');if(el)el.textContent='Could not refresh payment status: '+(e.message||e);}
  return false;
 }
@@ -3819,7 +3827,7 @@ async function frLoadStorePaymentOptions(storeId,amount,orderNo,orderId){
   if(p.phonepe_number)out+='<div style="margin-top:12px"><b>PhonePe Number</b><div style="font-size:20px">'+safe(p.phonepe_number)+'</div><button class="btn light" type="button" onclick="frCopyPaymentText('+JSON.stringify(p.phonepe_number)+',\'PhonePe Number\')">Copy PhonePe Number</button></div>';
   if(p.partner_qr_path){const {data:sd,error:se}=await sb.storage.from('partner-qr').createSignedUrl(p.partner_qr_path,300);if(!se&&sd?.signedUrl)out+='<div class="tiny" style="margin-top:10px">Partner registered QR (reference)</div><img src="'+sd.signedUrl+'" alt="Partner registered QR" style="max-width:180px;width:100%;margin:8px auto;display:block">';}
   out+='<div id="frMarketPaymentTimer" class="notice" style="margin-top:12px">Payment time: 5:00 remaining</div><div id="frMarketPaymentStatus" class="notice">Checking payment confirmation…</div><button class="btn light" type="button" onclick="frRefreshMarketPaymentStatus('+JSON.stringify(orderId)+')">Refresh Payment Status</button><div class="notice" style="margin-top:12px">Payment confirmation appears after the Partner/Admin verifies the UPI transaction. Keep your UPI transaction reference.</div></div>';
-  methods.innerHTML=out;frStartMarketPaymentTimer(null,orderId);frRefreshMarketPaymentStatus(orderId);
+  methods.innerHTML=out;frRefreshMarketPaymentStatus(orderId);
   if(window.frMarketPaymentPollHandle)clearInterval(window.frMarketPaymentPollHandle);
   window.frMarketPaymentPollHandle=setInterval(()=>frRefreshMarketPaymentStatus(orderId),5000);
   return p;
