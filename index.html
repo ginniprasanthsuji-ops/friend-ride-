@@ -2146,16 +2146,15 @@ async function frSuperServiceNotice(service){
   <div class="notice" id="frCartQuoteNotice">After the partner confirms prices, the final total is displayed.</div>
   <div id="marketCartItems"></div>
   <div class="listrow"><b>Estimated Total</b><strong id="marketCartTotal">Price pending</strong></div>
-  <div id="frPlatformFeeEstimate" class="notice" aria-live="polite">Platform charge estimate (2.5%) will appear when item prices are confirmed.</div>
-  <div class="card" style="margin-top:12px"><h3>FRIEND RIDE Platform Fee — 2.5%</h3><p class="tiny">NO SPLIT PAYMENT. The customer first pays only the FRIEND RIDE platform fee (2.5%, maximum ₹25) through Razorpay. After fee payment confirmation, show the assigned Driver QR (Ride) or Partner QR (Shop/Service) so the base amount is paid directly to the provider. The QR step must unlock only after server-verified fee confirmation; full end-to-end payment/QR unlock integration is still pending.</p><div class="field"><label>Ride / Order / Service Amount (₹)</label><input id="frRideFeeBase" type="number" min="0" step="0.01" placeholder="Enter amount" oninput="frUpdateRidePlatformEstimate()"></div><div id="frRideFeeResult" class="notice" aria-live="polite">Enter an amount to see the fee calculation.</div><button class="btn purple" id="frRideFeePayBtn" disabled onclick="frPlatformPaymentLinkOpen($('frRideFeeBase').value,'Ride / Order / Service Platform Fee')">Pay FRIEND RIDE 2.5% Fee</button><p class="tiny">Payment flow (NO SPLIT): 1) Pay only the calculated FRIEND RIDE platform fee through Razorpay. 2) After fee-payment confirmation, customer should see the assigned Driver QR (ride) or Partner QR (shop/service) to pay the full base amount directly. QR-after-fee integration is still being connected to a verified provider QR source; do not treat a customer “paid” tap as payment verification. Razorpay link: <a href="https://rzp.io/rzp/VDAnsnXS" target="_blank" rel="noopener noreferrer">Open FRIEND RIDE platform fee link</a>. Dynamic amount prefill is not verified—confirm the fee amount at checkout.</p></div>
+  <div class="notice">No extra FRIEND RIDE fee is charged to the customer. Pay the confirmed order amount directly to the shop using its registered QR/UPI. FRIEND RIDE partner commission is settled separately by the partner.</div>
   <div class="field"><label>Delivery Address</label><textarea id="marketCartAddress" placeholder="Enter / confirm delivery address"></textarea></div>
   <div class="notice">Price on Request items are sent to the selected partner for a quote. Payment can be initiated only after partner price confirmation and secure payment integration.</div>
-  <button class="btn purple" id="frContinuePaymentBtn" onclick="marketCheckout()">Continue to Payment</button>
+  <button class="btn purple" id="frContinuePaymentBtn" onclick="marketCheckout()">Place Order & Pay Partner</button>
   <div id="frPaymentOptions" class="fr-payment-panel" style="display:none">
-   <h3>Choose a store payment method.</h3>
-   <p class="muted">This order displays the payment details submitted by the partner.</p>
+   <h3>Pay the shop directly</h3>
+   <p class="muted">Scan the registered shop QR or use its UPI details to pay the confirmed order amount directly.</p>
    <div id="frPaymentMethods"></div>
-   <div class="notice">The payment option is displayed only. Secure payment verification and order confirmation require backend integration.</div>
+   <div class="notice">Check the amount and shop name before paying. Payment confirmation must be recorded against this order by the shop/admin.</div>
   </div>
  </div>
 </section>
@@ -3760,7 +3759,7 @@ const FR_PLATFORM_PAYMENT_LINK='https://rzp.io/rzp/VDAnsnXS';
 function frCalcPlatformCharge(base){const n=Math.max(0,Number(base)||0);return Math.round(Math.min(25,n*0.025)*100)/100;}
 function frPlatformPaymentLinkOpen(base,label='Platform Charge'){const amount=frCalcPlatformCharge(base);if(amount<=0){alert('Platform fee amount is zero.');return;}const note=label+' — base ₹'+Number(base).toFixed(2)+', FRIEND RIDE platform fee (2.5%, capped at ₹25) ₹'+amount.toFixed(2)+', customer total ₹'+(Number(base)+amount).toFixed(2)+'. Partner receives the full base amount separately via QR.';alert(note+'\n\nRazorpay payment link opens next. Confirm the amount shown in Razorpay before paying.');window.open(FR_PLATFORM_PAYMENT_LINK,'_blank','noopener,noreferrer');}
 function frUpdateRidePlatformEstimate(){const inp=$('frRideFeeBase');const out=$('frRideFeeResult');if(!inp||!out)return;const base=Math.max(0,Number(inp.value)||0);const fee=frCalcPlatformCharge(base);out.textContent='Base amount: ₹'+base.toFixed(2)+' • FRIEND RIDE platform fee (2.5%, max ₹25): ₹'+fee.toFixed(2)+' • Partner/driver receives full base: ₹'+base.toFixed(2)+' • Customer total: ₹'+(base+fee).toFixed(2);const btn=$('frRideFeePayBtn');if(btn)btn.disabled=base<=0;}
-function frUpdatePlatformFeeEstimate(){const el=$('frPlatformFeeEstimate');if(!el)return;const hasAsk=frMarketCart.some(x=>x.price==null);if(!frMarketCart.length||hasAsk){el.textContent='Platform charge (2.5%): estimate will be shown after all item prices/quotes are confirmed.';return;}const subtotal=frMarketCart.reduce((n,x)=>n+(Number(x.price)||0)*x.qty,0);const fee=frCalcPlatformCharge(subtotal);el.textContent='Items: ₹'+subtotal.toFixed(2)+' • FRIEND RIDE platform charge (2.5%): ₹'+fee.toFixed(2)+' • Partner payment via QR: ₹'+subtotal.toFixed(2)+' • Customer total (base + platform fee): ₹'+(subtotal+fee).toFixed(2)+' • Delivery charge, if any, separate.';}
+function frUpdatePlatformFeeEstimate(){const el=$('frPlatformFeeEstimate');if(el)el.textContent='No customer platform fee. Pay the confirmed order amount directly to the shop.';}
 function frChangeCartQty(i,delta){if(!frMarketCart[i])return;frMarketCart[i].qty+=delta;if(frMarketCart[i].qty<=0)frMarketCart.splice(i,1);renderMarketCart();}
 function renderMarketCart(){
  const el=$('marketCartItems');if(!el)return;
@@ -3792,6 +3791,7 @@ async function marketCheckout(){
   if(ids.length!==1)throw Error("Choose a store with items before checkout.");
   if(frMarketCart.some(x=>!Number.isInteger(Number(x.qty))||Number(x.qty)<1||Number(x.qty)>99))throw Error("Each cart item quantity must be between 1 and 99.");
   if(frMarketCart.some(x=>x.price!=null&&(!Number.isFinite(Number(x.price))||Number(x.price)<0)))throw Error("Cart contains an invalid item price. Remove the item and try again.");
+  if(frMarketCart.some(x=>x.price==null))throw Error("Please wait for the shop to confirm all item prices before paying.");
   const items=frMarketCart.map(x=>({name:String(x.name||'').trim(),quantity:Number(x.qty),catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
   if(items.some(x=>!x.name))throw Error("Cart item details are unavailable.");
   const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=true;btn.textContent='Submitting order…';}
@@ -3812,8 +3812,14 @@ async function marketCheckout(){
   const orderNo=result?.order_number||String(orderId||'').slice(0,8);
   if(!orderId)throw Error("Order ID is missing. Check the Supabase RPC response.");
   frMarketCart=[];renderMarketCart();try{localStorage.removeItem('fr_market_checkout_request');}catch(_){}
-  alert('Order submitted to Partner. Order No: '+orderNo+' — Please wait for Partner price confirmation.');
-  showPage('orders');
+  const panel=$('frPaymentOptions');if(panel)panel.style.display='block';
+  await frLoadStorePaymentOptions(ids[0]);
+  const methods=$('frPaymentMethods');
+  if(methods&&!methods.innerHTML.trim())methods.innerHTML='<div class="notice">Shop payment QR/UPI details are not available. Contact the shop before paying.</div>';
+  const total=items.reduce((sum,x)=>sum+(Number(x.unit_price_paise)||0)*x.quantity,0)/100;
+  const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Order '+orderNo+' placed. Pay the shop directly: ₹'+total.toFixed(2)+'. No customer platform fee.';
+  showPage('marketCart');
+  alert('Order '+orderNo+' placed. Scan the shop QR and pay ₹'+total.toFixed(2)+' directly to the shop.');
  }catch(e){alert('Order save failed: '+(e.message||e));}
  finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Continue to Payment';}}
 }
