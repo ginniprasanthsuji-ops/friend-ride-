@@ -5383,7 +5383,7 @@ async function frLoadCustomerMarketOrders(){
  try{
   const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
   if(!data?.length){el.innerHTML='<div class="empty-state">No shop orders available.</div>';return;}
-  const enriched=await Promise.all(data.map(async o=>{try{const r=await sb.rpc('fr_customer_market_delivery_details',{p_order_id:o.order_id});if(r.error)throw r.error;return {...o,...(r.data||{})};}catch(e){console.warn('Delivery detail unavailable for '+o.order_id,e);return o;}}));
+  const enriched=await Promise.all(data.map(async o=>{try{const r=await sb.rpc('fr_customer_market_delivery_details',{p_order_id:o.order_id});if(r.error)throw r.error;const row={...o,...(r.data||{})};if(o.payment_status==='paid'&&!['delivered','cancelled','completed'].includes(String(o.status||'').toLowerCase())){const code=await sb.rpc('fr_customer_issue_service_completion_code',{p_service_type:'GROCERY',p_booking_id:o.order_id});if(!code.error)row.delivery_code=code.data;}return row;}catch(e){console.warn('Delivery detail unavailable for '+o.order_id,e);return o;}}));
   el.innerHTML=enriched.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
    const lines=items.map(i=>'<div class="listrow"><span>'+frMarketEsc(i.item_name)+' × '+frMarketEsc(i.quantity)+'</span><b>'+(i.partner_quote_paise==null?'Price pending':frMarketMoney(Number(i.partner_quote_paise)*Number(i.quantity)))+'</b></div>').join('');
