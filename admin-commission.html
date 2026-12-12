@@ -28,7 +28,7 @@ async function load(){
   db.from('fr_partner_commission_collections').select('id,statement_id,partner_id,amount_received,payment_method,utr_reference,received_on,verification_status,created_at').eq('verification_status','pending').order('created_at',{ascending:false}).limit(200)
  ]);
  if(p.error)throw p.error;if(s.error)throw s.error;if(c.error)throw c.error;
- partners=p.data||[];statements=s.data||[];
+ partners=p.data||[];statements=(s.data||[]).slice(0,1);
  $('partnerCount').textContent=partners.length;
  $('totalDue').textContent=money(partners.reduce((a,x)=>a+Number(x.outstanding||0),0));
  $('totalPaid').textContent=money(partners.reduce((a,x)=>a+Number(x.amount_paid||0),0));
