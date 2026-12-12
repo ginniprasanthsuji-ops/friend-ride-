@@ -5278,37 +5278,19 @@ async function frLoadCustomerMarketOrders(){
  }catch(e){el.innerHTML='<div class="notice">Could not load shop orders: '+frMarketEsc(e.message||e)+'</div>';}
 }
 async function frCustomerAcceptQuote(id){
- const quoteCard=document.querySelector('[data-market-order-id="'+CSS.escape(id)+'"]');
- if(!quoteCard||quoteCard.dataset.deliveryEstimate!=='ready'){alert('Calculate and review the one-way delivery route and charge before confirming the quotation.');return;}
+ const card=document.querySelector('[data-market-order-id="'+CSS.escape(id)+'"]');
+ if(!card||card.dataset.deliveryEstimate!=='ready'){alert('First calculate and review the delivery route and charge.');return;}
+ const fee=Number(card.dataset.deliveryFee||0);
  const btn=[...document.querySelectorAll('#frCustomerMarketOrders button')].find(b=>b.getAttribute('onclick')?.includes("frCustomerAcceptQuote('"+id+"'"));
- if(btn){btn.disabled=true;btn.textContent='Opening payment…';}
+ if(btn){btn.disabled=true;btn.textContent='Confirming quotation…';}
  try{
-  const {error}=await sb.rpc('fr_customer_accept_market_quote',{p_order_id:id});
-  if(error)throw error;
-  const {data,error:detailsError}=await sb.rpc('fr_customer_market_payment_details',{p_order_id:id});
-  if(detailsError)throw detailsError;
-  const d=Array.isArray(data)?data[0]:data;
-  if(!d)throw new Error('Quotation accepted, but the payment window is not active. Refresh Orders and try again.');
-  const amount=Number(d.total_amount_paise)/100;
-  if(!Number.isFinite(amount)||amount<=0)throw new Error('The accepted quotation has no valid final payment amount.');
-  showPage('marketCart');
-  const panel=$('frPaymentOptions');
-  const methods=$('frPaymentMethods');
-  if(!panel||!methods)throw new Error('Payment page section is missing. Please refresh FRIEND RIDE and accept the quotation again.');
-  panel.style.display='block';
-  methods.innerHTML='<div class="notice">Opening secure shop payment details…</div>';
-  const paymentDetails=await frLoadStorePaymentOptions(null,amount,d.order_number||'Order',id);
-  if(!paymentDetails)throw new Error(methods.textContent?.trim()||'Payment QR details could not be loaded. Please refresh Orders and try again.');
-  panel.style.display='block';
-  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  const {data,error}=await sb.rpc('fr_customer_accept_market_quote',{p_order_id:id});if(error)throw error;
+  const accepted=Array.isArray(data)?data[0]:data;
+  if(!accepted||accepted.status!=='payment_pending')throw Error('Shop payment session was not created.');
   await frLoadCustomerMarketOrders();
-  showMessage('Quotation accepted. Review the exact amount and scan the shop QR to pay.','good');
- }catch(e){
-  await frLoadCustomerMarketOrders();
-  alert(e.message||e);
- }finally{
-  if(btn){btn.disabled=false;btn.textContent='Accept Partner Quote';}
- }
+  await frCustomerOpenMarketPayment(id);
+  alert('Quotation accepted. Scan the Shop QR to pay ₹'+(Number(accepted.total_paise)/100).toFixed(2)+'. Delivery charge ₹'+fee.toFixed(2)+' is payable to the delivery partner after delivery.');
+ }catch(e){alert(e.message||e);await frLoadCustomerMarketOrders();}
 }
 async function frCustomerOpenMarketPayment(id){
  const panel=$('frPayPanel_'+id);if(!panel)return;
