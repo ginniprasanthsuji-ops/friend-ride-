@@ -3769,7 +3769,7 @@ function renderMarketCart(){
  $('marketCartTotal').textContent=frMarketCart.some(x=>x.price==null)?'Quotation pending for Ask Price items':'₹'+frMarketCart.reduce((n,x)=>n+(x.price||0)*x.qty,0).toFixed(2);
  const p=$('frPaymentOptions');if(p)p.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();
 }
-async function frCopyPaymentText(value,label){
+async async function frCopyPaymentText(value,label){
  const textValue=String(value||'').trim();if(!textValue){alert(label+' not available.');return false;}
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(textValue);alert(label+' copied.');return true;}}catch(_){}
  try{const el=document.createElement('textarea');el.value=textValue;el.setAttribute('readonly','');el.style.position='fixed';el.style.opacity='0';el.style.left='-9999px';document.body.appendChild(el);el.focus();el.select();el.setSelectionRange(0,el.value.length);const ok=document.execCommand('copy');el.remove();if(ok){alert(label+' copied.');return true;}}catch(_){}
@@ -3777,7 +3777,10 @@ async function frCopyPaymentText(value,label){
 }
 function frOpenUpiApp(encodedUrl){
  const url=String(encodedUrl||'');if(!url.startsWith('upi://pay?')){alert('Valid UPI payment link is unavailable.');return;}
- try{window.location.assign(url);}catch(e){const a=document.createElement('a');a.href=url;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
+ // Use a real anchor click inside the user's tap gesture; Android can then show installed UPI handlers.
+ const a=document.createElement('a');a.setAttribute('href',url);a.setAttribute('aria-label','Open UPI payment app');a.style.position='fixed';a.style.left='-9999px';document.body.appendChild(a);
+ try{a.click();}catch(e){window.location.href=url;}
+ setTimeout(()=>{try{a.remove();}catch(_){}},1200);
 }
 function frStartMarketPaymentTimer(expiresAt,orderId){
  const el=document.getElementById('frMarketPaymentTimer');if(!el)return;
