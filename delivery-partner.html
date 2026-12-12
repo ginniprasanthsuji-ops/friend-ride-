@@ -691,7 +691,7 @@ async function loadPartnerProfile(){
        const card=document.createElement('div');card.className='slot';
        const title=document.createElement('b');title.textContent='GROCERY · '+(grocery.order_number||'Grocery order');
        const detail=document.createElement('p');detail.className='muted';
-       detail.textContent='Order amount ₹'+Number(grocery.amount||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+' · '+new Date(grocery.created_at).toLocaleString();
+       detail.textContent='Delivery fee payable by customer after handover: ₹'+Number(grocery.amount||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+' · '+new Date(grocery.created_at).toLocaleString();
        const accept=document.createElement('button');accept.className='btn';accept.textContent='Accept grocery order';
        accept.addEventListener('click',async()=>{
          accept.disabled=true;accept.textContent='Accepting…';
