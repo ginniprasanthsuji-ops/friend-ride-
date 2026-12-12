@@ -3875,9 +3875,10 @@ async function marketCheckout(){
   frMarketCart=[];renderMarketCart();try{localStorage.removeItem('fr_market_checkout_request');}catch(_){}
   const panel=$('frPaymentOptions');if(panel)panel.style.display='none';
   const methods=$('frPaymentMethods');if(methods)methods.innerHTML='';
-  const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Order '+orderNo+' submitted to Partner. Wait for the Partner quotation, then tap Accept Partner Quote. Payment QR will appear only for the accepted final amount.';
-  showPage('marketCart');
-  alert('Order '+orderNo+' submitted. Payment is not due yet. Wait for the Partner quotation and accept it to open the exact payment amount.');
+  const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Order '+orderNo+' submitted. Open Orders to track the Partner quotation. Payment QR appears only after you accept the Partner\'s final quotation.';
+  showPage('orders');
+  await frLoadCustomerMarketOrders();
+  showMessage('Order '+orderNo+' submitted successfully. Track the Partner quotation in Orders. Payment is not due yet.','good');
  }catch(e){alert('Order save failed: '+(e.message||e));}
  finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Place Order & Pay Partner';}}
 }
