@@ -29,7 +29,9 @@ test('Shop quote requires a valid one-way route estimate before Store payment',(
 });
 
 test('Market delivery bills sub-kilometre routes proportionally by metre',()=>{
- const estimate=customer.slice(customer.indexOf('async function frCustomerEstimateMarketDelivery'),customer.indexOf('window.frCustomerChooseMarketDeliveryPin'));
+ const start=customer.indexOf('async function frCustomerEstimateMarketDelivery');
+ const end=customer.indexOf('async function frCustomerAcceptQuote',start);
+ const estimate=customer.slice(start,end);
  expect(estimate).toContain('const routeMeters=Math.round(Number(route.distance))');
  expect(estimate).toContain('const km=routeMeters/1000');
  expect(estimate).toContain("routeMeters<1000?routeMeters+' metres':km.toFixed(3)+' km'");
