@@ -1423,6 +1423,14 @@ body{background:#f8fafc!important}
 }
 </style>
 
+
+<style id="fr-mou-certificate-footer-layout">
+/* Certificate is part of dashboard flow and must never cover fixed navigation. */
+#driverDashboard,#partnerDashboard{padding-bottom:calc(160px + env(safe-area-inset-bottom)) !important;}
+#driverDashboard #frPartnerCertificateCard,#partnerDashboard #frPartnerCertificateCard,#frPartnerCertificateCard{position:static !important;inset:auto !important;top:auto !important;right:auto !important;bottom:auto !important;left:auto !important;transform:none !important;z-index:1 !important;display:block !important;width:100% !important;max-width:100% !important;max-height:none !important;overflow:visible !important;box-sizing:border-box !important;clear:both !important;margin:22px 0 36px !important;}
+.bottom.premium-bottom{z-index:1000 !important;}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom)) !important;}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
@@ -7067,7 +7075,7 @@ async function frAdminUpdateSupportTicket(id,status){
 })();
 </script>
 
-<script src="./friendride-certificates.js?v=20261212-4"></script>
+<script src="./friendride-certificates.js?v=20261212-footerfix-5"></script>
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">

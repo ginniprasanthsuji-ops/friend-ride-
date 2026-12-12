@@ -36,13 +36,15 @@
    card.style.setProperty('max-height','none','important');
    card.style.setProperty('overflow','visible','important');
    card.style.setProperty('box-sizing','border-box','important');
-   card.style.setProperty('margin','20px 0 36px','important');
+   card.style.setProperty('margin','22px 0 36px','important');
+   card.style.setProperty('display','block','important');
+   card.style.setProperty('clear','both','important');
    card.style.setProperty('scroll-margin-bottom','36px','important');
    const dashboard=document.getElementById(String(role||'').toLowerCase()==='driver'?'driverDashboard':'partnerDashboard');
    // Append as the final dashboard child, never as a body-level floating overlay.
    if(dashboard) {
      dashboard.appendChild(card);
-     dashboard.style.setProperty('padding-bottom','max(28px, env(safe-area-inset-bottom))','important');
+     dashboard.style.setProperty('padding-bottom','calc(160px + env(safe-area-inset-bottom))','important');
    }
    const toggle=card.querySelector('#frCertificateToggle');
    if(toggle && !toggle.dataset.frBound){
