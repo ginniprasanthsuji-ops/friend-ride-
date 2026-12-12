@@ -3769,23 +3769,29 @@ function renderMarketCart(){
  $('marketCartTotal').textContent=frMarketCart.some(x=>x.price==null)?'Quotation pending for Ask Price items':'₹'+frMarketCart.reduce((n,x)=>n+(x.price||0)*x.qty,0).toFixed(2);
  const p=$('frPaymentOptions');if(p)p.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();
 }
-async function frLoadStorePaymentOptions(storeId){
- const panel=$('frPaymentOptions'),methods=$('frPaymentMethods');if(!panel||!methods)return;
- panel.style.display='block';methods.innerHTML='<div class="notice">Store payment details loading…</div>';
+async function frLoadStorePaymentOptions(storeId,amount,orderNo){
+ const panel=$('frPaymentOptions'),methods=$('frPaymentMethods');if(!panel||!methods)return null;
+ panel.style.display='block';methods.innerHTML='<div class="notice">Partner payment details loading…</div>';
  try{
   const {data,error}=await sb.rpc('fr_customer_store_payment_options',{p_store_id:storeId});if(error)throw error;
-  const p=Array.isArray(data)?data[0]:data;if(!p){methods.innerHTML='<div class="notice">Store payment details are not loaded yet.</div>';return;}
-  let out='';
-  if(p.partner_qr_path){const {data:sd,error:se}=await sb.storage.from('partner-qr').createSignedUrl(p.partner_qr_path,300);if(!se&&sd?.signedUrl)out+=`<div class="fr-payment-method"><b>1. Store QR Scan</b><img src="${sd.signedUrl}" alt="Store payment QR"></div>`;}
-  if(p.upi_id)out+=`<div class="fr-payment-method"><b>2. UPI ID</b><div>${safe(p.upi_id)}</div><button class="btn light" onclick="navigator.clipboard?.writeText('${safe(p.upi_id)}')">Copy UPI ID</button></div>`;
-  if(p.phonepe_number)out+=`<div class="fr-payment-method"><b>3. PhonePe Number</b><div>${safe(p.phonepe_number)}</div><button class="btn light" onclick="navigator.clipboard?.writeText('${safe(p.phonepe_number)}')">Copy Number</button></div>`;
-  methods.innerHTML=out||'<div class="notice">Store QR/UPI/PhonePe details are not loaded yet.</div>';
-  return p;
+  const p=Array.isArray(data)?data[0]:data;if(!p){methods.innerHTML='<div class="notice">Partner payment details are not registered yet.</div>';return null;}
+  const total=Number(amount);if(!Number.isFinite(total)||total<=0)throw new Error('Invalid order amount');
+  const note='FRIEND RIDE '+String(orderNo||'Order').replace(/[^a-zA-Z0-9 -]/g,'').slice(0,40);
+  const upiUrl=p.upi_id?'upi://pay?'+new URLSearchParams({pa:p.upi_id,am:total.toFixed(2),cu:'INR',tn:note}).toString():'';
+  let out='<div class="fr-payment-method" style="text-align:center"><b>Pay Partner Directly</b><div style="font-size:28px;font-weight:800;margin:10px 0">₹'+total.toFixed(2)+'</div><div class="tiny">Exact order amount • No extra FRIEND RIDE fee</div>';
+  if(upiUrl){
+   const qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data='+encodeURIComponent(upiUrl);
+   out+='<img src="'+qrUrl+'" alt="Dynamic UPI QR for ₹'+total.toFixed(2)+'" style="display:block;width:240px;height:240px;max-width:100%;object-fit:contain;margin:14px auto;border:1px solid #dbe4ee;border-radius:12px;background:#fff;padding:8px"><button class="btn purple" type="button" onclick="window.location.href='+JSON.stringify(upiUrl)+'">Open PhonePe / UPI App • ₹'+total.toFixed(2)+'</button><div class="tiny" style="margin-top:8px">Scan this QR or open your UPI app. Confirm ₹'+total.toFixed(2)+' before paying.</div><div class="tiny">UPI ID: '+safe(p.upi_id)+'</div><button class="btn light" type="button" onclick="navigator.clipboard?.writeText('+JSON.stringify(p.upi_id)+')">Copy UPI ID</button>';
+  }else{out+='<div class="notice">Partner UPI ID is not registered. Dynamic amount QR cannot be created yet.</div>';}
+  if(p.phonepe_number)out+='<div style="margin-top:12px"><b>PhonePe Number</b><div style="font-size:20px">'+safe(p.phonepe_number)+'</div><button class="btn light" type="button" onclick="navigator.clipboard?.writeText('+JSON.stringify(p.phonepe_number)+')">Copy PhonePe Number</button></div>';
+  if(p.partner_qr_path){const {data:sd,error:se}=await sb.storage.from('partner-qr').createSignedUrl(p.partner_qr_path,300);if(!se&&sd?.signedUrl)out+='<div class="tiny" style="margin-top:10px">Partner registered QR (reference)</div><img src="'+sd.signedUrl+'" alt="Partner registered QR" style="max-width:180px;width:100%;margin:8px auto;display:block">';}
+  out+='<div class="notice" style="margin-top:12px">Payment remains pending until the Partner confirms receipt. Keep your UPI transaction reference.</div></div>';
+  methods.innerHTML=out;return p;
  }catch(e){methods.innerHTML='<div class="notice">Payment details failed to load: '+safe(e.message)+'</div>';return null;}
 }
 async function marketCheckout(){
  try{
-  if(!currentUser||currentProfile?.role!=='customer')throw Error("Please log in as a Customer.");
+  if(!currentUser||!['customer','admin'].includes(String(currentProfile?.role||'').toLowerCase()))throw Error("Please log in as a Customer or Admin.");
   if(!frMarketCart.length)throw Error("Add items to your cart.");
   const addr=($('marketCartAddress')?.value||$('customerMarketAddress')?.value||$('foodAddress')?.value||'').trim();
   if(!addr)throw Error("Enter the delivery address.");
@@ -3816,17 +3822,15 @@ async function marketCheckout(){
   frMarketCart=[];renderMarketCart();try{localStorage.removeItem('fr_market_checkout_request');}catch(_){}
   const panel=$('frPaymentOptions');if(panel)panel.style.display='block';
   const total=items.reduce((sum,x)=>sum+(Number(x.unit_price_paise)||0)*x.quantity,0)/100;
-  const paymentDetails=await frLoadStorePaymentOptions(ids[0]);
+  const paymentDetails=await frLoadStorePaymentOptions(ids[0],total,orderNo);
   const methods=$('frPaymentMethods');
   if(methods&&!methods.innerHTML.trim())methods.innerHTML='<div class="notice">Shop payment QR/UPI details are not available. Contact the shop before paying.</div>';
   const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Order '+orderNo+' placed. Pay the shop directly: ₹'+total.toFixed(2)+'. No customer platform fee.';
   showPage('marketCart');
   if(paymentDetails?.upi_id){
-   const upiUrl='upi://pay?'+new URLSearchParams({pa:paymentDetails.upi_id,am:total.toFixed(2),cu:'INR',tn:'FRIEND RIDE Order '+orderNo}).toString();
-   alert('Order '+orderNo+' placed. Opening your UPI app to pay ₹'+total.toFixed(2)+' directly to the shop.');
-   window.location.href=upiUrl;
+   alert('Order '+orderNo+' placed. Scan the dynamic QR or tap Open PhonePe / UPI App. Exact amount: ₹'+total.toFixed(2)+'.');
   }else{
-   alert('Order '+orderNo+' placed. Shop UPI ID is not registered. Scan the displayed shop QR to pay ₹'+total.toFixed(2)+' directly.');
+   alert('Order '+orderNo+' placed. Partner UPI ID is not registered, so a dynamic amount QR is unavailable. Contact the Partner.');
   }
  }catch(e){alert('Order save failed: '+(e.message||e));}
  finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Place Order & Pay Partner';}}
