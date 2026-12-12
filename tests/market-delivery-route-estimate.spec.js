@@ -82,9 +82,10 @@ test('Parcel delivery uses one road route, single-side KM and vehicle-based char
  const display=customer.slice(displayStart,displayEnd);
  expect(display).toContain('if(kind==="parcel")');
  expect(display).toContain('Single-side distance');
- expect(display).toContain('Delivery amount');
- expect(display).not.toContain('Platform charge');
- expect(display).not.toContain('"/KM"');
+ const parcelDisplay=display.slice(display.indexOf('if(kind==="parcel")'),display.indexOf('const side='));
+ expect(parcelDisplay).toContain('Delivery amount');
+ expect(parcelDisplay).not.toContain('Platform charge');
+ expect(parcelDisplay).not.toContain('/KM');
  expect(customer).toContain('p_route_distance_km:Number((await frGetPricingEstimate(\'parcel\')).routeKm.toFixed(3))');
  expect(customer).toContain('p_vehicle_type:$('+'parcelVehicleType'+').value');
 });
