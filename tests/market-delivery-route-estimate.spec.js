@@ -1,0 +1,35 @@
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root=process.cwd();
+const customer=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const partner=fs.readFileSync(path.join(root,'delivery-partner.html'),'utf8');
+const migrations=fs.readdirSync(path.join(root,'supabase/migrations'))
+ .filter(f=>/^202612121[0-2].*market_delivery/.test(f))
+ .map(f=>fs.readFileSync(path.join(root,'supabase/migrations',f),'utf8')).join('\n');
+
+test('Shop quote requires route estimate before Store payment',()=>{
+ expect(customer).toContain('frCustomerEstimateMarketDelivery');
+ expect(customer).toContain('fr_customer_market_route_source');
+ expect(customer).toContain('fr_customer_set_market_delivery_estimate');
+ expect(customer).toContain('First calculate and review the delivery route and charge.');
+ expect(customer).toContain('delivery charge to the delivery partner after receiving the order');
+ expect(customer).toContain('Estimated total cost (Store online amount + delivery)');
+});
+
+test('Delivery prices use one-way distance and agreed vehicle rates',()=>{
+ expect(migrations).toContain("when 'BIKE' then 7.50");
+ expect(migrations).toContain("when 'AUTO' then 12.00");
+ expect(migrations).toContain("when 'CAR' then 15.00");
+ expect(migrations).toContain('billable_distance_km=v_distance');
+ expect(migrations).toContain("v_total:=v_subtotal+v_platform_fee");
+});
+
+test('Courier collects delivery fee before random delivery code can complete grocery order',()=>{
+ expect(partner).toContain('fr_partner_collect_market_delivery_fee');
+ expect(partner).toContain('Collect Delivery Charge');
+ expect(partner).toContain('Customer Random 6-digit Delivery Code');
+ expect(migrations).toContain("m.delivery_fee_payment_status in ('collected','waived')");
+ expect(migrations).toContain("delivery_fee_payment_status='collected'");
+});
