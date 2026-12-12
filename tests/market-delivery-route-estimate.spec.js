@@ -13,10 +13,12 @@ test('Shop quote uses a simple native-style delivery amount and ETA UI',()=>{
  expect(customer).toContain('frCustomerEstimateMarketDelivery');
  expect(customer).toContain('fr_customer_market_route_source');
  expect(customer).toContain('fr_customer_set_market_delivery_estimate');
- expect(customer).toContain('Choose map location');
+ expect(customer).toContain('📍 Calculate delivery');
  expect(customer).toContain('Delivery amount');
- expect(customer).toContain('Estimated time');
+ expect(customer).toContain('Estimated arrival');
  expect(customer).toContain('const etaMinutes=Math.max(1,Math.ceil(Number(route.duration||0)/60))');
+ expect(customer).not.toContain('Calculate Delivery Charge</button>');
+ expect(customer).not.toContain('Bike — ₹7.50/km');
  expect(customer).toContain('<option value="Bike">Bike</option>');
  expect(customer).toContain('<option value="Auto">Auto</option>');
  expect(customer).toContain('<option value="Car">Car</option>');
@@ -30,7 +32,7 @@ test('Shop quote uses a simple native-style delivery amount and ETA UI',()=>{
 test('Customer payment panel shows QR, phone, UPI and UTR reference without lengthy instructions',()=>{
  expect(customer).toContain('frMarketDynamicQr_');
  expect(customer).toContain('UPI ID:');
- expect(customer).toContain('PhonePe Number');
+ expect(customer).toContain('Phone number');
  expect(customer).toContain('UTR / Transaction ID');
  expect(customer).toContain('frCustomerClaimMarketPayment');
  expect(customer).toContain('fr_customer_issue_service_completion_code');
