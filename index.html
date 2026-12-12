@@ -5099,8 +5099,12 @@ async function frPartnerSendQuote(orderId){
  catch(e){alert('Quotation submission failed: '+(e.message||e));}
 }
 async function frPartnerConfirmMarketPayment(orderId){
- if(!confirm("Verify that the customer payment was received directly in your Shop bank/UPI account."))return;
- try{const {error}=await sb.rpc('fr_partner_confirm_market_payment',{p_order_id:orderId,p_payment_reference:null});if(error)throw error;alert('Payment claim confirmation recorded. This is not independent bank/UPI verification.');await loadPartnerOrders();}
+ const reference=prompt("First verify the credit in your Shop bank/UPI app. Enter the UPI UTR / transaction reference (do not enter the customer's PIN or OTP):");
+ if(reference===null)return;
+ const paymentReference=String(reference).trim();
+ if(paymentReference.length<8||paymentReference.length>120){alert("Enter a valid UPI transaction reference (8–120 characters).");return;}
+ if(!confirm("Confirm that ₹ payment was actually credited to your Shop account and the UTR matches? This will mark the order PAID."))return;
+ try{const {data,error}=await sb.rpc('fr_partner_confirm_market_payment',{p_order_id:orderId,p_payment_reference:paymentReference});if(error)throw error;if(!data?.ok)throw new Error("Payment confirmation was not accepted.");alert('Payment confirmed. The customer will see PAYMENT SUCCESSFUL after status refresh.');await loadPartnerOrders();}
  catch(e){alert(e.message||e);}
 }
 async function frLoadCustomerMarketOrders(){
