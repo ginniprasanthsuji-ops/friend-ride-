@@ -7274,6 +7274,53 @@ async function frCustomerOpenMarketPayment(id){
  }catch(e){panel.innerHTML='<div class="notice">'+frMarketEsc(e.message||e)+'</div>';}
 }
 </script>
+
+<script id="fr-direct-upi-payment-timer-main-override">
+/* 8-minute initial window + one customer-confirmed 5-minute processing extension. */
+function frStartMarketPayCountdown(id,expiresAt,extensionUsed){
+ const el=$('frPayTimer_'+id);if(!el)return;
+ if(window.frMarketPayTimer)clearInterval(window.frMarketPayTimer);
+ let busy=false,asked=false;
+ const end=expiresAt?new Date(expiresAt).getTime():Date.now()+480000;
+ const tick=async()=>{
+  const left=end-Date.now();
+  if(left>0){
+   const sec=Math.ceil(left/1000);
+   el.textContent=(extensionUsed?'5-minute processing extension':'8-minute payment window')+' • '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' remaining';
+   return;
+  }
+  el.textContent='Payment window ended. Checking status…';
+  if(busy||asked)return;busy=true;asked=true;
+  try{
+   const processing=!extensionUsed&&confirm('మీ UPI payment ఇంకా processingలో ఉందా? నిజంగా processingలో ఉంటే మాత్రమే మరో 5 minutes extension పొందండి. ఇప్పటికే paid అయితే UTR submit చేయండి.');
+   const {data,error}=await sb.rpc('fr_customer_tick_market_payment',{p_order_id:id,p_request_extension:processing});
+   if(error)throw error;
+   const state=Array.isArray(data)?data[0]:data;
+   if(state?.extended&&state.expires_at){
+    frStartMarketPayCountdown(id,state.expires_at,true);
+    return;
+   }
+   if(state?.payment_status==='verification_pending'){
+    el.textContent='UTR submitted • Waiting for Shop Partner verification';
+    return;
+   }
+   if(state?.payment_status==='paid'){
+    el.textContent='Payment confirmed.';
+    return;
+   }
+   el.textContent='Payment window expired. Submit UTR if you already paid, or contact the Shop Partner.';
+   const status=$('frPayPanel_'+id);
+   if(status&&!status.querySelector('[data-fr-late-payment-note]')){
+    const note=document.createElement('div');note.className='notice';note.dataset.frLatePaymentNote='1';
+    note.textContent='Payment ఆలస్యమైందా? UTR / Transaction ID సమర్పించండి. Partner verify చేసిన తర్వాతే Paid అవుతుంది.';
+    status.appendChild(note);
+   }
+  }catch(e){el.textContent='Could not check payment timer: '+(e.message||e);}
+  finally{busy=false;}
+ };
+ tick();window.frMarketPayTimer=setInterval(tick,1000);
+}
+</script>
 </body>
 
 <script id="frVSchoolLaunchVisibilityFix">
