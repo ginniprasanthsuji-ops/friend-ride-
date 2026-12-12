@@ -3901,34 +3901,6 @@ function frStartLoginOtpCooldown(seconds=30){
   };
   tick();frOtpCooldownTimer=setInterval(tick,1000);
 }
-// Strict phone-to-role separation. Never silently route one account through another portal.
-async function frAssertPhoneRole(digits,requestedRole){
-  const phoneDigits=String(digits||'').replace(/\D/g,'').replace(/^91/,'');
-  if(!/^[6-9]\d{9}$/.test(phoneDigits))throw Error('Enter a valid 10-digit mobile number.');
-  const {data:matches,error}=await sb.from('profiles').select('id,role,phone').ilike('phone','%'+phoneDigits).limit(2);
-  if(error)throw Error('Account role check failed: '+error.message);
-  if(!matches?.length)throw Error('No registered account was found for this number. Please use the correct registration portal.');
-  if(matches.length>1)throw Error('This mobile number has multiple account records. Please contact FRIEND RIDE support.');
-  let actualRole=String(matches[0].role||'customer').toLowerCase();
-  const {data:admin,error:adminError}=await sb.from('admin_users').select('user_id').eq('user_id',matches[0].id).maybeSingle();
-  if(adminError)throw Error('Admin role check failed: '+adminError.message);
-  if(admin)actualRole='admin';
-  if(actualRole!==String(requestedRole||'customer').toLowerCase()){
-    const labels={customer:'Customer',partner:'Partner',driver:'Driver',admin:'Admin'};
-    throw Error('This mobile number is registered as '+(labels[actualRole]||actualRole)+'. Please use '+(labels[actualRole]||actualRole)+' Login.');
-  }
-  return actualRole;
-}
-async function frAssertRegistrationPhoneAvailable(digits,requestedRole){
-  const phoneDigits=String(digits||'').replace(/\D/g,'').replace(/^91/,'');
-  const {data:matches,error}=await sb.from('profiles').select('id,role').ilike('phone','%'+phoneDigits).limit(2);
-  if(error)throw Error('Existing account check failed: '+error.message);
-  if(matches?.length){
-    const role=String(matches[0].role||'customer').toLowerCase();
-    const labels={customer:'Customer',partner:'Partner',driver:'Driver',admin:'Admin'};
-    throw Error('This mobile number already has a '+(labels[role]||role)+' account. Use a separate mobile number for '+(labels[String(requestedRole).toLowerCase()]||requestedRole)+' registration.');
-  }
-}
 async function sendLoginOtp(){
   if(frOtpSendBusy)return;
   try {
