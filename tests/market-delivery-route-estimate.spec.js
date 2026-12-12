@@ -105,3 +105,14 @@ test('Courier collects delivery fee before random delivery code can complete gro
  expect(migrations).toContain("m.delivery_fee_payment_status in ('collected','waived')");
  expect(migrations).toContain("delivery_fee_payment_status='collected'");
 });
+
+test('Market delivery estimate updates the actual Calculate button and keeps payment one-side',()=>{
+ const estimate=customer.slice(customer.indexOf('async function frCustomerEstimateMarketDelivery'),customer.indexOf('async function frCustomerAcceptQuote',customer.indexOf('async function frCustomerEstimateMarketDelivery')));
+ expect(estimate).toContain('button[onclick*="frCustomerEstimateMarketDelivery"]');
+ expect(estimate).not.toContain('button[onclick*="frCustomerChooseMarketDeliveryPin"]');
+ expect(migrations).toContain('round(round(v_order.route_distance_km,3)*v_rate*100)::bigint');
+ expect(migrations).toContain("when 'BIKE' then 7.50");
+ expect(migrations).toContain("when 'AUTO' then 12.00");
+ expect(migrations).toContain("when 'CAR' then 15.00");
+ expect(migrations).toContain('delivery_fee_paise=v_delivery');
+});
