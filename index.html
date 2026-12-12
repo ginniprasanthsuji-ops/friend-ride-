@@ -3884,7 +3884,7 @@ async function marketCheckout(){
   const methods=$('frPaymentMethods');if(methods)methods.innerHTML='';
   const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Order '+orderNo+' submitted. Open Orders to track the Partner quotation. Payment QR appears only after you accept the Partner\'s final quotation.';
   showPage('orders');
-  await frLoadCustomerMarketOrders();
+  try{await frLoadCustomerMarketOrders();}catch(refreshError){console.warn('Order saved; order-list refresh failed:',refreshError);}
   showMessage('Order '+orderNo+' submitted successfully. Track the Partner quotation in Orders. Payment is not due yet.','good');
  }catch(e){alert('Order save failed: '+(e.message||e));}
  finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Place Order & Pay Partner';}}
@@ -4905,7 +4905,7 @@ async function frPartnerSendQuote(orderId){
 // Customer order history with partner quote acceptance / counter-price actions.
 async function frLoadCustomerMarketOrders(){
  const el=$('frCustomerMarketOrders');if(!el||!currentUser)return;
- el.innerHTML='<div class="notice">Shop Orders failed to load: '+safe(e.message||e)+'</div>'; 
+ el.innerHTML='<div class="notice">Shop Orders loading…</div>';
  try{const {data,error}=await sb.rpc('fr_customer_list_market_orders');if(error)throw error;
   if(!data?.length){el.innerHTML='<div class="empty-state">No Shop Orders yet.</div>'; return;}
   el.innerHTML='<div class="row"><b>Orders</b><button class="btn light" onclick="frLoadCustomerMarketOrders()">Refresh</button></div>'+data.map(o=>{const items=Array.isArray(o.items)?o.items:[];const lines=items.map(i=>`<div class="listrow"><span>${safe(i.item_name)} × ${safe(i.quantity)}</span><b>${i.partner_quote_paise==null?'Price pending':'₹'+frPaiseToRupees(i.partner_quote_paise)}</b>${o.status==='quoted'?`<input id="frCounter_${i.id}" type="number" min="0.01" step="0.01" placeholder="Enter counter price ₹" style="max-width:140px">`:''}</div>`).join('');
