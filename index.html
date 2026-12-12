@@ -3935,7 +3935,7 @@ async function sendLoginOtp(){
     const digits=frDigits('loginPhone');
     if(!/^[6-9]\d{9}$/.test(digits)) throw Error("Enter a valid 10-digit mobile number.");
     if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone)throw Error("Please verify the OTP sent to the original mobile number, or reopen login to change it.");
-    await frAssertPhoneRole(digits,selectedRole);
+    // Role is validated after OTP creates an authenticated session in acceptSession().
     frOtpSendBusy=true;
     const send=$('loginSendOtpBtn'),resend=$('loginResendOtpBtn');
     if(send)send.disabled=true;if(resend)resend.disabled=true;
@@ -3982,7 +3982,7 @@ async function verifyLoginOtp(){
     if(!/^[6-9]\d{9}$/.test(digits)||!/^\d{6}$/.test(token)) throw Error("Enter a valid 10-digit mobile number and 6-digit verification code.");
     if(frRequestedLoginPhone&&digits!==frRequestedLoginPhone) throw Error("Verify the code sent to this mobile number.");
     const requestedRole=selectedRole;
-    await frAssertPhoneRole(digits,requestedRole);
+    // Validate the requested portal against the authenticated profile in acceptSession().
     const mode=frLoginOtpMode||$('otpMethodLogin')?.value||'random';
     const result=await callApitxtOtp({
       action:mode==='random'?'device_random_verify':'verify',
@@ -4070,7 +4070,7 @@ async function sendRegistrationOtp(){
     const phone=normalizePhone($('regPhone')?.value);
     if(!phone)throw Error('Enter a valid 10-digit mobile number.');
     const digits=phone.replace(/\D/g,'').replace(/^91/,'');
-    await frAssertRegistrationPhoneAvailable(digits,selectedRole);
+    // Cross-account phone uniqueness must be enforced by the registration RPC/database, not anon profile reads.
     const display=$('regRandomOtpDisplay'),number=$('regRandomOtpValue');
     if(display&&mode==='random'){display.style.display='block';display.textContent='Generating Random Number…';}
     if(number)number.textContent='';
