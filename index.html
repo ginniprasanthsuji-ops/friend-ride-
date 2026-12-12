@@ -285,6 +285,45 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 #frFoodOrderChatOverlay .frchat-error{color:#a52f3b!important}
 @media(max-width:420px){#frFoodOrderDetailOverlay .frfod-section{margin-left:9px!important;margin-right:9px!important}}
 
+
+/* FRIEND RIDE native-clean UI pass: presentation only; preserves workflows and legal consent */
+:root{--purple:#304b70;--purple2:#486789;--navy:#263b55;--bg:#f7f9fc;--ink:#1f2937;--muted:#687587;--line:#e6ebf1;--white:#fff}
+body{background:#f7f9fc;color:#1f2937;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.topbar{background:#fff;color:#24364b;box-shadow:0 1px 5px #182b4410;border-bottom:1px solid #e7edf3}
+.brand small{color:#718096}
+.iconbtn{background:#eef3f8;color:#304b70}
+.top-action{background:#304b70;color:#fff}
+main{padding:12px;max-width:920px}
+.card,.tile,.market-store,.market-product,.master-visual-card,.stat,.listrow{background:#fff;border:1px solid #e6ebf1;box-shadow:0 2px 8px #172b4408;border-radius:16px}
+.card{padding:15px;margin-bottom:12px}
+.hero{background:linear-gradient(120deg,#304b70,#486789);box-shadow:none;border-radius:18px}
+.hero p,.hero .eyebrow{color:#eaf0f6}
+.tile{min-height:104px;padding:12px}
+.tile .emoji{width:42px;height:42px;border-radius:13px;background:#eef3f8;box-shadow:none}
+.btn,.btn.purple,.btn.dark{background:#304b70;color:#fff;box-shadow:none;border-radius:12px}
+.btn:not(.purple):not(.dark):not(.light):not(.red):not(.green){background:#304b70;color:#fff}
+.btn.light{background:#eef3f8;color:#304b70}
+.field input,.field textarea,.field select,input,textarea,select{border-color:#dce4ed;border-radius:11px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#7891ad;box-shadow:0 0 0 3px #7891ad20}
+.notice{background:#f3f6fa;color:#536274;border:1px solid #e6ebf1;border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.4;margin:8px 0}
+.status{font-size:11px}
+.bottom{background:#fff;border-top:1px solid #e6ebf1;box-shadow:0 -2px 10px #172b4408}
+.bottom button.active{color:#304b70}
+.bottom button.active span{background:#eef3f8}
+.drawer{background:#fff}
+.drawer-head{background:linear-gradient(120deg,#304b70,#486789);box-shadow:none}
+.menu-item:active,.menu-item:hover{background:#f1f5f9;color:#304b70}
+.pill{background:#eef3f8;color:#304b70}
+.home-pro-service{background:#fff;border-color:#e6ebf1;box-shadow:0 2px 8px #172b4408;color:#24364b}
+.home-pro-service .home-pro-art{background:#eef3f8;box-shadow:none;text-shadow:none;filter:none}
+.fr-poster{box-shadow:none;border-radius:16px}
+.fr-poster-ref,.fr-poster-ins,.fr-poster-fast,.fr-poster-safe,.fr-poster-gift,.fr-poster-home{background:linear-gradient(120deg,#304b70,#607d9d)}
+.market-store-art,.market-product-art,.master-visual-art{background:#f2f5f9}
+.market-price,.master-visual-info .master-partner-price{color:#304b70}
+.market-category-row button.active,.catalogue-category-pills button.active{background:#304b70}
+.location-action{border-color:#dce4ed;background:#eef3f8;color:#304b70}
+@media(hover:hover){.tile:hover,.home-pro-service:hover{transform:translateY(-1px);box-shadow:0 4px 12px #172b4410}}
+
 </style><style>
 /* FRIEND RIDE visual refresh: colourful marketplace-style home */
 body{background:#fffaf7;color:#171717;padding-bottom:calc(170px + env(safe-area-inset-bottom))}
