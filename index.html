@@ -7333,7 +7333,7 @@ function frStartMarketPayCountdown(id,expiresAt,extensionUsed){
 
 <script id="fr-admin-shop-payment-test-main">
 (function(){
- const frAdminEsc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
+ const frAdminEsc=v=>String(v??'').replace(/[&<>"']/g,c=>c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;');
  function install(){
   const host=document.getElementById('adminDashboard');
   if(!host||document.getElementById('frAdminShopPaymentTest'))return;
