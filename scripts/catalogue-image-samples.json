@@ -1,0 +1,8 @@
+[
+ {"table":"fr_catalogue_master_items","id":"sample-rice-1kg","item_name":"Rice 1 kg","category":"Grocery & Kirana","normalized_name":"rice"},
+ {"table":"fr_catalogue_master_items","id":"sample-rice-5kg","item_name":"Rice 5 kg","category":"Grocery & Kirana","normalized_name":"rice"},
+ {"table":"fr_catalogue_master_items","id":"sample-sugar","item_name":"Sugar 1 kg","category":"Grocery & Kirana","normalized_name":"sugar"},
+ {"table":"fr_catalogue_master_items","id":"sample-tomato","item_name":"టమాటా","category":"Grocery & Kirana","normalized_name":"tomato"},
+ {"table":"fr_catalogue_master_items","id":"sample-screwdriver","item_name":"Screwdriver","category":"Electrical & Hardware","normalized_name":"screwdriver"},
+ {"table":"fr_catalogue_master_items","id":"sample-biryani","item_name":"Chicken Biryani","category":"Food Delivery","normalized_name":"chicken biryani"}
+]
