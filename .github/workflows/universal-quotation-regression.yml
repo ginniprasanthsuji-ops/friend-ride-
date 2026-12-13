@@ -11,9 +11,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: universal-quotation-regression-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   quotation-portal:
     runs-on: ubuntu-latest
