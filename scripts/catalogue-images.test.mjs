@@ -16,3 +16,5 @@ test('image-only updates preserve catalogue item identity and order',()=>{assert
 test('cart and quotation UI include lazy-loaded item photos',()=>{assert.match(html,/x\.imageUrl\?'<img loading="lazy"/);assert.match(html,/thumbnail_url\|\|i\.image_url/);assert.ok(html.includes('frMarketEsc(i.item_name)'))});
 
 test('admin manual override is authenticated, allow-listed, cached, and protected',()=>{assert.match(edge,/body\.action === "manual_override"/);assert.match(edge,/Admin role required/);assert.match(edge,/allowedHosts/);assert.match(edge,/image_status: "manual"/);assert.match(edge,/catalogue-images/);});
+
+test('admin dashboard exposes manual image management and attribution credits',()=>{assert.match(html,/Save manual photo/);assert.match(html,/Photo credits/);assert.match(html,/frImageTable/);assert.match(html,/image_attribution_required/);assert.doesNotMatch(html,/Google Custom Search is used/);});
