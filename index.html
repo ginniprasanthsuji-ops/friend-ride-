@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#071126">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>FRIEND RIDE – Friend Mart</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./catalogue-normalization.js"></script>
 <style>
 :root{--purple:#5420b8;--purple2:#7b35df;--navy:#211044;--orange:#ff8a24;--bg:#f6f4fb;--ink:#201936;--muted:#77718a;--line:#e9e3f2;--green:#13875b;--red:#c83c4c;--white:#fff;--gold:#ffc65a}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#eee5ff 0,transparent 32%),linear-gradient(180deg,#f8f6fc 0%,#f2eff8 100%);color:var(--ink);font:15px/1.52 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:82px}button,input,textarea,select{font:inherit}button{cursor:pointer}
@@ -72,6 +72,10 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .market-product{padding:0 0 10px}
 .market-product-art{height:92px;display:grid;place-items:center;font-size:44px;background:linear-gradient(145deg,#fff7ef,#f1eaff)}
 .market-product-info{padding:8px 10px}.market-product-info b{font-size:13px;display:block;min-height:38px}
+.fr-master-product-image{height:126px;background:#f4f6f8;display:grid;place-items:center;overflow:hidden}
+.fr-master-product-image img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+.fr-master-product-placeholder{width:100%;height:100%;display:grid;place-items:center;font-size:42px;color:#8793a3;background:linear-gradient(145deg,#f5f7fa,#e9eef4)}
+.fr-master-pack{margin:4px 10px 8px;width:calc(100% - 20px);}
 .market-price{font-weight:900;color:#4f1da7;margin:4px 0;font-size:14px}
 .market-product button{margin:0 9px;width:calc(100% - 18px);padding:8px;border-radius:11px}
 .market-category-row{display:flex;gap:8px;overflow:auto;padding:4px 0 10px}
@@ -5697,25 +5701,25 @@ async function openFriendStore(id){
  showPage('customerCatalogue');
  try{
   const [partnerResult,masterResult]=await Promise.all([
-   sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:store.id}),
-   sb.from('fr_catalogue_master_items').select('id,master_sku,item_name,category,unit,brand,description,image_url,is_active,sort_order').eq('is_active',true).order('sort_order').limit(3000)
+   sb.rpc('fr_customer_list_partner_catalogue_grouped',{p_store_id:store.id}),
+   sb.rpc('fr_customer_list_master_catalogue_grouped',{p_category:null,p_search:null})
   ]);
   if(partnerResult.error)throw partnerResult.error;
   if(masterResult.error)throw masterResult.error;
-  const partnerSeen=new Set();
   const partnerRows=(partnerResult.data||[]).map(x=>({
-   id:'partner:'+x.id,catalogueItemId:x.id,masterId:null,master_sku:x.master_sku,item_name:frCatalogueDisplayName(x.item_name),
+   id:'partner:'+x.id,catalogueItemId:x.id,masterId:null,master_sku:x.master_sku,item_name:x.item_name,
    category:x.category,unit:'',description:x.description||'',pricePaise:x.price_paise==null?null:Number(x.price_paise),
-   offerPaise:x.offer_price_paise==null?null:Number(x.offer_price_paise),image_url:'',available:!!x.available
-  })).filter(x=>{const key=(x.category+'|'+x.item_name).toLowerCase();if(partnerSeen.has(key))return false;partnerSeen.add(key);return true;});
-  const partnerKeys=new Set(partnerRows.map(x=>(x.category+'|'+x.item_name).toLowerCase()));
-  const masterSeen=new Set();
+   offerPaise:x.offer_price_paise==null?null:Number(x.offer_price_paise),image_url:x.image_url||'',available:!!x.available,
+   pack_options:Array.isArray(x.pack_options)?x.pack_options:[]
+  }));
+  const partnerKeys=new Set(partnerRows.map(x=>String(x.category||'').toLowerCase()+'|'+FRCatalogue.normalizeName(x.item_name)));
   const masterRows=(masterResult.data||[]).map(x=>({
-   id:'master:'+x.id,catalogueItemId:null,masterId:x.id,master_sku:x.master_sku,item_name:frCatalogueDisplayName(x.item_name),
+   id:'master:'+x.id,catalogueItemId:null,masterId:x.id,master_sku:x.master_sku,item_name:x.item_name,
    category:x.category,unit:'',description:x.description||'',pricePaise:null,offerPaise:null,
-   image_url:'',available:true,brand:x.brand||''
-  })).filter(x=>{const key=(x.category+'|'+x.item_name).toLowerCase();if(partnerKeys.has(key)||masterSeen.has(key))return false;masterSeen.add(key);return true;});
-  frCustomerCatalogueRows=[...partnerRows,...masterRows];
+   image_url:x.image_url||'',available:true,brand:x.brand||'',
+   pack_options:Array.isArray(x.pack_options)?x.pack_options:[]
+  })).filter(x=>!partnerKeys.has(String(x.category||'').toLowerCase()+'|'+FRCatalogue.normalizeName(x.item_name)));
+  frCustomerCatalogueRows=FRCatalogue.groupRows([...partnerRows,...masterRows]);
   renderStoreCategories();
   renderCustomerCatalogue();
   $('customerCatalogueSub').textContent=frCustomerCatalogueRows.length.toLocaleString()+' products across '+new Set(frCustomerCatalogueRows.map(x=>x.category)).size+' categories • Shop quotation before payment';
@@ -5735,19 +5739,23 @@ function renderStoreCategories(){
  if(productSel){productSel.innerHTML='<option value="">Choose a product</option>'+products.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.item_name)+(x.unit?' • '+safe(x.unit):'')+'</option>').join('');if(!products.some(x=>String(x.id)===String(frCustomerSelectedProductId)))frCustomerSelectedProductId='';productSel.value=frCustomerSelectedProductId;}
  const tiles=$('frCatalogueCategoryTiles');if(tiles)tiles.innerHTML='';
  const head=$('frCatalogueVisualHead');
- if(head&&frActiveStore)head.innerHTML='<div class="notice"><b>'+safe(frActiveStore.name)+'</b><br>Shop-specific Digital Catalogue</div>';
+ if(head&&frActiveStore){const img=String(frActiveStore.businessPhotoUrl||'').trim();head.innerHTML=(img?'<img src="'+safe(img)+'" alt="'+safe(frActiveStore.name)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.hidden=true">':'')+'<div class="fr-catalogue-visual-copy"><b>'+safe(frActiveStore.name)+'</b><span>Shop-specific Digital Catalogue</span></div>';}
 }
 function renderCustomerCatalogue(){
  if(!frActiveStore)return;
  const grid=$('customerCatalogueGrid');if(!grid)return;
  const q=String($('customerCatalogueSearch')?.value||'').trim().toLowerCase();
- const rows=(frCustomerCatalogueRows||[]).filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.item_name+' '+x.category+' '+(x.master_sku||'')+' '+(x.brand||'')).toLowerCase().includes(q)));
+ const rows=FRCatalogue.groupRows(frCustomerCatalogueRows||[]).filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&((x.item_name+' '+x.category+' '+(x.master_sku||'')+' '+(x.brand||'')).toLowerCase().includes(q)||FRCatalogue.normalizeName(x.item_name).includes(FRCatalogue.normalizeName(q))));
  if(!rows.length){grid.innerHTML='<div class="market-empty">No matching products. Try another search or category.</div>';return;}
  grid.innerHTML=rows.map(function(x){
-  const id=safe(x.id),name=safe(frCatalogueDisplayName(x.item_name)),category=safe(x.category||'Products');
+  const id=safe(x.id),name=safe(x.item_name),category=safe(x.category||'Products');
   const art=frProductArt({name:x.item_name,category:x.category});
+  const photo=String(x.image_url||'').trim();
+  const visual=photo?'<div class="fr-master-product-image"><img loading="lazy" decoding="async" src="'+safe(photo)+'" alt="'+name+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="fr-master-product-placeholder" hidden>'+art+'</div></div>':'<div class="fr-master-product-image"><div class="fr-master-product-placeholder">'+art+'</div></div>';
   const price=x.pricePaise==null?'<div class="market-price">Partner quotation</div>':'<div class="market-price">₹'+(Number(x.offerPaise>0?x.offerPaise:x.pricePaise)/100).toFixed(2)+'</div>';
-  return '<article class="market-product market-product-3d fr-master-catalogue-card" data-catalogue-id="'+id+'"><div class="market-product-info"><span class="market-product-icon" aria-hidden="true">'+art+'</span><b>'+name+'</b><small class="muted">'+category+'</small>'+price+'</div><label class="fr-customer-field">Brand <span>(Optional)</span><input type="text" maxlength="60" class="fr-master-brand" placeholder="Any brand / preferred brand"></label><label class="fr-customer-field">Quantity <span>(required)</span><input type="text" maxlength="30" class="fr-master-qty" placeholder="Enter quantity (e.g. 2 kg or 3 pieces)"></label><button class="btn purple" type="button" data-add-catalogue-id="'+id+'">＋ Add to Cart</button></article>';
+  const options=Array.isArray(x.pack_options)?x.pack_options:[];
+  const packSelector=options.length>1?'<label class="fr-customer-field">Pack size <span>(choose one)</span><select class="fr-master-pack"><option value="">Select pack size</option>'+options.map((p,i)=>'<option value="'+i+'">'+safe(p.label||p.unit||('Option '+(i+1)))+'</option>').join('')+'</select></label>':'';
+  return '<article class="market-product market-product-3d fr-master-catalogue-card" data-catalogue-id="'+id+'">'+visual+'<div class="market-product-info"><b>'+name+'</b><small class="muted">'+category+'</small>'+price+'</div>'+packSelector+'<label class="fr-customer-field">Brand <span>(Optional)</span><input type="text" maxlength="60" class="fr-master-brand" placeholder="Any brand / preferred brand"></label><label class="fr-customer-field">Quantity <span>(required)</span><input type="text" maxlength="30" class="fr-master-qty" placeholder="Enter quantity (e.g. 2 kg or 3 pieces)"></label><button class="btn purple" type="button" data-add-catalogue-id="'+id+'">＋ Add to Cart</button></article>';
  }).join('');
  grid.querySelectorAll('[data-add-catalogue-id]').forEach(function(btn){btn.addEventListener('click',function(){frAddPartnerCatalogueItemById(btn.getAttribute('data-add-catalogue-id'));});});
 }
@@ -5760,11 +5768,18 @@ function frAddPartnerCatalogueItemById(id){
  const qty=match?Number(match[1]):NaN,qtyUnit=String(match?.[2]||'').trim().slice(0,20);
  if(!Number.isFinite(qty)||qty<=0||qty>99){showMessage('Enter a valid quantity, e.g. 2 kg or 3 packets.','bad');card?.querySelector('.fr-master-qty')?.focus();return;}
  const brand=String(card?.querySelector('.fr-master-brand')?.value||'').trim().slice(0,60);
- const unitPaise=x.pricePaise===null?null:(x.offerPaise!==null&&x.offerPaise>0?x.offerPaise:x.pricePaise);
- const catalogueItemId=x.catalogueItemId||null;
- const existing=frMarketCart.find(c=>String(c.storeId)===String(frActiveStore.id)&&c.catalogueItemId===catalogueItemId&&String(c.name)===String(x.item_name)&&String(c.brand||'')===brand&&String(c.qtyUnit||'')===qtyUnit);
- if(existing){existing.qty=Math.min(99,Number(existing.qty||0)+qty);existing.requestedQtyText=String(existing.qty)+(qtyUnit?' '+qtyUnit:'');}
- else frMarketCart.push({name:frCatalogueDisplayName(x.item_name),partner:frActiveStore.name,storeId:frActiveStore.id,qty,price:unitPaise===null?null:unitPaise/100,pricing:unitPaise===null?'request':'fixed',catalogueItemId,imageUrl:null,brand,qtyUnit,requestedQtyText:String(qty)+(qtyUnit?' '+qtyUnit:'')});
+ const options=Array.isArray(x.pack_options)?x.pack_options:[];
+ const packSelect=card?.querySelector('.fr-master-pack');
+ if(options.length>1&&!packSelect?.value){showMessage('Choose a pack size for this product.','bad');packSelect?.focus();return;}
+ const selectedPack=options.length>1?options[Number(packSelect.value)]:options[0];
+ const unitPaise=selectedPack?.offer_price_paise>0?Number(selectedPack.offer_price_paise):(selectedPack?.price_paise!=null?Number(selectedPack.price_paise):(x.pricePaise===null?null:(x.offerPaise!==null&&x.offerPaise>0?x.offerPaise:x.pricePaise)));
+ const catalogueItemId=selectedPack?.catalogue_item_id||x.catalogueItemId||null;
+ const imageUrl=selectedPack?.image_url||x.image_url||'';
+ const packLabel=options.length>1?String(selectedPack?.label||''):'';
+ const requestedQty=String(qty)+(qtyUnit?' '+qtyUnit:'')+(packLabel?' · '+packLabel:'');
+ const existing=frMarketCart.find(c=>String(c.storeId)===String(frActiveStore.id)&&String(c.name)===String(x.item_name)&&String(c.brand||'')===brand&&String(c.qtyUnit||'')===qtyUnit&&String(c.packLabel||'')===packLabel);
+ if(existing){existing.qty=Math.min(99,Number(existing.qty||0)+qty);existing.requestedQtyText=String(existing.qty)+(qtyUnit?' '+qtyUnit:'')+(packLabel?' · '+packLabel:'');}
+ else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty,price:unitPaise===null?null:unitPaise/100,pricing:unitPaise===null?'request':'fixed',catalogueItemId,imageUrl,brand,qtyUnit,packLabel,requestedQtyText:requestedQty});
  renderMarketCart();
  showMessage('Added to cart. Choose another product or review your cart.','good');
 }
