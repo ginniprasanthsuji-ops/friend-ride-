@@ -138,5 +138,7 @@ function refresh(){ensure();if($('frUniversalCustomerQuotes'))customerLoad();if(
 window.frUniversalQuotationPortal={refresh,customerLoad,partnerLoad,partnerPhoneLoad,agentLoad};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,700));else setTimeout(refresh,700);
 window.addEventListener('focus',()=>setTimeout(refresh,300));
+window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(refresh,300);});
+try{const client=db();if(client?.auth?.onAuthStateChange)client.auth.onAuthStateChange((event)=>{if(['SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED','INITIAL_SESSION'].includes(event))setTimeout(refresh,1200);});}catch(_){}
 const mo=new MutationObserver(()=>{if($('orders')||$('partnerOrders')){ensure();}});if(document.body)mo.observe(document.body,{childList:true,subtree:true});
 })();
