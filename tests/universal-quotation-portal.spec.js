@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-async function installUniversalQuoteMock(page, role, requestStatus = 'quoted') {
+async function installUniversalQuoteMock(page, role, requestStatus = 'quoted', agentAllowed = false) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.setContent('<!doctype html><html><body><section id="orders"><div id="frCustomerMarketOrders"></div></section><section id="partnerOrders"></section><section id="adminDashboard"></section><section id="support"></section><script src="/universal-quotation-portal.js?v=9"></script></body></html>');
   await page.waitForFunction(() => !!window.frUniversalQuotationPortal);
-  await page.evaluate(({ role, requestStatus }) => {
+  await page.evaluate(({ role, requestStatus, agentAllowed }) => {
     Object.defineProperty(window, 'currentUser', { configurable: true, value: { id: '00000000-0000-4000-8000-000000000111' } });
     Object.defineProperty(window, 'currentProfile', { configurable: true, value: { id: '00000000-0000-4000-8000-000000000111', role } });
     window.prompt = () => 'Please change the brand';
@@ -58,7 +58,11 @@ async function installUniversalQuoteMock(page, role, requestStatus = 'quoted') {
           lines: rows.fr_universal_quotation_lines, photos: []
         }], error: null };
         if (name === 'fr_partner_list_universal_requests') return { data: [], error: null };
-        if (name === 'fr_is_universal_booking_agent') return { data: false, error: null };
+        if (name === 'fr_is_universal_booking_agent') return { data: agentAllowed, error: null };
+        if (name === 'fr_agent_list_approved_partners') return { data: [{ partner_id: '00000000-0000-4000-8000-000000000333', partner_name: 'Test Store', partner_category: 'Grocery' }], error: null };
+        if (name === 'fr_agent_find_customer') return { data: [{ customer_id: '00000000-0000-4000-8000-000000000111', customer_name: 'Test Customer', customer_phone: '9000000000' }], error: null };
+        if (name === 'fr_agent_create_phone_booking') return { data: '00000000-0000-4000-8000-000000000555', error: null };
+        if (name === 'fr_agent_list_universal_bookings') return { data: [], error: null };
         if (name === 'fr_customer_universal_quotation_action') return { data: args.p_action === 'modify' ? 'modification_requested' : args.p_action === 'accept' ? 'accepted' : 'rejected', error: null };
         if (name === 'fr_partner_respond_universal_request') return { data: args.p_action === 'accept' ? 'accepted_by_partner' : 'partner_rejected', error: null };
         if (name === 'fr_partner_submit_universal_quote') return { data: { version: 2, total_paise: 12500 }, error: null };
@@ -66,7 +70,7 @@ async function installUniversalQuoteMock(page, role, requestStatus = 'quoted') {
       }
     };
     window.frUniversalQuotationPortal.refresh();
-  }, { role, requestStatus });
+  }, { role, requestStatus, agentAllowed });
   await expect.poll(() => page.evaluate(() => !!document.querySelector('#frUniversalCustomerQuotes, #frUniversalPartnerQuotes'))).toBeTruthy();
 }
 
@@ -110,4 +114,21 @@ test.describe('Universal quotation customer and partner portal', () => {
     await page.locator('[data-partner-respond="accept"]').click();
     await expect.poll(() => page.evaluate(() => window.__fruqCalls.some(x => x.name === 'fr_partner_respond_universal_request' && x.args.p_action === 'accept'))).toBeTruthy();
   });
+
+  test('support agent can create a phone booking and assign an approved partner', async ({ page }) => {
+    await installUniversalQuoteMock(page, 'admin', 'quoted', true);
+    await expect(page.locator('#frUniversalAgentPanel')).toBeVisible();
+    await page.locator('#frAgentCustomerPhone').fill('9000000000');
+    await expect(page.locator('#frAgentPartner option')).toHaveCount(2);
+    await page.locator('#frAgentPartner').selectOption('00000000-0000-4000-8000-000000000333');
+    await page.locator('#frAgentAddress').fill('Tekkali');
+    await page.locator('#frAgentLines').fill('Rice 5 kg\\nCooking oil 1 litre');
+    await page.locator('#frAgentCreate').click();
+    await expect(page.locator('#frAgentCreateStatus')).toContainText('Phone booking created');
+    await expect.poll(() => page.evaluate(() => {
+      const call = window.__fruqCalls.find(x => x.name === 'fr_agent_create_phone_booking');
+      return !!call && call.args.p_partner_id === '00000000-0000-4000-8000-000000000333' && call.args.p_lines.length === 2;
+    })).toBeTruthy();
+  });
+
 });
