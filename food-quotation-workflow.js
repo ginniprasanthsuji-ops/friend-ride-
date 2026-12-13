@@ -3,7 +3,7 @@
 'use strict';
 const $=id=>document.getElementById(id), db=()=>window.supabaseClientForFood;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const photoTag=(url,name,size=56)=>url?'<img loading="lazy" decoding="async" width="'+size+'" height="'+size+'" src="'+esc(url)+'" alt="'+esc(name)+'" style="width:'+size+'px;height:'+size+'px;object-fit:cover;border-radius:9px" onerror="this.onerror=null;this.style.display=\\'none\\';this.parentElement.classList.add(\\'photo-unavailable\\')">':'<span class="photo-unavailable" role="img" aria-label="'+esc(name)+' image unavailable" style="display:inline-block;width:'+size+'px;height:'+size+'px;border-radius:9px"></span>';
+const photoTag=(url,name,size=56)=>url?`<img loading="lazy" decoding="async" width="${size}" height="${size}" src="${esc(url)}" alt="${esc(name)}" style="width:${size}px;height:${size}px;object-fit:cover;border-radius:9px" onerror="this.onerror=null;this.classList.add('photo-broken')">`:`<span class="photo-unavailable" role="img" aria-label="${esc(name)} image unavailable" style="display:inline-block;width:${size}px;height:${size}px;border-radius:9px"></span>`;
 let host=null,restaurantId=null,restaurantName='';
 function message(s){const n=$('frFoodQuoteStatus');if(n)n.textContent=s;}
 function ensure(){
