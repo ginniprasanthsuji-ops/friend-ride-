@@ -30,7 +30,9 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Run catalogue deduplication and image-cache regression
-        run: npm run test:catalogue\n      - name: Run Cycle Delivery SQL draft regression\n        run: npm run test:sql-regression
+        run: npm run test:catalogue
+      - name: Run Cycle Delivery SQL draft regression
+        run: npm run test:sql-regression
       - name: Run Smart Grocery EMI Playwright regression
         timeout-minutes: 7
         run: npx playwright test tests/smart-grocery-emi.spec.js --retries=0 --timeout=30000
