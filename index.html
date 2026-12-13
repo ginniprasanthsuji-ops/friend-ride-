@@ -5675,7 +5675,7 @@ function frStartMarketPayCountdown(id,expiresAt,extended){
 <script id="fr-partner-live-digital-catalogue">
 /* Customer catalogue is loaded from the selected Partner's own published catalogue.
    Fixed prices are displayed; blank prices are explicitly sent as Ask Price requests. */
-function frCatalogueDisplayName(value){return String(value||'').replace(/[\s]*[-–—][\s]*[0-9]+(?:[.][0-9]+)?[\s]*(?:g|gm|gram|grams|kg|ml|l|litre|liter|pc|pcs|piece|pieces|packet|packets|pack|packs)$/i,'').trim();}
+function frCatalogueDisplayName(value){return String(value||'').replace(/[\s]*(?:[-–—][\s]*)?[0-9]+(?:[.][0-9]+)?[\s]*(?:g|gm|gram|grams|kg|ml|l|litre|liter|pc|pcs|piece|pieces|packet|packets|pack|packs)$/i,'').trim();}
 let frCustomerCatalogueRows=[];
 let frCustomerCatalogueBusy=false;
 let frCustomerSelectedProductId='';
