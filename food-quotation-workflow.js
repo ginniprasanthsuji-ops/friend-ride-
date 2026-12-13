@@ -22,7 +22,7 @@ async function getRestaurant(){
 async function loadCustomer(){
  const box=$('frFoodCustomerQuotes'),u=window.currentUser;if(!box)return;
  if(!u||!u.id){box.textContent='Sign in to view quotations.';return;}
- const {data,error}=await db().from('quotation_request').select('id,status,created_at,restaurant_id,delivery_address,customer_note').eq('customer_id',u.id).order('created_at',{ascending:false}).limit(30);
+ const {data,error}=await db().from('quotation_request').select('id,status,created_at,restaurant_id,delivery_address,customer_note,food_order_id').eq('customer_id',u.id).order('created_at',{ascending:false}).limit(30);
  if(error)throw error;
  if(!data||!data.length){box.textContent='No quotation requests yet.';return;}
  let out='';
@@ -46,7 +46,7 @@ async function loadCustomer(){
   }else{
    priceRows=(items||[]).map(it=>'<div style="padding:7px 0;border-bottom:1px solid #e5e7eb"><b>'+esc(it.display_name)+'</b> · Qty '+it.qty+'</div>').join('');
   }
-  out+='<article class="card" style="margin:10px 0;padding:13px;border:1px solid #dbe5ef;border-radius:14px"><b>'+esc(shop)+'</b><small style="display:block;color:#64748b">Request '+esc(q.id.slice(0,8))+' · '+esc(q.status.toUpperCase())+'</small>'+priceRows+(resp?'<div style="padding-top:10px"><div>Delivery: ₹'+Number(resp.delivery_charge).toFixed(2)+'</div><div>Packing: ₹'+Number(resp.packing_charge).toFixed(2)+'</div><b style="display:block;font-size:18px;margin-top:6px">Quote total: ₹'+Number(resp.total).toFixed(2)+'</b><small>Valid until '+new Date(resp.valid_until).toLocaleString()+'</small>'+(resp.restaurant_note?'<p>'+esc(resp.restaurant_note)+'</p>':'')+(resp.status==='quoted'?'<div class="row" style="gap:7px;margin-top:10px;flex-wrap:wrap"><button class="btn purple" data-quote-action="accept" data-quote="'+q.id+'">Accept quote</button><button class="btn light" data-quote-action="modify" data-quote="'+q.id+'">Ask to modify</button><button class="btn light" data-quote-action="reject" data-quote="'+q.id+'">Reject</button></div>':'<small>Quote status: '+esc(resp.status)+'</small>')+'</div>':'<div class="notice" style="margin-top:8px">Waiting for restaurant quotation.</div>')+'</article>';
+  out+='<article class="card" style="margin:10px 0;padding:13px;border:1px solid #dbe5ef;border-radius:14px"><b>'+esc(shop)+'</b><small style="display:block;color:#64748b">Request '+esc(q.id.slice(0,8))+' · '+esc(q.status.toUpperCase())+'</small>'+priceRows+(resp?'<div style="padding-top:10px"><div>Delivery: ₹'+Number(resp.delivery_charge).toFixed(2)+'</div><div>Packing: ₹'+Number(resp.packing_charge).toFixed(2)+'</div><b style="display:block;font-size:18px;margin-top:6px">Quote total: ₹'+Number(resp.total).toFixed(2)+'</b><small>Valid until '+new Date(resp.valid_until).toLocaleString()+'</small>'+(resp.restaurant_note?'<p>'+esc(resp.restaurant_note)+'</p>':'')+(resp.status==='quoted'?'<div class="row" style="gap:7px;margin-top:10px;flex-wrap:wrap"><button class="btn purple" data-quote-action="accept" data-quote="'+q.id+'">Accept quote</button><button class="btn light" data-quote-action="modify" data-quote="'+q.id+'">Ask to modify</button><button class="btn light" data-quote-action="reject" data-quote="'+q.id+'">Reject</button></div>':(resp.status==='accepted'?'<button class="btn purple" data-quote-pay="'+q.id+'">Proceed to payment</button>':'<small>Quote status: '+esc(resp.status)+'</small>'))+'</div>':'<div class="notice" style="margin-top:8px">Waiting for restaurant quotation.</div>')+'</article>';
  }
  box.innerHTML=out;
 }
@@ -77,6 +77,17 @@ async function action(id,act){
  message(act==='accept'?'Quote accepted. Payment must be completed next; no payment has been taken.':act==='reject'?'Quote rejected.':'Modification request sent back to the restaurant.');
  await refresh();
 }
+async function proceedToPayment(id,card){
+ const {data,error}=await db().rpc('fr_food_quote_proceed_to_payment',{p_quotation_id:id});
+ if(error)throw error;
+ const panel=document.createElement('div');panel.className='notice';panel.style.marginTop='10px';
+ const amount=Number(data.total_amount||0).toFixed(2),upi=data.upi_id||'',qr=data.qr_code_path||'';
+ let qrHtml='';
+ if(qr){const signed=await db().storage.from('partner-qr').createSignedUrl(qr,300);if(!signed.error&&signed.data?.signedUrl)qrHtml='<img alt="Restaurant payment QR" src="'+esc(signed.data.signedUrl)+'" style="display:block;width:min(220px,100%);margin:10px auto;background:#fff;padding:8px;border-radius:12px">';}
+ const upiLink=upi?'upi://pay?pa='+encodeURIComponent(upi)+'&am='+encodeURIComponent(amount)+'&cu=INR&tn='+encodeURIComponent('Food order '+data.order_number):'';
+ panel.innerHTML='<b>Food order #'+esc(data.order_number)+'</b><p>Payable amount: ₹'+amount+'</p>'+qrHtml+(upi?'<p>UPI ID: <b>'+esc(upi)+'</b></p><button class="btn light" type="button" data-copy-upi="'+esc(upi)+'">Copy UPI ID</button>':'')+(upiLink?'<a class="btn purple" style="display:block;text-align:center;margin:8px 0;text-decoration:none" href="'+esc(upiLink)+'">Open UPI app</a>':'')+'<label>UPI Transaction ID / UTR</label><input data-food-utr maxlength="120" placeholder="Enter transaction reference"><button class="btn purple" data-submit-food-utr="'+esc(data.order_id)+'" style="margin-top:8px">Submit payment reference</button><small style="display:block;margin-top:8px">Payment remains pending until restaurant verification.</small>';
+ card.appendChild(panel);
+}
 async function sendQuote(id,card){
  const items=await db().from('quotation_items').select('id').eq('quotation_id',id);
  if(items.error)throw items.error;
@@ -92,6 +103,9 @@ async function sendQuote(id,card){
  message('Quotation sent successfully.');await refresh();
 }
 document.addEventListener('click',async e=>{
+ const pay=e.target.closest('[data-quote-pay]');if(pay){pay.disabled=true;try{await proceedToPayment(pay.dataset.quotePay,pay.closest('article'));message('Order created from accepted quotation. Submit your UTR after payment.');}catch(err){message('Could not start payment: '+(err.message||err));pay.disabled=false;}return;}
+ const copy=e.target.closest('[data-copy-upi]');if(copy){try{await navigator.clipboard.writeText(copy.dataset.copyUpi);message('UPI ID copied.');}catch(_){message('Copy unavailable; select the UPI ID manually.');}return;}
+ const utr=e.target.closest('[data-submit-food-utr]');if(utr){const card=utr.closest('article'),ref=card.querySelector('[data-food-utr]')?.value.trim();if(!ref){message('Enter UTR / transaction reference.');return;}utr.disabled=true;try{const {error}=await db().rpc('fr_customer_submit_food_payment_reference',{p_order_id:utr.dataset.submitFoodUtr,p_payment_reference:ref});if(error)throw error;message('Payment reference submitted. Waiting for restaurant verification.');await refresh();}catch(err){message('Payment reference failed: '+(err.message||err));utr.disabled=false;}return;}
  const a=e.target.closest('[data-quote-action]');if(a){a.disabled=true;try{await action(a.dataset.quote,a.dataset.quoteAction);}catch(err){message(err.message||String(err));a.disabled=false;}return;}
  const s=e.target.closest('[data-send-quote]');if(s){s.disabled=true;try{await sendQuote(s.dataset.sendQuote,s.closest('[data-quote-card]'));}catch(err){message('Could not send quotation: '+(err.message||err));s.disabled=false;}}
 });
