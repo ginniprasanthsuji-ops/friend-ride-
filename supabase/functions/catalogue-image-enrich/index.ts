@@ -94,7 +94,7 @@ Deno.serve(async (req: Request) => {
   if (typeof body.query === "string" && body.query.trim()) {
     const q = body.query.trim().slice(0, 100);
     const match = await findImage(q);
-    if (!match) return json({ ok: false, error: "No Google product image found. Configure GOOGLE_CSE_API_KEY and GOOGLE_CSE_CX." }, 404);
+    if (!match) return json({ ok: false, error: "No licensed product image found. Run the cached catalogue image pipeline or review this item manually." }, 404);
     return json({ ok: true, query: q, image_url: match.url, source: match.source });
   }
 
