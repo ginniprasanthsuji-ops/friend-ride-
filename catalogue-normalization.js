@@ -7,8 +7,10 @@
   'use strict';
   function normalizeName(value){
     let s=String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    s=s.replace(/\b(?:bag|pouch|packet|packets|pack|packs|sachet|sachets|box|boxes|bottle|bottles)\s*$/g,' ');
     s=s.replace(/\b(?:pavu|paavu|pav|quarter|one\s+fourth|half)\s*(?:of\s*)?(?:kg|kilo(?:gram)?s?)?\b/g,' ');
     s=s.replace(/\b(?:\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(?:kg|kgs?|kilo(?:gram)?s?|g|gm|gms|gram(?:s)?|ltr|lit(?:re|er)s?|ml|millilit(?:re|er)s?|pcs?|pieces?|packets?|packs?|dozen)\b/g,' ');
+    s=s.replace(/\b(?:bag|pouch|packet|packets|pack|packs|sachet|sachets|box|boxes|bottle|bottles)\s*$/g,' ');
     s=s.replace(/\b(?:pack|packet|packets|packs|pouch|pouches|sachet|sachets)\s*(?:of\s*)?\d+\b/g,' ');
     s=s.replace(/\b\d+\s*\/\s*\d+\b/g,' ');
     s=s.replace(/\bsuger\b/g,'sugar');
@@ -18,6 +20,7 @@
   function baseDisplayName(value){
     const s=String(value||'').trim();
     return s
+      .replace(/\s+(?:bag|pouch|packet|packets|pack|packs|sachet|sachets|box|boxes|bottle|bottles)\s*$/i,'')
       .replace(/\s*[-–—(]?\s*(?:\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(?:kg|kgs?|kilo(?:gram)?s?|g|gm|gms|gram(?:s)?|ltr|lit(re|er)s?|ml|millilit(re|er)s?|pcs?|pieces?|packets?|packs?|dozen)\s*\)?\s*$/i,'')
       .replace(/\s*[-–—(]?\s*(?:pavu|paavu|pav|quarter|half)\s*(?:kg|kilo(?:gram)?s?)?\s*\)?\s*$/i,'')
       .replace(/\s+/g,' ').trim()||s;
