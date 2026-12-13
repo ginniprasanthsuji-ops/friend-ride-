@@ -46,4 +46,6 @@ async function agent(){
 function boot(){if(!client())return;partner();customer();agent();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)boot();});
+if(window.showPage&&!window.showPage.__fruoWrapped){const originalShowPage=window.showPage;const wrappedShowPage=function(){const result=originalShowPage.apply(this,arguments);setTimeout(boot,180);return result;};wrappedShowPage.__fruoWrapped=true;window.showPage=wrappedShowPage;}
+window.addEventListener('fr-auth-ready',boot);
 })();
