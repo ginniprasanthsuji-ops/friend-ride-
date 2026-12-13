@@ -94,7 +94,7 @@ create policy fr_uqr_insert on public.fr_universal_quotation_requests for insert
 drop policy if exists fr_uqr_read on public.fr_universal_quotation_requests;
 create policy fr_uqr_read on public.fr_universal_quotation_requests for select to authenticated using(customer_id=auth.uid() or partner_id=auth.uid() or public.fr_is_universal_booking_agent());
 drop policy if exists fr_uqr_customer_update on public.fr_universal_quotation_requests;
-create policy fr_uqr_customer_update on public.fr_universal_quotation_requests for update to authenticated using(customer_id=auth.uid() and status='draft') with check(customer_id=auth.uid());
+create policy fr_uqr_customer_update on public.fr_universal_quotation_requests for update to authenticated using(customer_id=auth.uid() and status='draft') with check(customer_id=auth.uid() and status='draft' and partner_id is null);
 drop policy if exists fr_uql_read on public.fr_universal_quotation_lines;
 create policy fr_uql_read on public.fr_universal_quotation_lines for select to authenticated using(exists(select 1 from public.fr_universal_quotation_requests q where q.id=quotation_id and (q.customer_id=auth.uid() or q.partner_id=auth.uid() or public.fr_is_universal_booking_agent())));
 drop policy if exists fr_uql_insert on public.fr_universal_quotation_lines;
@@ -142,6 +142,7 @@ as $$
 declare v_qid uuid; v_booking uuid; v_line jsonb; v_pos integer:=0;
 begin
  if auth.uid() is null or not public.fr_is_universal_booking_agent() then raise exception 'Support agent or admin access required'; end if;
+ if p_partner_id is null then raise exception 'Select an approved partner before creating a phone booking'; end if;
  if not exists(select 1 from public.profiles where id=p_customer_id) then raise exception 'Customer not found'; end if;
  if p_partner_id is not null and not exists(select 1 from public.profiles p where p.id=p_partner_id and lower(coalesce(p.role,''))='partner' and lower(coalesce(p.partner_approval_status,''))='approved' and (lower(coalesce(p.partner_category,''))=lower(p_category_name) or lower(p_category_name) like '%'||lower(p.partner_category)||'%')) then raise exception 'Approved partner/category mismatch'; end if;
  if jsonb_typeof(p_lines)<>'array' or jsonb_array_length(p_lines)<1 or jsonb_array_length(p_lines)>100 then raise exception 'Phone booking requires 1 to 100 item lines'; end if;
@@ -178,3 +179,42 @@ begin
  where id=p_booking_id;
  if not found then raise exception 'Phone booking not found'; end if;
 end $$;
+
+-- Enforce limits and remove markup server-side as a second validation layer.
+create or replace function public.fr_uq_request_guard()
+returns trigger language plpgsql set search_path=''
+as $$
+begin
+ if auth.uid() is not null and (select count(*) from public.fr_universal_quotation_requests q where q.customer_id=new.customer_id and q.created_at>now()-interval '5 minutes')>=10 then
+  raise exception 'Quotation request rate limit reached. Try again shortly';
+ end if;
+ new.customer_note:=left(regexp_replace(coalesce(new.customer_note,''),'<[^>]*>','','g'),1000);
+ new.raw_text:=left(regexp_replace(coalesce(new.raw_text,''),'<[^>]*>','','g'),22000);
+ return new;
+end $$;
+drop trigger if exists fr_uq_request_guard_trg on public.fr_universal_quotation_requests;
+create trigger fr_uq_request_guard_trg before insert on public.fr_universal_quotation_requests for each row execute function public.fr_uq_request_guard();
+create or replace function public.fr_uq_line_guard()
+returns trigger language plpgsql set search_path=''
+as $$
+declare v_count integer;
+begin
+ select count(*) into v_count from public.fr_universal_quotation_lines where quotation_id=new.quotation_id;
+ if v_count>=100 then raise exception 'Maximum 100 quotation lines'; end if;
+ new.raw_text:=left(regexp_replace(coalesce(new.raw_text,''),'<[^>]*>','','g'),200);
+ new.partner_note:=left(regexp_replace(coalesce(new.partner_note,''),'<[^>]*>','','g'),1000);
+ return new;
+end $$;
+drop trigger if exists fr_uq_line_guard_trg on public.fr_universal_quotation_lines;
+create trigger fr_uq_line_guard_trg before insert or update on public.fr_universal_quotation_lines for each row execute function public.fr_uq_line_guard();
+create or replace function public.fr_uq_photo_guard()
+returns trigger language plpgsql set search_path=''
+as $$
+declare v_count integer;
+begin
+ select count(*) into v_count from public.fr_universal_quotation_photos where quotation_id=new.quotation_id;
+ if tg_op='INSERT' and v_count>=5 then raise exception 'Maximum 5 photos per quotation'; end if;
+ return new;
+end $$;
+drop trigger if exists fr_uq_photo_guard_trg on public.fr_universal_quotation_photos;
+create trigger fr_uq_photo_guard_trg before insert on public.fr_universal_quotation_photos for each row execute function public.fr_uq_photo_guard();
