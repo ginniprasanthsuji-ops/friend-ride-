@@ -50,7 +50,7 @@ async function loadPartnerQuoteWorkflow(){
  box.querySelector('[data-pq-refresh]').onclick=loadPartnerQuoteWorkflow;
  const [qr,pr]=await Promise.all([c.rpc('fr_partner_list_universal_quotations'),c.rpc('fr_partner_list_universal_requests')]);
  if(qr.error){box.querySelector('[data-pq-list]').textContent='Quotation load failed: '+qr.error.message;return;}
- const quotes=qr.data||[],phone=pr.data||[];
+ const quotes=qr.data||[],phone=pr.data||[],phoneByQuote=new Map(phone.map(x=>[x.quotation_id,x]));
  const list=box.querySelector('[data-pq-list]');list.innerHTML='';
  if(!quotes.length&&!phone.length){list.textContent='No pending quotations.';return;}
  for(const q of quotes){
@@ -59,7 +59,7 @@ async function loadPartnerQuoteWorkflow(){
   let lineBox=card.querySelector('[data-lines]');
   for(const l of lines){let row=document.createElement('div');row.className='fruo-line';row.dataset.lineId=l.id;row.innerHTML='<span>'+esc(l.raw_text)+' <small>'+esc(l.qty_text||'')+'</small></span><input type="number" min="0" step=".01" placeholder="Price ₹" aria-label="Price"><select><option value="priced">Available</option><option value="unavailable">Unavailable</option><option value="substituted">Substitute</option></select><input maxlength="500" placeholder="Partner note">';lineBox.appendChild(row);}
   if(q.photos&&q.photos.length){let ph=document.createElement('div');ph.className='fruo-note';ph.textContent='Customer list photos: ';for(const item of q.photos){let signed=await c.storage.from('fr-universal-quotation-photos').createSignedUrl(item.storage_key,300);if(signed.data?.signedUrl){let a=document.createElement('a');a.href=signed.data.signedUrl;a.target='_blank';a.rel='noopener';a.textContent='Open photo '+(Number(item.position||0)+1);a.style.marginRight='10px';ph.appendChild(a);}}card.insertBefore(ph,lineBox);}
-  card.querySelector('[data-accept]').onclick=async()=>{let r=await c.rpc('fr_partner_respond_universal_request',{p_request_id:q.quotation_id,p_action:'accept'});card.querySelector('[data-msg]').textContent=r.error?r.error.message:'Request accepted.';if(!r.error)loadPartnerQuoteWorkflow();};
+  card.querySelector('[data-accept]').onclick=async()=>{let ph=phoneByQuote.get(q.quotation_id);let r=ph?await c.rpc('fr_partner_respond_phone_booking',{p_booking_id:ph.booking_id,p_action:'accept'}):await c.rpc('fr_partner_respond_universal_request',{p_request_id:q.quotation_id,p_action:'accept'});card.querySelector('[data-msg]').textContent=r.error?r.error.message:'Request accepted.';if(!r.error)loadPartnerQuoteWorkflow();};
   card.querySelector('[data-sendquote]').onclick=async()=>{let rows=[...lineBox.querySelectorAll('[data-line-id]')].map(row=>({line_id:row.dataset.lineId,price_paise:row.querySelector('input[type=number]').value===''?null:Math.round(Number(row.querySelector('input[type=number]').value)*100),status:row.querySelector('select').value,partner_note:row.querySelector('input[maxlength]').value}));let total=Math.round(Number(card.querySelector('[data-photo-total]').value||0)*100);let r=await c.rpc('fr_partner_submit_universal_quote',{p_request_id:q.quotation_id,p_lines:rows,p_photo_total_paise:total,p_partner_note:card.querySelector('[data-pnote]').value});card.querySelector('[data-msg]').textContent=r.error?r.error.message:'Quotation sent to customer.';if(!r.error)loadPartnerQuoteWorkflow();};
   list.appendChild(card);
  }
