@@ -120,6 +120,8 @@ Deno.serve(async (req: Request) => {
     }
     const imageResponse = await fetch(sourceUrl, { redirect: "error" });
     if (!imageResponse.ok) return json({ error: "Could not fetch source image" }, 400);
+    const declaredLength = Number(imageResponse.headers.get("content-length") || 0);
+    if (declaredLength > 6 * 1024 * 1024) return json({ error: "Image must not exceed 6 MB" }, 413);
     const mime = (imageResponse.headers.get("content-type") || "").split(";")[0].toLowerCase();
     if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(mime)) {
       return json({ error: "Only JPEG, PNG, WebP, and AVIF images are accepted" }, 415);
@@ -133,15 +135,19 @@ Deno.serve(async (req: Request) => {
     });
     if (uploadError) return json({ error: "Storage upload failed: " + uploadError.message }, 500);
     const publicUrl = admin.storage.from("catalogue-images").getPublicUrl(objectPath).data.publicUrl;
-    const { error: updateError } = await admin.from(table).update({
+    const rawCreditUrl = String(body.credit_url || sourceUrl);
+    let creditUrl = sourceUrl;
+    try { const parsedCredit = new URL(rawCreditUrl); if (parsedCredit.protocol === "https:") creditUrl = rawCreditUrl.slice(0, 1000); } catch (_) {}
+    const { data: updatedRows, error: updateError } = await admin.from(table).update({
       image_url: publicUrl, thumbnail_url: publicUrl, image_source: "admin_manual",
       image_license: String(body.license || "Admin supplied; verify usage rights").slice(0, 240),
       image_author: String(body.author || "Admin supplied").slice(0, 160),
-      image_credit_url: String(body.credit_url || sourceUrl).slice(0, 1000),
+      image_credit_url: creditUrl,
       image_attribution_required: body.attribution_required !== false,
       image_status: "manual", image_cached_at: new Date().toISOString()
-    }).eq("id", id);
+    }).eq("id", id).select("id");
     if (updateError) return json({ error: "Image uploaded but row update failed: " + updateError.message, image_url: publicUrl }, 500);
+    if (!updatedRows?.length) return json({ error: "No catalogue item found for that table and ID", image_url: publicUrl }, 404);
     return json({ ok: true, table, id, image_url: publicUrl, image_status: "manual" });
   }
 
