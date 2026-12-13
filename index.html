@@ -2791,7 +2791,7 @@ function closeAuth(){
 }
 function chooseRole(role){
  role=['customer','driver','partner','admin'].includes(String(role))?String(role):'customer';
- selectedRole=role;window.selectedRole=role;
+ selectedRole=role;window.selectedRole=role;window.frRegistrationRole=role;
  document.querySelectorAll('[data-role]').forEach(btn=>btn.classList.toggle('active',btn.dataset.role===role));
  const modal=$('authModal'),launcher=$('roleLauncher');
  if(modal){modal.classList.add('show','fr-role-locked');modal.style.display='flex';modal.style.visibility='visible';modal.style.opacity='1';modal.setAttribute('aria-hidden','false');}
@@ -2800,7 +2800,7 @@ function chooseRole(role){
 }
 function openAuth(mode='login',role='customer'){
  role=['customer','driver','partner','admin'].includes(String(role))?String(role):'customer';
- selectedRole=role;window.selectedRole=role;
+ selectedRole=role;window.selectedRole=role;window.frRegistrationRole=role;
  const modal=$('authModal'),launcher=$('roleLauncher');
  if(modal)modal.classList.toggle('fr-role-special',role!=='customer');
  const title=$('authTitle'),loginForm=$('loginForm'),regForm=$('registerForm');
@@ -4354,12 +4354,12 @@ function frRegistrationFile(id,allowed,maxBytes,label){
   if(file.size<=0||file.size>maxBytes)throw Error(label+' file exceeds the size limit.');
   return file;
 }
-function frValidateRegistration(){
+function frValidateRegistration(role=selectedRole){
   const name=$('regName')?.value.trim(),phone=normalizePhone($('regPhone')?.value),address=$('regAddress')?.value.trim();
   if(!name||!phone)throw Error("Enter your full name and a valid 10-digit mobile number.");
-  if(selectedRole==='admin')throw Error("Admin self-registration is not allowed.");
-  if(selectedRole==='customer'&&!address)throw Error("Enter the customer's address.");
-  if(selectedRole==='driver'){
+  if(role==='admin')throw Error("Admin self-registration is not allowed.");
+  if(role==='customer'&&!address)throw Error("Enter the customer's address.");
+  if(role==='driver'){
     const driverUpi=$('regDriverUPI')?.value.trim()||'',driverQr=$('regDriverQR')?.files?.[0];
     if(!driverUpi&&!driverQr)throw Error("Enter a UPI ID or upload your UPI QR code.");
     if(driverUpi&&(!driverUpi.includes('@')||driverUpi.length>120))throw Error("Enter the driver's valid UPI ID.");
@@ -4372,7 +4372,7 @@ function frValidateRegistration(){
     if(!/^\\d{12}$/.test(frDigits('regAadhaarNumber')))throw Error("Enter the 12-digit Aadhaar number.");
     if(Number($('regExperience').value)<0)throw Error("Enter valid driving-experience details.");
   }
-  if(selectedRole==='partner'){
+  if(role==='partner'){
     frRegistrationFile('regPartnerPhoto',['image/jpeg','image/png','image/webp'],3*1024*1024,'Partner Passport Photo');
     frRegistrationFile('regBusinessProof',['image/jpeg','image/png','image/webp'],5*1024*1024,'Business Proof Photo');
     if($('regProviderQR')?.files?.[0])frRegistrationFile('regProviderQR',['image/jpeg','image/png','image/webp'],2*1024*1024,'Partner UPI QR');
@@ -4452,9 +4452,12 @@ async function sendRegistrationOtp(){
 }
 async function verifyRegistrationOtpAndRegister(){
   const uploaded=[];
+  // Freeze the selected role for this submission. Async file uploads must not let UI state changes downgrade Partner registration to Customer.
+  const registrationRole=String(window.frRegistrationRole||selectedRole||'customer').toLowerCase();
+  if(!['customer','driver','partner'].includes(registrationRole)){showMessage('Registration failed: invalid registration role.');return;}
   try {
-    const v=frValidateRegistration(),digits=v.phone.replace(/\D/g,'').replace(/^91/,''),token=frDigits('regOtp');
-    if(['driver','partner'].includes(selectedRole)){
+    const v=frValidateRegistration(registrationRole),digits=v.phone.replace(/\D/g,'').replace(/^91/,''),token=frDigits('regOtp');
+    if(['driver','partner'].includes(registrationRole)){
       if(!$('frMouAccepted')?.checked)throw Error('Please accept the Partner MOU before continuing.');
       const signatureFile=$('regPartnerSignature')?.files?.[0];
       if(!signatureFile)throw Error('Upload your handwritten MOU signature.');
@@ -4468,42 +4471,42 @@ async function verifyRegistrationOtpAndRegister(){
     if(result.verified!==true||!session?.access_token||!session?.refresh_token)throw Error(result.error||'Registration verification returned no Supabase Auth session.');
     const {data,error}=await sb.auth.setSession(session);if(error)throw error;if(!data.user)throw Error("OTP verified, but the authenticated user session was not created.");
     const uid=data.user.id;
-    const row={id:uid,full_name:v.name,phone:'+91'+digits,address:selectedRole==='customer'?v.address:(selectedRole==='partner'?$('regBusinessAddress').value.trim():null)};
-    if(selectedRole==='driver')Object.assign(row,{vehicle_type:'Bike',vehicle_company:$('regVehicleCompany').value.trim(),vehicle_model:$('regVehicleModel').value.trim(),vehicle_number:$('regVehicleNumber').value.trim(),driver_license_number:$('regLicenseNumber').value.trim(),driver_aadhaar_number:frDigits('regAadhaarNumber'),driving_experience_years:Number($('regExperience').value||0)});
-    if(selectedRole==='partner')Object.assign(row,{business_name:$('regBusinessName').value.trim(),partner_category:$('regPartnerCategory').value,gstin:$('regGSTIN').value.trim(),upi_id:$('regUPI').value.trim(),phonepe_number:frDigits('regPhonePe')});
+    const row={id:uid,full_name:v.name,phone:'+91'+digits,address:registrationRole==='customer'?v.address:(registrationRole==='partner'?$('regBusinessAddress').value.trim():null)};
+    if(registrationRole==='driver')Object.assign(row,{vehicle_type:'Bike',vehicle_company:$('regVehicleCompany').value.trim(),vehicle_model:$('regVehicleModel').value.trim(),vehicle_number:$('regVehicleNumber').value.trim(),driver_license_number:$('regLicenseNumber').value.trim(),driver_aadhaar_number:frDigits('regAadhaarNumber'),driving_experience_years:Number($('regExperience').value||0)});
+    if(registrationRole==='partner')Object.assign(row,{business_name:$('regBusinessName').value.trim(),partner_category:$('regPartnerCategory').value,gstin:$('regGSTIN').value.trim(),upi_id:$('regUPI').value.trim(),phonepe_number:frDigits('regPhonePe')});
 
-    if(selectedRole==='driver'){
+    if(registrationRole==='driver'){
       const photoPath=await frUploadRegistrationFile('driver-profile-photos',uid,'profile',$('regDriverPhoto').files[0]);uploaded.push({bucket:'driver-profile-photos',path:photoPath});
       const licencePath=await frUploadRegistrationFile('driver-kyc-documents',uid,'driving_license',$('regDriverLicense').files[0]);uploaded.push({bucket:'driver-kyc-documents',path:licencePath});
       const aadhaarPath=await frUploadRegistrationFile('driver-kyc-documents',uid,'aadhaar',$('regDriverAadhaar').files[0]);uploaded.push({bucket:'driver-kyc-documents',path:aadhaarPath});
       const rcPath=await frUploadRegistrationFile('driver-kyc-documents',uid,'vehicle_rc',$('regDriverRC').files[0]);uploaded.push({bucket:'driver-kyc-documents',path:rcPath});
       Object.assign(row,{driver_profile_photo_path:photoPath,driving_license_document_path:licencePath,driver_aadhaar_document_path:aadhaarPath,vehicle_rc_document_path:rcPath});
     }
-    if(selectedRole==='partner'){
+    if(registrationRole==='partner'){
       const photoPath=await frUploadRegistrationFile('partner-profile-photos',uid,'profile',$('regPartnerPhoto').files[0]);uploaded.push({bucket:'partner-profile-photos',path:photoPath});
       row.partner_profile_photo_path=photoPath;
       const businessProofPath=await frUploadRegistrationFile('partner-business-photos',uid,'business_proof',$('regBusinessProof').files[0]);uploaded.push({bucket:'partner-business-photos',path:businessProofPath});
       row.business_proof_photo_path=businessProofPath;
     }
     let partnerSignaturePath=null;
-    if(selectedRole==='driver'||selectedRole==='partner'){
+    if(registrationRole==='driver'||registrationRole==='partner'){
       partnerSignaturePath=await frUploadRegistrationFile('fr-partner-signatures',uid,'mou_signature',$('regPartnerSignature').files[0]);
       uploaded.push({bucket:'fr-partner-signatures',path:partnerSignaturePath});
     }
     let providerQrPath=null;
-    if(selectedRole==='driver'&&$('regDriverQR')?.files?.[0]){providerQrPath=await frUploadRegistrationFile('provider-payment-qr',uid,'upi_qr',$('regDriverQR').files[0]);uploaded.push({bucket:'provider-payment-qr',path:providerQrPath});}
-    if(selectedRole==='partner'&&$('regProviderQR')?.files?.[0]){providerQrPath=await frUploadRegistrationFile('provider-payment-qr',uid,'upi_qr',$('regProviderQR').files[0]);uploaded.push({bucket:'provider-payment-qr',path:providerQrPath});}
-    if(selectedRole==='driver'||selectedRole==='partner'){
-      const {data:registrationResult,error:registrationError}=await sb.rpc('fr_register_driver_partner',{p_role:selectedRole,p_profile:row});
+    if(registrationRole==='driver'&&$('regDriverQR')?.files?.[0]){providerQrPath=await frUploadRegistrationFile('provider-payment-qr',uid,'upi_qr',$('regDriverQR').files[0]);uploaded.push({bucket:'provider-payment-qr',path:providerQrPath});}
+    if(registrationRole==='partner'&&$('regProviderQR')?.files?.[0]){providerQrPath=await frUploadRegistrationFile('provider-payment-qr',uid,'upi_qr',$('regProviderQR').files[0]);uploaded.push({bucket:'provider-payment-qr',path:providerQrPath});}
+    if(registrationRole==='driver'||registrationRole==='partner'){
+      const {data:registrationResult,error:registrationError}=await sb.rpc('fr_register_driver_partner',{p_role:registrationRole,p_profile:row});
       if(registrationError)throw registrationError;
       if(!registrationResult?.ok)throw Error("Driver/Partner registration database confirmation is unavailable.");
-      if(String(registrationResult.role||'').toLowerCase()!==String(selectedRole).toLowerCase())throw Error("Registration role mismatch. Expected "+selectedRole.toUpperCase()+" but database confirmed "+String(registrationResult.role||'UNKNOWN').toUpperCase()+". Please do not continue into another dashboard.");
-      if(selectedRole==='partner'){
+      if(String(registrationResult.role||'').toLowerCase()!==String(registrationRole).toLowerCase())throw Error("Registration role mismatch. Expected "+registrationRole.toUpperCase()+" but database confirmed "+String(registrationResult.role||'UNKNOWN').toUpperCase()+". Please do not continue into another dashboard.");
+      if(registrationRole==='partner'){
         const loc=await sb.rpc('fr_partner_save_location',{p_latitude:Number($('regBusinessLatitude').value),p_longitude:Number($('regBusinessLongitude').value)});
         if(loc.error)throw loc.error;
         if(!loc.data?.ok)throw Error("Store GPS location could not be saved. Try again from the Partner dashboard.");
       }
-      if(selectedRole==='driver'){
+      if(registrationRole==='driver'){
         const docs=[
           {driver_id:uid,owner_id:uid,document_type:'driving_license',storage_path:row.driving_license_document_path,verification_status:'pending'},
           {driver_id:uid,owner_id:uid,document_type:'aadhaar',storage_path:row.driver_aadhaar_document_path,verification_status:'pending'},
@@ -4516,12 +4519,12 @@ async function verifyRegistrationOtpAndRegister(){
       ['driver_profile_photo_path','driving_license_document_path','driver_aadhaar_document_path','vehicle_rc_document_path','partner_profile_photo_path','business_proof_photo_path'].forEach(k=>{if(row[k])profilePaths[k]=row[k];});
       if(providerQrPath)profilePaths.provider_qr_path=providerQrPath;
       if(partnerSignaturePath){
-        if(selectedRole==='driver')profilePaths.driver_signature_path=partnerSignaturePath;
+        if(registrationRole==='driver')profilePaths.driver_signature_path=partnerSignaturePath;
         else profilePaths.partner_signature_path=partnerSignaturePath;
         profilePaths.partner_mou_accepted_at=new Date().toISOString();
         profilePaths.partner_mou_version='FR-MOU-2026-01';
       }
-      const providerUpi=selectedRole==='driver'?($('regDriverUPI')?.value.trim()||''):($('regUPI')?.value.trim()||'');
+      const providerUpi=registrationRole==='driver'?($('regDriverUPI')?.value.trim()||''):($('regUPI')?.value.trim()||'');
       if(providerUpi)profilePaths.upi_id=providerUpi;
       if(Object.keys(profilePaths).length){const {error:pathError}=await sb.from('profiles').update(profilePaths).eq('id',uid);if(pathError)throw pathError;}
     } else {
@@ -4535,8 +4538,8 @@ async function verifyRegistrationOtpAndRegister(){
     }
     try{await sb.auth.updateUser({data:{gender:$('regCustomerGender')?.value||'male',profile_avatar:$('regCustomerAvatar')?.value||'male'}});}catch(metaError){console.warn('Avatar metadata save warning',metaError);}
     uploaded.length=0;
-    await acceptSession(data.user,selectedRole);
-    showMessage('Registration completed successfully. Your '+selectedRole+' profile is saved. Admin approval status is shown separately in your dashboard.','good');
+    await acceptSession(data.user,registrationRole);
+    showMessage('Registration completed successfully. Your '+registrationRole+' profile is saved. Admin approval status is shown separately in your dashboard.','good');
   } catch(e){
     if(uploaded.length){try{await Promise.all(uploaded.map(x=>sb.storage.from(x.bucket).remove([x.path])));}catch(_cleanup){}}
     showMessage('Registration failed: '+e.message);
