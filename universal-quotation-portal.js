@@ -73,6 +73,24 @@ async function ensureAgentPanel(){
  $('frAgentCreate').onclick=agentCreate;$('frAgentRefresh').onclick=agentLoad;
  await agentPartners();await agentLoad();
 }
+
+async function partnerPhoneLoad(){
+ const el=$('frUniversalPartnerPhone');if(!el)return;
+ if(!user()?.id||window.currentProfile?.role!=='partner'){el.textContent='Approved partner login required.';return;}
+ el.textContent='Loading assigned phone bookings…';
+ try{
+  const {data,error}=await db().rpc('fr_partner_list_universal_requests');if(error)throw error;
+  if(!data?.length){el.innerHTML='<div class="empty-state">No phone bookings assigned.</div>';return;}
+  const cards=await Promise.all(data.map(async b=>{
+   const {data:state,error:se}=await db().from('fr_phone_bookings').select('assignment_status,acceptance_deadline').eq('id',b.booking_id).maybeSingle();if(se)throw se;
+   const lines=Array.isArray(b.lines)?b.lines.map(x=>'<div class="listrow"><span>'+esc(x.raw_text)+'</span><small>'+esc(x.status||'pending')+'</small></div>').join(''):'';
+   const actions=['assigned','reassigned'].includes(state?.assignment_status)?'<div class="row"><button class="btn purple" data-phone-action="accept" data-id="'+esc(b.quotation_id)+'">Accept booking</button><button class="btn light" data-phone-action="reject" data-id="'+esc(b.quotation_id)+'">Reject</button></div>':'';
+   return '<article class="card" style="margin:8px 0"><div class="row" style="justify-content:space-between"><b>'+esc(b.category_name)+' · Phone booking</b><span class="pill">'+esc(state?.assignment_status||'assigned')+'</span></div><p>Customer: '+esc(b.customer_name)+' · '+esc(b.customer_phone)+'</p><p>'+esc(b.delivery_address||'')+'</p><small>Call notes: '+esc(b.call_notes||'')+'</small>'+lines+actions+'</article>';
+  }));
+  el.innerHTML=cards.join('');
+  el.querySelectorAll('[data-phone-action]').forEach(btn=>btn.onclick=async()=>{const action=btn.dataset.phoneAction;if(action==='reject'&&!confirm('Reject this phone booking?'))return;try{const {data,error}=await db().rpc('fr_partner_respond_universal_request',{p_request_id:btn.dataset.id,p_action:action});if(error)throw error;alert('Phone booking: '+data);await partnerPhoneLoad();await partnerLoad();}catch(e){alert('Could not update phone booking: '+(e.message||e));}});
+ }catch(e){el.textContent='Phone booking load failed: '+(e.message||e);}
+}
 async function agentPartners(){
  const sel=$('frAgentPartner');if(!sel)return;
  const {data,error}=await db().from('profiles').select('id,full_name,business_name,partner_category').eq('role','partner').eq('partner_approval_status','approved').limit(200);
@@ -116,8 +134,8 @@ async function agentLoad(){
  }catch(e){el.textContent='Support booking queue failed: '+(e.message||e);}
 }
 
-function refresh(){ensure();if($('frUniversalCustomerQuotes'))customerLoad();if($('frUniversalPartnerQuotes'))partnerLoad();ensureAgentPanel();}
-window.frUniversalQuotationPortal={refresh,customerLoad,partnerLoad,agentLoad};
+function refresh(){ensure();if($('frUniversalCustomerQuotes'))customerLoad();if($('frUniversalPartnerQuotes')){partnerLoad();partnerPhoneLoad();}ensureAgentPanel();}
+window.frUniversalQuotationPortal={refresh,customerLoad,partnerLoad,partnerPhoneLoad,agentLoad};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,700));else setTimeout(refresh,700);
 window.addEventListener('focus',()=>setTimeout(refresh,300));
 const mo=new MutationObserver(()=>{if($('orders')||$('partnerOrders')){ensure();}});if(document.body)mo.observe(document.body,{childList:true,subtree:true});
