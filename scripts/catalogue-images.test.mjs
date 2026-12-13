@@ -40,3 +40,10 @@ test('partner catalogue renders saved master product photos',()=>{
  assert.match(html,/function frProductArt\(item\)\{const url=/);
  assert.match(html,/imageUrl:x\.image_url/);
 });
+
+test('customer and restaurant food quotation views show item photos',()=>{
+ const q=fs.readFileSync('food-quotation-workflow.js','utf8');
+ assert.match(q,/const photoTag=/);
+ assert.match(q,/imageMap\.get\(it\.display_name\)/);
+ assert.match(q,/loading="lazy"/);
+});
