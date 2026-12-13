@@ -2273,9 +2273,9 @@ async function frSuperServiceNotice(service){
   
   <div class="fr-catalogue-visual-head" id="frCatalogueVisualHead"></div>
   <div class="field"><label>Category</label><select id="customerCatalogueCategorySelect" onchange="frMarketCategory=this.value;renderStoreCategories();renderCustomerCatalogue()"><option value="All">All Items</option></select></div>
-  <div class="field"><label>Select Product</label><select id="frCustomerProductSelect" onchange="frCustomerSelectedProductId=this.value;renderCustomerCatalogue()"><option value="">Choose a product</option></select></div>
+  <div class="field"><label>Search products</label><input id="customerCatalogueSearch" type="search" placeholder="Search 2,070+ products by name or category" oninput="renderCustomerCatalogue()"></div>
   <div id="customerCatalogueGrid" class="market-product-grid"></div>
-  <div class="notice">No product price is displayed here. Select your brand and quantity; the Partner will send a quotation for every item.</div>
+  <div class="notice">Choose a product, brand and quantity. The Partner confirms availability and sends the quotation before payment.</div>
   <button class="btn purple" onclick="showPage('marketCart')">🛒 View Cart & Checkout</button>
  </div>
 </section>
@@ -5658,23 +5658,37 @@ async function openFriendStore(id){
  frActiveStore=store;frMarketCategory='All';frCustomerSelectedProductId='';
  $('customerCatalogueTitle').textContent=store.name;
  $('customerCatalogueType').textContent=store.category;
- $('customerCatalogueSub').textContent='This shop offers products, prices, and delivery options. Contact the Shop Owner for details.';
+ $('customerCatalogueSub').textContent='Loading the FRIEND RIDE category-wise Master Catalogue…';
  $('customerCatalogueSearch').value='';
  const grid=$('customerCatalogueGrid');
- if(grid)grid.innerHTML='<div class="market-empty">Digital catalogue loading…</div>';
-
+ if(grid)grid.innerHTML='<div class="notice">Loading products…</div>';
  showPage('customerCatalogue');
  try{
-  const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:store.id});
-  if(error)throw error;
-  frCustomerCatalogueRows=(data||[]).map(x=>({...x,pricePaise:x.price_paise==null?null:Number(x.price_paise),offerPaise:x.offer_price_paise==null?null:Number(x.offer_price_paise)}));
-  frMarketCategory='All';renderStoreCategories();renderCustomerCatalogue();
-  $('customerCatalogueSub').textContent=frCustomerCatalogueRows.length
-   ? frCustomerCatalogueRows.length+'Items • Shop owner prices and availability'
-   : 'Catalogue items are not published. The Shop Owner must add them to the catalogue.';
+  const [partnerResult,masterResult]=await Promise.all([
+   sb.rpc('fr_customer_list_partner_catalogue',{p_store_id:store.id}),
+   sb.from('fr_catalogue_master_items').select('id,master_sku,item_name,category,unit,brand,description,image_url,is_active,sort_order').eq('is_active',true).order('sort_order').limit(3000)
+  ]);
+  if(partnerResult.error)throw partnerResult.error;
+  if(masterResult.error)throw masterResult.error;
+  const partnerRows=(partnerResult.data||[]).map(x=>({
+   id:'partner:'+x.id,catalogueItemId:x.id,masterId:null,master_sku:x.master_sku,item_name:x.item_name,
+   category:x.category,unit:x.unit||'',description:x.description||'',pricePaise:x.price_paise==null?null:Number(x.price_paise),
+   offerPaise:x.offer_price_paise==null?null:Number(x.offer_price_paise),image_url:x.image_url||'',available:!!x.available
+  }));
+  const partnerKeys=new Set(partnerRows.map(x=>(x.item_name+'|'+x.unit).toLowerCase()));
+  const masterRows=(masterResult.data||[]).map(x=>({
+   id:'master:'+x.id,catalogueItemId:null,masterId:x.id,master_sku:x.master_sku,item_name:x.item_name,
+   category:x.category,unit:x.unit||'',description:x.description||'',pricePaise:null,offerPaise:null,
+   image_url:x.image_url||'',available:true,brand:x.brand||''
+  })).filter(x=>!partnerKeys.has((x.item_name+'|'+x.unit).toLowerCase()));
+  frCustomerCatalogueRows=[...partnerRows,...masterRows];
+  renderStoreCategories();
+  renderCustomerCatalogue();
+  $('customerCatalogueSub').textContent=frCustomerCatalogueRows.length.toLocaleString()+' products across '+new Set(frCustomerCatalogueRows.map(x=>x.category)).size+' categories • Shop quotation before payment';
  }catch(e){
   frCustomerCatalogueRows=[];
-  if(grid)grid.innerHTML='<div class="market-empty">Digital catalogue failed to load: '+safe(e.message||e)+'</div>';
+  if(grid)grid.innerHTML='<div class="notice">Catalogue load failed: '+safe(e.message||e)+'</div>';
+  $('customerCatalogueSub').textContent='Unable to load catalogue.';
  }
 }
 function renderStoreCategories(){
@@ -5692,34 +5706,33 @@ function renderStoreCategories(){
 function renderCustomerCatalogue(){
  if(!frActiveStore)return;
  const grid=$('customerCatalogueGrid');if(!grid)return;
- const x=(frCustomerCatalogueRows||[]).find(p=>String(p.id)===String(frCustomerSelectedProductId));
- if(!x){grid.innerHTML='<div class="market-empty">Select one product above to view its photo, price and quantity. Products are not displayed as a long list.</div>';return;}
- const name=safe(x.item_name),cat=safe(x.category||'Products'),unit=safe(x.unit||'');
- const img=String(x.image_url||'').trim();
- const photo=img?'<img src="'+safe(img)+'" alt="'+name+'" loading="lazy">':'<div class="market-product-art-3d"><span class="product-art-object">'+frProductArt({name:x.item_name,category:x.category})+'</span></div>';
- const hasPrice=x.pricePaise!==null;
- const shown=hasPrice?(x.offerPaise!==null&&x.offerPaise>0?x.offerPaise:x.pricePaise):null;
- const price=shown===null?'<div class="market-price">Ask Price • Shop Quotation</div>':'<div class="market-price">₹'+(shown/100).toFixed(2)+' '+(x.offerPaise!==null&&x.offerPaise>0?'<small>Offer</small>':'')+(unit?' / '+unit:'')+'</div>';
- const stock=x.available?'<span class="stock-mark yes">✓ Available</span>':'<span class="stock-mark no">Out of Stock</span>';
- grid.innerHTML='<article class="market-product fr-customer-single-product"><div class="market-product-photo">'+photo+'</div><div class="market-product-info"><b>'+name+'</b><small class="muted">'+cat+(unit?' • '+unit:'')+'</small>'+price+stock+'<label class="fr-customer-field">Quantity <span>'+(unit?'('+unit+')':'')+'</span><input id="frCustomerProductQty" type="number" min="0.25" max="99" step="0.25" value="1" inputmode="decimal"></label><label class="fr-customer-field">Brand <span>(Optional)</span><input id="frCustomerProductBrand" type="text" maxlength="60" placeholder="Enter preferred brand (optional)"></label></div><button class="btn purple" '+(!x.available?'disabled':'')+' onclick="frAddPartnerCatalogueItemById(\''+String(x.id).replace(/'/g,'')+'\')">'+(hasPrice?'＋ Add to Cart':'＋ Ask Price')+'</button></article>';
+ const q=String($('customerCatalogueSearch')?.value||'').trim().toLowerCase();
+ const rows=(frCustomerCatalogueRows||[]).filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.item_name+' '+x.category+' '+(x.master_sku||'')+' '+(x.brand||'')).toLowerCase().includes(q)));
+ if(!rows.length){grid.innerHTML='<div class="market-empty">No matching products. Try another search or category.</div>';return;}
+ grid.innerHTML=rows.map(x=>{
+  const id=safe(x.id),name=safe(x.item_name),unit=safe(x.unit||''),category=safe(x.category||'Products');
+  const art=frProductArt({name:x.item_name,category:x.category});
+  const image=x.image_url?'<img src="'+safe(x.image_url)+'" alt="'+name+'" loading="lazy">':'<span class="market-product-photo-fallback" style="display:grid">'+art+'</span>';
+  const price=x.pricePaise==null?'<div class="market-price">Partner quotation</div>':'<div class="market-price">₹'+(Number(x.offerPaise>0?x.offerPaise:x.pricePaise)/100).toFixed(2)+(unit?' / '+unit:'')+'</div>';
+  return '<article class="market-product market-product-3d fr-master-catalogue-card" data-catalogue-id="'+id+'"><div class="market-product-photo">'+image+'</div><div class="market-product-info"><b>'+name+'</b><small class="muted">'+category+(unit?' • '+unit:'')+'</small>'+price+'</div><label class="fr-customer-field">Brand <span>(Optional)</span><input type="text" maxlength="60" class="fr-master-brand" placeholder="Any brand / preferred brand"></label><label class="fr-customer-field">Quantity <span>(required)</span><input type="text" maxlength="30" class="fr-master-qty" placeholder="e.g. 2 kg, 3 packets"></label><button class="btn purple" type="button" onclick="frAddPartnerCatalogueItemById(\''+id+'\')">＋ Add to Cart</button></article>';
+ }).join('');
 }
 function frAddPartnerCatalogueItemById(id){
- const x=frCustomerCatalogueRows.find(p=>String(p.id)===String(id));if(!x||!frActiveStore)return;
+ const x=(frCustomerCatalogueRows||[]).find(p=>String(p.id)===String(id));if(!x||!frActiveStore)return;
  if(!x.available){alert('This item is currently unavailable.');return;}
- const qtyInput=$('frCustomerProductQty'),qty=Math.max(.25,Math.min(99,Number(qtyInput?.value)||1));
- const brand=String($('frCustomerProductBrand')?.value||'').trim().slice(0,60);
+ const card=[...document.querySelectorAll('.fr-master-catalogue-card')].find(el=>el.dataset.catalogueId===String(id));
+ const qtyText=String(card?.querySelector('.fr-master-qty')?.value||'').trim();
+ const match=qtyText.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+ const qty=match?Number(match[1]):NaN,qtyUnit=String(match?.[2]||x.unit||'').trim().slice(0,20);
+ if(!Number.isFinite(qty)||qty<=0||qty>99){showMessage('Enter a valid quantity, e.g. 2 kg or 3 packets.','bad');card?.querySelector('.fr-master-qty')?.focus();return;}
+ const brand=String(card?.querySelector('.fr-master-brand')?.value||'').trim().slice(0,60);
  const unitPaise=x.pricePaise===null?null:(x.offerPaise!==null&&x.offerPaise>0?x.offerPaise:x.pricePaise);
- const existing=frMarketCart.find(c=>c.catalogueItemId===x.id&&String(c.storeId)===String(frActiveStore.id)&&String(c.brand||'')===brand);
- if(existing){existing.qty=Math.min(99,Number(existing.qty||0)+qty);existing.requestedQtyText=String(existing.qty)+(x.unit?' '+x.unit:'');}
- else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty,price:unitPaise===null?null:unitPaise/100,pricing:unitPaise===null?'request':'fixed',catalogueItemId:x.id,imageUrl:x.image_url||null,brand,qtyUnit:x.unit||'',requestedQtyText:String(qty)+(x.unit?' '+x.unit:'')});
+ const catalogueItemId=x.catalogueItemId||null;
+ const existing=frMarketCart.find(c=>String(c.storeId)===String(frActiveStore.id)&&c.catalogueItemId===catalogueItemId&&String(c.name)===String(x.item_name)&&String(c.brand||'')===brand&&String(c.qtyUnit||'')===qtyUnit);
+ if(existing){existing.qty=Math.min(99,Number(existing.qty||0)+qty);existing.requestedQtyText=String(existing.qty)+(qtyUnit?' '+qtyUnit:'');}
+ else frMarketCart.push({name:x.item_name,partner:frActiveStore.name,storeId:frActiveStore.id,qty,price:unitPaise===null?null:unitPaise/100,pricing:unitPaise===null?'request':'fixed',catalogueItemId,imageUrl:x.image_url||null,brand,qtyUnit,requestedQtyText:String(qty)+(qtyUnit?' '+qtyUnit:'')});
  renderMarketCart();
- const currentIndex=frCustomerCatalogueRows.findIndex(p=>String(p.id)===String(id));
- const filtered=frCustomerCatalogueRows.filter(p=>frMarketCategory==='All'||p.category===frMarketCategory);
- const next=filtered.find((p,i)=>i>filtered.findIndex(z=>String(z.id)===String(id)))||filtered.find(p=>String(p.id)!==String(id));
- frCustomerSelectedProductId=next?String(next.id):'';
- const productSel=$('frCustomerProductSelect');if(productSel)productSel.value=frCustomerSelectedProductId;
- renderCustomerCatalogue();
- showMessage('Added to cart. Select the next product.','good');
+ showMessage('Added to cart. Choose another product or review your cart.','good');
 }
 </script>
 
