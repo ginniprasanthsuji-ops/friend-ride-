@@ -9,11 +9,14 @@
     "test:delivery-partner": "node scripts/delivery-partner-portal-regression.mjs",
     "test:delivery-partner-e2e": "playwright test tests/delivery-partner-portal.spec.js",
     "test:partner-certificate": "node scripts/partner-certificate-regression.mjs",
-    "test:catalogue": "node --test scripts/catalogue-normalization.test.cjs"
+    "test:catalogue": "node --test scripts/catalogue-normalization.test.cjs",
+    "test:catalogue-images": "node --test scripts/catalogue-images.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
     "http-server": "^14.1.1",
-    "acorn": "^8.15.0"
+    "acorn": "^8.15.0",
+    "sharp": "0.34.5",
+    "@supabase/supabase-js": "2.89.0"
   }
 }
