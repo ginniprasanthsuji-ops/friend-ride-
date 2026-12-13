@@ -5802,7 +5802,7 @@ function frAddPartnerCatalogueItemById(id){
  const selectedPack=options.length>1?options[Number(packSelect.value)]:options[0];
  const unitPaise=selectedPack?.offer_price_paise>0?Number(selectedPack.offer_price_paise):(selectedPack?.price_paise!=null?Number(selectedPack.price_paise):(x.pricePaise===null?null:(x.offerPaise!==null&&x.offerPaise>0?x.offerPaise:x.pricePaise)));
  const catalogueItemId=selectedPack?.catalogue_item_id||x.catalogueItemId||null;
- const imageUrl=selectedPack?.image_url||x.image_url||'';
+ const imageUrl=selectedPack?.thumbnail_url||selectedPack?.image_url||x.thumbnail_url||x.image_url||'';
  const packLabel=options.length>1?String(selectedPack?.label||''):'';
  const requestedQty=String(qty)+(qtyUnit?' '+qtyUnit:'')+(packLabel?' · '+packLabel:'');
  const existing=frMarketCart.find(c=>String(c.storeId)===String(frActiveStore.id)&&String(c.name)===String(x.item_name)&&String(c.brand||'')===brand&&String(c.qtyUnit||'')===qtyUnit&&String(c.packLabel||'')===packLabel);
