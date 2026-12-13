@@ -8,7 +8,8 @@
     "test:sql-regression": "node scripts/cycle-delivery-sql-regression.mjs && node scripts/delivery-partner-portal-regression.mjs && node scripts/partner-certificate-regression.mjs",
     "test:delivery-partner": "node scripts/delivery-partner-portal-regression.mjs",
     "test:delivery-partner-e2e": "playwright test tests/delivery-partner-portal.spec.js",
-    "test:partner-certificate": "node scripts/partner-certificate-regression.mjs"
+    "test:partner-certificate": "node scripts/partner-certificate-regression.mjs",
+    "test:catalogue": "node --test scripts/catalogue-normalization.test.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
