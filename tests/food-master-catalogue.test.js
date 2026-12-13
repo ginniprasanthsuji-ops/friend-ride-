@@ -31,3 +31,8 @@ test('standalone extras reference real master food item IDs',()=>{assert.match(u
 test('accepted quotations create a pending food order before payment',()=>{const q=fs.readFileSync('food-quotation-workflow.js','utf8');assert.match(q,/fr_food_quote_proceed_to_payment/);assert.match(q,/Proceed to payment/);assert.match(q,/fr_customer_submit_food_payment_reference/);});
 test('customer quotations are also visible in Orders',()=>{const q=fs.readFileSync('food-quotation-workflow.js','utf8');assert.match(q,/frFoodOrdersQuoteList/);});
 test('quote notifications are emitted for customers and restaurants',()=>{const sql=fs.readFileSync('supabase/migrations/202612130004_food_quote_notifications.sql','utf8');assert.match(sql,/food_quote_request/);assert.match(sql,/food_quote_received/);});
+
+const quoteAmountMigration = fs.readFileSync('supabase/migrations/202612130005_food_quote_order_amount_breakdown_fix.sql','utf8');
+test('accepted quotation keeps base item and addon amounts separate in food orders',()=>{assert.match(quoteAmountMigration,/sum\(ri\.item_price\*qi\.qty\)/);assert.match(quoteAmountMigration,/sum\(\(select coalesce\(sum\(greatest\(0,value::numeric\)\)/);assert.match(quoteAmountMigration,/addons_total/);});
+test('customer quote displays separate item and addon amounts',()=>{assert.match(quoteUi,/Add-ons: ₹/);assert.match(quoteUi,/Item: ₹/);});
+test('admin can edit category, item and addon records',()=>{for(const action of ['frFoodAdminSaveCategory','frFoodAdminSaveItem','frFoodAdminSaveAddon','frFoodAdminToggleCategory','frFoodAdminCategoryUp','frFoodAdminCategoryDown'])assert.match(adminUi,new RegExp(action));});
