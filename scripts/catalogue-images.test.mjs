@@ -27,3 +27,16 @@ test('admin dashboard exposes manual image override and attribution review',()=>
  assert.match(html,/list_attributions/);
  assert.match(edge,/body\.action === "list_attributions"/);
 });
+
+test('pipeline includes all live catalogue tables including food extras',()=>{
+ for(const table of ['fr_catalogue_master_items','fr_partner_catalogue_items','fr_food_items','shop_products','food_items','food_addons'])assert.ok(p.includes("'"+table+"'"),'missing '+table);
+ assert.match(p,/foodCats\.get\(r\.category_id\)/);
+});
+test('food item cards never fall back to an emoji or icon',()=>{
+ assert.doesNotMatch(fs.readFileSync('food-master-catalogue.js','utf8'),/parentNode\.textContent=.*🍽️/);
+ assert.match(fs.readFileSync('food-master-catalogue.js','utf8'),/photo-unavailable/);
+});
+test('partner catalogue renders saved master product photos',()=>{
+ assert.match(html,/function frProductArt\(item\)\{const url=/);
+ assert.match(html,/imageUrl:x\.image_url/);
+});
