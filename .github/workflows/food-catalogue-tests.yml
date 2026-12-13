@@ -4,8 +4,12 @@ on:
     branches: [main]
     paths:
       - 'food-master-catalogue.js'
+      - 'food-master-admin.js'
+      - 'food-quotation-workflow.js'
+      - 'index.html'
       - 'supabase/seed_food_master_catalogue.sql'
       - 'supabase/migrations/*food_master_quotation.sql'
+      - 'supabase/migrations/*food_master_admin_rls.sql'
       - 'tests/food-master-catalogue.test.js'
       - 'supabase/functions/catalogue-image-enrich/index.ts'
       - '.github/workflows/food-catalogue-tests.yml'
