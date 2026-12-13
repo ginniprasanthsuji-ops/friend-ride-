@@ -22,3 +22,8 @@ jobs:
       - run: npm install --no-save sharp@0.34.5 @supabase/supabase-js@2.89.0
       - run: node --check scripts/build-catalogue-images.mjs
       - run: node scripts/build-catalogue-images.mjs --dry-run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalogue-image-dry-run-report
+          path: reports/catalogue-images/
+          if-no-files-found: error
