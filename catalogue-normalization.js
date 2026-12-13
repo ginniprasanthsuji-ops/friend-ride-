@@ -42,9 +42,20 @@
         groups.set(key,{...row,item_name:baseDisplayName(name),name:baseDisplayName(name),category,pack_options:[]});
       }
       const group=groups.get(key);
-      if(!group.pack_options.some(p=>String(p.catalogue_item_id||p.master_id||p.label)===String(option.catalogue_item_id||option.master_id||option.label))){
-        group.pack_options.push(option);
-      }
+      const supplied=Array.isArray(row.pack_options)&&row.pack_options.length?row.pack_options:[option];
+      supplied.forEach(p=>{
+        const candidate={
+          catalogue_item_id:p.catalogue_item_id||null,
+          master_id:p.master_id||null,
+          label:String(p.label||p.unit||baseDisplayName(name)).trim(),
+          unit:p.unit||'',
+          price_paise:p.price_paise??null,
+          offer_price_paise:p.offer_price_paise??null,
+          image_url:p.image_url||''
+        };
+        const identity=String(candidate.catalogue_item_id||candidate.master_id||candidate.label);
+        if(!group.pack_options.some(existing=>String(existing.catalogue_item_id||existing.master_id||existing.label)===identity))group.pack_options.push(candidate);
+      });
       if(!group.image_url&&!group.imageUrl&&(row.image_url||row.imageUrl)){
         group.image_url=row.image_url||row.imageUrl;
       }
