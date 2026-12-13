@@ -17,3 +17,12 @@ test('each item has a dish-specific fallback illustration and prefers its saved 
 
 test('admin can run batched food image enrichment',()=>{assert.match(adminHtml,/frAdminEnrichFoodImages\(100\)/);assert.match(ui,/window\.frAdminEnrichFoodImages=/);});
 test('food image enrichment has a free Wikimedia Commons fallback',()=>{assert.match(imageFunction,/wikimedia_commons/);assert.match(imageFunction,/commons\.wikimedia\.org/);});
+
+const adminUi = fs.readFileSync('food-master-admin.js','utf8');
+const quoteUi = fs.readFileSync('food-quotation-workflow.js','utf8');
+const adminMigration = fs.readFileSync('supabase/migrations/202612130002_food_master_admin_rls.sql','utf8');
+test('admin catalogue manager supports adding and hiding categories, items and add-ons',()=>{for(const action of ['frFoodAdminAddCategory','frFoodAdminAddItem','frFoodAdminToggleItem','frFoodAdminMoveUp','frFoodAdminMoveDown','frFoodAdminAddAddon','frFoodAdminToggleAddon'])assert.match(adminUi,new RegExp(action));});
+test('admin manager is loaded in the main application',()=>{assert.match(adminHtml,/food-master-admin\\.js/);});
+test('quotation workspace has restaurant pricing and customer accept/reject/modify actions',()=>{assert.match(quoteUi,/data-send-quote/);assert.match(quoteUi,/data-quote-action="accept"/);assert.match(quoteUi,/data-quote-action="reject"/);assert.match(quoteUi,/data-quote-action="modify"/);});
+test('quotation writes are protected by RPC and customer cannot directly edit quote statuses',()=>{assert.match(adminMigration,/revoke update,delete on public\\.quotation_request/);assert.match(adminMigration,/revoke insert,update,delete on public\\.quotation_response/);});
+test('admin-only RLS gates master catalogue writes',()=>{assert.match(adminMigration,/lower\\(p\\.role\\)='admin'/);});
