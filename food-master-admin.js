@@ -10,7 +10,7 @@ async function load(){
  const [c,a,i]=await Promise.all([
   db().from('food_categories').select('id,name,sort_order,is_active').order('sort_order'),
   db().from('food_addons').select('id,name,is_active,sort_order').order('sort_order'),
-  db().from('food_items').select('id,name,category_id,is_veg,is_active,sort_order').order('sort_order').limit(500)
+  db().from('food_items').select('id,name,category_id,is_veg,is_seasonal,is_active,sort_order').order('sort_order').limit(500)
  ]);
  for(const x of [c,a,i])if(x.error)throw x.error;
  $('frFoodAdminCategorySelect').innerHTML=c.data.filter(x=>x.is_active).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');$('frFoodAdminCategoryEdit').innerHTML=c.data.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' · '+(x.is_active?'Active':'Hidden')+'</option>').join('');
