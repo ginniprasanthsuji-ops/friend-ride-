@@ -3943,6 +3943,21 @@ function renderCustomerCatalogue(){
   const selector=options.length>1?'<label class="fr-customer-field">Pack size <span>(choose one)</span><select class="fr-customer-pack"><option value="">Select pack size</option>'+options.map((p,i)=>'<option value="'+i+'">'+safe(p.label||p.unit||('Option '+(i+1)))+'</option>').join('')+'</select></label>':'';
   return `<article class="market-product market-product-3d fr-customer-catalogue-card" data-catalogue-id="${safe(x.id)}">${visual}<div class="market-product-info"><b>${name}</b></div>${selector}<label class="fr-customer-field">Brand <span>(Optional)</span><input type="text" maxlength="60" class="fr-customer-brand" placeholder="Any brand / preferred brand"></label><label class="fr-customer-field">Quantity <span>(your choice)</span><input type="text" maxlength="30" class="fr-customer-quantity" placeholder="e.g. 2 kg, 3 packets, 5 pieces" autocomplete="off"></label><button class="btn purple" type="button" onclick="frAddCustomerCatalogueItem('${safe(x.id)}')">＋ Add to Cart</button></article>`;
  }).join('')||'<div class="market-empty">No products are published in this catalogue yet.</div>';
+ // For visible products without a cached image, request a matching Google product image on demand.
+ items.filter(x=>!String(x.imageUrl||'').trim()).forEach(async x=>{
+  const card=[...grid.querySelectorAll('.fr-customer-catalogue-card')].find(el=>el.dataset.catalogueId===String(x.id));
+  if(!card||card.dataset.imageLookup==='done')return;
+  card.dataset.imageLookup='done';
+  try{
+   const {data,error}=await sb.functions.invoke('catalogue-image-enrich',{body:{query:x.name+' India product packet'}});
+   if(error||!data?.image_url)return;
+   const visual=card.querySelector('.market-product-photo');
+   if(!visual)return;
+   const img=document.createElement('img');img.src=data.image_url;img.alt=x.name+' product';img.loading='lazy';img.decoding='async';
+   img.onerror=()=>{img.remove();};
+   visual.replaceChildren(img);
+  }catch(e){console.warn('Catalogue image lookup unavailable for '+x.name,e);}
+ });
 }
 function frAddCustomerCatalogueItem(id){
  const card=[...document.querySelectorAll('.fr-customer-catalogue-card')].find(el=>el.dataset.catalogueId===String(id));
