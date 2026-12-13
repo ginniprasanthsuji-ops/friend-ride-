@@ -4131,8 +4131,7 @@ function frArtFor(name){
  return FR_ITEM_ART.default;
 }
 function frVisualMasterCard(item,partnerPrice=null,partnerOffer=null,partnerItemId=null){
- const priceLabel=partnerPrice==null?'Price set by partner':'₹'+Number(partnerPrice).toFixed(2);
- return `<div class="master-visual-card"><div class="master-visual-art"><span>${frArtFor(item.name||item.baseName)}</span></div><div class="master-visual-info"><b>${safe(item.name||item.baseName)}</b><small>${safe(item.category||'Catalogue')} • ${safe(item.unit||'Unit')}</small><div class="master-partner-price">${priceLabel}</div>${partnerOffer?`<small>Offer ₹${Number(partnerOffer).toFixed(2)}</small>`:''}<button class="btn purple" onclick="frAddMasterToCart('${safe(item.id||partnerItemId||'')}')">＋ Add to Cart</button></div></div>`;
+ return `<div class="master-visual-card"><div class="master-visual-art"><span>${frArtFor(item.name||item.baseName)}</span></div><div class="master-visual-info"><b>${safe(item.name||item.baseName)}</b><small>${safe(item.category||'Catalogue')} • ${safe(item.unit||'Unit')}</small><div class="master-partner-price">Partner quotation required</div><button class="btn purple" onclick="frAddMasterToCart('${safe(item.id||partnerItemId||'')}')">＋ Add to Cart</button></div></div>`;
 }
 function frAddMasterToCart(id){
  const item=FRIEND_MASTER_ITEMS.find(x=>x.id===id);
