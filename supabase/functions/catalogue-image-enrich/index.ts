@@ -19,23 +19,6 @@ function normalized(value: string) {
 }
 
 async function findImage(productName: string, foodDish = false) {
-  const apiKey = Deno.env.get("GOOGLE_CSE_API_KEY");
-  const cx = Deno.env.get("GOOGLE_CSE_CX");
-  if (apiKey && cx) {
-    const url = new URL("https://www.googleapis.com/customsearch/v1");
-    url.searchParams.set("key", apiKey);
-    url.searchParams.set("cx", cx);
-    url.searchParams.set("q", foodDish ? productName + " Indian food dish restaurant photo" : productName + " India packet");
-    url.searchParams.set("searchType", "image");
-    url.searchParams.set("num", "5");
-    const response = await fetch(url, { headers: { "Accept": "application/json" } });
-    if (response.ok) {
-      const payload = await response.json();
-      const item = (payload.items || []).find((x: any) => /^https?:\/\//i.test(x.link || ""));
-      if (item?.link) return { url: item.link, source: "google_custom_search_image" };
-    }
-  }
-
   if (foodDish) {
     // Public Wikimedia Commons image search: no paid key required for food photography.
     const commons = new URL("https://commons.wikimedia.org/w/api.php");
@@ -125,9 +108,9 @@ Deno.serve(async (req: Request) => {
   const results: any[] = [];
   const failures: any[] = [];
 
-  for (const table of ["fr_catalogue_master_items", "fr_partner_catalogue_items", "food_items"]) {
-    const isFood = table === "food_items";
-    const selectFields = isFood ? "id,name,image_url" : "id,item_name,normalized_name,image_url";
+  for (const table of ["fr_catalogue_master_items", "fr_partner_catalogue_items", "fr_food_items"]) {
+    const isFood = table === "fr_food_items";
+    const selectFields = "id,item_name,normalized_name,image_url,thumbnail_url,image_source,image_status";
     const { data: rows, error } = await admin.from(table)
       .select(selectFields)
       .or("image_url.is.null,image_url.eq.")
@@ -135,7 +118,7 @@ Deno.serve(async (req: Request) => {
     if (error) { failures.push({ table, error: error.message }); continue; }
     const groups = new Map<string, any[]>();
     for (const row of rows || []) {
-      const itemName = isFood ? row.name : row.item_name;
+      const itemName = row.item_name;
       const key = isFood ? normalized(itemName || "") : row.normalized_name || normalized(itemName || "");
       if (!key) continue;
       if (!groups.has(key)) groups.set(key, []);
@@ -146,8 +129,7 @@ Deno.serve(async (req: Request) => {
         const match = await findImage(items[0].__itemName || key, isFood);
         if (!match) { results.push({ table, key, status: "not_found" }); continue; }
         const ids = items.map(x => x.id);
-        const updateValues = isFood ? { image_url: match.url } :
-          { image_url: match.url, image_source: match.source, image_cached_at: new Date().toISOString() };
+        const updateValues = { image_url: match.url, image_source: match.source, image_status: "needs_review", image_cached_at: new Date().toISOString() };
         const { error: updateError } = await admin.from(table).update(updateValues).in("id", ids);
         if (updateError) failures.push({ table, key, error: updateError.message });
         else results.push({ table, key, status: "cached", url: match.url, count: ids.length });
