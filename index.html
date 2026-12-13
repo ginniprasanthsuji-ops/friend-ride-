@@ -2275,7 +2275,7 @@ async function frSuperServiceNotice(service){
   <div class="field"><label>Category</label><select id="customerCatalogueCategorySelect" onchange="frMarketCategory=this.value;renderStoreCategories();renderCustomerCatalogue()"><option value="All">All Items</option></select></div>
   <div class="field"><label>Select Product</label><select id="frCustomerProductSelect" onchange="frCustomerSelectedProductId=this.value;renderCustomerCatalogue()"><option value="">Choose a product</option></select></div>
   <div id="customerCatalogueGrid" class="market-product-grid"></div>
-  <div class="notice">Partner sets the selling price for each item. Items without a price can be requested from the partner.</div>
+  <div class="notice">No product price is displayed here. Select your brand and quantity; the Partner will send a quotation for every item.</div>
   <button class="btn purple" onclick="showPage('marketCart')">🛒 View Cart & Checkout</button>
  </div>
 </section>
@@ -2283,13 +2283,13 @@ async function frSuperServiceNotice(service){
  <div class="card">
   <button class="btn light" style="width:auto" onclick="showPage('customerCatalogue')">← Continue Shopping</button>
   <h2>🛒 My Cart / Cart <span class="fr-cart-heading-count" id="frCartHeadingCount">0</span></h2>
-  <div class="notice" id="frCartQuoteNotice">After the partner confirms prices, the final total is displayed.</div>
+  <div class="notice" id="frCartQuoteNotice">Your request goes to the Partner. No payment is due until you accept their quotation.</div>
   <div id="marketCartItems"></div>
-  <div class="listrow"><b>Estimated Total</b><strong id="marketCartTotal">Price pending</strong></div>
-  <div class="notice">Customer payment includes the Partner fixed amount plus FRIEND RIDE 2.5% platform charge. The full QR total is paid to the Partner; FRIEND RIDE commission is recorded and collected through weekly settlement.</div>
+  <div class="listrow"><b>Quotation</b><strong id="marketCartTotal">Partner quotation pending</strong></div>
+  <div class="notice">No payment is collected now. The Partner sets the item prices and sends a quotation for your approval.</div>
   <div class="field"><label>Delivery Address</label><textarea id="marketCartAddress" placeholder="Enter / confirm delivery address"></textarea></div>
-  <div class="notice">Price-on-request items must be quoted by the Partner first. After confirmation, the payment QR shows the fixed amount plus the 2.5% FRIEND RIDE platform charge.</div>
-  <button class="btn purple" id="frContinuePaymentBtn" onclick="marketCheckout()">Place Order & Pay Partner</button>
+  <div class="notice">Submit your request first. Review and accept the Partner quotation before proceeding to payment.</div>
+  <button class="btn purple" id="frContinuePaymentBtn" onclick="marketCheckout()">Send Quote Request</button>
   <div id="frPaymentOptions" class="fr-payment-panel" style="display:none">
    <h3>Pay the Partner</h3>
    <p class="muted">Scan the dynamic QR or open a UPI app. The complete amount shown below is credited to the Partner.</p>
@@ -3897,8 +3897,7 @@ function frAddCustomerCatalogueItem(id){
  const quantityText=String(qtyInput?.value||'').trim(),match=quantityText.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
  const quantity=match?Number(match[1]):NaN,quantityUnit=String(match?.[2]||'').trim().slice(0,20),brand=String(brandInput?.value||'').trim();
  if(!Number.isInteger(quantity)||quantity<1||quantity>99){showMessage('Enter a whole-number quantity from 1 to 99, for example 2 kg or 3 packets.','bad');qtyInput?.focus();return;}
- const price=item.price===null?'':String(item.offer!==null&&item.offer<item.price?item.offer:item.price);
- addMarketCart(item.name,frActiveStore?.name||'Selected Store',item.price===null?'request':'fixed',item.id,price,item.imageUrl||'',quantity,brand,quantityText,quantityUnit);
+ addMarketCart(item.name,frActiveStore?.name||'Selected Store','request',item.id,'',item.imageUrl||'',quantity,brand,quantityText,quantityUnit);
 }
 async function frLoadApprovedFoodStores(){
  const el=$('restaurantVisualList'),status=$('frFoodStoreStatus');if(!el)return;
@@ -3953,14 +3952,14 @@ const FR_PLATFORM_PAYMENT_LINK='https://rzp.io/rzp/VDAnsnXS';
 function frCalcPlatformCharge(base){const n=Math.max(0,Number(base)||0);return Math.round(n*0.025*100)/100;}
 function frPlatformPaymentLinkOpen(base,label='Platform Charge'){const amount=frCalcPlatformCharge(base);if(amount<=0){alert('Platform fee amount is zero.');return;}const note=label+' — base ₹'+Number(base).toFixed(2)+', FRIEND RIDE platform fee (2.5%, capped at ₹25) ₹'+amount.toFixed(2)+', customer total ₹'+(Number(base)+amount).toFixed(2)+'. Partner receives the full base amount separately via QR.';alert(note+'\n\nRazorpay payment link opens next. Confirm the amount shown in Razorpay before paying.');window.open(FR_PLATFORM_PAYMENT_LINK,'_blank','noopener,noreferrer');}
 function frUpdateRidePlatformEstimate(){const inp=$('frRideFeeBase');const out=$('frRideFeeResult');if(!inp||!out)return;const base=Math.max(0,Number(inp.value)||0);const fee=frCalcPlatformCharge(base);out.textContent='Base amount: ₹'+base.toFixed(2)+' • FRIEND RIDE platform fee (2.5%): ₹'+fee.toFixed(2)+' • Partner/driver receives full base: ₹'+base.toFixed(2)+' • Customer total: ₹'+(base+fee).toFixed(2);const btn=$('frRideFeePayBtn');if(btn)btn.disabled=base<=0;}
-function frUpdatePlatformFeeEstimate(){const el=$('frPlatformFeeEstimate');if(el)el.textContent='Customer QR total includes the Partner fixed amount plus FRIEND RIDE 2.5% platform charge. The full QR amount is paid to the Partner; commission is settled weekly.';}
+function frUpdatePlatformFeeEstimate(){const el=$('frPlatformFeeEstimate');if(el)el.textContent='Customer must review and accept the Partner quotation before payment.';}
 function frChangeCartQty(i,delta){if(!frMarketCart[i])return;const item=frMarketCart[i],step=/kg|gram|g|lit|ml/i.test(String(item.qtyUnit||''))?0.25:1;item.qty=Math.round((Number(item.qty||0)+delta*step)*100)/100;if(item.qty<=0)frMarketCart.splice(i,1);else item.requestedQtyText=String(item.qty)+(item.qtyUnit?' '+item.qtyUnit:'');renderMarketCart();}
 function renderMarketCart(){
  const el=$('marketCartItems');if(!el)return;
  if(!frMarketCart.length){el.innerHTML='<div class="market-empty">Your cart is empty. Browse the Store Catalogue to add products.</div>';$('marketCartTotal').textContent='₹0.00';const p=$('frPaymentOptions');if(p)p.style.display='none';const checkout=$('frContinuePaymentBtn');if(checkout)checkout.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();return;}
  const checkout=$('frContinuePaymentBtn');if(checkout)checkout.style.display='block';
- el.innerHTML=frMarketCart.map((x,i)=>`<div class="fr-cart-line"><div><b>${safe(x.name)}</b><small>${safe(x.partner)} • ${x.pricing==='fixed'?'Shop listed price':'Ask Price • Quotation pending'}</small>${x.brand?'<small>Brand preference: '+safe(x.brand)+'</small>':''}<small>Requested quantity: ${safe(x.requestedQtyText||String(x.qty))}</small><div class="fr-qty-control"><button onclick="frChangeCartQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="frChangeCartQty(${i},1)">＋</button></div></div><div style="text-align:right"><b>${x.price==null?'Ask Store':'₹'+(Number(x.price)*x.qty).toFixed(2)}</b><button class="btn light" style="width:auto;padding:5px 9px;margin-top:8px" onclick="frChangeCartQty(${i},-${x.qty})">Remove</button></div></div>`).join('');
- $('marketCartTotal').textContent=frMarketCart.some(x=>x.price==null)?'Quotation pending for Ask Price items':'₹'+frMarketCart.reduce((n,x)=>n+(x.price||0)*x.qty,0).toFixed(2);
+ el.innerHTML=frMarketCart.map((x,i)=>`<div class="fr-cart-line"><div><b>${safe(x.name)}</b><small>${safe(x.partner)} • Partner quotation pending</small>${x.brand?'<small>Brand preference: '+safe(x.brand)+'</small>':''}<small>Requested quantity: ${safe(x.requestedQtyText||String(x.qty))}</small><div class="fr-qty-control"><button onclick="frChangeCartQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="frChangeCartQty(${i},1)">＋</button></div></div><div style="text-align:right"><b>Quotation pending</b><button class="btn light" style="width:auto;padding:5px 9px;margin-top:8px" onclick="frChangeCartQty(${i},-${x.qty})">Remove</button></div></div>`).join('');
+ $('marketCartTotal').textContent='Partner quotation pending';
  const p=$('frPaymentOptions');if(p)p.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();
 }
 async function frCopyPaymentText(value,label){
@@ -4073,7 +4072,7 @@ async function marketCheckout(){
   if(ids.length!==1)throw Error("Choose a store with items before checkout.");
   if(frMarketCart.some(x=>!Number.isFinite(Number(x.qty))||Number(x.qty)<0.25||Number(x.qty)>99||Math.round(Number(x.qty)*100)!==Number(x.qty)*100))throw Error("Each cart item quantity must be between 0.25 and 99 (maximum two decimal places).");
   if(frMarketCart.some(x=>x.price!=null&&(!Number.isFinite(Number(x.price))||Number(x.price)<0)))throw Error("Cart contains an invalid item price. Remove the item and try again.");
-  if(frMarketCart.some(x=>x.price==null))throw Error("Please wait for the shop to confirm all item prices before paying.");
+  // All catalogue items are quotation-first; customer submits the request before any payment.
   const items=frMarketCart.map(x=>({name:(String(x.name||'').trim()+(x.brand?' (Brand preference: '+String(x.brand).trim()+')':'')+(x.requestedQtyText?' (Requested quantity: '+String(x.requestedQtyText).trim()+')':'')).slice(0,180),quantity:Number(x.qty),catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
   if(items.some(x=>!x.name))throw Error("Cart item details are unavailable.");
   const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=true;btn.textContent='Submitting order…';}
@@ -4113,7 +4112,7 @@ async function marketCheckout(){
    showMessage('Order '+orderNo+' submitted. Calculate and confirm the delivery charge before paying for items.','good');
   }
  }catch(e){alert('Order save failed: '+(e.message||e));}
- finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Place Order & Pay Partner';}}
+ finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Send Quote Request';}}
 }
 
 document.addEventListener('DOMContentLoaded',()=>{renderRestaurantList();renderMarketCart();frCartUpdateBadges();});
