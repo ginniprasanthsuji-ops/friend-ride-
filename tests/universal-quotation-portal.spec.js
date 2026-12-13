@@ -122,7 +122,7 @@ test.describe('Universal quotation customer and partner portal', () => {
     await expect(page.locator('#frAgentPartner option')).toHaveCount(2);
     await page.locator('#frAgentPartner').selectOption('00000000-0000-4000-8000-000000000333');
     await page.locator('#frAgentAddress').fill('Tekkali');
-    await page.locator('#frAgentLines').fill('Rice 5 kg\\nCooking oil 1 litre');
+    await page.locator('#frAgentLines').fill('Rice 5 kg\nCooking oil 1 litre');
     await page.locator('#frAgentCreate').click();
     await expect(page.locator('#frAgentCreateStatus')).toContainText('Phone booking created');
     await expect.poll(() => page.evaluate(() => {
