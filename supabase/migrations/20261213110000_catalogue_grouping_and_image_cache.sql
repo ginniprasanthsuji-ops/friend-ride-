@@ -11,9 +11,10 @@ as $function$
     regexp_replace(
       regexp_replace(
         regexp_replace(lower(coalesce(p_name,'')),
-          '\\m(?:pavu|paavu|pav|quarter|one[[:space:]]+fourth|half)[[:space:]]*(?:of[[:space:]]*)?(?:kg|kilo(gram)?s?)?\\M',' ','gi'),
-          '\\m([0-9]+[[:space:]]*/[[:space:]]*[0-9]+|[0-9]+([.][0-9]+)?)[[:space:]]*(kg|kgs|kilograms?|g|gm|gms|grams?|ltr|litres?|liters?|ml|millilitres?|milliliters?|pcs?|pieces?|packets?|packs?|dozen)\\M',' ','gi'),
-        '\\m(pack|packet|packets|packs|pouch|pouches|sachet|sachets)[[:space:]]*(of[[:space:]]*)?[0-9]+\\M',' ','gi'),
+          '\m(?:pavu|paavu|pav|quarter|one[[:space:]]+fourth|half)[[:space:]]*(?:of[[:space:]]*)?(?:kg|kilo(gram)?s?)?\M',' ','gi'),
+          '\m([0-9]+[[:space:]]*/[[:space:]]*[0-9]+|[0-9]+([.][0-9]+)?)[[:space:]]*(kg|kgs|kilograms?|g|gm|gms|grams?|ltr|litres?|liters?|ml|millilitres?|milliliters?|pcs?|pieces?|packets?|packs?|dozen)\M',' ','gi'),
+        '\m(pack|packet|packets|packs|pouch|pouches|sachet|sachets)[[:space:]]*(of[[:space:]]*)?[0-9]+\M',' ','gi'),
+      '\\msuger\\M','sugar','gi'),
       '[^a-z0-9]+',' ','g'),
     '[[:space:]]+',' ','g'));
 $function$;
@@ -75,7 +76,7 @@ as $function$
   )
   select e.id,e.master_sku,
     regexp_replace(e.item_name,
-      '[[:space:]]*[-–—(]?[[:space:]]*(?:[0-9]+[[:space:]]*/[[:space:]]*[0-9]+|[0-9]+([.][0-9]+)?)[[:space:]]*(?:kg|kgs|kilograms?|g|gm|gms|grams?|ltr|litres?|liters?|ml|pcs?|pieces?|packets?|packs?)[[:space:]]*\\)?[[:space:]]*$','', 'i'),
+      '[[:space:]]*[-–—(]?[[:space:]]*(?:[0-9]+[[:space:]]*/[[:space:]]*[0-9]+|[0-9]+([.][0-9]+)?)[[:space:]]*(?:kg|kgs|kilograms?|g|gm|gms|grams?|ltr|litres?|liters?|ml|pcs?|pieces?|packets?|packs?)[[:space:]]*\)?[[:space:]]*$','', 'i'),
     e.category,e.description,e.price_paise,e.offer_price_paise,e.image_url,e.available,
     e.prescription_required,o.pack_options
   from eligible e
@@ -121,7 +122,7 @@ as $function$
   )
   select e.id,e.master_sku,
     regexp_replace(e.item_name,
-      '[[:space:]]*[-–—(]?[[:space:]]*(?:[0-9]+[[:space:]]*/[[:space:]]*[0-9]+|[0-9]+([.][0-9]+)?)[[:space:]]*(?:kg|kgs|kilograms?|g|gm|gms|grams?|ltr|litres?|liters?|ml|pcs?|pieces?|packets?|packs?)[[:space:]]*\\)?[[:space:]]*$','', 'i'),
+      '[[:space:]]*[-–—(]?[[:space:]]*(?:[0-9]+[[:space:]]*/[[:space:]]*[0-9]+|[0-9]+([.][0-9]+)?)[[:space:]]*(?:kg|kgs|kilograms?|g|gm|gms|grams?|ltr|litres?|liters?|ml|pcs?|pieces?|packets?|packs?)[[:space:]]*\)?[[:space:]]*$','', 'i'),
     e.category,e.brand,e.description,e.image_url,o.pack_options
   from eligible e
   join options o on o.category=e.category and o.normalized_name=e.normalized_name
