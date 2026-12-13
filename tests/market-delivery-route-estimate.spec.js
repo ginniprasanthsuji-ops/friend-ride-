@@ -48,7 +48,8 @@ test('Market delivery bills sub-kilometre routes proportionally by metre',()=>{
  expect(estimate).toContain('const km=routeMeters/1000');
  expect(estimate).toContain("routeMeters<1000?routeMeters+' metres':km.toFixed(3)+' km'");
  expect(estimate).toContain('p_route_distance_km:Number(km.toFixed(3))');
- expect(estimate).not.toContain('Math.ceil(');
+ expect(estimate).not.toContain('Math.ceil(routeMeters');
+ expect(estimate).toContain('Math.ceil(Number(route.duration||0)/60)');
  for(const rate of [7.5,12,15]){
   for(const meters of [100,200,300]){
    const fee=Math.round((meters/1000)*rate*100)/100;
@@ -75,7 +76,7 @@ test('Parcel delivery uses one road route, single-side KM and vehicle-based char
  const pricing=customer.slice(start,end);
  expect(pricing).toContain('parcel:{pickup:"parcelPickup",drop:"parcelDrop",box:"frParcelPricingEstimate",both:false');
  expect(pricing).toContain('return route.distance/1000');
- expect(pricing).toContain('const billableKm=s.bothSides?Math.ceil(routeKm*2):Math.ceil(routeKm)');
+ expect(pricing).toContain('const billableKm=s.both?Math.ceil(routeKm*2):Math.ceil(routeKm)');
  expect(pricing).toContain('Bike:7.5,Auto:12,Car:15');
  const displayStart=customer.indexOf('window.frUpdatePricingEstimate=');
  const displayEnd=customer.indexOf('const estimateTimers=',displayStart);
