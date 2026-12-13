@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 async function installUniversalQuoteMock(page, role, requestStatus = 'quoted') {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.setContent('<!doctype html><html><body><section id="orders"><div id="frCustomerMarketOrders"></div></section><section id="partnerOrders"></section><section id="adminDashboard"></section><section id="support"></section><script src="/universal-quotation-portal.js?v=9"></script></body></html>');
   await page.waitForFunction(() => !!window.frUniversalQuotationPortal);
   await page.evaluate(({ role, requestStatus }) => {
     Object.defineProperty(window, 'currentUser', { configurable: true, value: { id: '00000000-0000-4000-8000-000000000111' } });
