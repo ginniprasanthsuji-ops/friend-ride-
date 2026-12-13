@@ -9286,7 +9286,7 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
   if(!host||document.getElementById('frAdminCatalogueImageCache'))return;
   const card=document.createElement('div');
   card.id='frAdminCatalogueImageCache';card.className='card';
-  card.innerHTML='<h3>🖼️ Food & Product Catalogue Images</h3><p class="muted">Admin-only image enrichment. Fetches matching food-dish photos for the Food Delivery master catalogue and product images for other catalogues, stores image URLs, and reuses them on later loads.</p><button type="button" class="btn purple" id="frAdminCatalogueImageRun">Fetch next 100 missing catalogue images</button><div id="frAdminCatalogueImageStatus" class="notice" style="margin-top:10px">Food dish photos use configured Google Custom Search. Existing image URLs are preserved; unmatched items keep their individual food illustration placeholders.</div>';
+  card.innerHTML='<h3>Catalogue image pipeline</h3><p class="muted">Image discovery uses licensed sources only. For bulk image processing, run the resumable WebP pipeline from a trusted admin environment; it stores images in the catalogue-images bucket and writes source credits.</p><div id="frAdminCatalogueImageStatus" class="notice" style="margin-top:10px">No Google Images or runtime image search is used. Partners cannot replace master catalogue images.</div>';';
   host.insertBefore(card,host.children[2]||null);
   card.querySelector('#frAdminCatalogueImageRun').addEventListener('click',window.frAdminEnrichCatalogueImages);
  }
