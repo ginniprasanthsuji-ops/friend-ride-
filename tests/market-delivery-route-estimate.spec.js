@@ -77,7 +77,7 @@ test('Parcel delivery uses one road route, single-side KM and vehicle-based char
  expect(pricing).toContain('parcel:{pickup:"parcelPickup",drop:"parcelDrop",box:"frParcelPricingEstimate",both:false');
  expect(pricing).toContain('return route.distance/1000');
  expect(pricing).toContain('const billableKm=s.both?Math.ceil(routeKm*2):Math.ceil(routeKm)');
- expect(pricing).toContain('const DEFAULT_RATES={Bike:7.5,Auto:12,Car:15}');
+ expect(customer).toContain('const DEFAULT_RATES={Bike:7.5,Auto:12,Car:15}');
  const displayStart=customer.indexOf('window.frUpdatePricingEstimate=');
  const displayEnd=customer.indexOf('const estimateTimers=',displayStart);
  const display=customer.slice(displayStart,displayEnd);
