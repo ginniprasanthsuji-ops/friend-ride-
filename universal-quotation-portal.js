@@ -56,14 +56,68 @@ async function partnerLoad(){
    const lineHtml=lines.map(l=>'<div class="card" style="padding:10px;margin:7px 0"><b>'+esc(l.raw_text)+'</b> <small>'+esc(l.qty_text||'')+'</small><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><select data-line-status="'+l.id+'"><option value="priced">Available</option><option value="unavailable">Unavailable</option><option value="substituted">Substitute</option></select><input data-line-price="'+l.id+'" type="number" min="0" step="0.01" placeholder="Price ₹" style="max-width:120px"><input data-line-note="'+l.id+'" placeholder="Optional note" style="min-width:120px;flex:1"></div></div>').join('');
    const readLines=lines.map(l=>'<div class="listrow"><span>'+esc(l.raw_text)+' <small>'+esc(l.qty_text||'')+'</small></span><b>'+esc(l.status)+'</b></div>').join('');const quote=q.status==='accepted_by_partner'||q.status==='modification_requested'||q.status==='quoted'?'<div class="fruq-quote-lines">'+lineHtml+'</div><label>Photo list total ₹</label><input type="number" min="0" step="0.01" data-photo-total="'+q.quotation_id+'" value="0"><label>Note to customer</label><input data-partner-note="'+q.quotation_id+'" maxlength="1000" placeholder="Optional note"><button class="btn purple" data-submit-quote="'+q.quotation_id+'">Send quotation</button>':'';
    const respond=q.status==='requested'||q.status==='assigned'?'<div class="row"><button class="btn purple" data-partner-respond="accept" data-id="'+q.quotation_id+'">Accept request</button><button class="btn light" data-partner-respond="reject" data-id="'+q.quotation_id+'">Reject</button></div>':'';
-   return '<article class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>'+esc(q.category_name)+' · '+esc(q.source)+'</b><span class="pill">'+esc(q.status)+'</span></div><p>Customer: '+esc(q.customer_name)+' · '+esc(q.customer_phone)+'</p><p>'+esc(q.delivery_address||'')+'</p><p>'+esc(q.customer_note||'')+'</p>'+ (quote?quote:readLines)+ (photos.length?'<p>'+photos.length+' list photo(s) attached. Open private photo previews after signed URL access is enabled.</p>':'')+respond+quote+'</article>';
+   return '<article class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>'+esc(q.category_name)+' · '+esc(q.source)+'</b><span class="pill">'+esc(q.status)+'</span></div><p>Customer: '+esc(q.customer_name)+' · '+esc(q.customer_phone)+'</p><p>'+esc(q.delivery_address||'')+'</p><p>'+esc(q.customer_note||'')+'</p>'+ (quote?quote:readLines)+photoHtml+respond+'</article>';
   }).join('');
   el.querySelectorAll('[data-partner-respond]').forEach(b=>b.onclick=async()=>{if(b.dataset.partnerRespond==='reject'&&!confirm('Reject this request?'))return;try{const {data,error}=await db().rpc('fr_partner_respond_universal_request',{p_request_id:b.dataset.id,p_action:b.dataset.partnerRespond});if(error)throw error;alert('Request: '+data);await partnerLoad();}catch(e){alert(e.message||e);}});
   el.querySelectorAll('[data-submit-quote]').forEach(b=>b.onclick=async()=>{const id=b.dataset.submitQuote,card=b.closest('article'),quotes=[];card.querySelectorAll('[data-line-status]').forEach(sel=>{const lineId=sel.dataset.lineStatus,price=card.querySelector('[data-line-price="'+lineId+'"]').value;quotes.push({line_id:lineId,status:sel.value,price_paise:price===''?null:Math.round(Number(price)*100),partner_note:card.querySelector('[data-line-note="'+lineId+'"]').value});});const photo=Number(card.querySelector('[data-photo-total="'+id+'"]').value||0);if(!Number.isFinite(photo)||photo<0){alert('Enter a valid photo-list total.');return;}try{const {data,error}=await db().rpc('fr_partner_submit_universal_quote',{p_request_id:id,p_lines:quotes,p_photo_total_paise:Math.round(photo*100),p_partner_note:card.querySelector('[data-partner-note="'+id+'"]').value||''});if(error)throw error;alert('Quotation sent. Version '+(data?.version||'saved')+'.');await partnerLoad();}catch(e){alert('Quotation not sent: '+(e.message||e));}});
  }catch(e){el.textContent='Partner quotation load failed: '+(e.message||e);}
 }
-function refresh(){ensure();if($('frUniversalCustomerQuotes'))customerLoad();if($('frUniversalPartnerQuotes'))partnerLoad();}
-window.frUniversalQuotationPortal={refresh,customerLoad,partnerLoad};
+
+async function ensureAgentPanel(){
+ const host=$('adminDashboard');if(!host||$('frUniversalAgentPanel'))return;
+ let allowed=false;try{const r=await db().rpc('fr_is_universal_booking_agent');if(!r.error)allowed=!!r.data;}catch(_){}
+ if(!allowed)return;
+ const card=document.createElement('div');card.className='card';card.id='frUniversalAgentPanel';
+ card.innerHTML='<h3>☎️ Universal Support Booking Desk</h3><p class="muted">Create phone bookings, assign approved partners, and record UPI receipts with transaction reference.</p><div class="field"><label>Customer registered phone</label><input id="frAgentCustomerPhone" inputmode="tel" placeholder="Customer phone number"></div><div class="field"><label>Customer Profile ID (optional if phone lookup finds one)</label><input id="frAgentCustomerId" placeholder="Customer UUID"></div><div class="row"><div class="field" style="flex:1"><label>Category</label><input id="frAgentCategory" value="Grocery"></div><div class="field" style="flex:1"><label>Category ID</label><input id="frAgentCategoryId" value="grocery"></div></div><div class="field"><label>Approved Partner</label><select id="frAgentPartner"><option value="">Loading approved partners…</option></select></div><div class="field"><label>Delivery address</label><input id="frAgentAddress" placeholder="Customer delivery address"></div><div class="field"><label>Items (one per line, max 100)</label><textarea id="frAgentLines" rows="4" placeholder="Rice 5 kg&#10;Cooking oil 1 litre"></textarea></div><div class="field"><label>Call notes</label><textarea id="frAgentNotes" rows="2"></textarea></div><button class="btn purple" id="frAgentCreate">Create phone booking</button><div id="frAgentCreateStatus" class="notice" role="status"></div><hr><div class="row" style="justify-content:space-between"><b>Phone booking queue</b><button class="btn light" id="frAgentRefresh">↻ Refresh</button></div><div id="frAgentQueue" class="notice">Loading bookings…</div>';
+ host.appendChild(card);
+ $('frAgentCreate').onclick=agentCreate;$('frAgentRefresh').onclick=agentLoad;
+ await agentPartners();await agentLoad();
+}
+async function agentPartners(){
+ const sel=$('frAgentPartner');if(!sel)return;
+ const {data,error}=await db().from('profiles').select('id,full_name,business_name,partner_category').eq('role','partner').eq('partner_approval_status','approved').limit(200);
+ if(error){sel.innerHTML='<option value="">Could not load partners</option>';return;}
+ sel.innerHTML='<option value="">Select approved partner</option>'+(data||[]).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.business_name||p.full_name||'Partner')+' · '+esc(p.partner_category||'')+'</option>').join('');
+}
+async function agentCreate(){
+ const status=$('frAgentCreateStatus'),btn=$('frAgentCreate');if(!status||!btn)return;
+ try{
+  btn.disabled=true;status.textContent='Checking customer and creating booking…';
+  let customerId=$('frAgentCustomerId').value.trim(),phone=$('frAgentCustomerPhone').value.trim();
+  if(!customerId&&phone){const {data,error}=await db().from('profiles').select('id,phone').ilike('phone','%'+phone+'%').limit(3);if(error)throw error;if(data?.length===1)customerId=data[0].id;else if(data?.length>1)throw Error('Multiple customer matches. Enter the exact Customer Profile ID.');}
+  if(!customerId)throw Error('Enter a registered customer phone or Profile ID.');
+  const partnerId=$('frAgentPartner').value;if(!partnerId)throw Error('Select an approved partner.');
+  const lines=String($('frAgentLines').value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(!lines.length||lines.length>100||lines.some(x=>x.length>200))throw Error('Enter 1–100 item lines, each up to 200 characters.');
+  const args={p_customer_id:customerId,p_category_id:$('frAgentCategoryId').value.trim(),p_category_name:$('frAgentCategory').value.trim(),p_partner_id:partnerId,p_delivery_address:$('frAgentAddress').value.trim(),p_lines:lines.map(raw_text=>({raw_text})),p_call_notes:$('frAgentNotes').value.trim()};
+  const {data,error}=await db().rpc('fr_agent_create_phone_booking',args);if(error)throw error;
+  status.textContent='Phone booking created: '+data+'. Partner response window: 10 minutes.';
+  $('frAgentLines').value='';$('frAgentNotes').value='';await agentLoad();
+ }catch(e){status.textContent='Could not create booking: '+(e.message||e);}finally{btn.disabled=false;}
+}
+async function agentLoad(){
+ const el=$('frAgentQueue');if(!el)return;el.textContent='Loading phone bookings…';
+ try{
+  const {data,error}=await db().rpc('fr_agent_list_universal_bookings');if(error)throw error;
+  if(!data?.length){el.innerHTML='<div class="empty-state">No phone bookings yet.</div>';return;}
+  const cards=await Promise.all(data.map(async q=>{
+   const [b,p]=await Promise.all([
+    db().from('fr_phone_bookings').select('id,assignment_status,payment_amount_paise,payment_reference').eq('quotation_id',q.quotation_id).maybeSingle(),
+    db().from('profiles').select('id,full_name,business_name,partner_category').eq('role','partner').eq('partner_approval_status','approved').limit(200)
+   ]);
+   if(b.error)throw b.error;
+   const booking=b.data;
+   const opts='<option value="">Choose partner to reassign</option>'+(p.data||[]).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===q.partner_id?'selected':'')+'>'+esc(x.business_name||x.full_name||'Partner')+' · '+esc(x.partner_category||'')+'</option>').join('');
+   return '<article class="card" style="margin:8px 0"><div class="row" style="justify-content:space-between"><b>'+esc(q.category_name)+' · '+esc(q.status)+'</b><small>'+esc(booking?.assignment_status||'')+'</small></div><p>Customer: '+esc(q.customer_name)+' · '+esc(q.customer_phone)+'</p><p>'+esc(q.delivery_address||'')+'</p><small>Request '+esc(q.quotation_id)+'</small><div class="field"><label>Reassign partner</label><select data-agent-partner="'+esc(q.quotation_id)+'">'+opts+'</select></div><button class="btn light" data-agent-reassign="'+esc(q.quotation_id)+'">Reassign (10-minute response window)</button><div class="field"><label>UPI amount ₹</label><input data-agent-amount="'+esc(booking?.id||'')+'" type="number" min="0.01" step="0.01" placeholder="Amount"></div><div class="field"><label>UPI Transaction / UTR reference</label><input data-agent-ref="'+esc(booking?.id||'')+'" maxlength="120" placeholder="Transaction reference"></div><button class="btn purple" data-agent-payment="'+esc(booking?.id||'')+'" '+(!booking?'disabled':'')+'>Mark payment received</button></article>';
+  }));
+  el.innerHTML=cards.join('');
+  el.querySelectorAll('[data-agent-reassign]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.agentReassign,partner=el.querySelector('[data-agent-partner="'+id+'"]').value;if(!partner){alert('Select an approved partner.');return;}try{const {error}=await db().rpc('fr_agent_reassign_universal_booking',{p_request_id:id,p_partner_id:partner});if(error)throw error;alert('Partner reassigned.');await agentLoad();}catch(e){alert('Reassignment failed: '+(e.message||e));}});
+  el.querySelectorAll('[data-agent-payment]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.agentPayment;if(!id)return;const amount=Number(el.querySelector('[data-agent-amount="'+id+'"]').value),reference=el.querySelector('[data-agent-ref="'+id+'"]').value.trim();if(!(amount>0)||!reference){alert('Enter amount and UPI transaction reference.');return;}try{const {error}=await db().rpc('fr_phone_booking_mark_payment',{p_booking_id:id,p_amount_paise:Math.round(amount*100),p_reference:reference,p_receiver:'partner'});if(error)throw error;alert('Payment marked received with transaction reference.');await agentLoad();}catch(e){alert('Payment not recorded: '+(e.message||e));}});
+ }catch(e){el.textContent='Support booking queue failed: '+(e.message||e);}
+}
+
+function refresh(){ensure();if($('frUniversalCustomerQuotes'))customerLoad();if($('frUniversalPartnerQuotes'))partnerLoad();ensureAgentPanel();}
+window.frUniversalQuotationPortal={refresh,customerLoad,partnerLoad,agentLoad};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,700));else setTimeout(refresh,700);
 window.addEventListener('focus',()=>setTimeout(refresh,300));
 const mo=new MutationObserver(()=>{if($('orders')||$('partnerOrders')){ensure();}});if(document.body)mo.observe(document.body,{childList:true,subtree:true});
