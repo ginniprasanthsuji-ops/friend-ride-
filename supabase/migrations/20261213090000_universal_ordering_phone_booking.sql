@@ -3,6 +3,7 @@ create table if not exists public.fr_universal_quotation_requests (
  id uuid primary key default gen_random_uuid(),
  customer_id uuid not null references public.profiles(id) on delete cascade,
  category_id text not null, category_name text not null,
+ restaurant_id uuid references public.fr_restaurants(id) on delete set null,
  partner_id uuid references public.profiles(id) on delete set null,
  source text not null check(source in ('catalogue','written','photo','mixed','phone')),
  customer_note text not null default '', delivery_address text not null default '',
