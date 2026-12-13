@@ -104,6 +104,19 @@ Deno.serve(async (req: Request) => {
   if (profileError || String(profile?.role || "").toLowerCase() !== "admin") {
     return json({ error: "Admin role required" }, 403);
   }
+  if (body.action === "list_attributions") {
+    const tables = ["fr_catalogue_master_items", "fr_partner_catalogue_items", "fr_food_items"];
+    const items: any[] = [];
+    const failures: any[] = [];
+    for (const table of tables) {
+      const { data, error } = await admin.from(table)
+        .select("id,item_name,image_author,image_source,image_license,image_credit_url,image_attribution_required,image_status,image_url")
+        .eq("image_attribution_required", true).not("image_url", "is", null).limit(200);
+      if (error) failures.push({ table, error: error.message });
+      else for (const row of data || []) items.push({ table, ...row });
+    }
+    return json({ ok: failures.length === 0, items, failures });
+  }
   if (body.action === "manual_override") {
     const table = String(body.table || "");
     const id = String(body.id || "");
