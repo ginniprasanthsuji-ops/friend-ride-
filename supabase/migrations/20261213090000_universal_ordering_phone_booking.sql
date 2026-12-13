@@ -132,3 +132,49 @@ drop policy if exists fr_uq_photo_read on storage.objects;
 create policy fr_uq_photo_read on storage.objects for select to authenticated using(bucket_id='fr-universal-quotation-photos' and exists(select 1 from public.fr_universal_quotation_photos ph join public.fr_universal_quotation_requests q on q.id=ph.quotation_id where ph.storage_key=name and (q.customer_id=auth.uid() or q.partner_id=auth.uid() or public.fr_is_universal_booking_agent())));
 drop policy if exists fr_uq_photo_delete on storage.objects;
 create policy fr_uq_photo_delete on storage.objects for delete to authenticated using(bucket_id='fr-universal-quotation-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+
+-- Agent-created phone booking RPC; only admins and explicitly enabled support agents may call it.
+create or replace function public.fr_agent_create_phone_booking(
+ p_customer_id uuid,p_category_id text,p_category_name text,p_partner_id uuid,
+ p_delivery_address text,p_lines jsonb,p_call_notes text default ''
+) returns uuid language plpgsql security definer set search_path=''
+as $$
+declare v_qid uuid; v_booking uuid; v_line jsonb; v_pos integer:=0;
+begin
+ if auth.uid() is null or not public.fr_is_universal_booking_agent() then raise exception 'Support agent or admin access required'; end if;
+ if not exists(select 1 from public.profiles where id=p_customer_id) then raise exception 'Customer not found'; end if;
+ if p_partner_id is not null and not exists(select 1 from public.profiles p where p.id=p_partner_id and lower(coalesce(p.role,''))='partner' and lower(coalesce(p.partner_approval_status,''))='approved' and (lower(coalesce(p.partner_category,''))=lower(p_category_name) or lower(p_category_name) like '%'||lower(p.partner_category)||'%')) then raise exception 'Approved partner/category mismatch'; end if;
+ if jsonb_typeof(p_lines)<>'array' or jsonb_array_length(p_lines)<1 or jsonb_array_length(p_lines)>100 then raise exception 'Phone booking requires 1 to 100 item lines'; end if;
+ insert into public.fr_universal_quotation_requests(customer_id,category_id,category_name,partner_id,source,delivery_address,raw_text,status,created_by,assigned_at)
+ values(p_customer_id,p_category_id,p_category_name,p_partner_id,'phone',left(coalesce(p_delivery_address,''),1000),'','requested',auth.uid(),now()) returning id into v_qid;
+ for v_line in select value from jsonb_array_elements(p_lines) loop
+  if length(coalesce(v_line->>'raw_text',''))=0 or length(v_line->>'raw_text')>200 then raise exception 'Each line must contain 1 to 200 characters'; end if;
+  insert into public.fr_universal_quotation_lines(quotation_id,source,raw_text,position,status)
+  values(v_qid,'phone',v_line->>'raw_text',v_pos,'pending'); v_pos:=v_pos+1;
+ end loop;
+ insert into public.fr_phone_bookings(quotation_id,customer_id,agent_id,assigned_partner_id,assignment_status,call_notes,acceptance_deadline)
+ values(v_qid,p_customer_id,auth.uid(),p_partner_id,case when p_partner_id is null then 'rejected' else 'assigned' end,left(coalesce(p_call_notes,''),4000),now()+interval '10 minutes')
+ returning id into v_booking;
+ return v_booking;
+end $$;
+create or replace function public.fr_partner_list_universal_requests()
+returns table(booking_id uuid,quotation_id uuid,category_name text,customer_name text,customer_phone text,delivery_address text,source text,call_notes text,created_at timestamptz,lines jsonb)
+language plpgsql security definer set search_path=''
+as $$
+begin
+ if auth.uid() is null or not exists(select 1 from public.profiles p where p.id=auth.uid() and lower(coalesce(p.role,''))='partner' and lower(coalesce(p.partner_approval_status,''))='approved') then raise exception 'Approved partner login required'; end if;
+ return query select b.id,q.id,q.category_name,p.full_name,p.phone,q.delivery_address,q.source,b.call_notes,q.created_at,
+ coalesce((select jsonb_agg(jsonb_build_object('id',l.id,'raw_text',l.raw_text,'position',l.position,'partner_price_paise',l.partner_price_paise,'status',l.status,'partner_note',l.partner_note) order by l.position) from public.fr_universal_quotation_lines l where l.quotation_id=q.id),'[]'::jsonb)
+ from public.fr_phone_bookings b join public.fr_universal_quotation_requests q on q.id=b.quotation_id
+ join public.profiles p on p.id=q.customer_id where b.assigned_partner_id=auth.uid() and b.assignment_status in ('assigned','accepted','reassigned') order by q.created_at;
+end $$;
+create or replace function public.fr_phone_booking_mark_payment(p_booking_id uuid,p_amount_paise bigint,p_reference text,p_receiver text default 'partner')
+returns void language plpgsql security definer set search_path=''
+as $$
+begin
+ if auth.uid() is null or not public.fr_is_universal_booking_agent() then raise exception 'Support agent or admin access required'; end if;
+ if p_amount_paise is null or p_amount_paise<=0 or nullif(trim(p_reference),'') is null then raise exception 'Payment requires amount and UPI transaction reference'; end if;
+ update public.fr_phone_bookings set payment_method='upi',payment_receiver=p_receiver,payment_amount_paise=p_amount_paise,payment_reference=left(trim(p_reference),120),payment_marked_by=auth.uid(),payment_marked_at=now(),updated_at=now()
+ where id=p_booking_id;
+ if not found then raise exception 'Phone booking not found'; end if;
+end $$;
