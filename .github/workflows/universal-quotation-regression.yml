@@ -1,0 +1,42 @@
+name: Universal Quotation Regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'universal-ordering.js'
+      - 'universal-quotation-portal.js'
+      - 'tests/universal-quotation-portal.spec.js'
+      - 'index.html'
+      - '.github/workflows/universal-quotation-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: universal-quotation-regression-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  quotation-portal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout Main
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Universal Quotation customer and partner tests
+        run: npx playwright test tests/universal-quotation-portal.spec.js
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-quotation-playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
