@@ -7,6 +7,6 @@ const u=fs.readFileSync('catalogue-images-ui.js','utf8');
 const html=fs.readFileSync('index.html','utf8');
 const edge=fs.readFileSync('supabase/functions/catalogue-image-enrich/index.ts','utf8');
 test('metadata migration is additive',()=>{assert.match(m,/thumbnail_url/);assert.match(m,/image_status/);assert.doesNotMatch(m,/delete\s+from|truncate|drop\s+table/i)});
-test('pipeline supports flags, licensed sources and manual protection',()=>{for(const x of ['--category','--limit','--force','--dry-run','open_food_facts','wikimedia_commons','pexels','pixabay','unsplash'])assert.ok(p.includes(x));assert.match(p,/image_status==='manual'/)});
+test('pipeline supports flags, licensed sources and manual protection',()=>{for(const x of ['--category','--limit','--force','--dry-run','open_food_facts','wikimedia_commons','pexels','pixabay','unsplash'])assert.ok(p.includes(x));assert.match(p,/image_status==='manual'/);assert.match(p,/category_placeholder/);assert.match(p,/commons\(cq,true\)/)});
 test('catalogue item cards lazy-load photos and use neutral fallback, not emojis',()=>{assert.ok(u.includes('loading="lazy"'));assert.ok(u.includes('onerror'));assert.doesNotMatch(u,/🌾|🍎|🥦|🛍️/);assert.ok(html.includes('loading="lazy"'));assert.ok(html.includes('photo-unavailable'));assert.ok(html.includes("function frProductArt(item){return ''; }")||html.includes("function frProductArt(item){return '';}"))});
 test('legacy image enrichment no longer calls Google Custom Search',()=>{assert.doesNotMatch(edge,/GOOGLE_CSE_API_KEY|googleapis\.com\/customsearch/)});
