@@ -1533,6 +1533,39 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom)) !important;}
 #authModal #loginVerifyOtpBtn,#authModal #loginResendOtpBtn{position:relative!important;z-index:1!important;margin-bottom:8px!important}
 @media(max-height:700px){#authModal{padding-top:8px!important;padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}#authModal .modalbox{max-height:calc(100dvh - 104px - env(safe-area-inset-top))!important}}
 </style>
+
+<style id="fr-catalogue-mobile-layout-fix">
+/* Catalogue cards use the available width on phones, including when only one item exists. */
+#customerCatalogue #customerCatalogueGrid,
+#customerCatalogue .market-product-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)) !important;
+  align-items:stretch;
+}
+#customerCatalogue #frCatalogueCategoryTiles,
+#customerCatalogue .fr-catalogue-category-tiles{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)) !important;
+}
+#customerCatalogue .fr-catalogue-visual-head{
+  background:linear-gradient(115deg,#263b55,#486789) !important;
+  border:1px solid #dce5ee !important;
+  box-shadow:0 3px 10px #172b4410 !important;
+}
+#customerCatalogue .fr-catalogue-visual-head:after{
+  background:linear-gradient(90deg,#172b44dd 0%,#263b5588 62%,#263b551c 100%) !important;
+}
+#customerCatalogue .fr-catalogue-category-tile{
+  min-width:0;
+}
+#customerCatalogue .market-product,
+#customerCatalogue .fr-customer-catalogue-card{
+  width:100%;
+  min-width:0;
+}
+@media(max-width:599px){
+  #customerCatalogue .market-product-photo{height:180px;min-height:180px}
+  #customerCatalogue .market-product-photo img{height:180px}
+}
+</style>
 </head>
 <body>
 <div id="roleLauncher" class="fr-role-launcher" aria-label="Choose FRIEND RIDE account type">
