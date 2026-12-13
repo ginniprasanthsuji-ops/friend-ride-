@@ -88,7 +88,7 @@ test('Parcel delivery uses one road route, single-side KM and vehicle-based char
  expect(parcelDisplay).not.toContain('Platform charge');
  expect(parcelDisplay).not.toContain('/KM');
  expect(customer).toContain('p_route_distance_km:Number((await frGetPricingEstimate(\'parcel\')).routeKm.toFixed(3))');
- expect(customer).toContain('p_vehicle_type:$('+'parcelVehicleType'+').value');
+ expect(customer).toContain("p_vehicle_type:$('parcelVehicleType').value");
 });
 
 test('Tekkali geocoding never accepts a generic India result as a false location',()=>{
