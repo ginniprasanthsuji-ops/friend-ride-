@@ -5738,12 +5738,13 @@ function renderCustomerCatalogue(){
  const q=String($('customerCatalogueSearch')?.value||'').trim().toLowerCase();
  const rows=(frCustomerCatalogueRows||[]).filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.item_name+' '+x.category+' '+(x.master_sku||'')+' '+(x.brand||'')).toLowerCase().includes(q)));
  if(!rows.length){grid.innerHTML='<div class="market-empty">No matching products. Try another search or category.</div>';return;}
- grid.innerHTML=rows.map(x=>{
+ grid.innerHTML=rows.map(function(x){
   const id=safe(x.id),name=safe(frCatalogueDisplayName(x.item_name)),category=safe(x.category||'Products');
   const art=frProductArt({name:x.item_name,category:x.category});
   const price=x.pricePaise==null?'<div class="market-price">Partner quotation</div>':'<div class="market-price">₹'+(Number(x.offerPaise>0?x.offerPaise:x.pricePaise)/100).toFixed(2)+'</div>';
-  return `<article class="market-product market-product-3d fr-master-catalogue-card" data-catalogue-id="${id}"><div class="market-product-info"><span class="market-product-icon" aria-hidden="true">${art}</span><b>${name}</b><small class="muted">${category}</small>${price}</div><label class="fr-customer-field">Brand <span>(Optional)</span><input type="text" maxlength="60" class="fr-master-brand" placeholder="Any brand / preferred brand"></label><label class="fr-customer-field">Quantity <span>(required)</span><input type="text" maxlength="30" class="fr-master-qty" placeholder="Enter quantity (e.g. 2 kg or 3 pieces)"></label><button class="btn purple" type="button" onclick="frAddPartnerCatalogueItemById('${id}')">＋ Add to Cart</button></article>`;
+  return '<article class="market-product market-product-3d fr-master-catalogue-card" data-catalogue-id="'+id+'"><div class="market-product-info"><span class="market-product-icon" aria-hidden="true">'+art+'</span><b>'+name+'</b><small class="muted">'+category+'</small>'+price+'</div><label class="fr-customer-field">Brand <span>(Optional)</span><input type="text" maxlength="60" class="fr-master-brand" placeholder="Any brand / preferred brand"></label><label class="fr-customer-field">Quantity <span>(required)</span><input type="text" maxlength="30" class="fr-master-qty" placeholder="Enter quantity (e.g. 2 kg or 3 pieces)"></label><button class="btn purple" type="button" data-add-catalogue-id="'+id+'">＋ Add to Cart</button></article>';
  }).join('');
+ grid.querySelectorAll('[data-add-catalogue-id]').forEach(function(btn){btn.addEventListener('click',function(){frAddPartnerCatalogueItemById(btn.getAttribute('data-add-catalogue-id'));});});
 }
 function frAddPartnerCatalogueItemById(id){
  const x=(frCustomerCatalogueRows||[]).find(p=>String(p.id)===String(id));if(!x||!frActiveStore)return;
