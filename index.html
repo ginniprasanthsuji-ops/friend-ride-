@@ -2672,6 +2672,7 @@ function showPage(id){
  if(id==='wallet')frLoadWallet();
  if(id==='home')frRefreshLaundryOfferEligibility();
  if(id==='orders')frLoadCustomerAllBookings();
+ if(window.frUniversalQuotationPortal&&['orders','partnerOrders','adminDashboard','support'].includes(id))setTimeout(()=>window.frUniversalQuotationPortal.refresh(),0);
  if(id==='customerDashboard')frCustomerDashboardRefresh();
  if(id==='cashRewardApprovals')frAdminLoadCustomerRewardPayouts();
  if(id==='adminDashboard'&&typeof window.frAdminLoadSmartGroceryEmiApplications==='function')window.frAdminLoadSmartGroceryEmiApplications();
