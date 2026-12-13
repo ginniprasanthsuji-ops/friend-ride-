@@ -94,9 +94,9 @@ async function partnerPhoneLoad(){
 }
 async function agentPartners(){
  const sel=$('frAgentPartner');if(!sel)return;
- const {data,error}=await db().from('profiles').select('id,full_name,business_name,partner_category').eq('role','partner').eq('partner_approval_status','approved').limit(200);
+ const {data,error}=await db().rpc('fr_agent_list_approved_partners');
  if(error){sel.innerHTML='<option value="">Could not load partners</option>';return;}
- sel.innerHTML='<option value="">Select approved partner</option>'+(data||[]).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.business_name||p.full_name||'Partner')+' · '+esc(p.partner_category||'')+'</option>').join('');
+ sel.innerHTML='<option value="">Select approved partner</option>'+(data||[]).map(p=>'<option value="'+esc(p.partner_id)+'">'+esc(p.partner_name||'Partner')+' · '+esc(p.partner_category||'')+'</option>').join('');
 }
 async function agentCreate(){
  const status=$('frAgentCreateStatus'),btn=$('frAgentCreate');if(!status||!btn)return;
@@ -119,14 +119,12 @@ async function agentLoad(){
  try{
   const {data,error}=await db().rpc('fr_agent_list_universal_bookings');if(error)throw error;
   if(!data?.length){el.innerHTML='<div class="empty-state">No phone bookings yet.</div>';return;}
+  const {data:partners,error:partnerError}=await db().rpc('fr_agent_list_approved_partners');if(partnerError)throw partnerError;
   const cards=await Promise.all(data.map(async q=>{
-   const [b,p]=await Promise.all([
-    db().from('fr_phone_bookings').select('id,assignment_status,payment_amount_paise,payment_reference').eq('quotation_id',q.quotation_id).maybeSingle(),
-    db().from('profiles').select('id,full_name,business_name,partner_category').eq('role','partner').eq('partner_approval_status','approved').limit(200)
-   ]);
+   const b=await db().from('fr_phone_bookings').select('id,assignment_status,payment_amount_paise,payment_reference').eq('quotation_id',q.quotation_id).maybeSingle();
    if(b.error)throw b.error;
    const booking=b.data;
-   const opts='<option value="">Choose partner to reassign</option>'+(p.data||[]).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===q.partner_id?'selected':'')+'>'+esc(x.business_name||x.full_name||'Partner')+' · '+esc(x.partner_category||'')+'</option>').join('');
+   const opts='<option value="">Choose partner to reassign</option>'+(partners||[]).map(x=>'<option value="'+esc(x.partner_id)+'" '+(x.partner_id===q.partner_id?'selected':'')+'>'+esc(x.partner_name||'Partner')+' · '+esc(x.partner_category||'')+'</option>').join('');
    return '<article class="card" style="margin:8px 0"><div class="row" style="justify-content:space-between"><b>'+esc(q.category_name)+' · '+esc(q.status)+'</b><small>'+esc(booking?.assignment_status||'')+'</small></div><p>Customer: '+esc(q.customer_name)+' · '+esc(q.customer_phone)+'</p><p>'+esc(q.delivery_address||'')+'</p><small>Request '+esc(q.quotation_id)+'</small><div class="field"><label>Reassign partner</label><select data-agent-partner="'+esc(q.quotation_id)+'">'+opts+'</select></div><button class="btn light" data-agent-reassign="'+esc(q.quotation_id)+'">Reassign (10-minute response window)</button><div class="field"><label>UPI amount ₹</label><input data-agent-amount="'+esc(booking?.id||'')+'" type="number" min="0.01" step="0.01" placeholder="Amount"></div><div class="field"><label>UPI Transaction / UTR reference</label><input data-agent-ref="'+esc(booking?.id||'')+'" maxlength="120" placeholder="Transaction reference"></div><button class="btn purple" data-agent-payment="'+esc(booking?.id||'')+'" '+(!booking?'disabled':'')+'>Mark payment received</button></article>';
   }));
   el.innerHTML=cards.join('');
