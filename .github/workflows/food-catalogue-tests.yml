@@ -11,6 +11,9 @@ on:
       - 'supabase/migrations/*food_master_quotation.sql'
       - 'supabase/migrations/*food_master_admin_rls.sql'
       - 'tests/food-master-catalogue.test.js'
+      - 'food-master-admin.js'
+      - 'food-quotation-workflow.js'
+      - 'supabase/migrations/*food_quote_order_amount_breakdown_fix.sql'
       - 'supabase/functions/catalogue-image-enrich/index.ts'
       - '.github/workflows/food-catalogue-tests.yml'
   workflow_dispatch:
