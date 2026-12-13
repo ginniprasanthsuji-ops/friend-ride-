@@ -2363,7 +2363,21 @@ Monthly gifts are subject to eligibility, availability, and selection rules.</di
 <section id="referrals" class="page"><div class="card"><h2>Partner Referral Program</h2><div class="kpi-grid"><div class="kpi"><strong id="referralCode">FR-PARTNER</strong><span>Referral Code</span></div><div class="kpi"><strong>0</strong><span>Joined Partners</span></div><div class="kpi"><strong>₹0</strong><span>Rewards</span></div><div class="kpi"><strong>0</strong><span>Pending</span></div></div><button class="btn purple" onclick="sharePartnerReferral()">Share Referral</button><div class="notice">Reward eligibility and payouts require server-side validation.</div></div></section>
 <section id="partnerReports" class="page"><div class="card"><h2>Partner Reports</h2><div class="kpi-grid"><div class="kpi"><strong>₹0</strong><span>Gross Sales</span></div><div class="kpi"><strong>₹0</strong><span>Commission</span></div><div class="kpi"><strong>₹0</strong><span>Net Settlement</span></div><div class="kpi"><strong>0</strong><span>Completed Orders</span></div></div><div class="notice">Sales and settlement reports load from verified order/payment records after schema mapping.</div></div></section>
 <section id="adminDashboard" class="page"><div class="card hero"><div class="eyebrow">SUPER CONTROL PANEL</div><h1>Admin Dashboard</h1><p>Authorised platform administration</p></div>
-<div class="card" id="frAdminFoodImageTools"><h3>Catalogue Photo Management</h3><p class="muted">Admin-only photo upload, licensed-source caching, and attribution records load here.</p></div>
+<div class="card" id="frAdminFoodImageTools">
+ <h3>Catalogue Images · Admin Manager</h3>
+ <p class="muted">Review image attribution, add a licensed image manually, or run a small enrichment batch. Manual images are protected from automatic replacement.</p>
+ <div class="field"><label>Catalogue table</label><select id="frImageTable"><option value="fr_catalogue_master_items">Master catalogue</option><option value="fr_partner_catalogue_items">Partner catalogue</option><option value="fr_food_items">Food catalogue</option></select></div>
+ <div class="field"><label>Item ID</label><input id="frImageItemId" placeholder="Paste exact catalogue row ID"></div>
+ <div class="field"><label>HTTPS image URL</label><input id="frImageUrl" type="url" placeholder="https://..."></div>
+ <div class="row"><div class="field"><label>Creator / author</label><input id="frImageAuthor" placeholder="Photographer / creator"></div><div class="field"><label>License</label><input id="frImageLicense" placeholder="e.g. CC BY-SA 4.0"></div></div>
+ <div class="field"><label>Attribution / license page URL</label><input id="frImageCreditUrl" type="url" placeholder="https://..."></div>
+ <button class="btn purple" type="button" onclick="frAdminSaveCatalogueImage()">Save manual image</button>
+ <hr>
+ <div class="row"><button class="btn light" type="button" onclick="frAdminEnrichFoodImages(30)">Enrich next 30 missing items</button><button class="btn light" type="button" onclick="frAdminLoadImageCredits()">Refresh attribution list</button></div>
+ <div id="frAdminFoodImageStatus" class="notice" role="status">Admin sign-in required. Only approved image sources should be submitted.</div>
+ <h3 style="margin-top:15px">Image credits requiring attribution</h3>
+ <div id="frAdminImageCredits" class="tiny muted">Select Refresh attribution list to load records.</div>
+</div>
 <div class="card" id="frAdminShopPaymentShortcut">
  <h3>🏪 Shop QR / UPI Payment Test</h3>
  <p class="muted">Open approved shops, view their live catalogue, add products and follow the same verified shop-payment flow. The shop's registered UPI / QR details are loaded for each order; this does not create a platform payment destination.</p>
@@ -9345,5 +9359,44 @@ window.supabaseClientForFood=sb;
 <script src="./partner-commission-dashboard.js?v=7"></script>
 <script id="fr-universal-ordering-cart-bridge">window.frUniversalGetCatalogueCart=()=>Array.isArray(frMarketCart)?frMarketCart:[];</script>
 <script src="./universal-ordering.js?v=11"></script>
-<script src="./universal-quotation-portal.js?v=9"></script>
+<script src="./universal-quotation-portal.js?v=9">
+/* Catalogue image administration: authenticated Edge Function calls only. */
+window.frAdminCatalogueImageCall=async function(body){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session?.access_token)throw new Error('Please sign in as an administrator.');
+ const {data,error}=await sb.functions.invoke('catalogue-image-enrich',{body,headers:{Authorization:'Bearer '+session.access_token}});
+ if(error)throw error;
+ if(data?.error)throw new Error(data.error);
+ return data;
+};
+window.frAdminSaveCatalogueImage=async function(){
+ const status=$('frAdminFoodImageStatus');const button=document.querySelector('#frAdminFoodImageTools button[onclick="frAdminSaveCatalogueImage()"]');
+ try{
+  if(button)button.disabled=true;
+  status.textContent='Validating and saving image…';
+  const payload={action:'manual_override',table:$('frImageTable').value,id:$('frImageItemId').value.trim(),image_url:$('frImageUrl').value.trim(),author:$('frImageAuthor').value.trim(),license:$('frImageLicense').value.trim(),credit_url:$('frImageCreditUrl').value.trim(),attribution_required:true};
+  if(!payload.id||!payload.image_url)throw new Error('Item ID and HTTPS image URL are required.');
+  const result=await window.frAdminCatalogueImageCall(payload);
+  status.textContent='Saved. Manual image is now protected. '+result.image_url;
+  await window.frAdminLoadImageCredits();
+ }catch(error){status.textContent='Could not save image: '+(error.message||String(error));}
+ finally{if(button)button.disabled=false;}
+};
+window.frAdminEnrichFoodImages=async function(limit){
+ const status=$('frAdminFoodImageStatus');
+ try{status.textContent='Running a catalogue image batch…';const result=await window.frAdminCatalogueImageCall({limit:Math.min(100,Math.max(1,Number(limit)||30))});status.textContent='Batch complete. Processed groups: '+(result.processed||0)+'. Failures: '+(result.failures||[]).length+'. Review results before another batch.';}
+ catch(error){status.textContent='Batch failed: '+(error.message||String(error));}
+};
+window.frAdminLoadImageCredits=async function(){
+ const host=$('frAdminImageCredits');if(!host)return;
+ try{
+  host.textContent='Loading attribution records…';
+  const result=await window.frAdminCatalogueImageCall({action:'list_attributions'});
+  if(!result.items?.length){host.textContent='No images currently flagged as requiring attribution.';return;}
+  const esc=s=>String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  host.innerHTML=result.items.map(item=>'<div class="listrow"><div class="grow"><b>'+esc(item.item_name||item.id)+'</b><div class="tiny muted">'+esc(item.table)+' · '+esc(item.image_author||'Creator not recorded')+' · '+esc(item.image_license||'License not recorded')+'</div><a href="'+esc(item.image_credit_url||item.image_url||'#')+'" target="_blank" rel="noopener noreferrer">Source / license details</a></div><span class="pill">'+esc(item.image_status||'review')+'</span></div>').join('');
+  if(result.failures?.length)host.insertAdjacentHTML('beforeend','<div class="notice">Some tables could not be read: '+esc(result.failures.map(x=>x.table+': '+x.error).join('; '))+'</div>');
+ }catch(error){host.textContent='Could not load credits: '+(error.message||String(error));}
+};
+</script>
 
