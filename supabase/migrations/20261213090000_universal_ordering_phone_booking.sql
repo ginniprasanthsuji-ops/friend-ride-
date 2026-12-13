@@ -229,10 +229,11 @@ create or replace function public.fr_customer_assign_universal_draft(
 ) returns uuid
 language plpgsql security definer set search_path=''
 as $$
-declare v_customer uuid; v_status text; v_category text; v_partner_category text;
+declare v_customer uuid; v_status text; v_category text; v_restaurant uuid;
+ v_partner_category text; v_restaurant_owner uuid; v_restaurant_status text;
 begin
  if auth.uid() is null then raise exception 'Authentication required'; end if;
- select customer_id,status,category_name into v_customer,v_status,v_category
+ select customer_id,status,category_name,restaurant_id into v_customer,v_status,v_category,v_restaurant
  from public.fr_universal_quotation_requests where id=p_request_id for update;
  if not found or v_customer<>auth.uid() then raise exception 'Draft not found'; end if;
  if v_status<>'draft' then raise exception 'Only a saved draft can be assigned'; end if;
@@ -240,10 +241,18 @@ begin
  where id=p_partner_id and lower(coalesce(role,''))='partner'
  and lower(coalesce(partner_approval_status,''))='approved';
  if not found then raise exception 'Approved partner not found'; end if;
- if lower(coalesce(v_partner_category,''))<>lower(coalesce(v_category,''))
-    and position(lower(coalesce(v_partner_category,'')) in lower(coalesce(v_category,'')))=0
-    and position(lower(coalesce(v_category,'')) in lower(coalesce(v_partner_category,'')))=0
- then raise exception 'Partner category does not match this request'; end if;
+ if v_restaurant is not null then
+  select owner_id,approval_status into v_restaurant_owner,v_restaurant_status
+  from public.fr_restaurants where id=v_restaurant;
+  if not found or v_restaurant_owner<>p_partner_id or lower(coalesce(v_restaurant_status,'')) not in ('approved','active') then
+   raise exception 'Restaurant does not belong to this approved partner';
+  end if;
+ else
+  if lower(coalesce(v_partner_category,''))<>lower(coalesce(v_category,''))
+     and position(lower(coalesce(v_partner_category,'')) in lower(coalesce(v_category,'')))=0
+     and position(lower(coalesce(v_category,'')) in lower(coalesce(v_partner_category,'')))=0
+  then raise exception 'Partner category does not match this request'; end if;
+ end if;
  update public.fr_universal_quotation_requests
  set partner_id=p_partner_id,status='requested',assigned_at=now(),updated_at=now()
  where id=p_request_id;
