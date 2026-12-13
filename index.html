@@ -3466,10 +3466,11 @@ function getMasterCategorySearchIndex(items){
  FRIEND_MASTER_SEARCH_INDEX.set(items,cached);
  return cached;
 }
-function syncPartnerCatalogue(type){
+async function syncPartnerCatalogue(type){
  const sel=$('catalogueBusinessType');if(sel&&type)sel.value=type;
  const cat=$('catalogueCategorySelect');if(!cat)return;
  if(String(type||'').toLowerCase()==='laundry'){cat.innerHTML='<option value="">Laundry services are managed per customer booking</option>';const item=$('masterCatalogueItem');if(item)item.innerHTML='<option value="">No product catalogue required for Laundry</option>';const search=$('masterCatalogueSearch');if(search)search.value='';const details=$('masterCatalogueDetails');if(details)details.textContent='Laundry partners manage Wash, Wash & Iron, Iron Only, Dry Cleaning and item quantities through Laundry bookings.';const count=$('masterCatalogueCount');if(count)count.textContent='Laundry service partner — product catalogue not required';const preview=$('partnerCatalogList');if(preview){localCatalogue=[];preview.textContent='Laundry orders and assigned pickups appear in the Laundry Partner Dashboard.';}return;}
+ try{await frLoadDatabaseMasterCatalogue();}catch(e){console.warn('Using bundled catalogue fallback.',e);}
  const masterType=({chicken_shop:'local_store',electrical_store:'local_store',hardware_store:'local_store',home_appliances:'local_store'})[type]||type;const data=FRIEND_MASTER_CATALOGUE[masterType]||{};
  cat.innerHTML='<option value="">Select catalogue category</option>'+Object.keys(data).map(k=>'<option value="'+safe(k)+'">'+safe(k)+'</option>').join('');
  const item=$('masterCatalogueItem');if(item)item.innerHTML='<option value="">Select catalogue item</option>';
