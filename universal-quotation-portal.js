@@ -65,7 +65,7 @@ async function partnerLoad(){
 }
 
 async function ensureAgentPanel(){
- const host=$('adminDashboard');if(!host||$('frUniversalAgentPanel'))return;
+ const host=window.currentProfile?.role==='admin'?$('adminDashboard'):$('support');if(!host||$('frUniversalAgentPanel'))return;
  let allowed=false;try{const r=await db().rpc('fr_is_universal_booking_agent');if(!r.error)allowed=!!r.data;}catch(_){}
  if(!allowed)return;
  const card=document.createElement('div');card.className='card';card.id='frUniversalAgentPanel';
@@ -103,7 +103,7 @@ async function agentCreate(){
  try{
   btn.disabled=true;status.textContent='Checking customer and creating booking…';
   let customerId=$('frAgentCustomerId').value.trim(),phone=$('frAgentCustomerPhone').value.trim();
-  if(!customerId&&phone){const {data,error}=await db().from('profiles').select('id,phone').ilike('phone','%'+phone+'%').limit(3);if(error)throw error;if(data?.length===1)customerId=data[0].id;else if(data?.length>1)throw Error('Multiple customer matches. Enter the exact Customer Profile ID.');}
+  if(!customerId&&phone){const {data,error}=await db().rpc('fr_agent_find_customer',{p_phone:phone});if(error)throw error;if(data?.length===1)customerId=data[0].customer_id;else if(data?.length>1)throw Error('Multiple customer matches. Enter the exact Customer Profile ID.');}
   if(!customerId)throw Error('Enter a registered customer phone or Profile ID.');
   const partnerId=$('frAgentPartner').value;if(!partnerId)throw Error('Select an approved partner.');
   const lines=String($('frAgentLines').value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
