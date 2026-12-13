@@ -3446,13 +3446,20 @@ function loadMasterItems(){
  select.replaceChildren(fragment);
  const count=$('masterCatalogueCount');if(count)count.textContent=filtered.length+' matching entries • '+all.length+' in selected category • '+FRIEND_MASTER_ITEMS.length+' master entries';
 }
+function frMasterSellUnit(item){
+ const unit=String(item?.unit||'').trim().toLowerCase();
+ if(/^\d+(?:\.\d+)?\s*(?:g|kg)$/.test(unit))return 'kg';
+ if(/^\d+(?:\.\d+)?\s*(?:ml|l|litre|liter)$/.test(unit))return 'L';
+ if(/^(?:\d+\s*)?(?:pc|pcs|piece|pieces|unit|units)$/.test(unit))return 'piece';
+ return unit||'item';
+}
 function useMasterItem(){
  const id=$('masterCatalogueItem').value,item=FRIEND_MASTER_BY_ID.get(id);if(!item)return;
  $('catalogueItemName').value=item.baseName;
  $('catalogueDescription').value=item.description;
  $('cataloguePricingType').value='request';
- const d=$('masterCatalogueDetails');
- if(d)d.innerHTML='<b>'+safe(item.id)+' · '+safe(item.name)+'</b><br>Category: '+safe(item.category)+'<br>Unit / Pack: '+safe(item.unit)+'<br>'+safe(item.description)+'<br><small>Default: Price on Request. Partner enters their own selling price.</small>';
+ const sellUnit=frMasterSellUnit(item),d=$('masterCatalogueDetails');
+ if(d)d.innerHTML='<b>'+safe(item.id)+' · '+safe(item.baseName)+'</b><br>Category: '+safe(item.category)+'<br>Selling unit: '+safe(sellUnit)+' (customer chooses quantity)<br>'+safe(item.description)+'<br><small>Default: Price on Request. Partner enters their own selling price.</small>';
 }
 function frToggleRideBargaining(){const on=!!$('frBargainingEnabled')?.checked;$('frBargainingControls')?.classList.toggle('hide',!on);if(on&&!$('frBargainingFare').value){const estimate=Number(window.frRideFareFloor||0);if(estimate>0)$('frBargainingFare').value=String(estimate);}}
 function frAdjustBargainingFare(delta){const input=$('frBargainingFare');if(!input)return;const current=Number(input.value||window.frRideFareFloor||0);input.value=String(Math.max(1,current+(Number(delta)||0)));}
@@ -3474,7 +3481,7 @@ async function addCatalogueItem(){
  }
  try{
   const {data,error}=await sb.rpc('fr_partner_save_catalogue_item',{
-   p_master_sku:sku,p_item_name:name,p_category:cat,p_unit:selectedMaster?.unit||null,
+   p_master_sku:sku,p_item_name:name,p_category:cat,p_unit:selectedMaster?frMasterSellUnit(selectedMaster):null,
    p_description:$('catalogueDescription').value.trim()||null,
    p_price_paise:price===null?null:Math.round(price*100),
    p_offer_price_paise:offer===null?null:Math.round(offer*100),
