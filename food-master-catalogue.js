@@ -75,7 +75,7 @@ async function request(){if(busy||!cart.length){status('Add items before request
 window.frAdminEnrichFoodImages=async function(batch){
  var box=document.getElementById('frAdminFoodImageStatus');
  try{
-  if(!window.currentUser||window.selectedRole!=='admin')throw Error('Admin login required');
+  if(typeof currentUser==='undefined'||!currentUser||selectedRole!=='admin')throw Error('Admin login required');
   if(!window.supabaseClientForFood&&!window.sb)throw Error('Supabase connection unavailable');
   box.textContent='Fetching missing food images…';
   var client=window.supabaseClientForFood||window.sb;
