@@ -3850,7 +3850,7 @@ function frAddCustomerCatalogueItem(id){
  const qtyInput=card.querySelector('.fr-customer-quantity'),brandInput=card.querySelector('.fr-customer-brand');
  const quantityText=String(qtyInput?.value||'').trim(),match=quantityText.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
  const quantity=match?Number(match[1]):NaN,quantityUnit=String(match?.[2]||'').trim().slice(0,20),brand=String(brandInput?.value||'').trim();
- if(!Number.isFinite(quantity)||quantity<=0||quantity>99){showMessage('Enter your quantity, for example 2 kg or 3 packets.','bad');qtyInput?.focus();return;}
+ if(!Number.isInteger(quantity)||quantity<1||quantity>99){showMessage('Enter a whole-number quantity from 1 to 99, for example 2 kg or 3 packets.','bad');qtyInput?.focus();return;}
  const price=item.price===null?'':String(item.offer!==null&&item.offer<item.price?item.offer:item.price);
  addMarketCart(item.name,frActiveStore?.name||'Selected Store',item.price===null?'request':'fixed',item.id,price,item.imageUrl||'',quantity,brand,quantityText,quantityUnit);
 }
