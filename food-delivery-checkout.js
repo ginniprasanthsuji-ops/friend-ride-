@@ -28,7 +28,7 @@ function renderMenu(){
 async function loadMenu(id){
  const host=$('restaurantMenuGrid');if(host)host.innerHTML='<div class="notice">Loading live restaurant menu…</div>';
  try{
-  const r=await window.supabaseClientForFood.from('fr_restaurants').select('id,restaurant_name,address,city,phone,upi_id,qr_code_path,approval_status,accepting_orders').eq('id',id).eq('approval_status','approved').eq('accepting_orders',true).maybeSingle();
+  const r=await window.supabaseClientForFood.from('fr_restaurants').select('id,owner_id,restaurant_name,address,city,phone,upi_id,qr_code_path,approval_status,accepting_orders').eq('id',id).eq('approval_status','approved').eq('accepting_orders',true).maybeSingle();
   if(r.error)throw r.error;if(!r.data)throw Error('Restaurant is not accepting orders.');
   restaurant=r.data;
   const [a,b]=await Promise.all([
@@ -98,6 +98,7 @@ async function submitReference(){
  if(q.error){alert('Reference not saved: '+q.error.message);return;}
  cart=[];renderCart();$('frFoodPaymentPanel').style.display='none';message('Payment reference submitted. Status: Pending restaurant verification.');window.showPage('orders');
 }
+window.frFoodGetCart=()=>({restaurant_id:restaurant?.id||null,restaurant_name:restaurant?.restaurant_name||'',partner_id:restaurant?.owner_id||null,items:cart.map(x=>({catalogue_item_id:x.id,item_name:x.name,quantity:x.qty,unit_price_paise:Math.round(Number(x.price||0)*100)}))});
 function install(){
  const mainSb=window.supabaseClientForFood;
  if(!mainSb){
