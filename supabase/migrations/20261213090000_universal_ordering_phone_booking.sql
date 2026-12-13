@@ -262,3 +262,107 @@ begin
 end $$;
 revoke all on function public.fr_customer_assign_universal_draft(uuid,uuid) from public;
 grant execute on function public.fr_customer_assign_universal_draft(uuid,uuid) to authenticated;
+
+
+-- Partner quotation, customer decision, and assignment lifecycle RPCs.
+create or replace function public.fr_partner_submit_universal_quote(
+ p_request_id uuid,p_line_quotes jsonb,p_photo_total_paise bigint default 0,p_partner_note text default ''
+) returns integer language plpgsql security definer set search_path=''
+as $$
+declare v_q public.fr_universal_quotation_requests%rowtype; v_line jsonb; v_id uuid; v_price bigint; v_version integer; v_snapshot jsonb;
+begin
+ if auth.uid() is null then raise exception 'Login required'; end if;
+ select * into v_q from public.fr_universal_quotation_requests where id=p_request_id for update;
+ if not found or v_q.partner_id<>auth.uid() then raise exception 'Quotation not assigned to this partner'; end if;
+ if v_q.status not in ('requested','assigned','accepted_by_partner','quoted') then raise exception 'Quotation is not open for pricing'; end if;
+ if jsonb_typeof(p_line_quotes)<>'array' or jsonb_array_length(p_line_quotes)>100 then raise exception 'Invalid quotation lines'; end if;
+ for v_line in select value from jsonb_array_elements(p_line_quotes) loop
+  v_id:=(v_line->>'line_id')::uuid;
+  v_price:=nullif(v_line->>'price_paise','')::bigint;
+  if not exists(select 1 from public.fr_universal_quotation_lines where id=v_id and quotation_id=p_request_id) then raise exception 'Quotation line not found'; end if;
+  if coalesce(v_line->>'status','priced') not in ('priced','unavailable','substituted','added_by_partner') then raise exception 'Invalid line status'; end if;
+  if coalesce(v_line->>'status','priced') in ('priced','substituted','added_by_partner') and (v_price is null or v_price<0) then raise exception 'Enter a valid price for every available line'; end if;
+  update public.fr_universal_quotation_lines set partner_price_paise=v_price,status=coalesce(v_line->>'status','priced'),partner_note=left(coalesce(v_line->>'note',''),1000)
+   where id=v_id and quotation_id=p_request_id;
+ end loop;
+ if p_photo_total_paise<0 then raise exception 'Invalid photo total'; end if;
+ if exists(select 1 from public.fr_universal_quotation_photos where quotation_id=p_request_id) then
+  insert into public.fr_universal_quotation_photo_totals(quotation_id,amount_paise,entered_by_partner_id,updated_at)
+  values(p_request_id,p_photo_total_paise,auth.uid(),now())
+  on conflict(quotation_id) do update set amount_paise=excluded.amount_paise,entered_by_partner_id=excluded.entered_by_partner_id,updated_at=now();
+ end if;
+ update public.fr_universal_quotation_requests set status='quoted',updated_at=now(),customer_note=left(customer_note||case when p_partner_note='' then '' else E'\nPartner: '||p_partner_note end,1000)
+ where id=p_request_id;
+ select coalesce(max(version_number),0)+1 into v_version from public.fr_universal_quotation_versions where quotation_id=p_request_id;
+ select jsonb_build_object('request_id',p_request_id,'status','quoted','lines',coalesce((select jsonb_agg(jsonb_build_object('id',id,'raw_text',raw_text,'price_paise',partner_price_paise,'status',status,'note',partner_note) order by position) from public.fr_universal_quotation_lines where quotation_id=p_request_id),'[]'::jsonb),'photo_total_paise',p_photo_total_paise,'partner_note',left(coalesce(p_partner_note,''),1000)) into v_snapshot;
+ insert into public.fr_universal_quotation_versions(quotation_id,version_number,snapshot,created_by) values(p_request_id,v_version,v_snapshot,auth.uid());
+ return v_version;
+end $$;
+create or replace function public.fr_customer_list_universal_quotes()
+returns table(request_id uuid,category_name text,source text,status text,delivery_address text,customer_note text,created_at timestamptz,updated_at timestamptz,lines jsonb,photos jsonb,photo_total_paise bigint,versions jsonb)
+language plpgsql security definer set search_path=''
+as $$
+begin
+ if auth.uid() is null then raise exception 'Login required'; end if;
+ return query select q.id,q.category_name,q.source,q.status,q.delivery_address,q.customer_note,q.created_at,q.updated_at,
+ coalesce((select jsonb_agg(jsonb_build_object('id',l.id,'raw_text',l.raw_text,'price_paise',l.partner_price_paise,'status',l.status,'note',l.partner_note) order by l.position) from public.fr_universal_quotation_lines l where l.quotation_id=q.id),'[]'::jsonb),
+ coalesce((select jsonb_agg(jsonb_build_object('id',ph.id,'storage_key',ph.storage_key,'position',ph.position) order by ph.position) from public.fr_universal_quotation_photos ph where ph.quotation_id=q.id),'[]'::jsonb),
+ coalesce((select t.amount_paise from public.fr_universal_quotation_photo_totals t where t.quotation_id=q.id),0),
+ coalesce((select jsonb_agg(jsonb_build_object('version',v.version_number,'snapshot',v.snapshot,'created_at',v.created_at) order by v.version_number) from public.fr_universal_quotation_versions v where v.quotation_id=q.id),'[]'::jsonb)
+ from public.fr_universal_quotation_requests q where q.customer_id=auth.uid() and q.status<>'draft' order by q.updated_at desc limit 100;
+end $$;
+create or replace function public.fr_customer_decide_universal_quote(p_request_id uuid,p_decision text,p_message text default '')
+returns text language plpgsql security definer set search_path=''
+as $$
+declare v_status text; v_partner uuid; v_version integer;
+begin
+ if auth.uid() is null then raise exception 'Login required'; end if;
+ if p_decision not in ('accept','reject','modify') then raise exception 'Invalid decision'; end if;
+ select status,partner_id into v_status,v_partner from public.fr_universal_quotation_requests where id=p_request_id and customer_id=auth.uid() for update;
+ if not found then raise exception 'Quotation not found'; end if;
+ if v_status<>'quoted' then raise exception 'Only a received quotation can be accepted, rejected or modified'; end if;
+ if p_decision='accept' then update public.fr_universal_quotation_requests set status='accepted',updated_at=now() where id=p_request_id;
+ elsif p_decision='reject' then update public.fr_universal_quotation_requests set status='rejected',updated_at=now() where id=p_request_id;
+ else
+  update public.fr_universal_quotation_requests set status='requested',customer_note=left(customer_note||E'\nCustomer modification request: '||left(coalesce(p_message,''),800),1000),updated_at=now() where id=p_request_id;
+ end if;
+ select coalesce(max(version_number),0)+1 into v_version from public.fr_universal_quotation_versions where quotation_id=p_request_id;
+ insert into public.fr_universal_quotation_versions(quotation_id,version_number,snapshot,created_by)
+ values(p_request_id,v_version,jsonb_build_object('customer_decision',p_decision,'message',left(coalesce(p_message,''),800),'status',case p_decision when 'accept' then 'accepted' when 'reject' then 'rejected' else 'requested' end),auth.uid());
+ return case p_decision when 'accept' then 'accepted' when 'reject' then 'rejected' else 'modification_requested' end;
+end $$;
+create or replace function public.fr_partner_update_universal_phone_booking(p_booking_id uuid,p_decision text)
+returns text language plpgsql security definer set search_path=''
+as $$
+declare v_status text; v_partner uuid; v_deadline timestamptz;
+begin
+ if auth.uid() is null then raise exception 'Login required'; end if;
+ if p_decision not in ('accept','reject') then raise exception 'Invalid decision'; end if;
+ select assignment_status,assigned_partner_id,acceptance_deadline into v_status,v_partner,v_deadline from public.fr_phone_bookings where id=p_booking_id for update;
+ if not found or v_partner<>auth.uid() then raise exception 'Booking not assigned to this partner'; end if;
+ if v_status not in ('assigned','reassigned') then raise exception 'Booking is no longer awaiting response'; end if;
+ if now()>v_deadline then update public.fr_phone_bookings set assignment_status='expired',updated_at=now() where id=p_booking_id; return 'expired'; end if;
+ update public.fr_phone_bookings set assignment_status=case p_decision when 'accept' then 'accepted' else 'rejected' end,updated_at=now() where id=p_booking_id;
+ return p_decision||'ed';
+end $$;
+create or replace function public.fr_agent_reassign_phone_booking(p_booking_id uuid,p_partner_id uuid)
+returns void language plpgsql security definer set search_path=''
+as $$
+begin
+ if auth.uid() is null or not public.fr_is_universal_booking_agent() then raise exception 'Support agent or admin access required'; end if;
+ if not exists(select 1 from public.profiles where id=p_partner_id and lower(coalesce(role,''))='partner' and lower(coalesce(partner_approval_status,''))='approved') then raise exception 'Approved partner required'; end if;
+ update public.fr_phone_bookings set assigned_partner_id=p_partner_id,assignment_status='reassigned',acceptance_deadline=now()+interval '10 minutes',updated_at=now() where id=p_booking_id and assignment_status in ('rejected','expired','assigned');
+ if not found then raise exception 'Booking cannot be reassigned in its current state'; end if;
+ update public.fr_universal_quotation_requests q set partner_id=p_partner_id,status='requested',assigned_at=now(),updated_at=now()
+ from public.fr_phone_bookings b where b.id=p_booking_id and q.id=b.quotation_id;
+end $$;
+revoke all on function public.fr_partner_submit_universal_quote(uuid,jsonb,bigint,text) from public;
+revoke all on function public.fr_customer_list_universal_quotes() from public;
+revoke all on function public.fr_customer_decide_universal_quote(uuid,text,text) from public;
+revoke all on function public.fr_partner_update_universal_phone_booking(uuid,text) from public;
+revoke all on function public.fr_agent_reassign_phone_booking(uuid,uuid) from public;
+grant execute on function public.fr_partner_submit_universal_quote(uuid,jsonb,bigint,text) to authenticated;
+grant execute on function public.fr_customer_list_universal_quotes() to authenticated;
+grant execute on function public.fr_customer_decide_universal_quote(uuid,text,text) to authenticated;
+grant execute on function public.fr_partner_update_universal_phone_booking(uuid,text) to authenticated;
+grant execute on function public.fr_agent_reassign_phone_booking(uuid,uuid) to authenticated;
