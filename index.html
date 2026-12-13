@@ -367,6 +367,17 @@ input,textarea,select{font-size:14px;font-weight:400}
 #home .fr-home-service small{font-size:11px}
 #home .fr-home-quick-actions{gap:8px}
 
+
+/* Customer catalogue: compact image/name cards with editable customer preferences. */
+.fr-customer-catalogue-card{display:flex;flex-direction:column;gap:8px;padding:10px;min-width:0}
+.fr-customer-catalogue-card .market-product-photo{width:100%;min-height:112px;overflow:hidden;border-radius:12px;background:#f1f6f9;display:grid;place-items:center}
+.fr-customer-catalogue-card .market-product-photo img{width:100%;height:112px;object-fit:contain;background:#fff}
+.fr-customer-catalogue-card .market-product-info{padding:0;min-height:34px}
+.fr-customer-catalogue-card .market-product-info b{font-size:14px;line-height:1.3}
+.fr-customer-field{display:block;font-size:11px;font-weight:700;color:#40536a;margin:0}
+.fr-customer-field span{font-weight:400;color:#7a8795}
+.fr-customer-field input{display:block;width:100%;min-width:0;margin-top:4px;padding:9px 10px;border:1px solid #dce5ec;border-radius:9px;background:#fff;font:inherit;font-size:12px;color:#172435}
+.fr-customer-catalogue-card>.btn{width:100%;margin-top:auto}
 </style><style>
 /* FRIEND RIDE visual refresh: colourful marketplace-style home */
 body{background:#fffaf7;color:#171717;padding-bottom:calc(170px + env(safe-area-inset-bottom))}
@@ -3818,15 +3829,22 @@ function renderCustomerCatalogue(){
  if(!frActiveStore)return;
  const q=($('customerCatalogueSearch')?.value||'').toLowerCase();
  const items=(frCustomerStoreCatalogue||[]).filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.name+' '+x.category+' '+(x.sku||'')).toLowerCase().includes(q)));
-
  const grid=$('customerCatalogueGrid');if(!grid)return;
  grid.innerHTML=items.map(x=>{
-  const art=frProductArt(x),name=safe(x.name),cat=safe(x.category||'Products'),unit=safe(x.unit||''),photo=String(x.imageUrl||'').trim();
-  const visual=photo?'<div class="market-product-photo"><img src="'+safe(photo)+'" alt="'+name+'" loading="lazy"><small>SHOP PRODUCT PHOTO</small></div>':'<div class="market-product-photo"><span class="market-product-photo-fallback" style="display:grid">'+art+'</span><small>PRODUCT IMAGE NOT ADDED</small></div>';
-  const price=x.price===null?'<div class="market-price">Ask Price • Shop quotation needed</div>':'<div class="market-price">'+(x.offer!==null&&x.offer<x.price?'Offer ₹'+x.offer.toFixed(2)+' • MRP ₹'+x.price.toFixed(2):'₹'+x.price.toFixed(2))+' / '+safe(x.unit||'item')+'</div>';
-  const action=x.price===null?'request':'fixed',shownPrice=x.price===null?'':String(x.offer!==null&&x.offer<x.price?x.offer:x.price);
-  return `<article class="market-product market-product-3d">${visual}<div class="market-product-info"><b>${name}</b><small class="muted">${cat}${unit?' • '+unit:''}</small>${price}<span class="stock-mark yes">✓ Available</span></div><button class="btn purple" onclick="addMarketCart('${safe(x.name).replace(/'/g,"&#39;")}','${safe(frActiveStore.name).replace(/'/g,"&#39;")}','${action}','${x.id}','${shownPrice}','${safe(x.imageUrl||'').replace(/'/g,"&#39;")}')">${x.price===null?'＋ Ask Price':'＋ Add to Cart'}</button></article>`;
+  const art=frProductArt(x),name=safe(x.name),photo=String(x.imageUrl||'').trim();
+  const visual=photo?'<div class="market-product-photo"><img src="'+safe(photo)+'" alt="'+name+'" loading="lazy"></div>':'<div class="market-product-photo"><span class="market-product-photo-fallback" style="display:grid">'+art+'</span></div>';
+  return `<article class="market-product market-product-3d fr-customer-catalogue-card" data-catalogue-id="${safe(x.id)}">${visual}<div class="market-product-info"><b>${name}</b></div><label class="fr-customer-field">Brand <span>(Optional)</span><input type="text" maxlength="60" class="fr-customer-brand" placeholder="Any brand / preferred brand"></label><label class="fr-customer-field">Quantity <span>(your choice)</span><input type="number" min="1" max="99" step="1" inputmode="numeric" class="fr-customer-quantity" placeholder="Enter quantity"></label><button class="btn purple" type="button" onclick="frAddCustomerCatalogueItem('${safe(x.id)}')">＋ Add to Cart</button></article>`;
  }).join('')||'<div class="market-empty">No products are published in this catalogue yet.</div>';
+}
+function frAddCustomerCatalogueItem(id){
+ const card=[...document.querySelectorAll('.fr-customer-catalogue-card')].find(el=>el.dataset.catalogueId===String(id));
+ const item=(frCustomerStoreCatalogue||[]).find(x=>String(x.id)===String(id));
+ if(!card||!item){showMessage('This catalogue item is no longer available.','bad');return;}
+ const qtyInput=card.querySelector('.fr-customer-quantity'),brandInput=card.querySelector('.fr-customer-brand');
+ const quantity=Number(qtyInput?.value),brand=String(brandInput?.value||'').trim();
+ if(!Number.isInteger(quantity)||quantity<1||quantity>99){showMessage('Enter a quantity from 1 to 99.','bad');qtyInput?.focus();return;}
+ const price=item.price===null?'':String(item.offer!==null&&item.offer<item.price?item.offer:item.price);
+ addMarketCart(item.name,frActiveStore?.name||'Selected Store',item.price===null?'request':'fixed',item.id,price,item.imageUrl||'',quantity,brand);
 }
 async function frLoadApprovedFoodStores(){
  const el=$('restaurantVisualList'),status=$('frFoodStoreStatus');if(!el)return;
@@ -3871,11 +3889,11 @@ function frCartUpdateBadges(){
  const a=$('frCartTopCount'),b=$('frCartTopMeta'),c=$('frCartHeadingCount');
  if(a)a.textContent=count;if(c)c.textContent=count;if(b)b.textContent=count+' items • '+stores+' stores';
 }
-function addMarketCart(name,partner,pricing,catalogueItemId,price,imageUrl){
- const storeId=frActiveStore?.id||null,storeName=frActiveStore?.name||partner,unitPrice=price===''?null:Number(price);
- const found=frMarketCart.find(x=>x.catalogueItemId===catalogueItemId&&x.storeId===storeId);
- if(found)found.qty++;else frMarketCart.push({name,partner:storeName,storeId,qty:1,price:unitPrice,pricing:pricing==='fixed'?'fixed':'request',catalogueItemId:catalogueItemId||null,imageUrl:imageUrl||null});
- renderMarketCart();showMessage(pricing==='fixed'?'Item added to cart at the listed price.':'Ask-Price item added to cart. Shop quotation will be requested.','good');
+function addMarketCart(name,partner,pricing,catalogueItemId,price,imageUrl,requestedQty=1,brand=''){
+ const storeId=frActiveStore?.id||null,storeName=frActiveStore?.name||partner,unitPrice=price===''?null:Number(price),qty=Math.max(1,Math.min(99,Math.trunc(Number(requestedQty)||1))),brandName=String(brand||'').trim().slice(0,60);
+ const found=frMarketCart.find(x=>x.catalogueItemId===catalogueItemId&&x.storeId===storeId&&String(x.brand||'')===brandName);
+ if(found)found.qty=Math.min(99,found.qty+qty);else frMarketCart.push({name,partner:storeName,storeId,qty,brand:brandName,price:unitPrice,pricing:pricing==='fixed'?'fixed':'request',catalogueItemId:catalogueItemId||null,imageUrl:imageUrl||null});
+ renderMarketCart();showMessage(pricing==='fixed'?'Item added to cart.':'Item added. Shop quotation will be requested.','good');
 }
 const FR_PLATFORM_PAYMENT_LINK='https://rzp.io/rzp/VDAnsnXS';
 function frCalcPlatformCharge(base){const n=Math.max(0,Number(base)||0);return Math.round(n*0.025*100)/100;}
@@ -3887,7 +3905,7 @@ function renderMarketCart(){
  const el=$('marketCartItems');if(!el)return;
  if(!frMarketCart.length){el.innerHTML='<div class="market-empty">Your cart is empty. Browse the Store Catalogue to add products.</div>';$('marketCartTotal').textContent='₹0.00';const p=$('frPaymentOptions');if(p)p.style.display='none';const checkout=$('frContinuePaymentBtn');if(checkout)checkout.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();return;}
  const checkout=$('frContinuePaymentBtn');if(checkout)checkout.style.display='block';
- el.innerHTML=frMarketCart.map((x,i)=>`<div class="fr-cart-line"><div><b>${safe(x.name)}</b><small>${safe(x.partner)} • ${x.pricing==='fixed'?'Shop listed price':'Ask Price • Quotation pending'}</small><div class="fr-qty-control"><button onclick="frChangeCartQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="frChangeCartQty(${i},1)">＋</button></div></div><div style="text-align:right"><b>${x.price==null?'Ask Store':'₹'+(Number(x.price)*x.qty).toFixed(2)}</b><button class="btn light" style="width:auto;padding:5px 9px;margin-top:8px" onclick="frChangeCartQty(${i},-${x.qty})">Remove</button></div></div>`).join('');
+ el.innerHTML=frMarketCart.map((x,i)=>`<div class="fr-cart-line"><div><b>${safe(x.name)}</b><small>${safe(x.partner)} • ${x.pricing==='fixed'?'Shop listed price':'Ask Price • Quotation pending'}</small>${x.brand?'<small>Brand preference: '+safe(x.brand)+'</small>':''}<div class="fr-qty-control"><button onclick="frChangeCartQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="frChangeCartQty(${i},1)">＋</button></div></div><div style="text-align:right"><b>${x.price==null?'Ask Store':'₹'+(Number(x.price)*x.qty).toFixed(2)}</b><button class="btn light" style="width:auto;padding:5px 9px;margin-top:8px" onclick="frChangeCartQty(${i},-${x.qty})">Remove</button></div></div>`).join('');
  $('marketCartTotal').textContent=frMarketCart.some(x=>x.price==null)?'Quotation pending for Ask Price items':'₹'+frMarketCart.reduce((n,x)=>n+(x.price||0)*x.qty,0).toFixed(2);
  const p=$('frPaymentOptions');if(p)p.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();
 }
@@ -4002,7 +4020,7 @@ async function marketCheckout(){
   if(frMarketCart.some(x=>!Number.isInteger(Number(x.qty))||Number(x.qty)<1||Number(x.qty)>99))throw Error("Each cart item quantity must be between 1 and 99.");
   if(frMarketCart.some(x=>x.price!=null&&(!Number.isFinite(Number(x.price))||Number(x.price)<0)))throw Error("Cart contains an invalid item price. Remove the item and try again.");
   if(frMarketCart.some(x=>x.price==null))throw Error("Please wait for the shop to confirm all item prices before paying.");
-  const items=frMarketCart.map(x=>({name:String(x.name||'').trim(),quantity:Number(x.qty),catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
+  const items=frMarketCart.map(x=>({name:(String(x.name||'').trim()+(x.brand?' (Brand preference: '+String(x.brand).trim()+')':'' )).slice(0,180),quantity:Number(x.qty),catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
   if(items.some(x=>!x.name))throw Error("Cart item details are unavailable.");
   const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=true;btn.textContent='Submitting order…';}
   const requestSignature=JSON.stringify({store:ids[0],address:addr,items});
