@@ -3888,7 +3888,11 @@ function frProductArt(item){
 }
 function renderStoreCategories(){
  const businessType=frStoreMasterType(frActiveStore?.type);
- const rows=(FRIEND_MASTER_ITEMS||[]).filter(x=>x.businessType===businessType);
+ // Customer category navigation must follow the selected store's actual catalogue rows.
+ // The database catalogue is authoritative; bundled master data is only a fallback.
+ const rows=(frCustomerStoreCatalogue||[]).length
+  ? frCustomerStoreCatalogue
+  : (FRIEND_MASTER_ITEMS||[]).filter(x=>x.businessType===businessType);
  let cats=['All',...new Set(rows.map(x=>x.category).filter(Boolean))];
  if(!rows.length){const fallback=FR_STORE_MENU[frActiveStore?.type]||[];cats=['All',...new Set(fallback.map(x=>x[0]))];}
  const sel=$('customerCatalogueCategorySelect');
