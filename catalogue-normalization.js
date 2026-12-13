@@ -7,18 +7,18 @@
   'use strict';
   function normalizeName(value){
     let s=String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-    s=s.replace(/\b(?:pavu|paavu|pav|quarter|one\s+fourth)\s*(?:of\s*)?(?:kg|kilo(?:gram)?s?)?\b/g,' ');
-    s=s.replace(/\b(?:half)\s*(?:of\s*)?(?:kg|kilo(?:gram)?s?)?\b/g,' ');
+    s=s.replace(/\b(?:pavu|paavu|pav|quarter|one\s+fourth|half)\s*(?:of\s*)?(?:kg|kilo(?:gram)?s?)?\b/g,' ');
     s=s.replace(/\b(?:\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(?:kg|kgs?|kilo(?:gram)?s?|g|gm|gms|gram(?:s)?|ltr|lit(?:re|er)s?|ml|millilit(?:re|er)s?|pcs?|pieces?|packets?|packs?|dozen)\b/g,' ');
     s=s.replace(/\b(?:pack|packet|packets|packs|pouch|pouches|sachet|sachets)\s*(?:of\s*)?\d+\b/g,' ');
-    s=s.replace(/\b(?:suger)\b/g,'sugar');
+    s=s.replace(/\b\d+\s*\/\s*\d+\b/g,' ');
+    s=s.replace(/\bsuger\b/g,'sugar');
     s=s.replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
     return s;
   }
   function baseDisplayName(value){
     const s=String(value||'').trim();
     return s
-      .replace(/\s*[-–—(]?\s*(?:\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(?:kg|kgs?|kilo(?:gram)?s?|g|gm|gms|gram(?:s)?|ltr|lit(?:re|er)s?|ml|millilit(?:re|er)s?|pcs?|pieces?|packets?|packs?|dozen)\s*\)?\s*$/i,'')
+      .replace(/\s*[-–—(]?\s*(?:\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(?:kg|kgs?|kilo(?:gram)?s?|g|gm|gms|gram(?:s)?|ltr|lit(re|er)s?|ml|millilit(re|er)s?|pcs?|pieces?|packets?|packs?|dozen)\s*\)?\s*$/i,'')
       .replace(/\s*[-–—(]?\s*(?:pavu|paavu|pav|quarter|half)\s*(?:kg|kilo(?:gram)?s?)?\s*\)?\s*$/i,'')
       .replace(/\s+/g,' ').trim()||s;
   }
