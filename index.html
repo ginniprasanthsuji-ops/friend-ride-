@@ -9281,30 +9281,58 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
 
 <script id="fr-admin-catalogue-image-cache">
 (function(){
+ const tables=['fr_catalogue_master_items','fr_partner_catalogue_items','fr_food_items','shop_products'];
+ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  function install(){
-  const host=document.getElementById('adminDashboard');
-  if(!host||document.getElementById('frAdminCatalogueImageCache'))return;
-  const card=document.createElement('div');
-  card.id='frAdminCatalogueImageCache';card.className='card';
-  card.innerHTML='<h3>Catalogue image pipeline</h3><p class="muted">Image discovery uses licensed sources only. For bulk image processing, run the resumable WebP pipeline from a trusted admin environment; it stores images in the catalogue-images bucket and writes source credits.</p><div id="frAdminCatalogueImageStatus" class="notice" style="margin-top:10px">No Google Images or runtime image search is used. Partners cannot replace master catalogue images.</div><button class="btn light" type="button" id="frAdminCatalogueImageRun">Run licensed image enrichment batch</button>';
-  host.insertBefore(card,host.children[2]||null);
-  card.querySelector('#frAdminCatalogueImageRun').addEventListener('click',window.frAdminEnrichCatalogueImages);
+  const host=document.getElementById('adminDashboard');if(!host||document.getElementById('frAdminCatalogueImageCache'))return;
+  const card=document.createElement('section');card.id='frAdminCatalogueImageCache';card.className='card';
+  card.innerHTML='<h3>Catalogue Photos · Admin Image Manager</h3><p class="muted">Add a manually verified photo by source URL. The server checks admin access, accepts approved HTTPS image hosts, caches the image in Supabase Storage and protects manual selections from automatic replacement.</p>'+
+   '<div class="field"><label for="frImageTable">Catalogue table</label><select id="frImageTable">'+tables.map(t=>'<option value="'+t+'">'+t+'</option>').join('')+'</select></div>'+
+   '<div class="field"><label for="frImageId">Item ID</label><input id="frImageId" placeholder="Paste catalogue item UUID"></div>'+
+   '<div class="field"><label for="frImageUrl">HTTPS image source URL</label><input id="frImageUrl" type="url" placeholder="https://upload.wikimedia.org/..."></div>'+
+   '<div class="row"><div class="field"><label for="frImageAuthor">Photographer / author</label><input id="frImageAuthor" placeholder="Author or organisation"></div><div class="field"><label for="frImageLicense">Licence</label><input id="frImageLicense" placeholder="e.g. CC BY-SA 4.0"></div></div>'+
+   '<div class="field"><label for="frImageCredit">Attribution / source page URL</label><input id="frImageCredit" type="url" placeholder="https://commons.wikimedia.org/wiki/File:..."></div>'+
+   '<button class="btn purple" id="frImageSave" type="button">Save manual photo</button><div class="notice" id="frImageSaveStatus" role="status">Admin login required. Use only images you have permission to use.</div>'+
+   '<hr><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">Photo credits</h3><button class="btn light" style="width:auto;margin:0" id="frImageCreditsRefresh" type="button">Refresh credits</button></div><div id="frImageCreditsList" class="notice">Attribution records will appear here.</div>';
+  const old=document.getElementById('frAdminFoodImageTools');if(old)old.replaceWith(card);else host.insertBefore(card,host.children[1]||null);
+  card.querySelector('#frImageSave').addEventListener('click',saveManual);
+  card.querySelector('#frImageCreditsRefresh').addEventListener('click',loadCredits);
+  loadCredits();
  }
- window.frAdminEnrichCatalogueImages=async function(){
-  const status=document.getElementById('frAdminCatalogueImageStatus'),button=document.getElementById('frAdminCatalogueImageRun');
-  if(!currentUser?.id||String(selectedRole||'').toLowerCase()!=='admin'){if(status)status.textContent='Admin login required.';return;}
-  if(button)button.disabled=true;if(status)status.textContent='Searching official product-image sources and caching matches…';
+ async function saveManual(){
+  const status=document.getElementById('frImageSaveStatus'),button=document.getElementById('frImageSave');
+  if(!currentUser?.id||String(selectedRole||'').toLowerCase()!=='admin'){status.textContent='Admin login required.';return;}
+  const table=document.getElementById('frImageTable').value,id=document.getElementById('frImageId').value.trim(),image_url=document.getElementById('frImageUrl').value.trim();
+  if(!id||!/^https:\/\//i.test(image_url)){status.textContent='Enter an item ID and HTTPS image URL.';return;}
+  button.disabled=true;status.textContent='Checking source and caching photo…';
   try{
-   const {data,error}=await sb.functions.invoke('catalogue-image-enrich',{body:{limit:100}});
-   if(error)throw error;
-   const cached=(data?.results||[]).filter(x=>x.status==='cached').length;
-   const missing=(data?.results||[]).filter(x=>x.status==='not_found').length;
-   const failed=(data?.failures||[]).length;
-   if(status)status.textContent='Batch complete: '+cached+' product image(s) cached, '+missing+' no-match placeholder(s), '+failed+' error(s). Press again to process the next batch. Existing image URLs are reused; they are not fetched again.';
-  }catch(e){if(status)status.textContent='Image enrichment failed: '+(e.message||e);}
-  finally{if(button)button.disabled=false;}
- };
+   const {data,error}=await sb.functions.invoke('catalogue-image-enrich',{body:{action:'manual_override',table,id,image_url,author:document.getElementById('frImageAuthor').value.trim(),license:document.getElementById('frImageLicense').value.trim(),credit_url:document.getElementById('frImageCredit').value.trim(),attribution_required:true}});
+   if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Image save failed.');
+   status.textContent='Saved. Manual photo is cached and protected. Image URL: '+data.image_url;
+   await loadCredits();
+  }catch(e){status.textContent='Could not save photo: '+(e.message||e);}
+  finally{button.disabled=false;}
+ }
+ async function loadCredits(){
+  const host=document.getElementById('frImageCreditsList');if(!host||!sb)return;
+  if(!currentUser?.id||String(selectedRole||'').toLowerCase()!=='admin'){host.textContent='Admin login required to view photo credits.';return;}
+  host.textContent='Loading photo credits…';
+  try{
+   const all=[];
+   for(const table of tables){
+    const {data,error}=await sb.from(table).select('id,item_name,image_author,image_license,image_source,image_credit_url,image_url,image_attribution_required').eq('image_attribution_required',true).limit(100);
+    if(error){if(/does not exist|column/i.test(error.message))continue;throw error;}
+    for(const row of data||[])all.push({...row,__table:table});
+   }
+   if(!all.length){host.textContent='No attribution-required images recorded yet.';return;}
+   host.innerHTML=all.map(row=>'<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)">'+
+    (row.image_url?'<img src="'+esc(row.image_url)+'" alt="" loading="lazy" width="54" height="54" style="object-fit:cover;border-radius:9px">':'')+
+    '<div style="min-width:0;flex:1"><b>'+esc(row.item_name||row.id)+'</b><div class="tiny muted">'+esc(row.__table)+' · '+esc(row.image_author||'Author not recorded')+' · '+esc(row.image_license||'Licence not recorded')+'</div>'+
+    (row.image_credit_url?'<a href="'+esc(row.image_credit_url)+'" target="_blank" rel="noopener noreferrer">View source / licence</a>':'<span class="tiny">Source URL missing</span>')+'</div></div>').join('');
+  }catch(e){host.textContent='Could not load credits: '+(e.message||e);}
+ }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+ const observer=new MutationObserver(()=>install());observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 <script id="fr-food-checkout-global-bridge">
