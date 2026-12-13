@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const ui = fs.readFileSync('food-master-catalogue.js','utf8');
 const seed = fs.readFileSync('supabase/seed_food_master_catalogue.sql','utf8');
 const migration = fs.readFileSync('supabase/migrations/202612130001_food_master_quotation.sql','utf8');
+const adminHtml = fs.readFileSync('index.html','utf8');
+const imageFunction = fs.readFileSync('supabase/functions/catalogue-image-enrich/index.ts','utf8');
 test('catalogue is independent of restaurant count',()=>{assert.match(ui,/loadBase\(\)/);assert.match(ui,/No restaurant is accepting orders yet/);});
 test('catalogue uses server pagination and full-list search',()=>{assert.match(ui,/\.range\(offset,offset\+limit-1\)/);assert.match(ui,/\.ilike\('name'/);assert.match(ui,/frFoodMasterMore/);});
 test('catalogue and cart do not render price fields',()=>{assert.doesNotMatch(ui,/x\.price|item_price|money\(/);});
@@ -12,3 +14,6 @@ test('migration contains availability and quote lifecycle tables',()=>{for(const
 
 test('mobile catalogue uses a multi-row category grid and two-column item cards',()=>{assert.match(ui,/grid-template-columns:repeat\(3/);assert.match(ui,/grid-template-columns:repeat\(2/);});
 test('each item has a dish-specific fallback illustration and prefers its saved image URL',()=>{assert.match(ui,/function iconForItem/);assert.match(ui,/x\.image_url\?'<img/);});
+
+test('admin can run batched food image enrichment',()=>{assert.match(adminHtml,/frAdminEnrichFoodImages\(100\)/);assert.match(ui,/window\.frAdminEnrichFoodImages=/);});
+test('food image enrichment has a free Wikimedia Commons fallback',()=>{assert.match(imageFunction,/wikimedia_commons/);assert.match(imageFunction,/commons\.wikimedia\.org/);});
