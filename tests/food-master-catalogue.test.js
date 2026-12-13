@@ -15,7 +15,7 @@ test('migration contains availability and quote lifecycle tables',()=>{for(const
 test('mobile catalogue uses a multi-row category grid and two-column item cards',()=>{assert.match(ui,/grid-template-columns:repeat\(3/);assert.match(ui,/grid-template-columns:repeat\(2/);});
 test('each item has a dish-specific fallback illustration and prefers its saved image URL',()=>{assert.match(ui,/function iconForItem/);assert.match(ui,/x\.image_url\?'<img/);});
 
-test('admin can run batched food image enrichment',()=>{assert.match(adminHtml,/frAdminEnrichFoodImages\(100\)/);assert.match(ui,/window\.frAdminEnrichFoodImages=/);});
+test('admin can run batched food image enrichment',()=>{assert.match(adminHtml,/frAdminEnrichFoodImages\\(30\\)/);assert.match(ui,/window\.frAdminEnrichFoodImages=/);});
 test('food image enrichment has a free Wikimedia Commons fallback',()=>{assert.match(imageFunction,/wikimedia_commons/);assert.match(imageFunction,/commons\.wikimedia\.org/);});
 
 const adminUi = fs.readFileSync('food-master-admin.js','utf8');
