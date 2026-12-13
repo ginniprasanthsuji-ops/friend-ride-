@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const db=()=>window.supabaseClientForFood?window.supabaseClientForFood():window.sb;
+const db=()=>window.supabaseClientForFood||window.sb;
 const user=()=>window.currentUser;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
