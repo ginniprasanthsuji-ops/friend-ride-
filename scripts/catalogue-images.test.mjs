@@ -18,3 +18,12 @@ test('cart and quotation UI include lazy-loaded item photos',()=>{assert.match(h
 test('admin manual override is authenticated, allow-listed, cached, and protected',()=>{assert.match(edge,/body\.action === "manual_override"/);assert.match(edge,/Admin role required/);assert.match(edge,/allowedHosts/);assert.match(edge,/image_status: "manual"/);assert.match(edge,/catalogue-images/);});
 
 test('admin dashboard exposes manual image management and attribution credits',()=>{assert.match(html,/Save manual photo/);assert.match(html,/Photo credits/);assert.match(html,/frImageTable/);assert.match(html,/image_attribution_required/);assert.doesNotMatch(html,/Google Custom Search is used/);});
+
+test('admin dashboard exposes manual image override and attribution review',()=>{
+ assert.match(html,/frAdminSaveCatalogueImage/);
+ assert.match(html,/frImageItemId/);
+ assert.match(html,/frImageCreditUrl/);
+ assert.match(html,/frAdminLoadImageCredits/);
+ assert.match(html,/list_attributions/);
+ assert.match(edge,/body\.action === "list_attributions"/);
+});
