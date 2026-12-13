@@ -74,7 +74,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .market-product-info{padding:8px 10px}.market-product-info b{font-size:13px;display:block;min-height:38px}
 .fr-master-product-image{height:126px;background:#f4f6f8;display:grid;place-items:center;overflow:hidden}
 .fr-master-product-image img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
-.fr-master-product-placeholder{width:100%;height:100%;display:grid;place-items:center;font-size:42px;color:#8793a3;background:linear-gradient(145deg,#f5f7fa,#e9eef4)}
+.fr-master-product-placeholder{width:100%;height:100%;display:block;background:linear-gradient(145deg,#f5f7fa,#e9eef4)}.photo-unavailable{background:linear-gradient(135deg,#f5f7fa,#e7edf3)!important;min-height:80px}
 .fr-master-pack{margin:4px 10px 8px;width:calc(100% - 20px);}
 .market-price{font-weight:900;color:#4f1da7;margin:4px 0;font-size:14px}
 .market-product button{margin:0 9px;width:calc(100% - 18px);padding:8px;border-radius:11px}
@@ -3884,24 +3884,8 @@ function frStoreMasterType(type){
  const map={local_store:'local_store',vegetables:'vegetables',bakery:'bakery',stationery:'local_store',restaurant:'restaurant',chicken_shop:'local_store',electrical_store:'local_store',hardware_store:'local_store',home_appliances:'local_store'};
  return map[type]||type||'local_store';
 }
-function frProductArt(item){
- const s=((item?.name||'')+' '+(item?.category||'')).toLowerCase();
- if(/rice|grain|flour|dal|pulse|wheat|atta/.test(s))return '🌾';
- if(/fruit|apple|banana|orange|mango|grape|papaya/.test(s))return '🍎';
- if(/vegetable|tomato|potato|onion|carrot|chilli|spinach/.test(s))return '🥦';
- if(/milk|dairy|curd|paneer|cheese|butter/.test(s))return '🥛';
- if(/bread|cake|biscuit|cookie|bakery|sweet|chocolate/.test(s))return '🧁';
+function frProductArt(item){return '';}
 
- if(/soap|shampoo|toothpaste|sanitizer|personal care|cosmetic/.test(s))return '🧴';
- if(/pen|pencil|notebook|paper|book|stationery|geometry/.test(s))return '📚';
- if(/clean|detergent|dishwash|brush|home care/.test(s))return '🧹';
- if(/phone|charger|cable|electronic|battery|bulb/.test(s))return '🔌';
- if(/chicken|meat|fish|egg|seafood/.test(s))return '🍗';
- if(/drink|juice|water|beverage|tea|coffee/.test(s))return '🧃';
- if(/hardware|tool|paint|cement|pipe|electrical/.test(s))return '🛠️';
- if(/restaurant|meal|biryani|snack|food|curry/.test(s))return '🍛';
- return '🛍️';
-}
 function renderStoreCategories(){
  const businessType=frStoreMasterType(frActiveStore?.type);
  // Customer category navigation must follow the selected store's actual catalogue rows.
@@ -3948,27 +3932,13 @@ function renderCustomerCatalogue(){
  const items=frUniqueCustomerCatalogueItems(frCustomerStoreCatalogue||[]).filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.name+' '+x.category+' '+(x.sku||'')).toLowerCase().includes(q)));
  const grid=$('customerCatalogueGrid');if(!grid)return;
  grid.innerHTML=items.map(x=>{
-  const art=frProductArt(x),name=safe(x.name),photo=String(x.imageUrl||'').trim();
-  const visual=photo?'<div class="market-product-photo"><img src="'+safe(photo)+'" alt="'+name+'" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="market-product-photo-fallback" hidden>'+art+'</span></div>':'<div class="market-product-photo"><span class="market-product-photo-fallback" style="display:grid">'+art+'</span></div>';
+  const name=safe(x.name),photo=String(x.imageUrl||'').trim();
+  const visual='<div class="market-product-photo" style="aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#f5f7fa,#e7edf3)">'+(photo?'<img src="'+safe(photo)+'" alt="'+name+'" loading="lazy" decoding="async" width="400" height="300" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.style.display=\\'none\\';this.parentElement.classList.add(\\'photo-unavailable\\')">':'<span class="photo-unavailable" aria-label="'+name+' image unavailable"></span>')+'</div>';
   const options=Array.isArray(x.packOptions)?x.packOptions:[];
   const selector=options.length>1?'<label class="fr-customer-field">Pack size <span>(choose one)</span><select class="fr-customer-pack"><option value="">Select pack size</option>'+options.map((p,i)=>'<option value="'+i+'">'+safe(p.label||p.unit||('Option '+(i+1)))+'</option>').join('')+'</select></label>':'';
   return `<article class="market-product market-product-3d fr-customer-catalogue-card" data-catalogue-id="${safe(x.id)}">${visual}<div class="market-product-info"><b>${name}</b></div>${selector}<label class="fr-customer-field">Brand <span>(Optional)</span><input type="text" maxlength="60" class="fr-customer-brand" placeholder="Any brand / preferred brand"></label><label class="fr-customer-field">Quantity <span>(your choice)</span><input type="text" maxlength="30" class="fr-customer-quantity" placeholder="e.g. 2 kg, 3 packets, 5 pieces" autocomplete="off"></label><button class="btn purple" type="button" onclick="frAddCustomerCatalogueItem('${safe(x.id)}')">＋ Add to Cart</button></article>`;
  }).join('')||'<div class="market-empty">No products are published in this catalogue yet.</div>';
- // For visible products without a cached image, request a matching Google product image on demand.
- items.filter(x=>!String(x.imageUrl||'').trim()).forEach(async x=>{
-  const card=[...grid.querySelectorAll('.fr-customer-catalogue-card')].find(el=>el.dataset.catalogueId===String(x.id));
-  if(!card||card.dataset.imageLookup==='done')return;
-  card.dataset.imageLookup='done';
-  try{
-   const {data,error}=await sb.functions.invoke('catalogue-image-enrich',{body:{query:x.name+' India product packet'}});
-   if(error||!data?.image_url)return;
-   const visual=card.querySelector('.market-product-photo');
-   if(!visual)return;
-   const img=document.createElement('img');img.src=data.image_url;img.alt=x.name+' product';img.loading='lazy';img.decoding='async';
-   img.onerror=()=>{img.remove();};
-   visual.replaceChildren(img);
-  }catch(e){console.warn('Catalogue image lookup unavailable for '+x.name,e);}
- });
+
 }
 function frAddCustomerCatalogueItem(id){
  const card=[...document.querySelectorAll('.fr-customer-catalogue-card')].find(el=>el.dataset.catalogueId===String(id));
@@ -5209,7 +5179,7 @@ async function renderCustomerCatalogue(){
   const items=all.filter(x=>(frMarketCategory==='All'||x.category===frMarketCategory)&&(!q||(x.item_name+' '+x.category+' '+x.master_sku).toLowerCase().includes(q)));
   grid.innerHTML=items.map(x=>{
    const price=x.offer_price_paise??x.price_paise;const priceText=price==null?'Price on Request':('₹'+frPaiseToRupees(price));
-   const img=x.image_url?`<img src="${safe(x.image_url)}" alt="${safe(x.item_name)}" style="width:100%;height:145px;object-fit:cover;border-radius:14px">`:`<div class="market-product-art market-product-art-3d"><span class="product-art-object">${frProductArt({name:x.item_name,category:x.category})}</span><small>PRODUCT PHOTO NOT UPLOADED</small></div>`;
+   const img=x.image_url?`<img loading="lazy" decoding="async" width="400" height="300" src="${safe(x.image_url)}" alt="${safe(x.item_name)}" style="width:100%;height:145px;object-fit:cover;border-radius:14px" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('photo-unavailable')">`:`<div class="fr-catalogue-photo photo-unavailable" role="img" aria-label="${safe(x.item_name)} image unavailable" style="height:145px;background:linear-gradient(135deg,#f5f7fa,#e7edf3);border-radius:14px"></div>`;
    return `<article class="market-product market-product-3d"><div class="market-product-art">${img}</div><div class="market-product-info"><b>${safe(x.item_name)}</b><small class="muted">${safe(x.category)}${x.unit?' • '+safe(x.unit):''}</small><div class="market-price">${priceText}${x.offer_price_paise!=null&&x.price_paise!=null?` <s>₹${frPaiseToRupees(x.price_paise)}</s>`:''}</div><span class="stock-mark yes">Available</span></div><button class="btn purple" onclick="frAddPartnerCatalogueItem('${x.id}')">＋ Add to Cart</button></article>`;
   }).join('')||'<div class="market-empty">Shop catalogue is unavailable. Add items and prices in the Partner Dashboard.</div>'; 
  }catch(e){grid.innerHTML='<div class="notice">Catalogue load failed: '+safe(e.message||e)+'</div>'; }
@@ -5807,9 +5777,8 @@ function renderCustomerCatalogue(){
  if(!rows.length){grid.innerHTML='<div class="market-empty">No matching products. Try another search or category.</div>';return;}
  grid.innerHTML=rows.map(function(x){
   const id=safe(x.id),name=safe(x.item_name),category=safe(x.category||'Products');
-  const art=frProductArt({name:x.item_name,category:x.category});
-  const photo=String(x.image_url||'').trim();
-  const visual=photo?'<div class="fr-master-product-image"><img loading="lazy" decoding="async" src="'+safe(photo)+'" alt="'+name+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="fr-master-product-placeholder" hidden>'+art+'</div></div>':'<div class="fr-master-product-image"><div class="fr-master-product-placeholder">'+art+'</div></div>';
+  const photo=String(x.thumbnail_url||x.image_url||'').trim();
+  const visual='<div class="fr-master-product-image" style="aspect-ratio:4/3;height:auto;min-height:126px;background:linear-gradient(135deg,#f5f7fa,#e7edf3)">'+(photo?'<img loading="lazy" decoding="async" width="400" height="300" src="'+safe(photo)+'" alt="'+name+'" onerror="this.onerror=null;this.style.display=\\'none\\';this.parentElement.classList.add(\\'photo-unavailable\\')">':'<div class="photo-unavailable" role="img" aria-label="'+name+' image unavailable"></div>')+'</div>';
   const price=x.pricePaise==null?'<div class="market-price">Partner quotation</div>':'<div class="market-price">₹'+(Number(x.offerPaise>0?x.offerPaise:x.pricePaise)/100).toFixed(2)+'</div>';
   const options=Array.isArray(x.pack_options)?x.pack_options:[];
   const packSelector=options.length>1?'<label class="fr-customer-field">Pack size <span>(choose one)</span><select class="fr-master-pack"><option value="">Select pack size</option>'+options.map((p,i)=>'<option value="'+i+'">'+safe(p.label||p.unit||('Option '+(i+1)))+'</option>').join('')+'</select></label>':'';
