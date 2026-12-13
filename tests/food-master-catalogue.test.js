@@ -22,10 +22,10 @@ const adminUi = fs.readFileSync('food-master-admin.js','utf8');
 const quoteUi = fs.readFileSync('food-quotation-workflow.js','utf8');
 const adminMigration = fs.readFileSync('supabase/migrations/202612130002_food_master_admin_rls.sql','utf8');
 test('admin catalogue manager supports adding and hiding categories, items and add-ons',()=>{for(const action of ['frFoodAdminAddCategory','frFoodAdminAddItem','frFoodAdminToggleItem','frFoodAdminMoveUp','frFoodAdminMoveDown','frFoodAdminAddAddon','frFoodAdminToggleAddon'])assert.match(adminUi,new RegExp(action));});
-test('admin manager is loaded in the main application',()=>{assert.match(adminHtml,/food-master-admin\\.js/);});
+test('admin manager is loaded in the main application',()=>{assert.match(adminHtml,/food-master-admin\.js/);});
 test('quotation workspace has restaurant pricing and customer accept/reject/modify actions',()=>{assert.match(quoteUi,/data-send-quote/);assert.match(quoteUi,/data-quote-action="accept"/);assert.match(quoteUi,/data-quote-action="reject"/);assert.match(quoteUi,/data-quote-action="modify"/);});
-test('quotation writes are protected by RPC and customer cannot directly edit quote statuses',()=>{assert.match(adminMigration,/revoke update,delete on public\\.quotation_request/);assert.match(adminMigration,/revoke insert,update,delete on public\\.quotation_response/);});
-test('admin-only RLS gates master catalogue writes',()=>{assert.match(adminMigration,/lower\\(p\\.role\\)='admin'/);});
+test('quotation writes are protected by RPC and customer cannot directly edit quote statuses',()=>{assert.match(adminMigration,/revoke update,delete on public\.quotation_request/);assert.match(adminMigration,/revoke insert,update,delete on public\.quotation_response/);});
+test('admin-only RLS gates master catalogue writes',()=>{assert.match(adminMigration,/lower\(p\.role\)='admin'/);});
 
 test('standalone extras reference real master food item IDs',()=>{assert.match(ui,/extraItems\.find/);assert.match(ui,/item_id:master\.id/);assert.doesNotMatch(ui,/item_id:null/);});
 test('accepted quotations create a pending food order before payment',()=>{const q=fs.readFileSync('food-quotation-workflow.js','utf8');assert.match(q,/fr_food_quote_proceed_to_payment/);assert.match(q,/Proceed to payment/);assert.match(q,/fr_customer_submit_food_payment_reference/);});
