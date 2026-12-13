@@ -4017,7 +4017,7 @@ function renderMarketCart(){
  const el=$('marketCartItems');if(!el)return;
  if(!frMarketCart.length){el.innerHTML='<div class="market-empty">Your cart is empty. Browse the Store Catalogue to add products.</div>';$('marketCartTotal').textContent='₹0.00';const p=$('frPaymentOptions');if(p)p.style.display='none';const checkout=$('frContinuePaymentBtn');if(checkout)checkout.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();return;}
  const checkout=$('frContinuePaymentBtn');if(checkout)checkout.style.display='block';
- el.innerHTML=frMarketCart.map((x,i)=>`<div class="fr-cart-line"><div><b>${safe(x.name)}</b><small>${safe(x.partner)} • Partner quotation pending</small>${x.brand?'<small>Brand preference: '+safe(x.brand)+'</small>':''}<small>Requested quantity: ${safe(x.requestedQtyText||String(x.qty))}</small><div class="fr-qty-control"><button onclick="frChangeCartQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="frChangeCartQty(${i},1)">＋</button></div></div><div style="text-align:right"><b>Quotation pending</b><button class="btn light" style="width:auto;padding:5px 9px;margin-top:8px" onclick="frChangeCartQty(${i},-${x.qty})">Remove</button></div></div>`).join('');
+ el.innerHTML=frMarketCart.map((x,i)=>`<div class="fr-cart-line"><div>${x.imageUrl?'<img loading="lazy" decoding="async" width="64" height="64" src="'+safe(x.imageUrl)+'" alt="'+safe(x.name)+'" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin-bottom:6px" onerror="this.onerror=null;this.style.display=\\'none\\'">':''}<b>${safe(x.name)}</b><small>${safe(x.partner)} • Partner quotation pending</small>${x.brand?'<small>Brand preference: '+safe(x.brand)+'</small>':''}<small>Requested quantity: ${safe(x.requestedQtyText||String(x.qty))}</small><div class="fr-qty-control"><button onclick="frChangeCartQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="frChangeCartQty(${i},1)">＋</button></div></div><div style="text-align:right"><b>Quotation pending</b><button class="btn light" style="width:auto;padding:5px 9px;margin-top:8px" onclick="frChangeCartQty(${i},-${x.qty})">Remove</button></div></div>`).join('');
  $('marketCartTotal').textContent='Partner quotation pending';
  const p=$('frPaymentOptions');if(p)p.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();
 }
@@ -5563,7 +5563,7 @@ async function loadPartnerOrders(status='all'){
   if(!data?.length){el.innerHTML='<div class="empty-state">No orders available.</div>';return;}
   el.innerHTML=data.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
-   const lines=items.map(i=>'<div class="listrow" style="align-items:center;gap:8px"><div class="grow">'+(i.image_url?'<img src="'+frMarketEsc(i.image_url)+'" style="width:48px;height:48px;object-fit:cover;border-radius:8px">':'')+'<b>'+frMarketEsc(i.item_name)+'</b><small>Qty '+frMarketEsc(i.quantity)+'</small></div><div><label>Unit Price ₹</label><input id="frQuote_'+i.id+'" type="number" min="0.01" step="0.01" value="'+(i.partner_quote_paise!=null?frPaiseToRupees(i.partner_quote_paise):(i.unit_price_paise!=null?frPaiseToRupees(i.unit_price_paise):''))+'" placeholder="Price" style="width:105px"></div></div>').join('');
+   const lines=items.map(i=>'<div class="listrow" style="align-items:center;gap:8px"><div class="grow">'+(i.thumbnail_url||i.image_url?'<img loading="lazy" decoding="async" width="48" height="48" src="'+frMarketEsc(i.thumbnail_url||i.image_url)+'" alt="'+frMarketEsc(i.item_name)+'" style="width:48px;height:48px;object-fit:cover;border-radius:8px">':'<div class="photo-unavailable" role="img" aria-label="'+frMarketEsc(i.item_name)+' image unavailable" style="width:48px;height:48px;border-radius:8px"></div>')+'<b>'+frMarketEsc(i.item_name)+'</b><small>Qty '+frMarketEsc(i.quantity)+'</small></div><div><label>Unit Price ₹</label><input id="frQuote_'+i.id+'" type="number" min="0.01" step="0.01" value="'+(i.partner_quote_paise!=null?frPaiseToRupees(i.partner_quote_paise):(i.unit_price_paise!=null?frPaiseToRupees(i.unit_price_paise):''))+'" placeholder="Price" style="width:105px"></div></div>').join('');
    let action='';
    if(['quote_requested','counter_offered'].includes(o.status))action='<div class="field"><label>Delivery Charge ₹</label><input id="frDelivery_'+o.order_id+'" type="number" min="0" step="0.01" value="0"></div><button class="btn green" onclick="frPartnerSendQuote(\''+o.order_id+'\')">Send Quotation to Customer</button><button class="btn light" onclick="frPartnerUpdateMarketOrder(\''+o.order_id+'\',\'rejected\')">Reject Order</button>';
    else if(o.status==='payment_pending')action='<div class="notice">Customer accepted quotation. Waiting for UPI payment. Verify your bank/UPI app before confirming.</div><button class="btn green" onclick="frPartnerConfirmMarketPayment(\''+o.order_id+'\')">Confirm Payment Received</button>';
@@ -5602,7 +5602,7 @@ async function frLoadCustomerMarketOrders(){
   const enriched=await Promise.all(data.map(async o=>{try{const r=await sb.rpc('fr_customer_market_delivery_details',{p_order_id:o.order_id});if(r.error)throw r.error;const row={...o,...(r.data||{})};if(o.payment_status==='paid'&&!['delivered','cancelled','completed'].includes(String(o.status||'').toLowerCase())){const code=await sb.rpc('fr_customer_issue_service_completion_code',{p_service_type:'GROCERY',p_booking_id:o.order_id});if(!code.error)row.delivery_code=code.data;}return row;}catch(e){console.warn('Delivery detail unavailable for '+o.order_id,e);return o;}}));
   el.innerHTML=enriched.map(o=>{
    const items=Array.isArray(o.items)?o.items:[];
-   const lines=items.map(i=>'<div class="listrow"><span>'+frMarketEsc(i.item_name)+' × '+frMarketEsc(i.quantity)+'</span><b>'+(i.partner_quote_paise==null?'Price pending':frMarketMoney(Number(i.partner_quote_paise)*Number(i.quantity)))+'</b></div>').join('');
+   const lines=items.map(i=>'<div class="listrow" style="align-items:center;gap:8px">'+(i.thumbnail_url||i.image_url?'<img loading="lazy" decoding="async" width="56" height="56" src="'+frMarketEsc(i.thumbnail_url||i.image_url)+'" alt="'+frMarketEsc(i.item_name)+'" style="width:56px;height:56px;object-fit:cover;border-radius:9px" onerror="this.onerror=null;this.style.display=\\'none\\'">':'<div class="photo-unavailable" role="img" aria-label="'+frMarketEsc(i.item_name)+' image unavailable" style="width:56px;height:56px;border-radius:9px"></div>')+'<span>'+frMarketEsc(i.item_name)+' × '+frMarketEsc(i.quantity)+'</span><b>'+(i.partner_quote_paise==null?'Price pending':frMarketMoney(Number(i.partner_quote_paise)*Number(i.quantity)))+'</b></div>').join('');
    const itemSubtotal=items.reduce((sum,i)=>sum+Math.max(0,Number(i.partner_quote_paise||0))*Math.max(0,Number(i.quantity||0)),0);
    const subtotal=Number(o.quote_subtotal_paise||itemSubtotal);
    const onlinePaise=Number(o.total_amount_paise||0)>0?Number(o.total_amount_paise):subtotal+Math.round(subtotal*0.025);
@@ -5738,14 +5738,14 @@ async function openFriendStore(id){
   const partnerRows=(partnerResult.data||[]).map(x=>({
    id:'partner:'+x.id,catalogueItemId:x.id,masterId:null,master_sku:x.master_sku,item_name:x.item_name,
    category:x.category,unit:'',description:x.description||'',pricePaise:x.price_paise==null?null:Number(x.price_paise),
-   offerPaise:x.offer_price_paise==null?null:Number(x.offer_price_paise),image_url:x.image_url||'',available:!!x.available,
+   offerPaise:x.offer_price_paise==null?null:Number(x.offer_price_paise),image_url:x.image_url||'',thumbnail_url:x.thumbnail_url||x.image_url||'',available:!!x.available,
    pack_options:Array.isArray(x.pack_options)?x.pack_options:[]
   }));
   const partnerKeys=new Set(partnerRows.map(x=>String(x.category||'').toLowerCase()+'|'+FRCatalogue.normalizeName(x.item_name)));
   const masterRows=(masterResult.data||[]).map(x=>({
    id:'master:'+x.id,catalogueItemId:null,masterId:x.id,master_sku:x.master_sku,item_name:x.item_name,
    category:x.category,unit:'',description:x.description||'',pricePaise:null,offerPaise:null,
-   image_url:x.image_url||'',available:true,brand:x.brand||'',
+   image_url:x.image_url||'',thumbnail_url:x.thumbnail_url||x.image_url||'',available:true,brand:x.brand||'',
    pack_options:Array.isArray(x.pack_options)?x.pack_options:[]
   })).filter(x=>!partnerKeys.has(String(x.category||'').toLowerCase()+'|'+FRCatalogue.normalizeName(x.item_name)));
   frCustomerCatalogueRows=FRCatalogue.groupRows([...partnerRows,...masterRows]);
