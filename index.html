@@ -3592,7 +3592,7 @@ function renderCatalogue(){
  el.className='';
  el.innerHTML=localCatalogue.map((x,i)=>`<div class="partner-catalog-row ${x.available?'':'unavailable'}">
   <div class="row" style="justify-content:space-between;align-items:flex-start">
-   <div class="partner-catalog-thumb" style="display:grid;place-items:center;font-size:25px">${frProductArt({name:x.name,category:x.cat})}</div>
+   <div class="partner-catalog-thumb" style="display:grid;place-items:center;font-size:25px">${frProductArt({name:x.name,category:x.cat,imageUrl:x.imageUrl})}</div>
    <div class="grow"><b>${safe(frCatalogueDisplayName(x.name))}</b><br><small class="muted">${safe(x.cat)}</small></div>
    <span class="stock-mark ${x.available?'yes':'no'}">${x.available?'✓ Available':'✕ Not Available'}</span>
   </div>
@@ -3894,7 +3894,7 @@ function frStoreMasterType(type){
  const map={local_store:'local_store',vegetables:'vegetables',bakery:'bakery',stationery:'local_store',restaurant:'restaurant',chicken_shop:'local_store',electrical_store:'local_store',hardware_store:'local_store',home_appliances:'local_store'};
  return map[type]||type||'local_store';
 }
-function frProductArt(item){return '';}
+function frProductArt(item){const url=String(item?.imageUrl||item?.image_url||item?.thumbnail_url||'').trim();const name=String(item?.name||item?.item_name||'Product');return '<div class="fr-partner-product-photo" style="width:64px;height:64px;aspect-ratio:1/1;overflow:hidden;border-radius:10px;background:#f2f5f8"><img loading="lazy" decoding="async" width="64" height="64" src="'+safe(url)+'" alt="'+safe(name)+'" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.style.display=\'none\';this.parentElement.classList.add(\'photo-unavailable\')"></div>';}
 
 function renderStoreCategories(){
  const businessType=frStoreMasterType(frActiveStore?.type);
