@@ -1,0 +1,23 @@
+-- Food Master admin CRUD permissions and quotation workflow hardening.
+drop policy if exists food_categories_admin_manage on public.food_categories;
+create policy food_categories_admin_manage on public.food_categories for all to authenticated using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and lower(p.role)='admin')) with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and lower(p.role)='admin'));
+drop policy if exists food_addons_admin_manage on public.food_addons;
+create policy food_addons_admin_manage on public.food_addons for all to authenticated using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and lower(p.role)='admin')) with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and lower(p.role)='admin'));
+drop policy if exists food_items_admin_manage on public.food_items;
+create policy food_items_admin_manage on public.food_items for all to authenticated using(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and lower(p.role)='admin')) with check(exists(select 1 from public.profiles p where p.id=(select auth.uid()) and lower(p.role)='admin'));
+grant select,insert,update,delete on public.food_categories,public.food_addons,public.food_items to authenticated;
+drop policy if exists quotation_request_customer_all on public.quotation_request;
+drop policy if exists quotation_request_customer_read on public.quotation_request;
+drop policy if exists quotation_request_customer_insert on public.quotation_request;
+create policy quotation_request_customer_read on public.quotation_request for select to authenticated using(customer_id=(select auth.uid()));
+create policy quotation_request_customer_insert on public.quotation_request for insert to authenticated with check(customer_id=(select auth.uid()));
+drop policy if exists quotation_response_restaurant_all on public.quotation_response;
+drop policy if exists quotation_response_restaurant_read on public.quotation_response;
+create policy quotation_response_restaurant_read on public.quotation_response for select to authenticated using(exists(select 1 from public.fr_restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())));
+drop policy if exists quotation_response_items_restaurant_all on public.quotation_response_items;
+drop policy if exists quotation_response_items_restaurant_read on public.quotation_response_items;
+create policy quotation_response_items_restaurant_read on public.quotation_response_items for select to authenticated using(exists(select 1 from public.quotation_response z join public.fr_restaurants r on r.id=z.restaurant_id where z.id=response_id and r.owner_id=(select auth.uid())));
+revoke insert,update,delete on public.quotation_response,public.quotation_response_items from authenticated;
+grant select on public.quotation_response,public.quotation_response_items to authenticated;
+revoke update,delete on public.quotation_request from authenticated;
+grant select,insert on public.quotation_request to authenticated;
