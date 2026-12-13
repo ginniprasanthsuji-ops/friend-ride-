@@ -104,6 +104,47 @@ Deno.serve(async (req: Request) => {
   if (profileError || String(profile?.role || "").toLowerCase() !== "admin") {
     return json({ error: "Admin role required" }, 403);
   }
+  if (body.action === "manual_override") {
+    const table = String(body.table || "");
+    const id = String(body.id || "");
+    const sourceUrl = String(body.image_url || "");
+    const allowedTables = ["fr_catalogue_master_items", "fr_partner_catalogue_items", "fr_food_items", "shop_products"];
+    if (!allowedTables.includes(table) || !id || !/^https:\/\//i.test(sourceUrl)) {
+      return json({ error: "Valid table, item id, and HTTPS image_url are required" }, 400);
+    }
+    let parsed: URL;
+    try { parsed = new URL(sourceUrl); } catch (_) { return json({ error: "Invalid image URL" }, 400); }
+    const allowedHosts = ["upload.wikimedia.org", "images.openfoodfacts.org", "images.pexels.com", "pixabay.com", "cdn.pixabay.com", "images.unsplash.com"];
+    if (!allowedHosts.some(host => parsed.hostname === host || parsed.hostname.endsWith("." + host))) {
+      return json({ error: "Image source host is not allow-listed" }, 400);
+    }
+    const imageResponse = await fetch(sourceUrl, { redirect: "error" });
+    if (!imageResponse.ok) return json({ error: "Could not fetch source image" }, 400);
+    const mime = (imageResponse.headers.get("content-type") || "").split(";")[0].toLowerCase();
+    if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(mime)) {
+      return json({ error: "Only JPEG, PNG, WebP, and AVIF images are accepted" }, 415);
+    }
+    const bytes = new Uint8Array(await imageResponse.arrayBuffer());
+    if (!bytes.length || bytes.length > 6 * 1024 * 1024) return json({ error: "Image must be between 1 byte and 6 MB" }, 413);
+    const ext = mime === "image/jpeg" ? "jpg" : mime.split("/")[1];
+    const objectPath = "manual/" + table + "/" + encodeURIComponent(id) + "-" + Date.now() + "." + ext;
+    const { error: uploadError } = await admin.storage.from("catalogue-images").upload(objectPath, bytes, {
+      contentType: mime, upsert: true, cacheControl: "31536000"
+    });
+    if (uploadError) return json({ error: "Storage upload failed: " + uploadError.message }, 500);
+    const publicUrl = admin.storage.from("catalogue-images").getPublicUrl(objectPath).data.publicUrl;
+    const { error: updateError } = await admin.from(table).update({
+      image_url: publicUrl, thumbnail_url: publicUrl, image_source: "admin_manual",
+      image_license: String(body.license || "Admin supplied; verify usage rights").slice(0, 240),
+      image_author: String(body.author || "Admin supplied").slice(0, 160),
+      image_credit_url: String(body.credit_url || sourceUrl).slice(0, 1000),
+      image_attribution_required: body.attribution_required !== false,
+      image_status: "manual", image_cached_at: new Date().toISOString()
+    }).eq("id", id);
+    if (updateError) return json({ error: "Image uploaded but row update failed: " + updateError.message, image_url: publicUrl }, 500);
+    return json({ ok: true, table, id, image_url: publicUrl, image_status: "manual" });
+  }
+
   const limit = Math.max(1, Math.min(100, Number(body.limit) || 30));
   const results: any[] = [];
   const failures: any[] = [];
