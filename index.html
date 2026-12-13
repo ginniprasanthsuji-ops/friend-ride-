@@ -9279,6 +9279,34 @@ window.frLoadCustomerAllBookings=frLoadCustomerAllBookings;
 })();
 </script>
 
+<script id="fr-admin-catalogue-image-cache">
+(function(){
+ function install(){
+  const host=document.getElementById('adminDashboard');
+  if(!host||document.getElementById('frAdminCatalogueImageCache'))return;
+  const card=document.createElement('div');
+  card.id='frAdminCatalogueImageCache';card.className='card';
+  card.innerHTML='<h3>🖼️ Catalogue Product Images</h3><p class="muted">Admin-only image enrichment. Fetches missing product images from Open Food Facts (or configured Google Custom Search), stores the URL in the catalogue, and reuses it on later loads.</p><button type="button" class="btn purple" id="frAdminCatalogueImageRun">Fetch next 100 missing products</button><div id="frAdminCatalogueImageStatus" class="notice" style="margin-top:10px">Images are cached only when a verified product match is found. Missing matches use the catalogue placeholder.</div>';
+  host.insertBefore(card,host.children[2]||null);
+  card.querySelector('#frAdminCatalogueImageRun').addEventListener('click',window.frAdminEnrichCatalogueImages);
+ }
+ window.frAdminEnrichCatalogueImages=async function(){
+  const status=document.getElementById('frAdminCatalogueImageStatus'),button=document.getElementById('frAdminCatalogueImageRun');
+  if(!currentUser?.id||String(selectedRole||'').toLowerCase()!=='admin'){if(status)status.textContent='Admin login required.';return;}
+  if(button)button.disabled=true;if(status)status.textContent='Searching official product-image sources and caching matches…';
+  try{
+   const {data,error}=await sb.functions.invoke('catalogue-image-enrich',{body:{limit:100}});
+   if(error)throw error;
+   const cached=(data?.results||[]).filter(x=>x.status==='cached').length;
+   const missing=(data?.results||[]).filter(x=>x.status==='not_found').length;
+   const failed=(data?.failures||[]).length;
+   if(status)status.textContent='Batch complete: '+cached+' product image(s) cached, '+missing+' no-match placeholder(s), '+failed+' error(s). Press again to process the next batch. Existing image URLs are reused; they are not fetched again.';
+  }catch(e){if(status)status.textContent='Image enrichment failed: '+(e.message||e);}
+  finally{if(button)button.disabled=false;}
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+})();
+</script>
 <script id="fr-food-checkout-global-bridge">
 /* Expose read-only live auth state to the isolated food checkout module. */
 Object.defineProperties(window,{
