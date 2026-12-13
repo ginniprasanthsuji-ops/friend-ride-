@@ -3863,7 +3863,7 @@ async function openFriendStore(id){
  showPage('customerCatalogue');renderStoreCategories();
  const grid=$('customerCatalogueGrid');if(grid)grid.innerHTML='<div class="notice">Shop catalogue and prices are loading…</div>';
  try{const {data,error}=await sb.rpc('fr_customer_list_partner_catalogue_grouped',{p_store_id:frActiveStore.id});if(error)throw error;
-  frCustomerStoreCatalogue=(data||[]).map(x=>({id:x.id,sku:x.master_sku,name:x.item_name,category:x.category,unit:'',description:x.description||'',price:x.price_paise==null?null:Number(x.price_paise)/100,offer:x.offer_price_paise==null?null:Number(x.offer_price_paise)/100,imageUrl:x.image_url||'',available:!!x.available,packOptions:Array.isArray(x.pack_options)?x.pack_options:[]}));
+  frCustomerStoreCatalogue=(data||[]).map(x=>({id:x.id,sku:x.master_sku,name:x.item_name,category:x.category,unit:'',description:x.description||'',price:x.price_paise==null?null:Number(x.price_paise)/100,offer:x.offer_price_paise==null?null:Number(x.offer_price_paise)/100,imageUrl:x.image_url||((x.pack_options||[]).find(p=>p.image_url)?.image_url)||'',available:!!x.available,packOptions:Array.isArray(x.pack_options)?x.pack_options:[]}));
   frCustomerStoreCatalogue=frUniqueCustomerCatalogueItems(frCustomerStoreCatalogue);
   renderStoreCategories();renderCustomerCatalogue();
   if(!frCustomerStoreCatalogue.length&&grid)grid.innerHTML='<div class="market-empty">Shop items are not published in the catalogue yet. The shop owner must publish products.</div>';
@@ -3911,7 +3911,8 @@ function renderFrCatalogueVisuals(categories){const head=$('frCatalogueVisualHea
 function frSelectCatalogueCategory(category){frMarketCategory=category;const sel=$('customerCatalogueCategorySelect');if(sel)sel.value=category;renderCustomerCatalogue();}
 function frCustomerProductBaseName(value){
  const raw=String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim();
- return raw.replace(/\s*[-–—(]?\s*(?:(?:\d+\s*\/\s*\d+)|(?:\d+(?:\.\d+)?))\s*(?:kg|kgs?|kilo(?:gram)?s?|g|gm|gms|gram(?:s)?|l|lt|ltr|lit(?:re|er)s?|ml|millilit(?:re|er)s?|pcs?|pieces?|packets?|packs?|pouches?|sachets?|dozen)\s*\)?\s*$/i,'')
+ return raw.replace(/\s+(?:bag|pouch|packet|packets|pack|packs|sachet|sachets|box|boxes|bottle|bottles)\s*$/i,'')
+ .replace(/\s*[-–—(]?\s*(?:(?:\d+\s*\/\s*\d+)|(?:\d+(?:\.\d+)?))\s*(?:kg|kgs?|kilo(?:gram)?s?|g|gm|gms|gram(?:s)?|l|lt|ltr|lit(?:re|er)s?|ml|millilit(?:re|er)s?|pcs?|pieces?|packets?|packs?|pouches?|sachets?|dozen)\s*\)?\s*$/i,'')
  .replace(/\s*[-–—(]?\s*(?:pavu|paavu|pav|quarter|half)\s*(?:kg|kilo(?:gram)?s?)?\s*\)?\s*$/i,'')
  .replace(/\s+/g,' ').trim()||raw;
 }
