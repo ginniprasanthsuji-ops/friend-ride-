@@ -26,3 +26,8 @@ test('admin manager is loaded in the main application',()=>{assert.match(adminHt
 test('quotation workspace has restaurant pricing and customer accept/reject/modify actions',()=>{assert.match(quoteUi,/data-send-quote/);assert.match(quoteUi,/data-quote-action="accept"/);assert.match(quoteUi,/data-quote-action="reject"/);assert.match(quoteUi,/data-quote-action="modify"/);});
 test('quotation writes are protected by RPC and customer cannot directly edit quote statuses',()=>{assert.match(adminMigration,/revoke update,delete on public\\.quotation_request/);assert.match(adminMigration,/revoke insert,update,delete on public\\.quotation_response/);});
 test('admin-only RLS gates master catalogue writes',()=>{assert.match(adminMigration,/lower\\(p\\.role\\)='admin'/);});
+
+test('standalone extras reference real master food item IDs',()=>{assert.match(ui,/extraItems\.find/);assert.match(ui,/item_id:master\.id/);assert.doesNotMatch(ui,/item_id:null/);});
+test('accepted quotations create a pending food order before payment',()=>{const q=fs.readFileSync('food-quotation-workflow.js','utf8');assert.match(q,/fr_food_quote_proceed_to_payment/);assert.match(q,/Proceed to payment/);assert.match(q,/fr_customer_submit_food_payment_reference/);});
+test('customer quotations are also visible in Orders',()=>{const q=fs.readFileSync('food-quotation-workflow.js','utf8');assert.match(q,/frFoodOrdersQuoteList/);});
+test('quote notifications are emitted for customers and restaurants',()=>{const sql=fs.readFileSync('supabase/migrations/202612130004_food_quote_notifications.sql','utf8');assert.match(sql,/food_quote_request/);assert.match(sql,/food_quote_received/);});
