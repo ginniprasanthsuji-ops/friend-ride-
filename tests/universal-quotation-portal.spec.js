@@ -7,6 +7,7 @@ async function installUniversalQuoteMock(page, role, requestStatus = 'quoted') {
   await page.evaluate(({ role, requestStatus }) => {
     Object.defineProperty(window, 'currentUser', { configurable: true, value: { id: '00000000-0000-4000-8000-000000000111' } });
     Object.defineProperty(window, 'currentProfile', { configurable: true, value: { id: '00000000-0000-4000-8000-000000000111', role } });
+    window.prompt = () => 'Please change the brand';
     const calls = [];
     window.__fruqCalls = calls;
     const rows = {
@@ -86,7 +87,6 @@ test.describe('Universal quotation customer and partner portal', () => {
   });
 
   test('customer can request quotation modifications with a note', async ({ page }) => {
-    page.on('dialog', dialog => dialog.type === 'prompt' ? dialog.accept('Please change the brand') : dialog.accept());
     await installUniversalQuoteMock(page, 'customer', 'quoted');
     await page.locator('[data-quote-action="modify"]').click();
     await expect.poll(() => page.evaluate(() => window.__fruqCalls.some(x => x.name === 'fr_customer_universal_quotation_action' && x.args.p_action === 'modify' && x.args.p_message === 'Please change the brand'))).toBeTruthy();
