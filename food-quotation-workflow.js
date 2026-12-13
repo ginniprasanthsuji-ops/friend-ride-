@@ -6,7 +6,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 let host=null,restaurantId=null,restaurantName='';
 function message(s){const n=$('frFoodQuoteStatus');if(n)n.textContent=s;}
 function ensure(){
- const card=$('food')&&$('food').querySelector('.card');if(!card)return false;
+ const card=$('food')&&$('food').querySelector('.card');if(!card)return false;const ordersCard=$('orders')&&$('orders').querySelector('.card');if(ordersCard&&!$('frFoodOrdersQuoteWorkspace')){const ordersPanel=document.createElement('section');ordersPanel.id='frFoodOrdersQuoteWorkspace';ordersPanel.style.cssText='margin-top:16px;border-top:1px solid #e2e8f0;padding-top:14px';ordersPanel.innerHTML='<h3>🍽️ Food quotations</h3><div id="frFoodOrdersQuoteList" class="notice">Loading food quotations…</div>';ordersCard.appendChild(ordersPanel);}
  if($('frFoodQuoteWorkspace'))return true;
  const el=document.createElement('section');el.id='frFoodQuoteWorkspace';el.style.cssText='margin-top:18px;border-top:1px solid #e2e8f0;padding-top:16px';
  el.innerHTML='<h3>My quotations</h3><div id="frFoodCustomerQuotes" class="notice">Loading your quotations…</div><div id="frFoodRestaurantQuotes" style="margin-top:16px"></div><div id="frFoodQuoteStatus" class="notice" role="status" style="margin-top:10px"></div>';
@@ -20,11 +20,11 @@ async function getRestaurant(){
  if(data){restaurantId=data.id;restaurantName=data.restaurant_name;}
 }
 async function loadCustomer(){
- const box=$('frFoodCustomerQuotes'),u=window.currentUser;if(!box)return;
- if(!u||!u.id){box.textContent='Sign in to view quotations.';return;}
+ const box=$('frFoodCustomerQuotes'),ordersBox=$('frFoodOrdersQuoteList'),boxes=[box,ordersBox].filter(Boolean),u=window.currentUser;if(!boxes.length)return;
+ if(!u||!u.id){boxes.forEach(b=>b.textContent='Sign in to view quotations.');return;}
  const {data,error}=await db().from('quotation_request').select('id,status,created_at,restaurant_id,delivery_address,customer_note,food_order_id').eq('customer_id',u.id).order('created_at',{ascending:false}).limit(30);
  if(error)throw error;
- if(!data||!data.length){box.textContent='No quotation requests yet.';return;}
+ if(!data||!data.length){boxes.forEach(b=>b.textContent='No quotation requests yet.');return;}
  let out='';
  for(const q of data){
   const [{data:resp,error:re},{data:items,error:ie}]=await Promise.all([
@@ -48,7 +48,7 @@ async function loadCustomer(){
   }
   out+='<article class="card" style="margin:10px 0;padding:13px;border:1px solid #dbe5ef;border-radius:14px"><b>'+esc(shop)+'</b><small style="display:block;color:#64748b">Request '+esc(q.id.slice(0,8))+' · '+esc(q.status.toUpperCase())+'</small>'+priceRows+(resp?'<div style="padding-top:10px"><div>Delivery: ₹'+Number(resp.delivery_charge).toFixed(2)+'</div><div>Packing: ₹'+Number(resp.packing_charge).toFixed(2)+'</div><b style="display:block;font-size:18px;margin-top:6px">Quote total: ₹'+Number(resp.total).toFixed(2)+'</b><small>Valid until '+new Date(resp.valid_until).toLocaleString()+'</small>'+(resp.restaurant_note?'<p>'+esc(resp.restaurant_note)+'</p>':'')+(resp.status==='quoted'?'<div class="row" style="gap:7px;margin-top:10px;flex-wrap:wrap"><button class="btn purple" data-quote-action="accept" data-quote="'+q.id+'">Accept quote</button><button class="btn light" data-quote-action="modify" data-quote="'+q.id+'">Ask to modify</button><button class="btn light" data-quote-action="reject" data-quote="'+q.id+'">Reject</button></div>':(resp.status==='accepted'?'<button class="btn purple" data-quote-pay="'+q.id+'">Proceed to payment</button>':'<small>Quote status: '+esc(resp.status)+'</small>'))+'</div>':'<div class="notice" style="margin-top:8px">Waiting for restaurant quotation.</div>')+'</article>';
  }
- box.innerHTML=out;
+ boxes.forEach(b=>b.innerHTML=out);
 }
 async function loadRestaurant(){
  const box=$('frFoodRestaurantQuotes');if(!box)return;
