@@ -5697,11 +5697,12 @@ async function openFriendStore(id){
   ]);
   if(partnerResult.error)throw partnerResult.error;
   if(masterResult.error)throw masterResult.error;
+  const partnerSeen=new Set();
   const partnerRows=(partnerResult.data||[]).map(x=>({
    id:'partner:'+x.id,catalogueItemId:x.id,masterId:null,master_sku:x.master_sku,item_name:frCatalogueDisplayName(x.item_name),
    category:x.category,unit:'',description:x.description||'',pricePaise:x.price_paise==null?null:Number(x.price_paise),
    offerPaise:x.offer_price_paise==null?null:Number(x.offer_price_paise),image_url:'',available:!!x.available
-  }));
+  })).filter(x=>{const key=(x.category+'|'+x.item_name).toLowerCase();if(partnerSeen.has(key))return false;partnerSeen.add(key);return true;});
   const partnerKeys=new Set(partnerRows.map(x=>(x.category+'|'+x.item_name).toLowerCase()));
   const masterSeen=new Set();
   const masterRows=(masterResult.data||[]).map(x=>({
