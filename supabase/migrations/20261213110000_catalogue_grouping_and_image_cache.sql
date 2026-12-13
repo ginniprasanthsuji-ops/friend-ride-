@@ -10,14 +10,15 @@ as $function$
   select trim(regexp_replace(
     regexp_replace(
       regexp_replace(
-        regexp_replace(replace(lower(coalesce(p_name,'')),'suger','sugar'),
-          '\m(?:pavu|paavu|pav|quarter|one[[:space:]]+fourth|half)[[:space:]]*(?:of[[:space:]]*)?(?:kg|kilo(gram)?s?)?\M',' ','gi'),
+        regexp_replace(
+          regexp_replace(replace(lower(coalesce(p_name,'')),'suger','sugar'),
+            '\m(?:pavu|paavu|pav|quarter|one[[:space:]]+fourth|half)[[:space:]]*(?:of[[:space:]]*)?(?:kg|kilo(gram)?s?)?\M',' ','gi'),
           '\m([0-9]+[[:space:]]*/[[:space:]]*[0-9]+|[0-9]+([.][0-9]+)?)[[:space:]]*(kg|kgs|kilograms?|g|gm|gms|grams?|ltr|litres?|liters?|ml|millilitres?|milliliters?|pcs?|pieces?|packets?|packs?|dozen)\M',' ','gi'),
         '\m(pack|packet|packets|packs|pouch|pouches|sachet|sachets)[[:space:]]*(of[[:space:]]*)?[0-9]+\M',' ','gi'),
-      '\\msuger\\M','sugar','gi'),
-      '[^a-z0-9]+',' ','g'),
-    '[[:space:]]+',' ','g'));
-$function$;
+      '\m[0-9]+[[:space:]]*/[[:space:]]*[0-9]+\M',' ','gi'),
+    '[^a-z0-9]+',' ','g'),
+  '[[:space:]]+',' ','g'));
+$function$;;
 
 alter table public.fr_catalogue_master_items
   add column if not exists image_source text,
