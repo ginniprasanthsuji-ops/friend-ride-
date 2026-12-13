@@ -35,6 +35,7 @@ create table if not exists public.fr_universal_quotation_versions (
 );
 create table if not exists public.fr_universal_order_drafts (
  id uuid primary key default gen_random_uuid(), customer_id uuid not null references public.profiles(id) on delete cascade,
+ request_id uuid references public.fr_universal_quotation_requests(id) on delete set null,
  category_id text not null, raw_text text not null default '', photo_keys text[] not null default '{}', cart_json jsonb not null default '[]'::jsonb,
  updated_at timestamptz not null default now(), unique(customer_id,category_id), check(length(raw_text)<=22000), check(cardinality(photo_keys)<=5)
 );
