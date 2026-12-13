@@ -28,3 +28,22 @@ test('keeps genuinely different products separate and isolates categories',()=>{
   ]);
   assert.equal(result.length,3);
 });
+
+test('database catalogue endpoints group pack variants and expose cached image fields',()=>{
+  const fs=require('node:fs');
+  const sql=fs.readFileSync('supabase/migrations/20261213110000_catalogue_grouping_and_image_cache.sql','utf8');
+  const html=fs.readFileSync('index.html','utf8');
+  const edge=fs.readFileSync('supabase/functions/catalogue-image-enrich/index.ts','utf8');
+  assert.match(sql,/fr_customer_list_partner_catalogue_grouped/);
+  assert.match(sql,/fr_customer_list_master_catalogue_grouped/);
+  assert.match(sql,/partition by c\.category,c\.normalized_name/);
+  assert.match(sql,/partition by m\.category,m\.normalized_name/);
+  assert.match(sql,/image_cached_at/);
+  assert.match(html,/fr_customer_list_partner_catalogue_grouped/);
+  assert.match(html,/fr_customer_list_master_catalogue_grouped/);
+  assert.match(html,/loading="lazy"/);
+  assert.match(html,/onerror="this\.hidden=true/);
+  assert.match(edge,/GOOGLE_CSE_API_KEY/);
+  assert.match(edge,/searchType/);
+  assert.match(edge,/openfoodfacts\.org/);
+});
