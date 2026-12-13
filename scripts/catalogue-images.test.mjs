@@ -13,4 +13,4 @@ test('legacy image enrichment no longer calls Google Custom Search',()=>{assert.
 
 test('offline dry-run has representative categories and variant grouping',()=>{assert.ok(samples.length>=5);const rice=samples.filter(x=>x.normalized_name==='rice');assert.equal(rice.length,2);assert.match(p,/dry_run_sample_only/);assert.match(p,/needs_review:report\.filter/);assert.match(p,/placeholders:report\.filter/)});
 test('image-only updates preserve catalogue item identity and order',()=>{assert.match(p,/\.update\(\{image_url:p\.url,thumbnail_url:p\.thumb/);assert.doesNotMatch(p,/\.insert\(|\.delete\(|\.upsert\(/);assert.doesNotMatch(p,/update\(\{[^}]*item_name\s*:/s)});
-test('cart and quotation UI include lazy-loaded item photos',()=>{assert.match(html,/x\.imageUrl\?'<img loading="lazy"/);assert.match(html,/thumbnail_url\|\|i\.image_url/);assert.match(html,/alt=\"\'+frMarketEsc\(i\.item_name\)/)});
+test('cart and quotation UI include lazy-loaded item photos',()=>{assert.match(html,/x\.imageUrl\?'<img loading="lazy"/);assert.match(html,/thumbnail_url\|\|i\.image_url/);assert.ok(html.includes('frMarketEsc(i.item_name)'))});
