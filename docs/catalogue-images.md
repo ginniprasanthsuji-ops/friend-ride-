@@ -4,7 +4,7 @@
 Production check on 2026-12-13: master catalogue 2,070/2,070 missing image URLs; partner catalogue 1,400/1,407 missing. The previous UI/Edge Function path queried Google Custom Search image results (not an allowed source); the function's earlier implementation also used a wrong food table name. The current page renderer no longer needs runtime search. The UI used emoji fallback markup and a page-load Google image lookup.
 
 ## Storage and sources
-The pipeline stores WebP originals and 150px thumbnails in the Supabase Storage bucket `catalogue-images`, which was created as a public-read, service-role-write bucket with a one-year cache policy. Source priority: Open Food Facts, configured Pexels/Pixabay/Unsplash official APIs, then Wikimedia Commons. No image-search API is called by the UI. Manual images are protected by `image_status=manual`.
+The pipeline stores WebP originals and 150px thumbnails in the Supabase Storage bucket `catalogue-images`, which was created as a public-read, service-role-write bucket with a one-year cache policy. Source priority: Open Food Facts (product photos CC BY-SA 3.0), configured Pexels/Pixabay/Unsplash official APIs, then Wikimedia Commons. Stock results are screened by title/alt/tag relevance before processing. No image-search API is called by the UI. Manual images are protected by `image_status=manual`.
 
 ## Run
 ```bash
