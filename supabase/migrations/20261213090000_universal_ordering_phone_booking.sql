@@ -220,3 +220,36 @@ begin
 end $$;
 drop trigger if exists fr_uq_photo_guard_trg on public.fr_universal_quotation_photos;
 create trigger fr_uq_photo_guard_trg before insert on public.fr_universal_quotation_photos for each row execute function public.fr_uq_photo_guard();
+
+
+-- Customer-safe assignment of an existing saved draft. This is SECURITY DEFINER
+-- because customer RLS intentionally prevents changing partner_id directly.
+create or replace function public.fr_customer_assign_universal_draft(
+ p_request_id uuid,p_partner_id uuid
+) returns uuid
+language plpgsql security definer set search_path=''
+as $$
+declare v_customer uuid; v_status text; v_category text; v_partner_category text;
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ select customer_id,status,category_name into v_customer,v_status,v_category
+ from public.fr_universal_quotation_requests where id=p_request_id for update;
+ if not found or v_customer<>auth.uid() then raise exception 'Draft not found'; end if;
+ if v_status<>'draft' then raise exception 'Only a saved draft can be assigned'; end if;
+ select partner_category into v_partner_category from public.profiles
+ where id=p_partner_id and lower(coalesce(role,''))='partner'
+ and lower(coalesce(partner_approval_status,''))='approved';
+ if not found then raise exception 'Approved partner not found'; end if;
+ if lower(coalesce(v_partner_category,''))<>lower(coalesce(v_category,''))
+    and position(lower(coalesce(v_partner_category,'')) in lower(coalesce(v_category,'')))=0
+    and position(lower(coalesce(v_category,'')) in lower(coalesce(v_partner_category,'')))=0
+ then raise exception 'Partner category does not match this request'; end if;
+ update public.fr_universal_quotation_requests
+ set partner_id=p_partner_id,status='requested',assigned_at=now(),updated_at=now()
+ where id=p_request_id;
+ update public.fr_universal_order_drafts set updated_at=now()
+ where request_id=p_request_id and customer_id=auth.uid();
+ return p_request_id;
+end $$;
+revoke all on function public.fr_customer_assign_universal_draft(uuid,uuid) from public;
+grant execute on function public.fr_customer_assign_universal_draft(uuid,uuid) to authenticated;
