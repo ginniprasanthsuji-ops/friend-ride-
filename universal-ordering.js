@@ -41,6 +41,56 @@ async function send(){let c=sb(),id=uid(),foodCart=host.id==='restaurantCatalogu
 $('[data-send]').onclick=send;partners();try{let d=JSON.parse(localStorage.getItem('fruo:'+String(uid()||'guest')+':'+catId)||'null');if(d){draftRequestId=d.requestId||null;lines=Array.isArray(d.lines)?d.lines.slice(0,100):[];$('[data-note]').value=d.note||'';$('[data-address]').value=d.address||'';syncText();}}catch(_){}
 }
 function install(){['#customerCatalogue','#restaurantCatalogue'].forEach(sel=>{let h=document.querySelector(sel);if(h)mount(h);});document.querySelectorAll('[data-fr-ordering-category]').forEach(mount);new MutationObserver(()=>{['#customerCatalogue','#restaurantCatalogue'].forEach(sel=>{let h=document.querySelector(sel);if(h)mount(h);});document.querySelectorAll('[data-fr-ordering-category]').forEach(mount);}).observe(document.body,{childList:true,subtree:true});}
-window.frUniversalOrdering={mount,split,compress,limits:LIM};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+
+async function loadPartnerQuoteWorkflow(){
+ const c=sb(),id=uid();if(!c||!id)return;
+ const host=document.getElementById('partnerOrderList');if(!host)return;
+ let box=document.getElementById('fruoPartnerQuotes');if(!box){box=document.createElement('section');box.id='fruoPartnerQuotes';box.className='fruo-panel';host.parentNode.insertBefore(box,host);}
+ box.innerHTML='<h3>Partner Quotations</h3><button type="button" data-pq-refresh>Refresh</button><div data-pq-list>Loading…</div>';
+ box.querySelector('[data-pq-refresh]').onclick=loadPartnerQuoteWorkflow;
+ const [qr,pr]=await Promise.all([c.rpc('fr_partner_list_universal_quotations'),c.rpc('fr_partner_list_universal_requests')]);
+ if(qr.error){box.querySelector('[data-pq-list]').textContent='Quotation load failed: '+qr.error.message;return;}
+ const quotes=qr.data||[],phone=pr.data||[];
+ const list=box.querySelector('[data-pq-list]');list.innerHTML='';
+ if(!quotes.length&&!phone.length){list.textContent='No pending quotations.';return;}
+ for(const q of quotes){
+  const lines=Array.isArray(q.lines)?q.lines:[];let card=document.createElement('article');card.className='fruo-panel';
+  card.innerHTML='<b>'+esc(q.category_name)+' · '+esc(q.status)+'</b><p>'+esc(q.customer_name||'Customer')+' · '+esc(q.customer_phone||'')+'</p><p>'+esc(q.delivery_address||'')+'</p><div data-lines></div><label>Photo list total (₹)<input type="number" min="0" step=".01" data-photo-total value="0"></label><label>Note to customer<textarea data-pnote maxlength="1000"></textarea></label><button type="button" data-accept>Accept request</button> <button type="button" data-sendquote>Send quotation</button><p class="fruo-error" data-msg></p>';
+  let lineBox=card.querySelector('[data-lines]');
+  for(const l of lines){let row=document.createElement('div');row.className='fruo-line';row.dataset.lineId=l.id;row.innerHTML='<span>'+esc(l.raw_text)+' <small>'+esc(l.qty_text||'')+'</small></span><input type="number" min="0" step=".01" placeholder="Price ₹" aria-label="Price"><select><option value="priced">Available</option><option value="unavailable">Unavailable</option><option value="substituted">Substitute</option></select><input maxlength="500" placeholder="Partner note">';lineBox.appendChild(row);}
+  card.querySelector('[data-accept]').onclick=async()=>{let r=await c.rpc('fr_partner_respond_universal_request',{p_request_id:q.quotation_id,p_action:'accept'});card.querySelector('[data-msg]').textContent=r.error?r.error.message:'Request accepted.';if(!r.error)loadPartnerQuoteWorkflow();};
+  card.querySelector('[data-sendquote]').onclick=async()=>{let rows=[...lineBox.querySelectorAll('[data-line-id]')].map(row=>({line_id:row.dataset.lineId,price_paise:row.querySelector('input[type=number]').value===''?null:Math.round(Number(row.querySelector('input[type=number]').value)*100),status:row.querySelector('select').value,partner_note:row.querySelector('input[maxlength]').value}));let total=Math.round(Number(card.querySelector('[data-photo-total]').value||0)*100);let r=await c.rpc('fr_partner_submit_universal_quote',{p_request_id:q.quotation_id,p_lines:rows,p_photo_total_paise:total,p_partner_note:card.querySelector('[data-pnote]').value});card.querySelector('[data-msg]').textContent=r.error?r.error.message:'Quotation sent to customer.';if(!r.error)loadPartnerQuoteWorkflow();};
+  list.appendChild(card);
+ }
+ for(const b of phone){let card=document.createElement('article');card.className='fruo-panel';card.innerHTML='<b>☎ Phone booking · '+esc(b.category_name)+'</b><p>'+esc(b.customer_name)+' · '+esc(b.customer_phone)+'</p><p>'+esc(b.delivery_address||'')+'</p><p>'+esc((b.lines||[]).map(x=>x.raw_text).join(', '))+'</p><button data-accept>Accept</button> <button data-reject>Reject</button><p data-msg></p>';for(const a of ['accept','reject'])card.querySelector('[data-'+a+']').onclick=async()=>{let r=await c.rpc('fr_partner_update_universal_phone_booking',{p_booking_id:b.booking_id,p_decision:a});card.querySelector('[data-msg]').textContent=r.error?r.error.message:String(r.data||a);if(!r.error)loadPartnerQuoteWorkflow();};list.appendChild(card);}
+}
+async function loadCustomerQuoteWorkflow(){
+ const c=sb(),id=uid();if(!c||!id)return;
+ const host=document.getElementById('frCustomerMarketOrders');if(!host)return;
+ let box=document.getElementById('fruoCustomerQuotes');if(!box){box=document.createElement('section');box.id='fruoCustomerQuotes';box.className='fruo-panel';host.parentNode.insertBefore(box,host);}
+ box.innerHTML='<h3>My Quotations</h3><button type="button" data-cq-refresh>Refresh</button><div data-cq-list>Loading…</div>';box.querySelector('[data-cq-refresh]').onclick=loadCustomerQuoteWorkflow;
+ const r=await c.from('fr_universal_quotation_requests').select('id,category_name,source,status,delivery_address,customer_note,created_at,updated_at,partner_id,catalogue_cart').eq('customer_id',id).neq('status','draft').order('updated_at',{ascending:false}).limit(50);
+ if(r.error){box.querySelector('[data-cq-list]').textContent='Could not load quotations: '+r.error.message;return;}
+ const list=box.querySelector('[data-cq-list]');list.innerHTML='';
+ for(const q of (r.data||[])){
+  let [lr,vr,pr,tr]=await Promise.all([c.from('fr_universal_quotation_lines').select('id,raw_text,qty_text,partner_price_paise,status,partner_note').eq('quotation_id',q.id).order('position'),c.from('fr_universal_quotation_versions').select('version_number,snapshot,created_at').eq('quotation_id',q.id).order('version_number',{ascending:false}).limit(5),c.from('fr_universal_quotation_photos').select('storage_key,position').eq('quotation_id',q.id).order('position'),c.from('fr_universal_quotation_photo_totals').select('amount_paise').eq('quotation_id',q.id).maybeSingle()]);
+  let card=document.createElement('article');card.className='fruo-panel';let total=(lr.data||[]).reduce((a,x)=>a+(x.partner_price_paise||0),0)+(tr.data?.amount_paise||0);
+  card.innerHTML='<b>'+esc(q.category_name)+' · '+esc(q.status)+'</b><p>Request '+q.id.slice(0,8)+' · '+esc(q.source)+'</p><p>'+esc(q.delivery_address||'')+'</p><div data-items></div><p><b>Total: ₹'+(total/100).toFixed(2)+'</b></p><p class="fruo-note">Quotation versions: '+(vr.data||[]).map(x=>'#'+x.version_number).join(', ')+'</p><div data-photo></div><textarea data-message maxlength="800" placeholder="Message / requested changes"></textarea><div class="fruo-actions"><button type="button" data-accept>Accept</button><button type="button" data-reject>Reject</button><button type="button" data-modify>Request modification</button></div><p data-msg class="fruo-error"></p>';
+  const items=card.querySelector('[data-items]');for(const l of lr.data||[]){let p=document.createElement('p');p.textContent=l.raw_text+' · '+(l.status==='unavailable'?'Unavailable':l.status==='pending'?'Awaiting price':'₹'+((l.partner_price_paise||0)/100).toFixed(2))+(l.qty_text?' · '+l.qty_text:'')+(l.partner_note?' · '+l.partner_note:'');items.appendChild(p);}
+  for(const ph of pr.data||[]){let u=await c.storage.from('fr-universal-quotation-photos').createSignedUrl(ph.storage_key,300);if(u.data?.signedUrl){let a=document.createElement('a');a.href=u.data.signedUrl;a.target='_blank';a.rel='noopener';a.textContent='View attached list photo';card.querySelector('[data-photo]').appendChild(a);}}
+  for(const action of ['accept','reject','modify'])card.querySelector('[data-'+action+']').onclick=async()=>{if(action==='modify'&&!card.querySelector('[data-message]').value.trim()){card.querySelector('[data-msg]').textContent='Please describe the changes.';return;}let z=await c.rpc('fr_customer_universal_quotation_action',{p_request_id:q.id,p_action:action,p_message:card.querySelector('[data-message]').value});card.querySelector('[data-msg]').textContent=z.error?z.error.message:String(z.data||action);if(!z.error)loadCustomerQuoteWorkflow();};
+  if(q.status!=='quoted'){card.querySelectorAll('button[data-accept],button[data-reject],button[data-modify]').forEach(b=>b.disabled=true);}
+  list.appendChild(card);
+ }
+ if(!list.children.length)list.textContent='No quotations yet. Your requests will appear here.';
+}
+function installQuoteWorkflows(){
+ const run=()=>{if(document.getElementById('partnerOrderList'))loadPartnerQuoteWorkflow();if(document.getElementById('frCustomerMarketOrders'))loadCustomerQuoteWorkflow();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)run();});
+}
+
+window.frUniversalOrdering={mount,split,compress,limits:LIM,refreshPartnerQuotes:loadPartnerQuoteWorkflow,refreshCustomerQuotes:loadCustomerQuoteWorkflow};
+installQuoteWorkflows();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
 
