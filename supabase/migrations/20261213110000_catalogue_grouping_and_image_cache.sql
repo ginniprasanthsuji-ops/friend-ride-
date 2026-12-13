@@ -19,7 +19,7 @@ as $function$
         '\m[0-9]+[[:space:]]*/[[:space:]]*[0-9]+\M',' ','gi'),
       '[^a-z0-9]+',' ','g'),
     '[[:space:]]+',' ','g'));
-$function$;;
+$function$;
 
 alter table public.fr_catalogue_master_items
   add column if not exists image_source text,
