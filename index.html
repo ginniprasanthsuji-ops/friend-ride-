@@ -3478,7 +3478,27 @@ function syncPartnerCatalogue(type){
  const count=$('masterCatalogueCount');if(count)count.textContent=Object.values(data).reduce((n,a)=>n+a.length,0)+' entries in this partner category';
  const preview=$('partnerCatalogList');if(preview){localCatalogue=[];preview.textContent='Choose your business category and catalogue category.';}
 }
-function loadMasterItems(){
+let frDbMasterCatalogueLoaded=false,frDbMasterCataloguePromise=null;
+async function frLoadDatabaseMasterCatalogue(){
+ if(frDbMasterCatalogueLoaded)return;
+ if(frDbMasterCataloguePromise)return frDbMasterCataloguePromise;
+ frDbMasterCataloguePromise=(async()=>{
+  const {data,error}=await sb.rpc('fr_partner_list_master_catalogue',{p_category:null,p_search:null});
+  if(error)throw error;
+  FRIEND_MASTER_ITEMS.splice(0,FRIEND_MASTER_ITEMS.length);
+  for(const x of (data||[])){
+   const item={id:x.master_sku,businessType:'local_store',category:x.category,name:x.item_name,baseName:x.item_name,unit:x.unit||'piece',description:x.description||'',defaultPricing:'request',partnerPrice:x.partner_price_paise==null?null:Number(x.partner_price_paise)/100,offerPrice:x.partner_offer_price_paise==null?null:Number(x.partner_offer_price_paise)/100,stockStatus:x.partner_available?'available':'unavailable'};
+   FRIEND_MASTER_ITEMS.push(item);
+  }
+  for(const key of Object.keys(FRIEND_MASTER_CATALOGUE))delete FRIEND_MASTER_CATALOGUE[key];
+  for(const item of FRIEND_MASTER_ITEMS){(FRIEND_MASTER_CATALOGUE[item.businessType]??={})[item.category]??=[];FRIEND_MASTER_CATALOGUE[item.businessType][item.category].push(item);}
+  FRIEND_MASTER_BY_ID.clear();for(const item of FRIEND_MASTER_ITEMS)FRIEND_MASTER_BY_ID.set(item.id,item);
+  frDbMasterCatalogueLoaded=true;
+ })();
+ try{await frDbMasterCataloguePromise;}finally{frDbMasterCataloguePromise=null;}
+}
+async function loadMasterItems(){
+ try{await frLoadDatabaseMasterCatalogue();}catch(e){console.warn('Database master catalogue unavailable; using bundled catalogue.',e);}
  const selectedType=$('catalogueBusinessType')?.value,cat=$('catalogueCategorySelect')?.value;
  const type=({chicken_shop:'local_store',electrical_store:'local_store',hardware_store:'local_store',home_appliances:'local_store'})[selectedType]||selectedType;
  const all=((FRIEND_MASTER_CATALOGUE[type]||{})[cat]||[]);
@@ -3578,6 +3598,7 @@ async function loadPartnerCatalogue(force=false){
  if(partnerCatalogueLoadPromise){await partnerCatalogueLoadPromise;return;}
  if(el)el.textContent='Loading saved products…';
  partnerCatalogueLoadPromise=(async()=>{
+  await frLoadDatabaseMasterCatalogue();
   const {data,error}=await sb.rpc('fr_partner_list_catalogue');if(error)throw error;
   localCatalogue=(data||[]).map(x=>({id:x.id,sku:x.master_sku,name:x.item_name,cat:x.category,unit:x.unit||'',description:x.description||'',price:x.price_paise===null?null:Number(x.price_paise)/100,offer:x.offer_price_paise===null?0:Number(x.offer_price_paise)/100,available:x.available,pricing:x.price_paise===null?'request':'fixed',imageUrl:x.image_url}));
   partnerCatalogueLoadedFor=currentUser.id;renderCatalogue();
