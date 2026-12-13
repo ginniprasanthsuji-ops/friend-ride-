@@ -1,0 +1,21 @@
+name: Catalogue image regression
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'catalogue-images-ui.js'
+      - 'scripts/build-catalogue-images.mjs'
+      - 'scripts/catalogue-images.test.mjs'
+      - 'supabase/migrations/*catalogue_image_metadata.sql'
+      - '.github/workflows/catalogue-images.yml'
+  workflow_dispatch:
+jobs:
+  catalogue-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/catalogue-images.test.mjs
