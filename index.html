@@ -198,7 +198,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 /* FRIEND RIDE image-first store catalogue */
 .fr-catalogue-visual-head{border-radius:19px;overflow:hidden;margin:10px 0 13px;min-height:142px;position:relative;background:linear-gradient(110deg,#087b54,#19a66c);color:#fff;display:flex;align-items:flex-end;padding:15px;box-shadow:0 9px 20px #087b5426}
 .fr-catalogue-visual-head img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.62}
-.fr-catalogue-visual-head:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#063d2fdd 0%,#07583b88 58%,transparent 100%)}
+.fr-catalogue-visual-head:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,12,32,.38) 0%,rgba(0,12,32,.46) 48%,rgba(0,8,24,.78) 100%)}
+.fr-catalogue-visual-head{isolation:isolate}
+.fr-catalogue-visual-head img{z-index:0}
+.fr-catalogue-visual-copy{z-index:2;max-width:100%;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+@media(max-width:430px){.fr-catalogue-visual-head{min-height:142px;padding:14px;border-radius:19px}.fr-catalogue-visual-copy b{font-size:clamp(17px,5vw,21px)}.fr-catalogue-visual-copy span{font-size:11px}}
 .fr-catalogue-visual-copy{position:relative;z-index:1;max-width:80%}
 .fr-catalogue-visual-copy small{font-size:9px;font-weight:950;letter-spacing:1.2px;color:#fff0c9}
 .fr-catalogue-visual-copy b{display:block;font-size:21px;line-height:1.1;margin:4px 0}
@@ -3750,7 +3754,7 @@ async function loadApprovedStores(){
   const category=$('shopCategory')?.value||'all';
   const {data,error}=await sb.rpc('fr_customer_list_approved_stores_geo',{p_category:null});
   if(error)throw error;
-  frApprovedStores=(data||[]).filter(p=>String(p.partner_category||'').toLowerCase()!=='medical').map(p=>({id:p.id,name:p.business_name||'Partner Store',type:p.partner_category||'other',category:({local_store:'Grocery & Kirana',vegetables:'Vegetables & Fruits',bakery:'Bakery & Sweets',stationery:'Stationery',chicken_shop:'Chicken Shop',electrical_store:'Electrical Store',hardware_store:'Hardware Shop',home_appliances:'Home Appliances'}[p.partner_category]||'Other Store'),area:p.address||'',latitude:p.latitude==null?null:Number(p.latitude),longitude:p.longitude==null?null:Number(p.longitude),businessPhotoUrl:p.business_photo_url||'',distance:null,art:({vegetables:'🥬',bakery:'🥐',stationery:'📚',chicken_shop:'🍗',electrical_store:'💡',hardware_store:'🛠️',home_appliances:'🧊'}[p.partner_category]||'🏪'),a:'#e6e8ff',b:'#aab5ff'}));
+  frApprovedStores=(data||[]).filter(p=>String(p.partner_category||'').toLowerCase()!=='medical').map(p=>({id:p.id,name:p.business_name||'Partner Store',type:p.partner_category||'other',category:({local_store:'Grocery & Kirana',vegetables:'Vegetables & Fruits',bakery:'Bakery & Sweets',stationery:'Stationery',chicken_shop:'Chicken Shop',electrical_store:'Electrical Store',hardware_store:'Hardware Shop',home_appliances:'Home Appliances'}[p.partner_category]||'Other Store'),area:p.address||'',latitude:p.latitude==null?null:Number(p.latitude),longitude:p.longitude==null?null:Number(p.longitude),bannerImageUrl:p.banner_image_url||'',distance:null,art:({vegetables:'🥬',bakery:'🥐',stationery:'📚',chicken_shop:'🍗',electrical_store:'💡',hardware_store:'🛠️',home_appliances:'🧊'}[p.partner_category]||'🏪'),a:'#e6e8ff',b:'#aab5ff'}));
   if(select){const visibleStores=frApprovedStores.filter(x=>category==='all'||x.type===category);select.innerHTML='<option value="">Choose approved store</option>'+visibleStores.map(x=>`<option value="${safe(x.id)}">${safe(x.name)} — ${safe(x.category)}</option>`).join('');}
   if(status){const n=frApprovedStores.filter(x=>category==='all'||x.type===category).length;status.textContent=n?`${n} approved store(s) available.`:'No approved stores in this category.';}
   renderFriendStores();
@@ -5737,6 +5741,8 @@ async function openFriendStore(id){
  const store=(frApprovedStores||[]).find(x=>String(x.id)===String(id));
  if(!store){showMessage('Approved store details not found.','bad');return;}
  frActiveStore=store;frMarketCategory='All';frCustomerSelectedProductId='';
+ frActiveStore.bannerImageUrl='';
+ try{const {data:bannerData}=await sb.functions.invoke('store-banner-image',{body:{store_id:store.id}});if(bannerData?.bannerImageUrl)frActiveStore.bannerImageUrl=bannerData.bannerImageUrl;}catch(e){console.warn('Store banner image unavailable; using gradient fallback',e);}
  $('customerCatalogueTitle').textContent=store.name;
  $('customerCatalogueType').textContent=store.category;
  $('customerCatalogueSub').textContent='Loading the FRIEND RIDE category-wise Master Catalogue…';
@@ -5784,7 +5790,7 @@ function renderStoreCategories(){
  if(productSel){productSel.innerHTML='<option value="">Choose a product</option>'+products.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.item_name)+(x.unit?' • '+safe(x.unit):'')+'</option>').join('');if(!products.some(x=>String(x.id)===String(frCustomerSelectedProductId)))frCustomerSelectedProductId='';productSel.value=frCustomerSelectedProductId;}
  const tiles=$('frCatalogueCategoryTiles');if(tiles)tiles.innerHTML='';
  const head=$('frCatalogueVisualHead');
- if(head&&frActiveStore){const img=String(frActiveStore.businessPhotoUrl||'').trim();head.innerHTML=(img?'<img src="'+safe(img)+'" alt="'+safe(frActiveStore.name)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.hidden=true">':'')+'<div class="fr-catalogue-visual-copy"><b>'+safe(frActiveStore.name)+'</b><span>Shop-specific Digital Catalogue</span></div>';}
+ if(head&&frActiveStore){const img=String(frActiveStore.bannerImageUrl||'').trim();head.innerHTML=(img?'<img src="'+safe(img)+'" alt="" aria-hidden="true" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center" onerror="this.remove()">':'')+'<div class="fr-catalogue-visual-copy"><b>'+safe(frActiveStore.name)+'</b><span>Shop-specific Digital Catalogue</span></div>';}
 }
 function renderCustomerCatalogue(){
  if(!frActiveStore)return;
