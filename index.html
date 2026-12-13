@@ -3840,7 +3840,7 @@ function renderCustomerCatalogue(){
  grid.innerHTML=items.map(x=>{
   const art=frProductArt(x),name=safe(x.name),photo=String(x.imageUrl||'').trim();
   const visual=photo?'<div class="market-product-photo"><img src="'+safe(photo)+'" alt="'+name+'" loading="lazy"></div>':'<div class="market-product-photo"><span class="market-product-photo-fallback" style="display:grid">'+art+'</span></div>';
-  return `<article class="market-product market-product-3d fr-customer-catalogue-card" data-catalogue-id="${safe(x.id)}">${visual}<div class="market-product-info"><b>${name}</b></div><label class="fr-customer-field">Brand <span>(Optional)</span><input type="text" maxlength="60" class="fr-customer-brand" placeholder="Any brand / preferred brand"></label><label class="fr-customer-field">Quantity <span>(your choice)</span><input type="number" min="1" max="99" step="1" inputmode="numeric" class="fr-customer-quantity" placeholder="Enter quantity"></label><button class="btn purple" type="button" onclick="frAddCustomerCatalogueItem('${safe(x.id)}')">＋ Add to Cart</button></article>`;
+  return `<article class="market-product market-product-3d fr-customer-catalogue-card" data-catalogue-id="${safe(x.id)}">${visual}<div class="market-product-info"><b>${name}</b></div><label class="fr-customer-field">Brand <span>(Optional)</span><input type="text" maxlength="60" class="fr-customer-brand" placeholder="Any brand / preferred brand"></label><label class="fr-customer-field">Quantity <span>(your choice)</span><input type="text" maxlength="30" class="fr-customer-quantity" placeholder="e.g. 2 kg, 3 packets, 5 pieces" autocomplete="off"></label><button class="btn purple" type="button" onclick="frAddCustomerCatalogueItem('${safe(x.id)}')">＋ Add to Cart</button></article>`;
  }).join('')||'<div class="market-empty">No products are published in this catalogue yet.</div>';
 }
 function frAddCustomerCatalogueItem(id){
@@ -3848,10 +3848,11 @@ function frAddCustomerCatalogueItem(id){
  const item=(frCustomerStoreCatalogue||[]).find(x=>String(x.id)===String(id));
  if(!card||!item){showMessage('This catalogue item is no longer available.','bad');return;}
  const qtyInput=card.querySelector('.fr-customer-quantity'),brandInput=card.querySelector('.fr-customer-brand');
- const quantity=Number(qtyInput?.value),brand=String(brandInput?.value||'').trim();
- if(!Number.isInteger(quantity)||quantity<1||quantity>99){showMessage('Enter a quantity from 1 to 99.','bad');qtyInput?.focus();return;}
+ const quantityText=String(qtyInput?.value||'').trim(),match=quantityText.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+ const quantity=match?Number(match[1]):NaN,quantityUnit=String(match?.[2]||'').trim().slice(0,20),brand=String(brandInput?.value||'').trim();
+ if(!Number.isFinite(quantity)||quantity<=0||quantity>99){showMessage('Enter your quantity, for example 2 kg or 3 packets.','bad');qtyInput?.focus();return;}
  const price=item.price===null?'':String(item.offer!==null&&item.offer<item.price?item.offer:item.price);
- addMarketCart(item.name,frActiveStore?.name||'Selected Store',item.price===null?'request':'fixed',item.id,price,item.imageUrl||'',quantity,brand);
+ addMarketCart(item.name,frActiveStore?.name||'Selected Store',item.price===null?'request':'fixed',item.id,price,item.imageUrl||'',quantity,brand,quantityText,quantityUnit);
 }
 async function frLoadApprovedFoodStores(){
  const el=$('restaurantVisualList'),status=$('frFoodStoreStatus');if(!el)return;
@@ -3896,10 +3897,10 @@ function frCartUpdateBadges(){
  const a=$('frCartTopCount'),b=$('frCartTopMeta'),c=$('frCartHeadingCount');
  if(a)a.textContent=count;if(c)c.textContent=count;if(b)b.textContent=count+' items • '+stores+' stores';
 }
-function addMarketCart(name,partner,pricing,catalogueItemId,price,imageUrl,requestedQty=1,brand=''){
- const storeId=frActiveStore?.id||null,storeName=frActiveStore?.name||partner,unitPrice=price===''?null:Number(price),qty=Math.max(1,Math.min(99,Math.trunc(Number(requestedQty)||1))),brandName=String(brand||'').trim().slice(0,60);
- const found=frMarketCart.find(x=>x.catalogueItemId===catalogueItemId&&x.storeId===storeId&&String(x.brand||'')===brandName);
- if(found)found.qty=Math.min(99,found.qty+qty);else frMarketCart.push({name,partner:storeName,storeId,qty,brand:brandName,price:unitPrice,pricing:pricing==='fixed'?'fixed':'request',catalogueItemId:catalogueItemId||null,imageUrl:imageUrl||null});
+function addMarketCart(name,partner,pricing,catalogueItemId,price,imageUrl,requestedQty=1,brand='',requestedQtyText='',requestedQtyUnit=''){
+ const storeId=frActiveStore?.id||null,storeName=frActiveStore?.name||partner,unitPrice=price===''?null:Number(price),qty=Math.max(1,Math.min(99,Math.ceil(Number(requestedQty)||1))),brandName=String(brand||'').trim().slice(0,60),qtyUnit=String(requestedQtyUnit||'').trim().slice(0,20),qtyText=String(requestedQtyText||'').trim().slice(0,30);
+ const found=frMarketCart.find(x=>x.catalogueItemId===catalogueItemId&&x.storeId===storeId&&String(x.brand||'')===brandName&&String(x.qtyUnit||'')===qtyUnit);
+ if(found){found.qty=Math.min(99,found.qty+qty);found.requestedQtyText=String(found.qty)+(found.qtyUnit?' '+found.qtyUnit:'');}else frMarketCart.push({name,partner:storeName,storeId,qty,brand:brandName,qtyUnit,requestedQtyText:qtyText||String(qty)+(qtyUnit?' '+qtyUnit:''),price:unitPrice,pricing:pricing==='fixed'?'fixed':'request',catalogueItemId:catalogueItemId||null,imageUrl:imageUrl||null});
  renderMarketCart();showMessage(pricing==='fixed'?'Item added to cart.':'Item added. Shop quotation will be requested.','good');
 }
 const FR_PLATFORM_PAYMENT_LINK='https://rzp.io/rzp/VDAnsnXS';
@@ -3907,12 +3908,12 @@ function frCalcPlatformCharge(base){const n=Math.max(0,Number(base)||0);return M
 function frPlatformPaymentLinkOpen(base,label='Platform Charge'){const amount=frCalcPlatformCharge(base);if(amount<=0){alert('Platform fee amount is zero.');return;}const note=label+' — base ₹'+Number(base).toFixed(2)+', FRIEND RIDE platform fee (2.5%, capped at ₹25) ₹'+amount.toFixed(2)+', customer total ₹'+(Number(base)+amount).toFixed(2)+'. Partner receives the full base amount separately via QR.';alert(note+'\n\nRazorpay payment link opens next. Confirm the amount shown in Razorpay before paying.');window.open(FR_PLATFORM_PAYMENT_LINK,'_blank','noopener,noreferrer');}
 function frUpdateRidePlatformEstimate(){const inp=$('frRideFeeBase');const out=$('frRideFeeResult');if(!inp||!out)return;const base=Math.max(0,Number(inp.value)||0);const fee=frCalcPlatformCharge(base);out.textContent='Base amount: ₹'+base.toFixed(2)+' • FRIEND RIDE platform fee (2.5%): ₹'+fee.toFixed(2)+' • Partner/driver receives full base: ₹'+base.toFixed(2)+' • Customer total: ₹'+(base+fee).toFixed(2);const btn=$('frRideFeePayBtn');if(btn)btn.disabled=base<=0;}
 function frUpdatePlatformFeeEstimate(){const el=$('frPlatformFeeEstimate');if(el)el.textContent='Customer QR total includes the Partner fixed amount plus FRIEND RIDE 2.5% platform charge. The full QR amount is paid to the Partner; commission is settled weekly.';}
-function frChangeCartQty(i,delta){if(!frMarketCart[i])return;frMarketCart[i].qty+=delta;if(frMarketCart[i].qty<=0)frMarketCart.splice(i,1);renderMarketCart();}
+function frChangeCartQty(i,delta){if(!frMarketCart[i])return;frMarketCart[i].qty+=delta;if(frMarketCart[i].qty<=0)frMarketCart.splice(i,1);else frMarketCart[i].requestedQtyText=String(frMarketCart[i].qty)+(frMarketCart[i].qtyUnit?' '+frMarketCart[i].qtyUnit:'');renderMarketCart();}
 function renderMarketCart(){
  const el=$('marketCartItems');if(!el)return;
  if(!frMarketCart.length){el.innerHTML='<div class="market-empty">Your cart is empty. Browse the Store Catalogue to add products.</div>';$('marketCartTotal').textContent='₹0.00';const p=$('frPaymentOptions');if(p)p.style.display='none';const checkout=$('frContinuePaymentBtn');if(checkout)checkout.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();return;}
  const checkout=$('frContinuePaymentBtn');if(checkout)checkout.style.display='block';
- el.innerHTML=frMarketCart.map((x,i)=>`<div class="fr-cart-line"><div><b>${safe(x.name)}</b><small>${safe(x.partner)} • ${x.pricing==='fixed'?'Shop listed price':'Ask Price • Quotation pending'}</small>${x.brand?'<small>Brand preference: '+safe(x.brand)+'</small>':''}<div class="fr-qty-control"><button onclick="frChangeCartQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="frChangeCartQty(${i},1)">＋</button></div></div><div style="text-align:right"><b>${x.price==null?'Ask Store':'₹'+(Number(x.price)*x.qty).toFixed(2)}</b><button class="btn light" style="width:auto;padding:5px 9px;margin-top:8px" onclick="frChangeCartQty(${i},-${x.qty})">Remove</button></div></div>`).join('');
+ el.innerHTML=frMarketCart.map((x,i)=>`<div class="fr-cart-line"><div><b>${safe(x.name)}</b><small>${safe(x.partner)} • ${x.pricing==='fixed'?'Shop listed price':'Ask Price • Quotation pending'}</small>${x.brand?'<small>Brand preference: '+safe(x.brand)+'</small>':''}<small>Requested quantity: ${safe(x.requestedQtyText||String(x.qty))}</small><div class="fr-qty-control"><button onclick="frChangeCartQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="frChangeCartQty(${i},1)">＋</button></div></div><div style="text-align:right"><b>${x.price==null?'Ask Store':'₹'+(Number(x.price)*x.qty).toFixed(2)}</b><button class="btn light" style="width:auto;padding:5px 9px;margin-top:8px" onclick="frChangeCartQty(${i},-${x.qty})">Remove</button></div></div>`).join('');
  $('marketCartTotal').textContent=frMarketCart.some(x=>x.price==null)?'Quotation pending for Ask Price items':'₹'+frMarketCart.reduce((n,x)=>n+(x.price||0)*x.qty,0).toFixed(2);
  const p=$('frPaymentOptions');if(p)p.style.display='none';frUpdatePlatformFeeEstimate();frCartUpdateBadges();
 }
@@ -4027,7 +4028,7 @@ async function marketCheckout(){
   if(frMarketCart.some(x=>!Number.isInteger(Number(x.qty))||Number(x.qty)<1||Number(x.qty)>99))throw Error("Each cart item quantity must be between 1 and 99.");
   if(frMarketCart.some(x=>x.price!=null&&(!Number.isFinite(Number(x.price))||Number(x.price)<0)))throw Error("Cart contains an invalid item price. Remove the item and try again.");
   if(frMarketCart.some(x=>x.price==null))throw Error("Please wait for the shop to confirm all item prices before paying.");
-  const items=frMarketCart.map(x=>({name:(String(x.name||'').trim()+(x.brand?' (Brand preference: '+String(x.brand).trim()+')':'' )).slice(0,180),quantity:Number(x.qty),catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
+  const items=frMarketCart.map(x=>({name:(String(x.name||'').trim()+(x.brand?' (Brand preference: '+String(x.brand).trim()+')':'')+(x.requestedQtyText?' (Requested quantity: '+String(x.requestedQtyText).trim()+')':'')).slice(0,180),quantity:Number(x.qty),catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
   if(items.some(x=>!x.name))throw Error("Cart item details are unavailable.");
   const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=true;btn.textContent='Submitting order…';}
   const requestSignature=JSON.stringify({store:ids[0],address:addr,items});
