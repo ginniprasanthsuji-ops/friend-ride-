@@ -4136,15 +4136,32 @@ async function marketCheckout(){
   if(!frMarketCart.length)throw Error("Add items to your cart.");
   const addr=($('marketCartAddress')?.value||$('customerMarketAddress')?.value||$('foodAddress')?.value||'').trim();
   if(!addr)throw Error("Enter the delivery address.");
-  const ids=[...new Set(frMarketCart.map(x=>x.storeId).filter(Boolean))];
-  if(ids.length!==1)throw Error("Choose a store with items before checkout.");
+  const storeGroups=new Map();
+  for(const item of frMarketCart){
+   const storeId=String(item.storeId||'').trim();
+   if(!storeId)throw Error("A cart item is not linked to a store. Open that store's catalogue and add the item again.");
+   if(!storeGroups.has(storeId))storeGroups.set(storeId,[]);
+   storeGroups.get(storeId).push(item);
+  }
+  if(!storeGroups.size)throw Error("Add items from at least one store before checkout.");
+  if(storeGroups.size>10)throw Error("A single checkout can contain up to 10 stores. Remove some stores and try again.");
   if(frMarketCart.some(x=>!Number.isFinite(Number(x.qty))||Number(x.qty)<0.25||Number(x.qty)>99||Math.round(Number(x.qty)*100)!==Number(x.qty)*100))throw Error("Each cart item quantity must be between 0.25 and 99 (maximum two decimal places).");
   if(frMarketCart.some(x=>x.price!=null&&(!Number.isFinite(Number(x.price))||Number(x.price)<0)))throw Error("Cart contains an invalid item price. Remove the item and try again.");
   // All catalogue items are quotation-first; customer submits the request before any payment.
   const items=frMarketCart.map(x=>({name:(String(x.name||'').trim()+(x.brand?' (Brand preference: '+String(x.brand).trim()+')':'')+(x.requestedQtyText?' (Requested quantity: '+String(x.requestedQtyText).trim()+')':'')).slice(0,180),quantity:Number(x.qty),catalogue_item_id:x.catalogueItemId||null,image_url:x.imageUrl||null,unit_price_paise:x.price==null?null:Math.round(Number(x.price)*100)}));
   if(items.some(x=>!x.name))throw Error("Cart item details are unavailable.");
   const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=true;btn.textContent='Submitting order…';}
-  const requestSignature=JSON.stringify({store:ids[0],address:addr,items});
+  const stores=[...storeGroups.entries()].map(([store_id,groupItems])=>({
+   store_id,
+   items:groupItems.map(x=>({
+    name:(String(x.name||'').trim()+(x.brand?' (Brand preference: '+String(x.brand).trim()+')':'')+(x.requestedQtyText?' (Requested quantity: '+String(x.requestedQtyText).trim()+')':'')).slice(0,180),
+    quantity:Number(x.qty),
+    catalogue_item_id:x.catalogueItemId||null,
+    image_url:x.imageUrl||null
+   }))
+  }));
+  if(stores.some(g=>g.items.some(x=>!x.name)))throw Error("Cart item details are unavailable.");
+  const requestSignature=JSON.stringify({stores,address:addr});
   let requestKey='';
   try{
    const saved=JSON.parse(localStorage.getItem('fr_market_checkout_request')||'null');
@@ -4154,31 +4171,23 @@ async function marketCheckout(){
    requestKey=crypto.randomUUID();
    try{localStorage.setItem('fr_market_checkout_request',JSON.stringify({signature:requestSignature,key:requestKey}));}catch(_){}
   }
-  const {data,error}=await sb.rpc('fr_customer_place_market_order_v2',{p_store_id:ids[0],p_delivery_address:addr,p_items:items,p_request_key:requestKey});
+  const {data,error}=await sb.rpc('fr_customer_place_market_checkout_v1',{
+   p_delivery_address:addr,p_stores:stores,p_request_key:requestKey
+  });
   if(error)throw error;
   const result=Array.isArray(data)?data[0]:data;
-  const orderId=result?.order_id||result?.id;
-  const orderNo=result?.order_number||String(orderId||'').slice(0,8);
-  if(!orderId)throw Error("Order ID is missing. Check the Supabase RPC response.");
+  const createdOrders=Array.isArray(result?.orders)?result.orders:[];
+  if(!createdOrders.length)throw Error("Checkout completed without returning any store orders. Open Orders and refresh.");
   frMarketCart=[];renderMarketCart();try{localStorage.removeItem('fr_market_checkout_request');}catch(_){}
   const panel=$('frPaymentOptions');if(panel)panel.style.display='none';
   const methods=$('frPaymentMethods');if(methods)methods.innerHTML='';
-  if(String(result?.status||'').toLowerCase()==='payment_pending'){
-   const {data:paymentData,error:paymentError}=await sb.rpc('fr_customer_market_payment_details',{p_order_id:orderId});
-   if(paymentError)throw paymentError;
-   const payment=Array.isArray(paymentData)?paymentData[0]:paymentData;
-   if(!payment)throw Error('Fixed-price order created, but payment details are unavailable. Open Orders and refresh.');
-   await frLoadStorePaymentOptions(null,Number(payment.total_amount_paise)/100,payment.order_number,orderId);
-   const paymentPanel=$('frPaymentOptions');if(paymentPanel)paymentPanel.style.display='block';
-   showPage('marketCart');
-   const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Fixed-price order '+orderNo+' is ready. Pay the exact amount shown below.';
-   showMessage('Order '+orderNo+' placed. Continue to direct Partner payment.','good');
-  }else{
-   const notice=$('frCartQuoteNotice');if(notice)notice.textContent='Order '+orderNo+' submitted. Before paying, review the Store-to-delivery road route, select Bike / Auto / Car, and calculate the one-way delivery charge.';
-   showPage('orders');
-   try{await frLoadCustomerMarketOrders();}catch(refreshError){console.warn('Order saved; order-list refresh failed:',refreshError);}
-   showMessage('Order '+orderNo+' submitted. Calculate and confirm the delivery charge before paying for items.','good');
-  }
+  const orderLabels=createdOrders.map(o=>safe(o.order_number||String(o.order_id||'').slice(0,8))).join(', ');
+  const notice=$('frCartQuoteNotice');
+  if(notice)notice.textContent=createdOrders.length+' store quotation request(s) submitted: '+orderLabels+'. Each Partner will send a separate quotation. No payment is collected until you accept each quotation.';
+  showPage('orders');
+  try{await frLoadCustomerMarketOrders();}catch(refreshError){console.warn('Orders saved; order-list refresh failed:',refreshError);}
+  showMessage(createdOrders.length+' store order(s) submitted successfully. Review each Partner quotation in Orders.','good');
+  try{localStorage.removeItem('fr_market_checkout_request');}catch(_){}
  }catch(e){alert('Order save failed: '+(e.message||e));}
  finally{const btn=$('frContinuePaymentBtn');if(btn){btn.disabled=false;btn.textContent='Send Quote Request';}}
 }
