@@ -38,5 +38,8 @@ jobs:
       - name: Run Playwright regression suite
         run: npm test
 
+      - name: Run catalogue normalization unit tests
+        run: npm run test:catalogue
+
       - name: Run SQL static regression (does not apply migrations)
         run: npm run test:sql-regression
